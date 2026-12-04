@@ -20,3 +20,4 @@ Pickle(GitHub App) 연결에는 `workflows` 권한이 없어 ``.github/workflows
 
 - 3번을 마치면 `main` 푸시(또는 `Actions → Build & Deploy Research Hub → Run workflow`)로 8단계가 돌고 `https://hyangdan2.github.io/Research-Hub/`에 배포됩니다.
 - 배포가 끝나면 Web-HQ `PR #104`를 머지해 랜딩 내비 `Research` 링크를 켭니다.
+- 배포 직후 라이브 검증: `node scripts/verify-live.mjs --url=https://hyangdan2.github.io/Research-Hub/` (HTTP 200, 딥링크 6종, 1440×900·390×844 콘솔/페이지 오류 0, 문서 스크롤·가로 오버플로 0, 테마 전환·유지. 스크린샷은 `--shots` 경로에 저장)
