@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "1.0",
+  "id": "R-001",
+  "slug": "R-001-HDAI",
+  "title": "HDAI — Intelligence Augmentation through Agent Orchestration",
+  "shortTitle": "HDAI",
+  "subtitle": "동일한 기반 LLM에 AGCore Orchestration을 적용했을 때 과제 해결 능력, 장기 기억, 검색, 도구 활용, 검증 및 효율성이 어떻게 달라지는가",
+  "question": "How much intelligence can orchestration add to an identical LLM?",
+  "status": "active",
+  "phase": "Phase 0 — Hypothesis Definition",
+  "startedAt": "2026-12-04",
+  "updatedAt": "2026-12-04",
+  "lead": "HD2Lab Research",
+  "summary": "HDAI는 모델 자체의 크기를 키우지 않고, 동일한 기반 LLM 위에 AGCore Orchestration Architecture를 얹었을 때 얻어지는 지능의 증가분을 정량적으로 분리해 측정하는 연구입니다. 측정은 Pure LLM, Basic Agent, AGCore Full Intelligence 세 실험군을 동일 조건에서 비교하는 방식으로 설계되었으며, 이 저장소는 측정 이전 단계의 계약·프로토콜·시각화만 공개합니다. 현재 공개된 벤치마크 수치는 없습니다.",
+  "hypothesis": {
+    "statement": "동일한 기반 LLM과 동일한 도구·정보 접근 권한에서, AGCore Orchestration Architecture를 적용한 실험군은 기본 Agent Loop만 사용하는 비교군보다 과제 성공률, 장기 제약 유지, 검색 근거 정확도, 오류 검출 및 수정에서 더 높은 성능을 보일 것이다. 다만 그 증가분은 토큰·지연 비용의 증가를 동반하며, 비용 대비 우위는 과제군에 따라 달라질 것이다.",
+    "markdown": "hypothesis.md"
+  },
+  "methodology": {
+    "markdown": "methodology.md",
+    "steps": [
+      {
+        "id": "M-01",
+        "title": "Testbench Qualification",
+        "detail": "평가 하네스, 채점기, 샘플링 파라미터를 고정하고, 실험 전에 알려진 정답이 있는 검증 세트로 채점기 자체를 검증합니다."
+      },
+      {
+        "id": "M-02",
+        "title": "Baseline Measurement",
+        "detail": "Pure LLM과 Basic Agent를 동일 모델·리비전·도구 권한으로 실행해 기준선과 비교군 분포를 확보합니다."
+      },
+      {
+        "id": "M-03",
+        "title": "Orchestration Evaluation",
+        "detail": "AGCore Full Intelligence를 같은 조건에서 실행하고, 동일 과제·동일 채점기로 세 실험군을 비교합니다."
+      },
+      {
+        "id": "M-04",
+        "title": "Ablation Study",
+        "detail": "Orchestration Policy, Persistent Memory, Retrieval Layer, Verification Loop를 하나씩 제거해 각 구성 요소의 기여도를 분리합니다. 구성 요소 간 상호작용이 존재할 수 있음을 전제로 해석합니다."
+      },
+      {
+        "id": "M-05",
+        "title": "Statistical Validation",
+        "detail": "반복 실행의 표본 수와 불확실성을 기록하고, 단일 실행의 우연한 우위를 성과로 보고하지 않습니다."
+      },
+      {
+        "id": "M-06",
+        "title": "Evidence Publication",
+        "detail": "원본 실행 로그를 비공개로 보관하고, 민감 정보를 제거한 Sanitized Artifact만 GitHub Pages에 공개합니다."
+      }
+    ]
+  },
+  "architecture": [
+    {
+      "id": "A-01",
+      "name": "Orchestration Policy",
+      "responsibility": "과제를 분해하고, 하위 단계의 실행 순서와 재시도·중단 조건을 결정합니다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-02",
+      "name": "Persistent Memory",
+      "responsibility": "세션을 넘어 유지되어야 하는 제약과 결정 사항을 저장하고, 필요한 시점에 다시 주입합니다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-03",
+      "name": "Retrieval Layer",
+      "responsibility": "외부 지식에서 근거를 검색하고, 인용 가능한 형태로 결과에 연결합니다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-04",
+      "name": "Tool Gateway",
+      "responsibility": "도구 선택과 실행 인자를 관리하고, 실행 결과를 다음 판단에 반영합니다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-05",
+      "name": "Verification Loop",
+      "responsibility": "중간 산출물의 오류를 검출하고 수정 여부를 판단합니다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-06",
+      "name": "Execution Ledger",
+      "responsibility": "실행 단계, 사용 토큰, 지연, 도구 호출을 기록해 재현과 Evidence 연결의 기반을 만듭니다.",
+      "status": "defined"
+    }
+  ],
+  "experimentalDesign": {
+    "independentVariable": "Orchestration policy (Pure LLM / Basic Agent / AGCore Full Intelligence)",
+    "comparisonGroups": [
+      {
+        "id": "pure-llm",
+        "label": "Pure LLM",
+        "description": "도구·기억·검색 없이 단일 프롬프트로 응답하는 기준선입니다."
+      },
+      {
+        "id": "basic-agent",
+        "label": "Basic Agent",
+        "description": "AGCore의 고급 Orchestration Policy 없이 기본 Agent Loop만 사용하며, 가능한 한 동일한 도구 및 정보 접근 권한을 부여하는 비교군입니다."
+      },
+      {
+        "id": "agcore-full",
+        "label": "AGCore Full Intelligence",
+        "description": "Orchestration Policy, Persistent Memory, Retrieval, Tool Gateway, Verification Loop 전체를 적용한 실험군입니다."
+      }
+    ],
+    "comparability": [
+      { "key": "Model", "value": null, "note": "세 실험군에 동일 모델·리비전을 고정할 예정이며, 확정 전입니다." },
+      { "key": "Model Revision", "value": null },
+      { "key": "Dataset", "value": null },
+      { "key": "Dataset Revision", "value": null },
+      { "key": "Sampling Parameters", "value": null },
+      { "key": "Context Budget", "value": null },
+      { "key": "Token Budget", "value": null },
+      { "key": "Tool Availability", "value": null, "note": "Basic Agent에 AGCore와 동일한 도구 접근 권한을 부여하는 것을 원칙으로 합니다." },
+      { "key": "Memory Availability", "value": null },
+      { "key": "Execution Limit", "value": null },
+      { "key": "Evaluator Version", "value": null },
+      { "key": "Number of Trials", "value": null },
+      { "key": "Random Seed", "value": null, "note": "지원되는 경우에만 기록합니다." }
+    ],
+    "trialsPerCondition": null,
+    "seedPolicy": "엔진이 시드를 지원하는 경우 실행별 시드를 기록하고 공개합니다. 시드를 지원하지 않는 엔진에서는 반복 실행 분포로 불확실성을 보고합니다.",
+    "evaluator": "채점기는 평가 대상 모델과 분리된 별도 버전으로 고정하며, 채점기 자체의 검증 결과를 Evidence로 남깁니다."
+  },
+  "metrics": [
+    {
+      "id": "retrieval",
+      "label": "Retrieval",
+      "dimension": "Retrieval",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": ["Recall@K", "MRR", "Evidence Accuracy"],
+      "normalization": null
+    },
+    {
+      "id": "memory",
+      "label": "Memory",
+      "dimension": "Memory",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": ["Recall Rate", "Constraint Retention"],
+      "normalization": null
+    },
+    {
+      "id": "reasoning",
+      "label": "Reasoning",
+      "dimension": "Reasoning",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": ["Problem-solving Accuracy", "Task Success"],
+      "normalization": null
+    },
+    {
+      "id": "toolUsage",
+      "label": "Tool Usage",
+      "dimension": "Tool Usage",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": ["Selection Accuracy", "Execution Success"],
+      "normalization": null
+    },
+    {
+      "id": "verification",
+      "label": "Verification",
+      "dimension": "Verification",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": ["Error Detection", "Correction Success"],
+      "normalization": null
+    },
+    {
+      "id": "efficiency",
+      "label": "Efficiency",
+      "dimension": "Efficiency",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": ["Tokens per Success", "Latency", "Cost per Success"],
+      "normalization": null
+    }
+  ],
+  "limitations": [
+    "정규화 공식과 0–100 스케일의 기준이 확정되기 전에는 어떤 차원 점수도 공개하지 않습니다. 현재 모든 차원은 미측정입니다.",
+    "Orchestration의 효과는 기반 모델의 능력과 도구 품질에 의존하므로, 특정 모델·리비전에서 얻은 결과를 다른 모델로 일반화할 수 없습니다.",
+    "Ablation은 구성 요소 간 상호작용을 완전히 분리하지 못합니다. 단일 요소 제거 결과를 독립 기여도로 단정하지 않습니다.",
+    "벤치마크 과제 세트가 실제 업무 분포를 대표하지 않을 수 있으며, 과제 선택에 따른 편향은 별도로 보고합니다.",
+    "비용·지연 측정은 실행 환경(하드웨어, 네트워크, API 할당량)에 민감하므로 조건을 함께 공개하지 않은 수치 비교는 허용하지 않습니다.",
+    "Basic Agent 비교군의 성능은 기본 Agent Loop 구현 품질에 좌우되며, 비교군을 의도적으로 약화시키지 않기 위해 구현과 설정을 공개합니다."
+  ],
+  "roadmap": [
+    {
+      "stage": 1,
+      "id": "hypothesis-definition",
+      "title": "Hypothesis Definition",
+      "development": "complete",
+      "research": "pending",
+      "note": "연구 질문, 가설, 평가 축, 비교군 정의를 확정했습니다. 실증 검증 전입니다."
+    },
+    {
+      "stage": 2,
+      "id": "testbench-qualification",
+      "title": "Testbench Qualification",
+      "development": "in-progress",
+      "research": "not-started",
+      "note": "데이터 계약과 채점 기준 문서만 준비되어 있습니다. Desktop Testbench 실행은 별도 연구 작업입니다."
+    },
+    {
+      "stage": 3,
+      "id": "baseline-measurement",
+      "title": "Baseline Measurement",
+      "development": "not-started",
+      "research": "not-started"
+    },
+    {
+      "stage": 4,
+      "id": "orchestration-evaluation",
+      "title": "Orchestration Evaluation",
+      "development": "not-started",
+      "research": "not-started"
+    },
+    {
+      "stage": 5,
+      "id": "ablation-study",
+      "title": "Ablation Study",
+      "development": "not-started",
+      "research": "not-started"
+    },
+    {
+      "stage": 6,
+      "id": "algorithm-optimization",
+      "title": "Algorithm Optimization",
+      "development": "not-started",
+      "research": "not-started"
+    },
+    {
+      "stage": 7,
+      "id": "statistical-validation",
+      "title": "Statistical Validation",
+      "development": "not-started",
+      "research": "not-started"
+    },
+    {
+      "stage": 8,
+      "id": "research-publication",
+      "title": "Research Publication",
+      "development": "not-started",
+      "research": "not-started"
+    }
+  ],
+  "benchmarkPath": "benchmarks/benchmark.json",
+  "publicationsPath": "publications/publications.json",
+  "evidencePath": "evidence/evidence.json"
+}

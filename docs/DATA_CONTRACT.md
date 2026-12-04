@@ -1,0 +1,246 @@
+# DATA CONTRACT — Research Hub `schemaVersion 1.0`
+
+적용: `public/data/` 아래의 모든 공개 데이터 · 기준 코드: `schemas/*.js` · 검증: `node scripts/validate-data.mjs`
+
+이 계약은 **Research Hub가 어떤 데이터를 받아들일 수 있는가**를 정의합니다. 계약을 만족하지 않는 데이터는 화면에 수치로 표시되지 않습니다.
+
+---
+
+## 1. 파일 배치
+
+```text
+public/data/
+├── manifest.json
+└── research/
+    └── R-001-HDAI/
+        ├── research.json
+        ├── hypothesis.md
+        ├── methodology.md
+        ├── benchmarks/
+        │   └── benchmark.json
+        ├── publications/
+        │   ├── publications.json
+        │   └── PR-001-….md
+        └── evidence/
+            └── evidence.json
+```
+
+`manifest.json`의 `path`들은 **`public/data/` 기준 상대 경로**입니다. `research.json` 안의 `benchmarkPath` 등은 **연구 디렉터리 기준 상대 경로**이며, 둘이 같은 파일을 가리켜야 검증을 통과합니다.
+
+절대 URL, 선행 `/`, `..` 탈출은 스키마 단계에서 거부됩니다(`PublicPath`).
+
+## 2. 공통 규칙
+
+| 규칙 | 내용 |
+| --- | --- |
+| `schemaVersion` | 문자열 `"1.0"`. 호환 불가 변경 시에만 올립니다. |
+| ID | `R-001` `PR-001` `E-001` `BR-001` `EV-001` — `^[A-Z]{1,4}-\d{3}$` |
+| 미측정 값 | `null`. **0으로 바꾸지 않습니다.** 표시는 `N/A` / `Pending` |
+| 점수 | 0–100 정규화 값만. `metrics` 값은 `number \| null` |
+| 날짜 | `YYYY-MM-DD` / 타임스탬프는 ISO 8601(`2026-12-04T13:44:00Z`) |
+| 해시 | 소문자 sha256 64자 |
+| 알 수 없는 필드 | **거부** (모든 계약이 `.strict()`) |
+| 집계 점수 | `overall*Score`, `intelligenceGain` 등 금지 |
+
+## 3. `manifest.json`
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `schemaVersion` | `"1.0"` | |
+| `generatedAt` | ISO 8601 | 데이터 스냅샷 시각 |
+| `site.name` | string | `HD2Lab Research Hub` |
+| `site.revision` | string | 예: `R1.0.0-dev` |
+| `site.slogan` | `"Beyond Dimensions."` | 문구 변경 금지 |
+| `site.hqUrl` | URL string | Web-HQ 복귀 주소 |
+| `researches[]` | object[] | 데이터 파일이 존재하는 연구 |
+| `researches[].id` | ID | `R-001` |
+| `researches[].slug` | string | 디렉터리명 `R-001-HDAI` |
+| `researches[].title` / `shortTitle` | string | |
+| `researches[].status` | `active \| planned \| paused \| completed` | |
+| `researches[].path` | path | `research/R-001-HDAI/research.json` |
+| `researches[].benchmarkPath` | path | `research/R-001-HDAI/benchmarks/benchmark.json` |
+| `researches[].publicationsPath` | path | `…/publications/publications.json` |
+| `researches[].evidencePath` | path | `…/evidence/evidence.json` |
+| `planned[]` | object[] | 구조만 준비된 연구 (`id`, `title`, `shortTitle`, `status: "planned"`, `note`) |
+
+> `planned` 항목은 **데이터 파일이 없습니다.** 화면에서 "Not started"로만 표시되며 실적으로 집계되지 않습니다.
+> 같은 ID가 `researches`와 `planned`에 동시에 있으면 오류입니다.
+
+## 4. `research.json`
+
+| 필드 | 타입 | 비고 |
+| --- | --- | --- |
+| `id`, `slug`, `title`, `shortTitle`, `subtitle` | string | |
+| `question` | string | Primary research question |
+| `status` | `active \| planned \| paused \| completed` | |
+| `phase` | string | 예: `Phase 0 — Hypothesis Definition` |
+| `startedAt`, `updatedAt` | date | |
+| `lead` | string | |
+| `summary` | string | |
+| `hypothesis.statement` | string | |
+| `hypothesis.markdown` | path | 연구 디렉터리 기준 |
+| `methodology.markdown` | path | |
+| `methodology.steps[]` | `{ id, title, detail }` | 최소 1개 |
+| `architecture[]` | `{ id, name, responsibility, status: defined \| in-progress \| planned }` | 설계 수준 |
+| `experimentalDesign.independentVariable` | string | |
+| `experimentalDesign.comparisonGroups[]` | `{ id, label, description }` | 최소 2개 |
+| `experimentalDesign.comparability[]` | `{ key, value: string \| null, note? }` | Run이 기록해야 하는 조건 |
+| `experimentalDesign.trialsPerCondition` | `number \| null` | |
+| `experimentalDesign.seedPolicy` / `evaluator` | string | |
+| `metrics[]` | MetricDefinition | 아래 |
+| `limitations[]` | string[] | 최소 1개 |
+| `roadmap[]` | `{ stage(1–8), id, title, development, research, note? }` | **정확히 8개** |
+| `benchmarkPath`, `publicationsPath`, `evidencePath` | path | 연구 디렉터리 기준 |
+
+### MetricDefinition
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `id` | string | `retrieval`, `memory`, `reasoning`, `toolUsage`, `verification`, `efficiency` (확장 가능) |
+| `label`, `dimension` | string | |
+| `unit` | string | 예: `score (0–100)` |
+| `direction` | `higher-is-better \| lower-is-better` | |
+| `candidates[]` | string[] | 후보 지표명 |
+| `normalization` | `{ scale:[number,number], formula, rationale? } \| null` | **null이면 점수 표시 금지** |
+
+### Roadmap 상태
+
+| 값 | 의미 |
+| --- | --- |
+| `development` | `complete` / `in-progress` / `not-started` — 문서·구현이 준비된 정도 |
+| `research` | `verified` / `pending` / `not-started` — 실험·검증이 끝난 정도 |
+
+두 트랙은 독립입니다. `development: complete`는 "문서가 있다"는 뜻이지 "검증됐다"는 뜻이 아닙니다.
+
+## 5. `benchmark.json`
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `researchId` | ID | research.json과 일치 |
+| `status` | `pending \| partial \| complete \| error` | |
+| `updatedAt` | ISO 8601 | |
+| `metrics` | `Record<metricId, number(0–100) \| null>` | 연구 메트릭과 키가 일치해야 함 |
+| `trials` | `number \| null` | 조건당 반복 수 |
+| `groups[]` | **정확히 3개** | 아래 |
+| `runs[]` | BenchmarkRun[] | |
+| `ablation[]` | `{ component, contribution: number \| null, note }` | |
+| `qualityCost[]` | `{ runId, groupId, quality, costUsd }` | |
+| `tokenConsumption[]` | `{ runId, groupId, tokens }` | |
+| `latency[]` | `{ runId, groupId, p50Ms, p95Ms }` | |
+| `pareto[]` | `{ runId, groupId, quality, costUsd, onFrontier }` | |
+
+### Group
+
+| 필드 | 값 |
+| --- | --- |
+| `id` | `pure-llm`, `basic-agent`, `agcore-full` (**필수 3종**) |
+| `role` | `baseline` / `control` / `treatment` |
+| `lineStyle` | `solid` / `dashed` / `dotted` |
+| `marker` | `circle` / `triangle` / `diamond` / `rect` |
+| `label`, `description` | string |
+
+### BenchmarkRun
+
+| 필드 | 타입 |
+| --- | --- |
+| `id` | `BR-001` |
+| `groupId` | 존재하는 group id |
+| `status` | `planned \| running \| completed \| failed` |
+| `startedAt`, `completedAt` | ISO string \| null |
+| `condition` | 아래 13개 필드 전부 (없으면 `null`) |
+| `metrics` | `Record<metricId, number \| null>` |
+| `evidenceIds[]` | `EV-###` |
+| `notes` | string \| null |
+
+`condition`: `modelId`, `modelRevision`, `datasetId`, `datasetRevision`, `sampling`, `contextBudgetTokens`, `tokenBudget`, `toolAvailability`, `memoryAvailability`, `executionLimit`, `evaluatorVersion`, `trials`, `seed`.
+
+## 6. `publications.json`
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `id` | `PR-001` | |
+| `revision` | string | 예: `0.1` |
+| `date` | date | |
+| `type` | `technical-report \| protocol \| policy \| dataset` | |
+| `title`, `summary` | string | |
+| `status` | `draft \| published` | `published` = 공개 문서 (결과 공개와 동일하지 않음) |
+| `file` | path | `publications/` 아래 Markdown 파일명 |
+| `researchId` | ID | |
+| `benchmarkRunIds[]` | ID[] | 실존하는 Run |
+| `evidenceIds[]` | ID[] | 실존하는 Artifact |
+| `supplementary[]` | `{ label, path, format: json \| csv \| pdf }` | `publications/` 기준 |
+
+## 7. `evidence.json`
+
+### Experiment
+
+| 필드 | 타입 |
+| --- | --- |
+| `id` | `E-001` |
+| `title` | string |
+| `status` | `planned \| running \| completed \| failed \| aborted` |
+| `benchmarkRunId` | string \| null (실존해야 함) |
+| `datasetRevision`, `modelId`, `modelRevision`, `agcoreRevision`, `configHash`, `evaluatorVersion`, `executionEnvironment` | string \| null |
+| `result` | `{ status: not-measured \| measured \| failed, metrics: Record<metricId, number \| null> } \| null` |
+
+### Artifact
+
+| 필드 | 타입 |
+| --- | --- |
+| `id` | `EV-001` |
+| `experimentId` | 실존하는 Experiment |
+| `label` | string |
+| `path` | `evidence/` 기준 공개 파일 |
+| `sha256` | 64자 소문자 hex |
+| `sanitized` | boolean |
+| `verification` | `verified \| pending \| failed \| not-verified` |
+| `reviewedAt` | ISO 8601 \| null |
+| `reviewNote` | string \| null |
+
+## 8. 검증 규칙 (스키마 + 교차 문서)
+
+스키마(`safeParse`)가 형태를 검사하고, `schemas/integrity.js`가 파일 사이의 진실성을 검사합니다.
+
+| # | 규칙 | 위반 시 |
+| --- | --- | --- |
+| 1 | 모든 파일의 `researchId` 일치, manifest에 연구 등록 | `research-id-mismatch`, `research-not-in-manifest` |
+| 2 | ID 중복 없음 | `duplicate-id` |
+| 3 | 세 실험군 모두 존재 | `missing-experimental-group` |
+| 4 | 벤치마크 metric 키가 연구 메트릭에 존재 | `unknown-metric` |
+| 5 | 점수에는 정규화 공식 + 완료 Run 필요 | `score-without-normalization`, `score-without-run` |
+| 6 | `pending`은 Run/점수를 가질 수 없음 | `pending-with-data` |
+| 7 | `complete`는 모든 Run이 완료 | `complete-with-unfinished-runs` |
+| 8 | 완료 Run은 Evidence + 1개 이상 지표 필요 | `completed-run-without-evidence`, `completed-run-without-metrics` |
+| 9 | `verified` Artifact는 sanitized + 검토 시각 필요 | `verified-unsanitized`, `verified-without-review` |
+| 10 | 측정 결과 Experiment는 verified Artifact 필요 | `measured-without-verified-evidence` |
+| 11 | Publication/Run의 참조는 실존 | `missing-benchmark-run`, `missing-evidence`, `orphan-artifact` |
+| 12 | 집계 점수 필드 금지 | `forbidden-aggregate-score` |
+| 13 | 조건당 시행 수 미기록 완료 Run은 경고 | `trials-unrecorded` (warning) |
+
+오류가 하나라도 있으면 `validate-data.mjs`는 종료 코드 1, 앱은 데이터 오류 화면을 표시합니다.
+
+## 9. 새 연구 추가 절차
+
+1. `public/data/research/R-002-STATELIA/` 디렉터리와 4개 JSON, Markdown 파일 생성.
+2. `manifest.json`의 `researches`에 항목 추가(또는 `planned`에서 이동).
+3. `benchmark.json`은 `status: "pending"`, `metrics` 전부 `null`, `runs: []`로 시작.
+4. `node scripts/validate-data.mjs` → 오류 0 확인.
+5. `npm run test` (라우팅·무결성 테스트 포함) → `npm run build`.
+6. 화면에서 `#/research/R-002`, `#/benchmarks/R-002` 직접 접근 확인.
+
+## 10. 버전 관리
+
+| 변경 유형 | `schemaVersion` |
+| --- | --- |
+| 필수 필드 추가/삭제, 의미 변경 | 올림 (예: `1.1`) + 마이그레이션 문서 |
+| 선택 필드 추가(기존 데이터 유효) | 유지 + `docs/DATA_CONTRACT.md` 갱신 |
+| 값 형식 변경(단위 등) | 올림 |
+
+스키마를 바꾸면 **같은 커밋에서** 데이터·검증 스크립트·문서·테스트를 함께 수정합니다. 테스트를 통과시키기 위해 규칙을 약화시키지 않습니다.
+
+## 11. 확인 명령
+
+```bash
+node scripts/validate-data.mjs   # 계약 + 파일 존재 + 교차 문서 규칙
+npx vitest run tests/schema.test.ts tests/integrity.test.ts
+```

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "researchId": "R-001",
+  "status": "pending",
+  "updatedAt": "2026-12-04T13:44:00Z",
+  "metrics": {
+    "retrieval": null,
+    "memory": null,
+    "reasoning": null,
+    "toolUsage": null,
+    "verification": null,
+    "efficiency": null
+  },
+  "trials": null,
+  "groups": [
+    {
+      "id": "pure-llm",
+      "label": "Pure LLM",
+      "role": "baseline",
+      "description": "도구·기억·검색 없이 단일 프롬프트로 응답하는 기준선",
+      "lineStyle": "dotted",
+      "marker": "circle"
+    },
+    {
+      "id": "basic-agent",
+      "label": "Basic Agent",
+      "role": "control",
+      "description": "기본 Agent Loop만 사용하며 AGCore와 가능한 한 동일한 도구·정보 접근 권한을 부여한 비교군",
+      "lineStyle": "dashed",
+      "marker": "triangle"
+    },
+    {
+      "id": "agcore-full",
+      "label": "AGCore Full Intelligence",
+      "role": "treatment",
+      "description": "Orchestration, Memory, Retrieval, Tools, Verification 전체를 적용한 실험군",
+      "lineStyle": "solid",
+      "marker": "diamond"
+    }
+  ],
+  "runs": [],
+  "ablation": [
+    { "component": "Orchestration Policy", "contribution": null, "note": "단일 요소 제거 결과를 독립 기여도로 단정하지 않습니다." },
+    { "component": "Persistent Memory", "contribution": null, "note": null },
+    { "component": "Retrieval Layer", "contribution": null, "note": null },
+    { "component": "Verification Loop", "contribution": null, "note": null }
+  ],
+  "qualityCost": [],
+  "tokenConsumption": [],
+  "latency": [],
+  "pareto": []
+}

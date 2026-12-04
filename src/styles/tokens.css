@@ -1,0 +1,207 @@
+/* ==========================================================================
+   HD2Lab Research Hub — official design tokens
+   Re-declared, not copied wholesale, from Web-HQ style.css at 6d9ab69
+   (BRAND_PROVENANCE §3, §11). Values must stay identical to the origin.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Apple SD Gothic Neo",
+    "Malgun Gothic", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Soft Iris — light */
+  --bg: #fafafd;
+  --background: #fafafd;
+  --surface: #ffffff;
+  --panel-soft: #f4f1fc;
+  --panel-raised: #f4f1fc;
+  --border: #e8e4f2;
+  --line-soft: #efebf7;
+  --text: #1d192b;
+  --text-body: #544e68;
+  --muted: #68627a;
+  --text-secondary: #7c7690;
+  --accent: #8b6ce8;
+  --accent-hover: #7655d9;
+  --accent-text: #6b4cd6;
+  --accent-soft: #f1ecfe;
+
+  /* Status / density tokens (style.css 508–512) */
+  --ok-soft: #e8f8ee;
+  --ok-text: #15803d;
+  --ok-dot: #16a34a;
+  --heat-0: #f0eef8;
+  --heat-1: #dacfff;
+  --heat-2: #b5a1fe;
+  --heat-3: #9378fd;
+  --heat-4: #7c5cfc;
+
+  /* Spacing / radius / elevation scale (BRAND_PROVENANCE §3.4) */
+  --radius-pill: 999px;
+  --radius-panel: 14px;
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --radius-item: 9px;
+  --radius-small: 8px;
+  --shadow-card: 0 1px 2px rgb(29 25 43 / 4%);
+  --shadow-pop: 0 20px 46px rgb(29 25 43 / 16%);
+  --shadow-drawer: -20px 0 50px rgb(29 25 43 / 18%);
+  --header-h: 88px;
+  --status-h: 44px;
+
+  /* Common share UI (page must provide the colour variables — §6) */
+  --hd2-share-bg: #7c5cff;
+  --hd2-share-fg: #ffffff;
+  --hd2-share-hover-bg: #8b6ce8;
+
+  font-family: var(--sans);
+  background: var(--background);
+  color: var(--text);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Navy & Lavender — dark */
+  --bg: #0b1020;
+  --background: #0b1020;
+  --surface: #12192e;
+  --panel-soft: #1a2340;
+  --panel-raised: #1a2340;
+  --border: #253154;
+  --line-soft: #1e2947;
+  --text: #eef2ff;
+  --text-body: #c6d0e9;
+  --muted: #94a3c4;
+  --text-secondary: #8494b6;
+  --accent: #a78bfa;
+  --accent-hover: #8b6ce8;
+  --accent-text: #c4b5fd;
+  --accent-soft: rgba(167, 139, 250, 0.14);
+
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --ok-text: #6ee7a8;
+  --ok-dot: #34d399;
+  --heat-0: #1a2340;
+  --heat-1: rgba(167, 139, 250, 0.3);
+  --heat-2: rgba(167, 139, 250, 0.5);
+  --heat-3: rgba(167, 139, 250, 0.72);
+  --heat-4: #a78bfa;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 34%);
+  --shadow-pop: 0 22px 50px rgb(0 0 0 / 54%);
+  --shadow-drawer: -20px 0 60px rgb(0 0 0 / 56%);
+
+  --hd2-share-shadow: 0 12px 28px rgb(124 92 255 / 52%), 0 2px 8px rgb(0 0 0 / 46%);
+  --hd2-share-shadow-hover: 0 16px 34px rgb(124 92 255 / 58%), 0 2px 8px rgb(0 0 0 / 50%);
+}
+
+/* ---------- base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow: hidden; /* scroll-less application shell (UI-01) */
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 80;
+  top: -80px;
+  left: 16px;
+  padding: 10px 14px;
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 0.16s ease;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+[data-theme="dark"] .skip-link {
+  color: #0b1020;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: color-mix(in srgb, var(--muted) 34%, transparent);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
