@@ -71,7 +71,7 @@ export const RULES = [
   {
     id: 'local-path',
     label: 'Local filesystem path',
-    pattern: /(?:\/Users\/[A-Za-z0-9._-]+|\/home\/[A-Za-z0-9._-]+|[A-Za-z]:\\\\Users\\\\[A-Za-z0-9._-]+)/,
+    pattern: /(?:\/Users\/[A-Za-z0-9._-]+|\/home\/[A-Za-z0-9._-]+|\/workspace\/|\/private\/var\/|[A-Za-z]:\\\\Users\\\\[A-Za-z0-9._-]+)/,
   },
   {
     id: 'loopback',

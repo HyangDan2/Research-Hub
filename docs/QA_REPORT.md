@@ -26,7 +26,7 @@
 npm ci
 npm run build
 node scripts/qa-browser.mjs \
-  --shots=/workspace/downloads/research-hub-qa \
+  --shots=/tmp/qa-shots \
   --json=docs/qa/r100/results.json \
   --md=docs/qa/r100/summary.md
 # 부가 검증
@@ -100,7 +100,7 @@ Phase 4에서 **화면을 실제로 열어 보고** 찾은 결함과 교정 내�
 
 ## 4. Visual QA 증거
 
-전체 캡처는 `/workspace/downloads/research-hub-qa/` (54장)에 있고, 핵심 증거는 저장소 `docs/qa/r100/screenshots/`에 함께 커밋했습니다.
+전체 캡처 54장은 작업 공간 증거 폴더 `downloads/research-hub-qa/`에 있고, 핵심 증거 25장은 저장소 `docs/qa/r100/screenshots/`에 함께 커밋했습니다.
 
 | 비교 대상 | 파일 |
 | --- | --- |
@@ -140,5 +140,5 @@ Phase 4에서 **화면을 실제로 열어 보고** 찾은 결함과 교정 내�
 1. **원격 Research-Hub 저장소 부재** — `HyangDan2/Research-Hub`는 2026-12-05 현재 GitHub에서 404(미생성)입니다. 따라서 모든 산출물은 **로컬 커밋**까지이며, Pages 배포·실제 URL 확인은 저장소 생성과 `main` 푸시 이후에만 가능합니다. `https://hyangdan2.github.io/Research-Hub/`의 실제 응답은 **확인하지 않았습니다**.
 2. **CI 워크플로 미실행** — `.github/workflows/deploy.yml`은 작성·검토만 했고 GitHub Actions에서 아직 돌지 않았습니다(저장소 미존재). 각 단계는 로컬에서 동일 명령으로 통과를 확인했습니다.
 3. **브라우저 QA 의존성** — `playwright-core`는 앱 의존성이 아니라 QA 실행 시 설치합니다(`npm i --no-save playwright-core@1.64.0`). CI에서는 `npx playwright-core install --with-deps chromium`로 브라우저를 받습니다.
-4. **스크린샷 기준 배율** — 저장소 증거 이미지는 1× 캡처(비교 시트는 라이브 2× 캡처를 1×로 축소)입니다. 픽셀 단위 검증이 필요하면 `/workspace/downloads/research-hub-qa/`의 1× 원본과 `docs/qa/baseline/`의 2× 라이브 캡처를 함께 보십시오.
+4. **스크린샷 기준 배율** — 저장소 증거 이미지는 1× 캡처(비교 시트는 라이브 2× 캡처를 1×로 축소)입니다. 픽셀 단위 검증이 필요하면 `downloads/research-hub-qa/`의 1× 원본과 `docs/qa/baseline/`의 2× 라이브 캡처를 함께 보십시오.
 5. **실기기 검증 없음** — iOS Safari·Android Chrome 실기기에서의 주소창 변화(`dvh`) 대응은 뷰포트 에뮬레이션으로만 확인했습니다. 실기기 확인은 저장소 배포 이후 별도 단계가 필요합니다.
