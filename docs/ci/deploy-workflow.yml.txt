@@ -1,0 +1,91 @@
+name: Build & Deploy Research Hub
+
+# DEPLOY-01: every step below must pass before Pages is updated.
+#   1 Install → 2 Type Check → 3 Unit Test → 4 Schema Validation →
+#   5 Production Build → 6 Browser QA → 7 Public Artifact Audit → 8 Pages Deployment
+#
+# Pull requests run steps 1–7; only a push to main reaches GitHub Pages.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  qualify:
+    name: Qualify (steps 1–7)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 1 · Install
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+
+      - name: 2 · Type Check
+        run: npm run typecheck
+
+      - name: 3 · Unit Test
+        run: npm run test
+
+      - name: 4 · Schema Validation
+        run: npm run validate:data
+
+      - name: 5 · Production Build
+        run: npm run build
+
+      - name: 6 · Browser QA (9 viewports × light/dark, 22 checks)
+        run: |
+          npm i --no-save playwright-core@1.64.0
+          npx playwright-core install --with-deps chromium
+          node scripts/qa-browser.mjs --shots=qa-shots --json=docs/qa/r100/results.json --md=docs/qa/r100/summary.md
+
+      - name: 7 · Public Artifact Audit
+        run: npm run audit:public
+
+      - name: Upload QA report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-hub-qa
+          path: |
+            qa-shots
+            docs/qa/r100
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: qualify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 8 · Pages Deployment
+        id: deployment
+        uses: actions/deploy-pages@v4

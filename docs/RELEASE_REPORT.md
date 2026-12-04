@@ -206,7 +206,20 @@ git checkout main && git merge --ff-only feat/research-hub-r100 && git push -u o
 | --- | --- |
 | `b8e98e9` | Phase 0: Brand Audit and BRAND_PROVENANCE |
 | `735311f` | Phase 1–3 구현 |
-| `17ec2f2` | Phase 4 Qualification + Phase 5 Delivery (이번 단계) |
+| `17ec2f2` → `c2eea6b` | Phase 4 Qualification + Phase 5 Delivery (이번 단계) |
+| `b8e98e9` 위 후속 | 문서 커밋 — 워크플로 등록 안내(`docs/ci/`) + 본 §10 |
 | `a8ff634` | (Web-HQ) `feat(nav): link Research Hub from the Web-HQ navigation` |
 
 모든 커밋 작성자·커미터는 `HD2 <chunxiang2022@gmail.com>` 입니다.
+
+---
+
+## 10. 원격 푸시 이후 상태 (2026-12-05 08:20 KST)
+
+`HyangDan2/Research-Hub`가 생성되어 `main`과 `feat/research-hub-r100`을 푸시했습니다.
+
+- **원격 `main` = `d16a152`**, `feat/research-hub-r100` = `d16a152` (동일 트리, `--ff-only` 머지 상태)
+- **히스토리 재작성 1회**: Pickle GitHub 연결에 `workflows` 권한이 없어 `.github/workflows/deploy.yml`이 포함된 커밋은 푸시가 거절됐습니다(`refusing to allow a GitHub App to create or update workflow ... without 'workflows' permission`). 워크플로 파일만 제외하고 `filter-branch`로 다시 써서 푸시했고, 그래서 `17ec2f2` → `c2eea6b`, `8959b52` → `d16a152`로 SHA가 바뀌었습니다(원본 히스토리는 `work/research-hub-archive/pre-rewrite-8959b52.bundle`에 보관).
+- **워크플로는 아직 원격에 없습니다** — `docs/ci/deploy-workflow.yml.txt`(91줄, 원본과 바이트 동일)를 소유자가 웹에서 `.github/workflows/deploy.yml`로 등록해야 합니다(절차: `docs/ci/README.md`).
+- **Pages는 아직 비활성** — `GET /repos/HyangDan2/Research-Hub/pages` → 404, `POST .../pages`(`build_type: workflow`) → 403 `Resource not accessible by integration`(`pages` 권한 없음). 소유자가 Settings → Pages에서 `GitHub Actions` 소스를 선택하면 됩니다.
+- **기본 브랜치가 `probe-no-workflow`로 잡혀 있음** — 권한 진단용으로 만든 임시 브랜치가 첫 푸시라 기본 브랜치가 되었고, `PATCH repos`(`administration` 권한)가 403이라 API로 되돌리지 못했습니다. Settings에서 `main`으로 변경 후 해당 브랜치를 삭제해야 합니다.
