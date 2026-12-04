@@ -427,10 +427,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   min-height: var(--status-h);
   padding: 0 clamp(16px, 3vw, 40px);
-  padding-right: clamp(72px, 6vw, 86px); /* leaves room for the fixed share button */
+  padding-right: clamp(76px, 6vw, 86px); /* fixed share button, plus clearance */
   border-top: 1px solid var(--border);
   background: var(--bg);
 }
@@ -448,10 +448,10 @@
 
 .status-bar__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   min-width: 0;
-  overflow: hidden;
   margin: 0;
   font-family: var(--mono);
   font-size: 10px;
@@ -520,26 +520,19 @@
 
   .status-bar {
     min-height: 40px;
-    padding-right: 68px;
+    padding: 6px clamp(14px, 3vw, 20px);
+    padding-right: 76px;
+    flex-wrap: wrap;
+    row-gap: 2px;
   }
 
   .status-bar__meta {
     font-size: 9px;
-    gap: 6px;
-  }
-
-  .status-bar__meta span:nth-child(3),
-  .status-bar__meta span:nth-child(4) {
-    display: none;
+    gap: 2px 6px;
   }
 }
 
 @media (max-width: 650px) {
-  .status-bar__meta span:nth-child(2),
-  .status-bar__meta span:nth-child(5) {
-    display: none;
-  }
-
   .brand {
     font-size: 22px;
     gap: 10px;
@@ -551,6 +544,31 @@
 
   .brand em {
     padding-left: 10px;
+  }
+}
+
+/* Narrow phones keep Revision and the benchmark status; only the data date
+   steps aside, and it stays available in the manifest and the Overview panel. */
+@media (max-width: 470px) {
+  .status-bar__date,
+  .status-bar__sep--date {
+    display: none;
+  }
+}
+
+/* The fixed share button sits over the bottom-right corner of the viewport.
+   Scrolling surfaces reserve room for it so the last row of content can always
+   be scrolled clear of the button (UI-04: no content hidden behind chrome). */
+@media (max-width: 1100px) {
+  .workspace--overview,
+  .workspace--roadmap,
+  .detail-scroll,
+  .reader__scroll,
+  .bench-body,
+  .evidence-grid,
+  .panel__body.is-scroll {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
   }
 }
 

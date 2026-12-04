@@ -115,6 +115,11 @@ body,
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* The document root never scrolls: the shell owns the viewport and only a
+     workspace panel may scroll (UI-01 / UI-04). */
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {

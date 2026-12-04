@@ -24,7 +24,11 @@ import {
 } from '../schemas/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_DIR = path.resolve(here, '..', 'public');
+
+/* `--public=<dir>` lets scripts/qa-negative.mjs validate mutated copies of the
+ * dataset with exactly this validator (QA-14). Default is the shipped folder. */
+const publicArg = process.argv.find((value) => value.startsWith('--public='));
+const PUBLIC_DIR = publicArg ? path.resolve(publicArg.slice('--public='.length)) : path.resolve(here, '..', 'public');
 const DATA_DIR = path.join(PUBLIC_DIR, 'data');
 
 let errorCount = 0;
@@ -83,7 +87,7 @@ function resolveResearchFile(manifestPath, relativePath) {
 
 async function main() {
   console.log('HD2Lab Research Hub — data contract validation');
-  console.log(`data directory: ${path.relative(path.resolve(here, '..'), DATA_DIR)}`);
+  console.log(`data directory: ${path.relative(path.resolve(here, '..'), DATA_DIR) || DATA_DIR}`);
 
   let manifestRaw;
   try {

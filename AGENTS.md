@@ -37,7 +37,9 @@
 
 - React 19 + TypeScript strict + Vite. `npx tsc --noEmit`이 통과해야 합니다.
 - 연구 수치를 컴포넌트에 하드코딩하지 않습니다. `public/data` → Zod → domain → component 순서로만 흐릅니다.
-- 스크롤 금지 원칙: `body`, `#root`, `.app-shell`에 스크롤을 만들지 않습니다. 콘텐츠가 넘치면 Reader/Pane 내부 스크롤, Pagination, Sub-view, Drawer/Modal을 사용합니다.
+- 스크롤 금지 원칙: `html`, `body`, `#root`, `.app-shell`에 스크롤을 만들지 않습니다. 콘텐츠가 넘치면 Reader/Pane 내부 스크롤, Pagination, Sub-view, Drawer/Modal을 사용합니다.
+- 우하단 고정 공유 버튼(`.hd2-share`, 48px, bottom 18px)과 콘텐츠가 겹치지 않게 스크롤 컨테이너에 `padding-bottom`을 둡니다. 상태바는 `padding-right: 76px`로 버튼 자리를 비웁니다.
+- 스크롤 금지를 이유로 텍스트를 잘라내지 않습니다. 고정 그리드가 들어가지 않는 높이(≤820px)에서는 1열 스택 + 내부 스크롤로 전환합니다.
 - 새 Workspace를 추가하면 `src/app/navigation.ts`의 `NAV_ITEMS`와 `ROUTE_PATHS`에 함께 등록합니다 (테스트가 검증).
 - 사용자에게 보이는 오류는 "데이터 계약 오류"처럼 원인을 밝히고, 수치를 대신 만들지 않습니다.
 
@@ -47,11 +49,18 @@
 npm run typecheck
 npm run test
 npm run validate:data
+npm run qa:negative      # 데이터 계약 음성 케이스 (변조 데이터가 통과하면 실패)
+npm run audit:public     # 공개 산출물 보안 감사 (--strict)
 npm run build
+npm run qa:browser       # 9개 해상도 × Light/Dark, QA-01~22 (+ QA-SELF)
 ```
 
-네 단계 모두 통과해야 커밋합니다. 테스트를 통과시키기 위해 검증 규칙을 약화시키지 않습니다.
-Phase 4의 Browser/Visual QA는 별도 단계이며, 통과 전에는 "Release Ready"라고 보고하지 않습니다.
+모든 단계가 통과해야 커밋합니다. 테스트를 통과시키기 위해 검증 규칙을 약화시키지 않습니다.
+Browser/Visual QA 전에는 "Release Ready"라고 보고하지 않습니다.
+
+- QA 매트릭스(해상도·딥링크)는 `scripts/lib/qa-spec.mjs`가 단일 소스이고 `tests/qa-spec.test.ts`가 강제합니다. 매트릭스를 줄이지 않습니다.
+- 검사기는 `QA-SELF`에서 고의 결함 3종을 스스로 주입해 검출되는지 확인합니다. 이 검사가 실패하면 다른 PASS도 믿지 않습니다.
+- 결함을 찾으면 `docs/QA_REPORT.md` §3에 발견·원인·교정·재검증을 남깁니다.
 
 ## 6. Git
 
