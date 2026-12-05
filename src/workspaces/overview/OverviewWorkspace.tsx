@@ -41,6 +41,7 @@ export function OverviewWorkspace() {
       <div className="overview-grid">
         <Panel
           className="featured-panel"
+          scroll
           eyebrow="Featured research"
           title={
             <Link className="panel-title-link" to={`/research/${research.id}`}>
