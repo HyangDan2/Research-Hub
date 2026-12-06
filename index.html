@@ -3,28 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>HD2Lab | Research Hub</title>
+
+    <title>Research Hub | HD2Lab</title>
     <meta
       name="description"
-      content="HD2Lab Research Hub — 연구 가설, 실험 방법론, 정량적 벤치마크, 공개 보고서와 검증 근거를 공개하는 Research Workbench."
+      content="Independent research on AI orchestration, intelligence augmentation, and computational engineering. Beyond Dimensions."
     />
+    <link rel="canonical" href="https://hyangdan2.github.io/Research-Hub/" />
+
     <meta name="theme-color" content="#FAFAFD" />
     <meta name="color-scheme" content="light dark" />
 
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%assets/hd2lab/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%assets/hd2lab/favicon-32x32.png" />
     <link rel="shortcut icon" href="%BASE_URL%assets/hd2lab/favicon.ico" />
+    <link rel="apple-touch-icon" href="%BASE_URL%assets/hd2lab/favicon-32x32.png" />
 
+    <!-- Open Graph — static, so a crawler that never runs JavaScript still sees it.
+         Absolute HTTPS URLs: the site is served from a GitHub Pages subpath. -->
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HD2Lab" />
+    <meta property="og:locale" content="ko_KR" />
     <meta property="og:title" content="HD2Lab | Research Hub" />
     <meta
       property="og:description"
-      content="연구 가설, 실험 방법론, 정량적 성능 평가, 검증 자료 및 기술 보고서를 공개하는 Research Workbench. Beyond Dimensions."
+      content="Independent research on AI orchestration, intelligence augmentation, and computational engineering. Beyond Dimensions."
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ko_KR" />
     <meta property="og:url" content="https://hyangdan2.github.io/Research-Hub/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://hyangdan2.github.io/Research-Hub/og/research-hub-og.png?v=20261206" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="HD2Lab Research Hub — 공식 Skew Mark와 Wordmark, 측정 전 상태의 Intelligence Scorecard 격자, Beyond Dimensions."
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HD2Lab | Research Hub" />
+    <meta
+      name="twitter:description"
+      content="Independent research on AI orchestration, intelligence augmentation, and computational engineering. Beyond Dimensions."
+    />
+    <meta name="twitter:image" content="https://hyangdan2.github.io/Research-Hub/og/research-hub-og.png?v=20261206" />
+    <meta
+      name="twitter:image:alt"
+      content="HD2Lab Research Hub — 공식 Skew Mark와 Wordmark, 측정 전 상태의 Intelligence Scorecard 격자, Beyond Dimensions."
+    />
 
     <!-- HD2Lab shared theme: applies the stored hd2-theme before first paint (no flash) -->
     <script>try{var h=localStorage.getItem('hd2-theme');document.documentElement.setAttribute('data-theme',h==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
@@ -35,7 +60,9 @@
   <body>
     <div id="root"></div>
 
-    <!-- HD2Lab shared share control (official markup, hd2-share.js binds to these ids) -->
+    <!-- HD2Lab shared share control (official markup, hd2-share.js binds to these ids).
+         The script and CSS are unmodified; the app moves this button into the header
+         utility slot so it no longer floats over charts and text (FIX-07). -->
     <button class="hd2-share" id="share-toggle" type="button" aria-label="이 페이지 공유" title="이 페이지 공유">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <circle cx="18" cy="5.5" r="2.6" />

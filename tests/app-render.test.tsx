@@ -97,6 +97,18 @@ describe('application shell renders against the published dataset', () => {
     expect(tabs).toEqual(['Overview', 'Research', 'Benchmarks', 'Publications', 'Evidence', 'Roadmap']);
   });
 
+  it('keeps the header to a single menu control and a compact context bar', async () => {
+    await render();
+    expect(container.querySelectorAll('.menu-button').length).toBe(1);
+    const bar = container.querySelector('.context-bar');
+    expect(bar).not.toBeNull();
+    // one row: the primary status badge may not wrap into a second line
+    const badges = bar?.querySelectorAll('.badge') ?? [];
+    expect(badges.length).toBeLessThanOrEqual(1);
+    expect(bar?.querySelector('.context-bar__info')).not.toBeNull();
+    expect(container.querySelector('.detail-head')).toBeNull();
+  });
+
   it('keeps the official brand lockup and a theme slot for the runtime', async () => {
     await render();
     expect(container.querySelector('.brand .mark')).not.toBeNull();
@@ -122,6 +134,18 @@ describe('application shell renders against the published dataset', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('HDAI Research Protocol');
     expect(container.querySelector('.reader__scroll')).not.toBeNull();
+    expect(container.querySelector('.archive__list')).not.toBeNull();
+  });
+
+  it('opens the archive reader as its own view for a document id', async () => {
+    await render();
+    await act(async () => {
+      window.location.hash = '#/publications/PR-001';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await settle();
+    expect(container.querySelector('.archive--reading')).not.toBeNull();
+    expect(container.querySelector('.context-bar__back')?.getAttribute('href')).toBe('#/publications');
   });
 
   it('renders the research workspace without an id in the URL', async () => {
@@ -132,7 +156,25 @@ describe('application shell renders against the published dataset', () => {
     });
     await settle();
     const text = container.textContent ?? '';
-    expect(text).toContain('Intelligence Augmentation through Agent Orchestration');
+    expect(text).toContain('How much intelligence can orchestration add to an identical LLM?');
+    expect(container.querySelector('.subnav-row')).not.toBeNull();
+    expect(container.querySelectorAll('.subnav__item').length).toBe(6);
+  });
+
+  it('lists the planned research programs inside the context details', async () => {
+    await render();
+    await act(async () => {
+      window.location.hash = '#/research/R-001';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await settle();
+    const info = container.querySelector<HTMLButtonElement>('.context-bar__info');
+    expect(info).not.toBeNull();
+    await act(async () => {
+      info?.click();
+    });
+    await settle(2);
+    const text = document.body.textContent ?? '';
     expect(text).toContain('Statelia');
     expect(text).toContain('LUMINÉA');
   });
@@ -149,6 +191,25 @@ describe('application shell renders against the published dataset', () => {
     expect(text).toContain('Benchmark Pending');
     expect(text).toContain('Basic Agent');
     expect(text).toContain('AGCore Full Intelligence');
-    expect(container.querySelectorAll('.data-table').length).toBeGreaterThan(0);
+    // the comparison view keeps every group column on screen as a grid
+    const grid = container.querySelector('.metric-grid');
+    expect(grid).not.toBeNull();
+    expect(grid?.querySelectorAll('.metric-grid__row').length).toBe(6);
+    expect(grid?.textContent).toContain('N/A');
+  });
+
+  it('draws no fake zero marker on an unmeasured radar', async () => {
+    await render();
+    await act(async () => {
+      window.location.hash = '#/benchmarks/R-001';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await settle();
+    const grid = container.querySelector('.radar__grid');
+    expect(grid).not.toBeNull();
+    expect(grid?.querySelectorAll('polygon').length).toBe(5); // five rings, no data polygon
+    expect(grid?.querySelectorAll('circle').length).toBe(0); // no centre-zero marker
+    expect(container.querySelector('.legend__value.is-missing')).not.toBeNull();
+    expect(container.querySelector('.radar__chart')).toBeNull();
   });
 });

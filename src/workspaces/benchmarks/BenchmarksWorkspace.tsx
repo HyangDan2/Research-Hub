@@ -1,12 +1,10 @@
-import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useDataset } from '../../app/DataProvider';
-import { useChartPalette } from '../../app/theme';
-import { ContextPanel } from '../../components/ContextPanel';
+import { useSubView } from '../../app/useSubView';
+import { ContextBar, ContextDetails } from '../../components/ContextBar';
 import { DataTable, type Column } from '../../components/DataTable';
-import { Modal } from '../../components/Modal';
 import { Badge, EmptyState, Measurement, Panel, SectionTitle } from '../../components/Panel';
-import { WorkspaceHeader } from '../../components/WorkspaceHeader';
+import { SubNav } from '../../components/SubNav';
 import { benchmarkStatusTone, formatDateTime, labelStatus } from '../../domain/format';
 import { hasAnyMeasurement, scorecardRows, unmeasuredConditionCount } from '../../domain/scorecard';
 import type { BenchmarkRun } from '../../domain/schema';
@@ -14,6 +12,8 @@ import type { ResearchBundle } from '../../domain/loadData';
 import { GroupLegendSwatch, IntelligenceRadar } from '../../visualizations/IntelligenceRadar';
 import { LatencyChart, ParetoChart, QualityCostChart, TokenChart } from '../../visualizations/BenchmarkCharts';
 import { seriesColor } from '../../visualizations/options';
+import { MetricGrid } from '../../visualizations/MetricGrid';
+import { useChartPalette } from '../../app/theme';
 
 const VIEWS = [
   { id: 'comparison', label: 'Comparison' },
@@ -24,16 +24,14 @@ const VIEWS = [
   { id: 'pareto', label: 'Pareto' },
 ] as const;
 
-type BenchmarkView = (typeof VIEWS)[number]['id'];
-
 export function BenchmarksWorkspace() {
   const dataset = useDataset();
   const { researchId } = useParams();
-  const [view, setView] = useState<BenchmarkView>('comparison');
-  const [conditionsOpen, setConditionsOpen] = useState(false);
+  const [view, setView] = useSubView(VIEWS, 'comparison');
   const palette = useChartPalette();
 
   const bundle = (researchId ? dataset.bundleById.get(researchId) : dataset.bundles[0]) as ResearchBundle | undefined;
+
   if (!bundle) {
     return (
       <div className="workspace">
@@ -41,8 +39,8 @@ export function BenchmarksWorkspace() {
           <p className="muted-text">
             <code>{researchId}</code> 연구의 벤치마크 데이터가 없습니다.
           </p>
-          <Link className="text-link" to="/benchmarks">
-            ← Benchmarks 목록으로
+          <Link className="text-link" replace to="/benchmarks">
+            ← Benchmarks로 이동
           </Link>
         </Panel>
       </div>
@@ -54,28 +52,6 @@ export function BenchmarksWorkspace() {
   const pending = !hasAnyMeasurement(benchmark);
   const openConditions = unmeasuredConditionCount(research);
 
-  const metricColumns: Array<Column<(typeof rows)[number]>> = [
-    {
-      key: 'dimension',
-      header: 'Dimension',
-      render: (row) => (
-        <span className="cell-stack">
-          <strong>{row.label}</strong>
-          <span className="muted-text cell-clip">
-            {row.candidates.join(' · ')} · {row.unit}
-          </span>
-        </span>
-      ),
-    },
-    ...benchmark.groups.map<Column<(typeof rows)[number]>>((group) => ({
-      key: group.id,
-      header: group.label,
-      align: 'right',
-      width: '22%',
-      render: (row) => <Measurement value={row.value} pending={row.normalizationDefined ? 'Pending' : 'N/A'} />,
-    })),
-  ];
-
   const runColumns: Array<Column<BenchmarkRun>> = [
     { key: 'id', header: 'Run', render: (run) => <code>{run.id}</code> },
     {
@@ -86,27 +62,38 @@ export function BenchmarksWorkspace() {
     { key: 'status', header: 'Status', render: (run) => labelStatus(run.status) },
     { key: 'started', header: 'Started', render: (run) => formatDateTime(run.startedAt) },
     { key: 'trials', header: 'Trials', align: 'right', render: (run) => run.condition.trials ?? 'N/A' },
-    { key: 'evidence', header: 'Evidence', align: 'right', render: (run) => (run.evidenceIds.length > 0 ? run.evidenceIds.join(', ') : 'N/A') },
+    {
+      key: 'evidence',
+      header: 'Evidence',
+      align: 'right',
+      render: (run) => (run.evidenceIds.length > 0 ? run.evidenceIds.join(', ') : 'N/A'),
+    },
   ];
 
   return (
-    <div className="workspace workspace--split">
-      <ContextPanel
-        title="Benchmark"
-        activeId={research.id}
-        items={[
-          {
-            id: research.id,
-            label: `${research.shortTitle} Core Suite`,
-            meta: research.title,
-            to: `/benchmarks/${research.id}`,
-            badge: <Badge tone={benchmarkStatusTone(benchmark.status)}>{labelStatus(benchmark.status)}</Badge>,
-          },
-        ]}
-        footer={
-          <div className="context-groups">
-            <p className="context-groups__title">Experimental groups</p>
-            <ul>
+    <div className="workspace workspace--app" data-workspace="benchmarks">
+      <ContextBar
+        title={`${research.shortTitle} Core Suite`}
+        id={research.id}
+        status={`Benchmark ${labelStatus(benchmark.status)}`}
+        statusTone={benchmarkStatusTone(benchmark.status)}
+        details={
+          <ContextDetails
+            items={[
+              { key: 'Research', value: research.title, note: research.subtitle },
+              { key: 'Benchmark status', value: labelStatus(benchmark.status) },
+              { key: 'Runs', value: `${benchmark.runs.length} run(s)` },
+              { key: 'Trials per condition', value: benchmark.trials ?? 'N/A' },
+              {
+                key: 'Comparability',
+                value: `${openConditions} of ${research.experimentalDesign.comparability.length} conditions unset`,
+              },
+              { key: 'Updated', value: formatDateTime(benchmark.updatedAt) },
+              { key: 'Normalisation', value: '0–100 정규화. 공식이 없는 축은 N/A로 남깁니다.' },
+            ]}
+          >
+            <SectionTitle meta={`${benchmark.groups.length} groups`}>Experimental groups</SectionTitle>
+            <ul className="group-list">
               {benchmark.groups.map((group, index) => (
                 <li key={group.id}>
                   <GroupLegendSwatch group={group} color={seriesColor(palette, index)} />
@@ -114,186 +101,135 @@ export function BenchmarksWorkspace() {
                 </li>
               ))}
             </ul>
-            <p className="context-note">
-              {benchmark.runs.length} run(s) · {benchmark.trials ?? 'N/A'} trials per condition
-            </p>
-          </div>
+
+            <SectionTitle meta={`${openConditions} unset`}>Comparability conditions</SectionTitle>
+            <table className="data-table data-table--compact">
+              <thead>
+                <tr>
+                  <th scope="col">Condition</th>
+                  <th scope="col">Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                {research.experimentalDesign.comparability.map((field) => (
+                  <tr key={field.key}>
+                    <td>{field.key}</td>
+                    <td>{field.value ?? <span className="measurement--missing">N/A</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="panel-note">조건이 다른 실행은 같은 표에 나란히 놓지 않습니다.</p>
+          </ContextDetails>
         }
       />
 
-      <div className="workspace-main workspace-main--three">
-        <WorkspaceHeader
-          eyebrow={`${research.id} · Benchmarks`}
-          title={`${research.shortTitle} Core Suite`}
-          description="세 실험군을 동일 조건에서 비교합니다. 측정 전에는 격자만 표시하고 폴리곤을 그리지 않습니다."
-          badges={
-            <>
-              <Badge tone={benchmarkStatusTone(benchmark.status)}>Benchmark {labelStatus(benchmark.status)}</Badge>
-              <Badge>{benchmark.runs.length} runs</Badge>
-              <Badge tone="neutral">Trials {benchmark.trials ?? 'N/A'}</Badge>
-            </>
-          }
-          actions={
-            <button type="button" className="button button--ghost" onClick={() => setConditionsOpen(true)}>
-              Conditions ({research.experimentalDesign.comparability.length}) →
-            </button>
-          }
-        />
+      <SubNav items={VIEWS} value={view} onChange={setView} label="Benchmark sub views" />
 
-        <nav className="subnav" aria-label="Benchmark views">
-          {VIEWS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`subnav__item ${view === item.id ? 'is-current' : ''}`}
-              aria-pressed={view === item.id}
-              onClick={() => setView(item.id)}
+      <div className={`view view--bench view--bench-${view}`} data-region="workspace-body">
+        {view === 'comparison' && (
+          <div className="bench-split">
+            <Panel
+              className="panel--radar"
+              eyebrow="Intelligence Radar"
+              title="Six dimensions"
+              actions={<Badge tone={pending ? 'neutral' : 'ok'}>{pending ? 'Pending' : 'Measured'}</Badge>}
             >
-              {item.label}
-            </button>
-          ))}
-        </nav>
+              <IntelligenceRadar research={research} benchmark={benchmark} />
+              {pending && (
+                <p className="pending-note">
+                  <span className="pending-note__dot" aria-hidden="true" /> Benchmark Pending — 아직 측정된 실행이 없습니다.
+                </p>
+              )}
+            </Panel>
 
-        <div className="bench-body">
-          {view === 'comparison' && (
-            <div className="bench-grid bench-grid--comparison">
-              <Panel
-                className="panel--radar"
-                eyebrow="Intelligence Radar"
-                title="Six dimensions"
-                actions={<Badge tone={pending ? 'neutral' : 'ok'}>{pending ? 'Pending' : 'Measured'}</Badge>}
-                footer={<p className="panel-note">0–100 정규화. 정규화 공식이 없는 축은 점수를 표시하지 않습니다.</p>}
-              >
-                <IntelligenceRadar research={research} benchmark={benchmark} />
-                {pending && (
-                  <p className="pending-note">
-                    <span className="pending-note__dot" aria-hidden="true" /> Benchmark Pending — 아직 측정된 실행이 없습니다.
-                  </p>
-                )}
-              </Panel>
+            <Panel
+              className="panel--table"
+              eyebrow="Metric Comparison"
+              title="Groups × dimensions"
+              actions={<Badge>{benchmark.groups.length} groups</Badge>}
+            >
+              {rows.length === 0 ? (
+                <EmptyState title="No metrics" detail="연구 메타데이터에 평가 축이 없습니다." />
+              ) : (
+                <MetricGrid rows={rows} groups={benchmark.groups} />
+              )}
+            </Panel>
+          </div>
+        )}
 
-              <Panel
-                className="panel--table"
-                eyebrow="Metric Comparison"
-                title="Experimental groups × dimensions"
-                actions={<Badge>{benchmark.groups.length} groups</Badge>}
-                footer={<p className="panel-note">모든 축은 0–100 정규화 값입니다. 정규화 공식이 없는 축은 N/A로 남깁니다.</p>}
-              >
-                <DataTable
-                  className="data-table--fit"
-                  columns={metricColumns}
-                  rows={rows}
-                  getRowKey={(row) => row.id}
-                  pageSize={8}
-                  caption="Metric comparison across experimental groups"
-                  emptyState={<EmptyState title="No metrics" detail="연구 메타데이터에 평가 축이 없습니다." />}
+        {view === 'history' && (
+          <Panel eyebrow="Benchmark History" title="Published runs" actions={<Badge>{benchmark.runs.length}</Badge>}>
+            <DataTable
+              columns={runColumns}
+              rows={benchmark.runs}
+              getRowKey={(run) => run.id}
+              caption="Benchmark runs"
+              emptyState={
+                <EmptyState
+                  title="No benchmark runs"
+                  detail="실행이 공개되면 이 표에 Run ID, 조건, 시행 횟수, Evidence 연결이 표시됩니다."
+                  hint={`최종 갱신 ${formatDateTime(benchmark.updatedAt)}`}
                 />
-              </Panel>
-            </div>
-          )}
+              }
+            />
+          </Panel>
+        )}
 
-          {view === 'history' && (
-            <div className="bench-grid bench-grid--single">
-              <Panel eyebrow="Benchmark History" title="Published runs" actions={<Badge>{benchmark.runs.length}</Badge>}>
-                <DataTable
-                  columns={runColumns}
-                  rows={benchmark.runs}
-                  getRowKey={(run) => run.id}
-                  caption="Benchmark runs"
-                  emptyState={
-                    <EmptyState
-                      title="No benchmark runs"
-                      detail="실행이 공개되면 이 표에 Run ID, 조건, 시행 횟수, Evidence 연결이 표시됩니다."
-                      hint={`최종 갱신 ${formatDateTime(benchmark.updatedAt)}`}
-                    />
-                  }
-                />
-              </Panel>
-            </div>
-          )}
+        {view === 'ablation' && (
+          <Panel
+            eyebrow="Ablation Study"
+            title="Component contribution"
+            actions={<Badge>Not measured</Badge>}
+            footer={
+              <p className="panel-note">
+                구성 요소 간 상호작용이 존재할 수 있으므로 단일 제거 결과를 독립 기여도로 단정하지 않습니다.
+              </p>
+            }
+          >
+            <DataTable
+              columns={[
+                { key: 'component', header: 'Component', render: (row) => row.component },
+                {
+                  key: 'contribution',
+                  header: 'Contribution',
+                  align: 'right',
+                  width: '140px',
+                  render: (row) => <Measurement value={row.contribution} />,
+                },
+                { key: 'note', header: 'Note', render: (row) => <span className="muted-text">{row.note ?? '—'}</span> },
+              ]}
+              rows={benchmark.ablation}
+              getRowKey={(row) => row.component}
+              pageSize={6}
+              caption="Ablation study"
+            />
+          </Panel>
+        )}
 
-          {view === 'ablation' && (
-            <div className="bench-grid bench-grid--single">
-              <Panel
-                eyebrow="Ablation Study"
-                title="Component contribution"
-                actions={<Badge tone="neutral">Not measured</Badge>}
-                footer={
-                  <p className="panel-note">
-                    구성 요소 간 상호작용이 존재할 수 있으므로 단일 제거 결과를 독립 기여도로 단정하지 않습니다.
-                  </p>
-                }
-              >
-                <DataTable
-                  columns={[
-                    { key: 'component', header: 'Component', render: (row) => row.component },
-                    {
-                      key: 'contribution',
-                      header: 'Contribution',
-                      align: 'right',
-                      width: '140px',
-                      render: (row) => <Measurement value={row.contribution} />,
-                    },
-                    { key: 'note', header: 'Note', render: (row) => <span className="muted-text">{row.note ?? '—'}</span> },
-                  ]}
-                  rows={benchmark.ablation}
-                  getRowKey={(row) => row.component}
-                  pageSize={6}
-                  caption="Ablation study"
-                />
-              </Panel>
-            </div>
-          )}
+        {view === 'cost' && (
+          <div className="bench-pair">
+            <Panel className="panel--chart" eyebrow="Quality / Cost" title="Cost of quality">
+              <QualityCostChart benchmark={benchmark} />
+            </Panel>
+            <Panel className="panel--chart" eyebrow="Tokens" title="Token consumption">
+              <TokenChart benchmark={benchmark} />
+            </Panel>
+          </div>
+        )}
 
-          {view === 'cost' && (
-            <div className="bench-grid bench-grid--two">
-              <Panel className="panel--chart" eyebrow="Quality / Cost" title="Cost of quality">
-                <QualityCostChart benchmark={benchmark} />
-              </Panel>
-              <Panel className="panel--chart" eyebrow="Tokens" title="Token consumption">
-                <TokenChart benchmark={benchmark} />
-              </Panel>
-            </div>
-          )}
+        {view === 'latency' && (
+          <Panel className="panel--chart" eyebrow="Latency" title="Latency distribution">
+            <LatencyChart benchmark={benchmark} />
+          </Panel>
+        )}
 
-          {view === 'latency' && (
-            <div className="bench-grid bench-grid--single">
-              <Panel className="panel--chart" eyebrow="Latency" title="Latency distribution">
-                <LatencyChart benchmark={benchmark} />
-              </Panel>
-            </div>
-          )}
-
-          {view === 'pareto' && (
-            <div className="bench-grid bench-grid--single">
-              <Panel className="panel--chart" eyebrow="Pareto" title="Pareto frontier">
-                <ParetoChart benchmark={benchmark} />
-              </Panel>
-            </div>
-          )}
-        </div>
+        {view === 'pareto' && (
+          <Panel className="panel--chart" eyebrow="Pareto" title="Pareto frontier">
+            <ParetoChart benchmark={benchmark} />
+          </Panel>
+        )}
       </div>
-
-      <Modal open={conditionsOpen} title="Benchmark conditions" onClose={() => setConditionsOpen(false)}>
-        <SectionTitle meta={`${openConditions} unset`}>Comparability</SectionTitle>
-        <table className="data-table data-table--compact">
-          <thead>
-            <tr>
-              <th scope="col">Condition</th>
-              <th scope="col">Value</th>
-            </tr>
-          </thead>
-          <tbody>
-            {research.experimentalDesign.comparability.map((field) => (
-              <tr key={field.key}>
-                <td>{field.key}</td>
-                <td>{field.value ?? <span className="measurement--missing">N/A</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="muted-text">조건이 다른 실행은 같은 표에 나란히 놓지 않습니다.</p>
-      </Modal>
     </div>
   );
 }

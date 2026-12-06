@@ -1,9 +1,11 @@
 /* ==========================================================================
-   Application shell: header / nav / drawer / workspace / status bar
-   Scroll-less: exactly three rows inside 100dvh (UI-01).
+   Application shell — header / primary nav / workspace / footer
+   Scroll-less: three rows inside 100dvh; only a declared content region may
+   scroll inside the workspace (FIX-04 / FIX-06).
    ========================================================================== */
 
 .app-shell {
+  height: 100vh;
   height: 100dvh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -20,16 +22,18 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas: "brand nav actions";
   align-items: center;
-  gap: 24px;
-  padding-inline: clamp(16px, 3vw, 40px);
-  min-height: var(--header-h);
+  gap: clamp(10px, 2vw, 24px);
+  height: var(--header-h);
+  padding-inline: clamp(12px, 2vw, 24px);
+  padding-left: max(clamp(12px, 2vw, 24px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(12px, 2vw, 24px), env(safe-area-inset-right, 0px));
   border-bottom: 1px solid var(--border);
-  background: rgb(250 250 253 / 88%);
+  background: var(--header-bg);
   backdrop-filter: blur(14px);
 }
 
 [data-theme="dark"] .app-header {
-  background: rgb(11 16 32 / 88%);
+  background: var(--header-bg);
 }
 
 .app-header__brand {
@@ -103,13 +107,13 @@
   border-width: 1.5px;
 }
 
-/* ---------- top navigation ---------- */
+/* ---------- primary navigation ---------- */
 
 .top-nav {
   grid-area: nav;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   justify-self: center;
   min-width: 0;
   overflow-x: auto;
@@ -123,12 +127,12 @@
 .nav-tab {
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
-  padding: 6px 13px;
+  height: 34px;
+  padding: 0 12px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   color: var(--text-body);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -149,19 +153,53 @@
   grid-area: actions;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   justify-self: end;
+  min-width: 0;
+}
+
+.theme-slot {
+  display: flex;
+  align-items: center;
+  flex: none;
 }
 
 .header-actions .hd2-theme-switch.is-docked {
   flex: none;
 }
 
+/* The official share control keeps its markup, ids and script; only its place
+   in this page changes (header utility instead of the floating corner). */
+.header-actions .hd2-share {
+  position: static;
+  width: 34px;
+  height: 34px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  border-radius: var(--radius-control);
+}
+
+.header-actions .hd2-share:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+.header-actions .hd2-share svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+
 .header-link {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 7px 9px;
+  height: 34px;
+  padding: 0 8px;
   border-radius: var(--radius-small);
   color: var(--text-secondary);
   font-size: 12px;
@@ -185,8 +223,8 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
@@ -202,7 +240,7 @@
 .menu-icon {
   position: relative;
   display: block;
-  width: 18px;
+  width: 16px;
   height: 2px;
   background: var(--text);
   border-radius: 2px;
@@ -213,84 +251,142 @@
   content: "";
   position: absolute;
   left: 0;
-  width: 18px;
+  width: 16px;
   height: 2px;
   border-radius: 2px;
   background: var(--text);
 }
 
 .menu-icon::before {
-  top: -6px;
+  top: -5px;
 }
 
 .menu-icon::after {
-  top: 6px;
+  top: 5px;
 }
 
-/* ---------- mobile drawer ---------- */
+/* ---------- overlay layers (menu, sheets) ----------
+   Rendered at document.body level: the viewport is the containing block, so the
+   layer never inherits a header's box or stacking context (Root Cause, FIX-01). */
 
-.drawer {
+.overlay {
   position: fixed;
   inset: 0;
-  z-index: 70;
-  pointer-events: none;
+  z-index: 90;
+  display: flex;
+  justify-content: flex-end;
 }
 
-.drawer.is-open {
-  pointer-events: auto;
+.overlay--center {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
 
-.drawer__backdrop {
+.overlay__backdrop {
   position: absolute;
   inset: 0;
   border: 0;
   padding: 0;
-  background: rgb(29 25 43 / 36%);
+  background: rgb(29 25 43 / 40%);
   backdrop-filter: blur(4px);
-  opacity: 0;
-  transition: opacity 0.24s ease;
+  animation: overlay-fade 0.2s ease;
 }
 
-.drawer.is-open .drawer__backdrop {
-  opacity: 1;
+[data-theme="dark"] .overlay__backdrop {
+  background: rgb(4 7 16 / 70%);
 }
 
-[data-theme="dark"] .drawer__backdrop {
-  background: rgb(4 7 16 / 68%);
-}
-
-.drawer__panel {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(320px, 84vw);
+.overlay__panel {
+  position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border-left: 1px solid var(--border);
-  box-shadow: var(--shadow-drawer);
-  transform: translateX(100%);
-  visibility: hidden;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+  min-height: 0;
+  width: min(360px, 88vw);
+  height: 100%;
+  height: 100dvh;
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-drawer);
+  animation: overlay-slide 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
 }
 
-.drawer.is-open .drawer__panel {
-  transform: translateX(0);
-  visibility: visible;
+.overlay--center .overlay__panel {
+  width: min(720px, 100%);
+  height: auto;
+  max-height: min(84dvh, 760px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-pop);
+  animation: overlay-pop 0.2s ease;
 }
 
-.drawer__head {
+@keyframes overlay-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes overlay-slide {
+  from {
+    transform: translateX(18px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes overlay-pop {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+.overlay__close,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--panel-raised);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.overlay__close:hover,
+.icon-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- navigation drawer ---------- */
+
+.nav-drawer .overlay__panel {
+  gap: 0;
+}
+
+.nav-drawer__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 68px;
-  padding: 12px 18px 12px 22px;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px 8px 18px;
   border-bottom: 1px solid var(--border);
 }
 
-.drawer__brand {
+.nav-drawer__brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -301,50 +397,34 @@
   color: var(--muted);
 }
 
-.drawer__brand strong {
+.nav-drawer__brand strong {
   font-weight: 600;
 }
 
-.drawer__close,
-.modal__close,
-.context-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--panel-raised);
-  color: var(--text);
-  font-size: 24px;
-  line-height: 1;
-}
-
-.drawer__close:hover,
-.modal__close:hover,
-.context-close:hover {
-  border-color: var(--accent);
-  color: var(--accent-text);
+.nav-drawer__label {
+  margin: 14px 18px 4px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .drawer-nav {
-  flex: 1;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 12px 16px 20px;
+  padding: 2px 10px 4px;
 }
 
 .drawer-item {
   display: flex;
   align-items: center;
-  min-height: 46px;
-  padding: 0 14px;
+  min-height: 40px;
+  padding: 0 12px;
   border-radius: var(--radius-item);
   color: var(--text);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 650;
   letter-spacing: -0.015em;
   text-decoration: none;
@@ -360,14 +440,13 @@
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
-.drawer__foot {
+.nav-drawer__links {
   display: flex;
   gap: 8px;
-  padding: 14px 20px 22px;
-  border-top: 1px solid var(--border);
+  padding: 2px 16px 8px;
 }
 
-.drawer__foot a {
+.nav-drawer__links a {
   flex: 1;
   padding: 9px 10px;
   border: 1px solid var(--border);
@@ -379,9 +458,66 @@
   text-decoration: none;
 }
 
-.drawer__foot a:hover {
+.nav-drawer__links a:hover {
   border-color: var(--accent);
   color: var(--accent-text);
+}
+
+.nav-drawer__note {
+  margin: auto 18px 0;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- sheets (context details, build, TOC, documents) ---------- */
+
+.sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet__eyebrow {
+  margin: 0 0 2px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sheet__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.sheet__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 18px 24px;
+}
+
+.sheet__body--doc {
+  padding: 8px 20px 28px;
+}
+
+.context-sheet__action {
+  margin-top: 10px;
 }
 
 /* ---------- workspace region ---------- */
@@ -398,49 +534,212 @@
   min-height: 0;
   min-width: 0;
   display: grid;
-  gap: clamp(10px, 1.1vw, 16px);
-  padding: clamp(12px, 1.4vw, 20px) clamp(16px, 3vw, 40px);
+  gap: 8px;
+  padding: 8px clamp(10px, 2vw, 24px) 6px;
   overflow: hidden;
 }
 
-.workspace--split {
-  grid-template-columns: minmax(220px, 268px) minmax(0, 1fr);
-}
-
-.workspace-main {
-  min-height: 0;
-  min-width: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 10px;
-  overflow: hidden;
-}
-
-/* Research and Benchmarks add a sub-navigation row between header and body. */
-.workspace-main--three {
+.workspace--app {
   grid-template-rows: auto auto minmax(0, 1fr);
 }
 
-/* ---------- status bar ---------- */
+.workspace--plain {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* ---------- compact context bar (FIX-02 / FIX-03) ---------- */
+
+.context-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--context-h);
+  padding: 0 2px;
+}
+
+.context-bar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 28px;
+  padding: 0 9px 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.context-bar__back:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.context-bar__title {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.context-bar__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-width: 0;
+}
+
+.context-bar__id {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.context-bar__dot {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.context-bar__phase {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.context-bar__status {
+  font-size: 10.5px;
+}
+
+.context-bar__info {
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ---------- sub navigation (tabs + phone selector) ---------- */
+
+.subnav-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--subnav-h);
+}
+
+.subnav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--panel-soft);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.subnav::-webkit-scrollbar {
+  display: none;
+}
+
+.subnav__item {
+  flex: none;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.subnav__item:hover {
+  color: var(--accent-text);
+}
+
+.subnav__item.is-current {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-card);
+}
+
+.subnav-select {
+  display: none;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.subnav-select select {
+  width: 100%;
+  height: 32px;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  appearance: none;
+}
+
+.subnav-select__chevron {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-55%);
+  font-size: 11px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.subnav-row__trailing {
+  margin-left: auto;
+  flex: none;
+}
+
+/* ---------- footer ---------- */
 
 .status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: 10px;
   min-height: var(--status-h);
-  padding: 0 clamp(16px, 3vw, 40px);
-  padding-right: clamp(76px, 6vw, 86px); /* fixed share button, plus clearance */
+  padding: 0 clamp(12px, 2vw, 24px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--border);
   background: var(--bg);
 }
 
 .status-bar__slogan {
-  flex: none;
   margin: 0;
+  flex: none;
   white-space: nowrap;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -448,52 +747,58 @@
 
 .status-bar__meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
-  min-width: 0;
+  gap: 4px;
   margin: 0;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-secondary);
-  white-space: nowrap;
 }
 
 .status-bar__sep {
   opacity: 0.45;
 }
 
-.status-bar__pending {
+.status-bar__details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
   color: var(--accent-text);
+  font-size: 12px;
+  line-height: 1;
 }
 
-/* ---------- responsive header ---------- */
+.status-bar__details:hover {
+  background: var(--accent-soft);
+}
+
+/* ---------- responsive shell ---------- */
 
 @media (max-width: 1180px) {
-  .app-header {
-    grid-template-areas:
-      "brand . actions"
-      "nav nav nav";
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    row-gap: 2px;
-    padding-block: 8px;
-    min-height: 0;
+  .top-nav {
+    gap: 2px;
   }
 
-  .top-nav {
-    justify-self: start;
-    padding-bottom: 2px;
+  .nav-tab {
+    padding: 0 9px;
+    font-size: 12.5px;
   }
 }
 
-@media (max-width: 930px) {
+/* Below this width the six workspace tabs stop fitting next to the lockup, so
+   the single menu button takes over — never both. */
+@media (max-width: 1023px) {
   .app-header {
     grid-template-areas: "brand actions";
     grid-template-columns: minmax(0, 1fr) auto;
-    min-height: 68px;
-    padding-block: 0;
   }
 
   .top-nav {
@@ -506,29 +811,6 @@
 
   .header-link {
     display: none;
-  }
-
-  .workspace {
-    padding: 10px clamp(10px, 3vw, 18px);
-    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px) + 6px);
-  }
-
-  .workspace--split {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .status-bar {
-    min-height: 40px;
-    padding: 6px clamp(14px, 3vw, 20px);
-    padding-right: 76px;
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
-
-  .status-bar__meta {
-    font-size: 9px;
-    gap: 2px 6px;
   }
 }
 
@@ -545,30 +827,21 @@
   .brand em {
     padding-left: 10px;
   }
-}
 
-/* Narrow phones keep Revision and the benchmark status; only the data date
-   steps aside, and it stays available in the manifest and the Overview panel. */
-@media (max-width: 470px) {
-  .status-bar__date,
-  .status-bar__sep--date {
+  .subnav {
     display: none;
   }
-}
 
-/* The fixed share button sits over the bottom-right corner of the viewport.
-   Scrolling surfaces reserve room for it so the last row of content can always
-   be scrolled clear of the button (UI-04: no content hidden behind chrome). */
-@media (max-width: 1100px) {
-  .workspace--overview,
-  .workspace--roadmap,
-  .detail-scroll,
-  .reader__scroll,
-  .bench-body,
-  .evidence-grid,
-  .panel__body.is-scroll {
-    padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
-    scroll-padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  .subnav-select {
+    display: block;
+  }
+
+  .context-bar__title {
+    font-size: 15px;
+  }
+
+  .context-bar__phase {
+    display: none;
   }
 }
 
@@ -592,5 +865,45 @@
 @media (max-width: 360px) {
   .brand em {
     display: none;
+  }
+
+  .context-bar__id {
+    font-size: 9.5px;
+  }
+}
+
+/* Short viewports: the workspace keeps its padding to a hairline so chrome never
+   eats into the main area beyond the work-order budget (FIX-04). */
+@media (max-height: 820px) {
+  .workspace {
+    gap: 4px;
+    padding: 2px clamp(10px, 2vw, 24px) 2px;
+  }
+
+  .subnav__item {
+    height: 24px;
+  }
+
+  .subnav {
+    padding: 1px;
+  }
+
+  .nav-tab {
+    height: 30px;
+  }
+}
+
+/* Landscape phones: the header and footer shrink, the workspace keeps the rest. */
+@media (max-height: 520px) and (min-width: 480px) {
+  .app-header {
+    height: 44px;
+  }
+
+  .brand {
+    min-height: 40px;
+  }
+
+  .status-bar {
+    min-height: 22px;
   }
 }

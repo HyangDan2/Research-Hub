@@ -1,6 +1,8 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useDataset } from '../../app/DataProvider';
+import { ContextBar, ContextDetails } from '../../components/ContextBar';
 import { Badge, Panel, SectionTitle } from '../../components/Panel';
-import { WorkspaceHeader } from '../../components/WorkspaceHeader';
 import { labelStatus } from '../../domain/format';
 import { roadmapProgress } from '../../domain/scorecard';
 
@@ -9,43 +11,90 @@ export function RoadmapWorkspace() {
   const bundle = dataset.bundles[0];
   const { research } = bundle;
   const progress = roadmapProgress(research);
+  const [selectedStage, setSelectedStage] = useState(progress.currentStage);
+  const stage = research.roadmap.find((item) => item.stage === selectedStage) ?? research.roadmap[0];
 
   return (
-    <div className="workspace workspace--roadmap">
-      <WorkspaceHeader
-        eyebrow={`${research.id} · Research lifecycle`}
+    <div className="workspace workspace--app workspace--plain" data-workspace="roadmap">
+      <ContextBar
         title="Roadmap"
-        description="개발 완료와 연구 검증 완료를 별도 상태로 관리합니다. 문서가 준비된 것과 실험이 검증된 것은 다릅니다."
-        badges={
-          <>
-            <Badge>
-              Development {progress.developmentComplete}/{progress.total}
-            </Badge>
-            <Badge tone={progress.researchVerified > 0 ? 'ok' : 'neutral'}>
-              Research verified {progress.researchVerified}/{progress.total}
-            </Badge>
-            <Badge tone="neutral">Current stage {progress.currentStage}</Badge>
-          </>
+        id={research.id}
+        status={`Stage ${progress.currentStage}/${progress.total}`}
+        statusTone="accent"
+        details={
+          <ContextDetails
+            items={[
+              { key: 'Research', value: research.title, note: research.subtitle },
+              { key: 'Development complete', value: `${progress.developmentComplete}/${progress.total} stages` },
+              {
+                key: 'Research verified',
+                value: `${progress.researchVerified}/${progress.total} stages`,
+                note: '문서가 준비된 것과 실험이 검증된 것은 다릅니다.',
+              },
+              { key: 'Current stage', value: `${progress.currentStage}. ${research.roadmap[progress.currentStage - 1]?.title ?? '—'}` },
+            ]}
+          >
+            <SectionTitle meta={`${research.roadmap.length} stages`}>Lifecycle</SectionTitle>
+            <ul className="timeline-list">
+              {research.roadmap.map((item) => (
+                <li key={item.id}>
+                  <button type="button" className="program-link" onClick={() => setSelectedStage(item.stage)}>
+                    <span className="program-link__id">{String(item.stage).padStart(2, '0')}</span>
+                    <span className="program-link__title">{item.title}</span>
+                    <Badge tone={item.research === 'verified' ? 'ok' : item.development === 'complete' ? 'accent' : 'neutral'}>
+                      {labelStatus(item.development)}
+                    </Badge>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </ContextDetails>
         }
       />
 
-      <div className="roadmap-legend">
-        <span>
-          <i className="legend-dot legend-dot--dev" aria-hidden="true" /> Development — 문서·구현이 준비됨
-        </span>
-        <span>
-          <i className="legend-dot legend-dot--research" aria-hidden="true" /> Research — 실험과 검증이 완료됨
-        </span>
-      </div>
+      <div className="roadmap" data-region="workspace-body">
+        <ol className="timeline" aria-label="Research lifecycle timeline">
+          {research.roadmap.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                className={`timeline__node ${item.stage === stage.stage ? 'is-current' : ''} timeline__node--${item.research}`}
+                aria-pressed={item.stage === stage.stage}
+                onClick={() => setSelectedStage(item.stage)}
+              >
+                <span className="timeline__index">{String(item.stage).padStart(2, '0')}</span>
+                <span className="timeline__title">{item.title}</span>
+                <span className="timeline__states">
+                  <span className={`state-dot state-dot--${item.development}`} title={`Development ${labelStatus(item.development)}`} />
+                  <span className={`state-dot state-dot--${item.research}`} title={`Research ${labelStatus(item.research)}`} />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
 
-      <ol className="roadmap-grid">
-        {research.roadmap.map((stage) => (
-          <li key={stage.id} className={`roadmap-card roadmap-card--${stage.research}`}>
-            <header className="roadmap-card__head">
-              <span className="roadmap-card__index">{String(stage.stage).padStart(2, '0')}</span>
-              <h2>{stage.title}</h2>
-            </header>
-            <div className="roadmap-card__states">
+        <Panel
+          className="stage-panel"
+          eyebrow={`Stage ${String(stage.stage).padStart(2, '0')}`}
+          title={stage.title}
+          actions={
+            <Badge tone={stage.research === 'verified' ? 'ok' : 'neutral'}>
+              Research {labelStatus(stage.research)}
+            </Badge>
+          }
+          footer={
+            <div className="stage-panel__foot">
+              <Link className="text-link" to={`/research/${research.id}`}>
+                Research detail →
+              </Link>
+              <Link className="text-link" to={`/benchmarks/${research.id}`}>
+                Benchmarks →
+              </Link>
+            </div>
+          }
+        >
+          <div className="stage-panel__body">
+            <div className="stage-panel__states">
               <span className={`state-chip state-chip--${stage.development}`}>
                 Development <strong>{labelStatus(stage.development)}</strong>
               </span>
@@ -53,30 +102,24 @@ export function RoadmapWorkspace() {
                 Research <strong>{labelStatus(stage.research)}</strong>
               </span>
             </div>
-            {stage.note ? (
-              <p className="roadmap-card__note">{stage.note}</p>
-            ) : (
-              <p className="roadmap-card__note muted-text">기록된 비고가 없습니다.</p>
-            )}
-          </li>
-        ))}
-      </ol>
-
-      <Panel className="roadmap-summary" eyebrow="Lifecycle summary" title="8 stages, two tracks">
-        <div className="roadmap-summary__grid">
-          <SectionTitle meta={`${progress.developmentComplete}/${progress.total}`}>Development complete</SectionTitle>
-          <div className="progress">
-            <span style={{ width: `${(progress.developmentComplete / progress.total) * 100}%` }} />
+            <p className="stage-panel__note">{stage.note ?? '기록된 비고가 없습니다.'}</p>
+            <div className="stage-panel__progress">
+              <SectionTitle meta={`${progress.developmentComplete}/${progress.total}`}>Development complete</SectionTitle>
+              <div className="progress" role="img" aria-label={`Development ${progress.developmentComplete} of ${progress.total} stages`}>
+                <span style={{ width: `${(progress.developmentComplete / progress.total) * 100}%` }} />
+              </div>
+              <SectionTitle meta={`${progress.researchVerified}/${progress.total}`}>Research verified</SectionTitle>
+              <div
+                className="progress progress--research"
+                role="img"
+                aria-label={`Research verified ${progress.researchVerified} of ${progress.total} stages`}
+              >
+                <span style={{ width: `${(progress.researchVerified / progress.total) * 100}%` }} />
+              </div>
+            </div>
           </div>
-          <SectionTitle meta={`${progress.researchVerified}/${progress.total}`}>Research verified</SectionTitle>
-          <div className="progress progress--research">
-            <span style={{ width: `${(progress.researchVerified / progress.total) * 100}%` }} />
-          </div>
-          <p className="muted-text">
-            현재 상태는 연구 질문·가설·평가 축이 정의된 단계입니다. 실험 실행과 통계 검증은 아직 시작되지 않았습니다.
-          </p>
-        </div>
-      </Panel>
+        </Panel>
+      </div>
     </div>
   );
 }
