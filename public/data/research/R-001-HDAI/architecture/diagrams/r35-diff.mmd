@@ -1,0 +1,14 @@
+flowchart TD
+    subgraph R34["As-Is (R3.4 Workflow Baseline)"]
+        A1["Forced DAG Planner + Pre-Bound Params"] --> A2["Binding Resolver ($outputs.*)"]
+        A2 --> A3["Sole R1 LangGraph Workflow Mode"]
+        A3 --> A4["Frozen-12: 5/12 to 8/12 Goals<br/>p95 9,424 ms"]
+    end
+
+    subgraph R35["To-Be (R3.5 Autonomous Agent)"]
+        B1["LLM-Centric Autonomous Loop<br/>Zero Forced DAG · Zero Pre-Bound Params"] --> B2["ActionValidator + ConstraintSpec<br/>Auth · Registered Service · Scope"]
+        B2 --> B3["ToolDispatcher._execute_shared<br/>Rules · Hooks · Approval · Ledger · skill.load"]
+        B3 --> B4["Actual Delivery Verification<br/>Frozen-12: 12/12 (100%) · Confirm-4: 4/4<br/>p50 1,969 ms · p95 2,960 ms · 0 False"]
+    end
+
+    R34 ==>|"WO-R35-AUTONOMOUS-AGENT<br/>(R3.4 Workflow Preserved)"| R35

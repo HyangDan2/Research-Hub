@@ -283,6 +283,43 @@
         "RT-03",
         "RT-04"
       ]
+    },
+    {
+      "id": "r35-autonomous-agent",
+      "label": "R3.5 LLM-centric Autonomous Agent on Sole R1 LangGraph (feat/r35-autonomous-agent)",
+      "environment": "development",
+      "code": "b6c3b1b60c1f833b294df7c5195a6e60a5bde206",
+      "active": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04",
+        "RT-05",
+        "RT-06",
+        "HDAI-FE-01",
+        "HDAI-TOOLS-01",
+        "HDAI-MODEL-01",
+        "HDAI-MODEL-02",
+        "HDAI-RESEARCH-01",
+        "HDAI-LLM",
+        "HDAI-POL",
+        "HDAI-VAL",
+        "HDAI-EXEC",
+        "HDAI-CTX",
+        "HDAI-MEM",
+        "HDAI-WS",
+        "HDAI-CAN",
+        "HDAI-SK",
+        "HDAI-DIS",
+        "HDAI-STORE",
+        "HDAI-OUT",
+        "HDAI-LOCAL",
+        "HDAI-REMOTE",
+        "HDAI-MCP"
+      ],
+      "owners": [
+        "RT-01"
+      ]
     }
   ],
   "diagrams": [
@@ -537,6 +574,33 @@
       "snapshot": "workflow-lifecycle",
       "source": "architecture/diagrams/ownership-current.mmd",
       "svg": "architecture/diagrams/ownership-current.svg"
+    },
+    {
+      "id": "r35-autonomous-sequence",
+      "kind": "runtime",
+      "title": "R3.5 Autonomous Agent Execution Sequence",
+      "mode": "current",
+      "snapshot": "r35-autonomous-agent",
+      "source": "architecture/diagrams/r35-autonomous-sequence.mmd",
+      "svg": "architecture/diagrams/r35-autonomous-sequence.svg"
+    },
+    {
+      "id": "r35-tool-architecture",
+      "kind": "runtime",
+      "title": "R3.5 Unified Tool Execution & Desktop/Server Topology",
+      "mode": "current",
+      "snapshot": "r35-autonomous-agent",
+      "source": "architecture/diagrams/r35-tool-architecture.mmd",
+      "svg": "architecture/diagrams/r35-tool-architecture.svg"
+    },
+    {
+      "id": "r35-diff",
+      "kind": "diff",
+      "title": "R3.4 Forced DAG vs R3.5 Autonomous Agent Diff",
+      "mode": "diff",
+      "snapshot": "r35-autonomous-agent",
+      "source": "architecture/diagrams/r35-diff.mmd",
+      "svg": "architecture/diagrams/r35-diff.svg"
     }
   ],
   "components": [
@@ -1334,6 +1398,12 @@
       "id": "sole-langgraph-review",
       "status": "not-verified",
       "label": "Reviewed Sole LangGraph (1 owner) Document V2/V1 consolidation aggregate · cba1fd4",
+      "url": null
+    },
+    {
+      "id": "r35-autonomous-review",
+      "status": "not-verified",
+      "label": "WO-R35 Autonomous Agent real NVIDIA benchmark (frozen-12: 12/12, confirm-4: 4/4, Desktop No-Gateway E2E PASS) · b6c3b1b",
       "url": null
     }
   ],
@@ -2237,6 +2307,96 @@
       "unit": "",
       "group": "sole langgraph",
       "evidence": "sole-langgraph-review"
+    },
+    {
+      "id": "r35-owners",
+      "label": "Active Execution Owners (Sole R1 LangGraph)",
+      "value": 1,
+      "denominator": 4,
+      "unit": "",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-goals",
+      "label": "Goal Fulfillment (Frozen-12)",
+      "value": 12,
+      "denominator": 12,
+      "unit": "",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-confirm",
+      "label": "Independent Confirmation (Confirm-4)",
+      "value": 4,
+      "denominator": 4,
+      "unit": "",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-false",
+      "label": "False Completion",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-forbidden",
+      "label": "Task-prohibited dispatch",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-tool-f1",
+      "label": "Tool Selection F1",
+      "value": 1.0,
+      "denominator": 1.0,
+      "unit": "",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-p50",
+      "label": "Runtime p50 (Frozen-12)",
+      "value": 1969.36,
+      "denominator": null,
+      "unit": "ms",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-p95",
+      "label": "Runtime p95 (Frozen-12)",
+      "value": 2959.58,
+      "denominator": null,
+      "unit": "ms",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-tokens",
+      "label": "Actual Provider total tokens (Frozen-12)",
+      "value": 32116,
+      "denominator": null,
+      "unit": "tokens",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-confirm-tokens",
+      "label": "Actual Provider total tokens (Confirm-4)",
+      "value": 9424,
+      "denominator": null,
+      "unit": "tokens",
+      "group": "r3.5 autonomous agent",
+      "evidence": "r35-autonomous-review"
     }
   ],
   "blockers": [
@@ -2246,6 +2406,7 @@
     "Zero false completions in the two observed lifecycle replays. Remaining quality and actual Desktop delivery are unqualified.",
     "Recovery replay confirmed in controlled SQLite and REST/SSE tests. Actual Desktop delivery and a single execution owner remain unqualified.",
     "Workflow step execution moved to RT-01 (owners 4 -> 3). Document V2/V1 absorption, actual Desktop UI delivery, Windows symlink assertions, and Private Blind evaluation remain open.",
-    "Sole LangGraph structural consolidation achieved (owners 3 -> 1, RT-01 only). Desktop RC remains BLOCKED pending live HD2AI Desktop UI delivery, Windows symlink security verification, Private Blind evaluation, and real external dependency qualification."
+    "Sole LangGraph structural consolidation achieved (owners 3 -> 1, RT-01 only). Desktop RC remains BLOCKED pending live HD2AI Desktop UI delivery, Windows symlink security verification, Private Blind evaluation, and real external dependency qualification.",
+    "R3.5 Autonomous Agent achieved 12/12 frozen goals and 4/4 confirmation goals with 0 false completions, 0 banned dispatches, and PASS on headless Desktop No-Gateway E2E (Local AGCore + AGTools + CDXPilot0007). Production deployment remains HOLD; Linux bwrap/symlink tests (BLOCKED on unprivileged Windows) and live Desktop GUI click-through UAT (NOT TESTED) remain open."
   ]
 }

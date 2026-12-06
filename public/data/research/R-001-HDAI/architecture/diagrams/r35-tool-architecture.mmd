@@ -1,0 +1,36 @@
+flowchart LR
+    subgraph Clients["Clients"]
+        DT["HD2AI Desktop / DTA"]
+        SV["HD2AI Server"]
+    end
+
+    subgraph AGCore["Unified AGCore Runtime (Sole R1 LangGraph)"]
+        HR["R3.5 Autonomous Harness<br/>Prompt · Context · Skills · Memory"]
+        AV["ActionValidator & ConstraintSpec<br/>Auth · Service Binding · Budgets"]
+        TD["ToolDispatcher<br/>execute_batch / _execute_shared"]
+        BR["AutonomousToolBridge<br/>Schema · Rules · Hooks · Approval · Ledger"]
+        DV["Actual Delivery Verifier<br/>No Self-Claimed Completion"]
+        WF["Preserved R3.4 Workflow DAG<br/>Structured / Batch Automation"]
+    end
+
+    subgraph Inference["Inference Plane (Shared hd2-inference-engine)"]
+        PA["Desktop: CDXPilot0007<br/>Local Provider Adapter (No Gateway)"]
+        GW["Server: AGPilot0010<br/>AI Gateway"]
+    end
+
+    subgraph Capabilities["Capability Plane"]
+        AT["AGTools<br/>Office / PDF / OCR / Web / Data"]
+        MCP["MCP Client -> MCP Servers"]
+        WS["Workspace / Revision-Aware RAG"]
+    end
+
+    DT --> HR
+    SV --> HR
+    HR --> AV --> TD --> BR
+    HR -.-> WF
+    BR --> AT
+    BR --> MCP
+    BR --> WS
+    BR --> DV
+    HR --> PA
+    HR --> GW

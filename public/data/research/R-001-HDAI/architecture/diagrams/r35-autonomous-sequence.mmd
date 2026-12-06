@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant U as User / Desktop / Server
+    participant LG as Sole R1 LangGraph (RT-01)
+    participant LLM as LLM Provider (Adapter / Gateway)
+    participant AV as ActionValidator & ConstraintSpec
+    participant TD as ToolDispatcher._execute_shared
+    participant BR as AutonomousToolBridge (Rules/Hooks/Approval/Ledger)
+    participant BE as AGTools / MCP / Workspace
+
+    U->>LG: Natural-language goal (zero forced DAG)
+    LG->>LLM: Harness Prompt + Scope-Aware Tool Definitions + Lazy Skills
+    LLM-->>LG: Autonomous Tool Call(s) + Generated Args
+    LG->>AV: Validate Auth, Service Binding, Allowed Tools, Budgets
+    AV-->>LG: ValidatedToolCall(s)
+    LG->>TD: execute_batch(calls, shared=bridge)
+    TD->>BR: execute(capability, args)
+    BR->>BR: Schema + Scope + Cancel + Rules + Approval + Pre-Hooks + Ledger
+    alt Approval Required
+        BR-->>LG: awaiting_approval (0 side effects, immediate pause)
+        LG-->>U: Pause with approval_args_hash
+    else Authorized
+        BR->>BE: Invoke Capability (Office / MCP / Workspace / skill.load)
+        BE-->>BR: Observation or Retryable Error
+        BR->>BR: Ledger Commit + Post-Hooks + Artifact Tracking
+        BR-->>TD: Structured Result JSON
+        TD-->>LG: Tool Observation Trace
+        LG->>LLM: Interpret Observation / Recover / Next Step or Final Answer
+        LLM-->>LG: Grounded Final Answer
+        LG->>LG: verify_actual_delivery (zero-hit -> partial, unrecovered -> failed)
+        LG-->>U: Verified Result + Artifacts
+    end
