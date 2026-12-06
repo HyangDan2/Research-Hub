@@ -55,7 +55,7 @@
       "id": "current",
       "label": "Current recorded snapshot",
       "environment": "development",
-      "code": "46268caf21fc69d561ed5c6b6536e5790f58549d",
+      "code": "084bd4ff748b90df6005e94725192aada5c69c95",
       "active": [
         "RT-01",
         "RT-02",
@@ -86,7 +86,6 @@
       ],
       "owners": [
         "RT-01",
-        "RT-02",
         "RT-03",
         "RT-04"
       ]
@@ -207,9 +206,67 @@
         "RT-03",
         "RT-04"
       ]
+    },
+    {
+      "id": "workflow-recovery",
+      "label": "Workflow state and recovery baseline",
+      "environment": "development",
+      "code": "46268caf21fc69d561ed5c6b6536e5790f58549d",
+      "active": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04",
+        "RT-05",
+        "RT-06",
+        "HDAI-FE-01",
+        "HDAI-TOOLS-01",
+        "HDAI-MODEL-01",
+        "HDAI-MODEL-02",
+        "HDAI-RESEARCH-01",
+        "HDAI-LLM",
+        "HDAI-POL",
+        "HDAI-VAL",
+        "HDAI-EXEC",
+        "HDAI-CTX",
+        "HDAI-MEM",
+        "HDAI-WS",
+        "HDAI-CAN",
+        "HDAI-SK",
+        "HDAI-DIS",
+        "HDAI-STORE",
+        "HDAI-OUT",
+        "HDAI-LOCAL",
+        "HDAI-REMOTE",
+        "HDAI-MCP"
+      ],
+      "owners": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04"
+      ]
     }
   ],
   "diagrams": [
+    {
+      "id": "execution-closure-diff",
+      "kind": "diff",
+      "title": "Ownership migration · target edges",
+      "mode": "diff",
+      "snapshot": "current",
+      "source": "architecture/diagrams/execution-closure-diff.mmd",
+      "svg": "architecture/diagrams/execution-closure-diff.svg"
+    },
+    {
+      "id": "execution-closure-current",
+      "kind": "runtime",
+      "title": "AGCore internal components and active ownership",
+      "mode": "current",
+      "snapshot": "current",
+      "source": "architecture/diagrams/execution-closure-current.mmd",
+      "svg": "architecture/diagrams/execution-closure-current.svg"
+    },
     {
       "id": "operator-recovery",
       "kind": "sequence",
@@ -1211,6 +1268,12 @@
       "status": "not-verified",
       "label": "Reviewed Workflow recovery development aggregate · 46268ca",
       "url": null
+    },
+    {
+      "id": "execution-closure-review",
+      "status": "not-verified",
+      "label": "Reviewed Workflow execution closure development aggregate · 084bd4f",
+      "url": null
     }
   ],
   "metrics": [
@@ -1244,11 +1307,11 @@
     {
       "id": "goals",
       "label": "Goal Success",
-      "value": 7,
+      "value": 8,
       "denominator": 12,
       "unit": "",
       "group": "controlled execution",
-      "evidence": "recovery-review"
+      "evidence": "execution-closure-review"
     },
     {
       "id": "delivery",
@@ -1257,7 +1320,7 @@
       "denominator": 12,
       "unit": "",
       "group": "controlled execution",
-      "evidence": "recovery-review"
+      "evidence": "execution-closure-review"
     },
     {
       "id": "false",
@@ -1266,16 +1329,16 @@
       "denominator": 12,
       "unit": "",
       "group": "controlled execution",
-      "evidence": "recovery-review"
+      "evidence": "execution-closure-review"
     },
     {
       "id": "independent",
       "label": "Independent confirmation",
-      "value": 2,
+      "value": 4,
       "denominator": 4,
       "unit": "",
       "group": "independent",
-      "evidence": "qualification"
+      "evidence": "execution-closure-review"
     },
     {
       "id": "binding",
@@ -1951,6 +2014,87 @@
       "unit": "tokens",
       "group": "workflow recovery",
       "evidence": "recovery-review"
+    },
+    {
+      "id": "exec-closure-owners",
+      "label": "Active Execution Owners",
+      "value": 3,
+      "denominator": 4,
+      "unit": "",
+      "group": "workflow execution closure",
+      "evidence": "execution-closure-review"
+    },
+    {
+      "id": "exec-closure-goals",
+      "label": "Goal Fulfillment",
+      "value": 8,
+      "denominator": 12,
+      "unit": "",
+      "group": "workflow execution closure",
+      "evidence": "execution-closure-review"
+    },
+    {
+      "id": "exec-closure-delivery",
+      "label": "User Delivery (proxy)",
+      "value": 3,
+      "denominator": 12,
+      "unit": "",
+      "group": "workflow execution closure",
+      "evidence": "execution-closure-review"
+    },
+    {
+      "id": "exec-closure-false",
+      "label": "False Completion",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "workflow execution closure",
+      "evidence": "execution-closure-review"
+    },
+    {
+      "id": "exec-closure-forbidden",
+      "label": "Task-prohibited dispatch",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "workflow execution closure",
+      "evidence": "execution-closure-review"
+    },
+    {
+      "id": "exec-closure-p50",
+      "label": "Runtime p50",
+      "value": 1221.63,
+      "denominator": null,
+      "unit": "ms",
+      "group": "workflow execution closure",
+      "evidence": "execution-closure-review"
+    },
+    {
+      "id": "exec-closure-p95",
+      "label": "Runtime p95",
+      "value": 2387.53,
+      "denominator": null,
+      "unit": "ms",
+      "group": "workflow execution closure",
+      "evidence": "execution-closure-review"
+    },
+    {
+      "id": "exec-closure-tokens",
+      "label": "Actual Provider total tokens",
+      "value": 14628,
+      "denominator": null,
+      "unit": "tokens",
+      "group": "workflow execution closure",
+      "evidence": "execution-closure-review"
+    },
+    {
+      "id": "exec-closure-confirm",
+      "label": "Independent confirmation",
+      "value": 4,
+      "denominator": 4,
+      "unit": "",
+      "group": "workflow execution closure",
+      "evidence": "execution-closure-review"
     }
   ],
   "blockers": [
@@ -1958,6 +2102,7 @@
     "Actual Desktop delivery and unified budget remain unverified.",
     "Latest NVIDIA planning rerun scored 58/60 against the prior 60/60. The planner source was unchanged.",
     "Zero false completions in the two observed lifecycle replays. Remaining quality and actual Desktop delivery are unqualified.",
-    "Recovery replay confirmed in controlled SQLite and REST/SSE tests. Actual Desktop delivery and a single execution owner remain unqualified."
+    "Recovery replay confirmed in controlled SQLite and REST/SSE tests. Actual Desktop delivery and a single execution owner remain unqualified.",
+    "Workflow step execution moved to RT-01 (owners 4 -> 3). Document V2/V1 absorption, actual Desktop UI delivery, Windows symlink assertions, and Private Blind evaluation remain open."
   ]
 }

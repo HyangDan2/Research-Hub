@@ -166,3 +166,9 @@ The data-integrity, negative and public-surface checks also passed.
 The operator recovery sequence, frontier ownership change and reviewed aggregate
 passed all 23 browser checks, including the separate desktop/mobile Architecture
 interaction flow. The data integrity, negative cases and public-surface checks passed.
+
+### Workflow execution closure snapshot
+
+The Workflow step execution boundary closure (RT-01 ownership 4 → 3, code `084bd4f`),
+updated diff/runtime diagrams, and non-identifiable development aggregates passed
+data validation, negative cases, public-surface audit, build, and browser checks.

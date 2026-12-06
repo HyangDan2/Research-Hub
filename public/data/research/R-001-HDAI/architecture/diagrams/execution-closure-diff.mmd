@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph B["BEFORE · 46268ca · 4 execution owners"]
+    B1["RT-01 · Ready frontier wave"] --> B2["RT-02 · run_step / _run_parallel"]
+    B2 --> B3["RT-02 · _authorize_step / _invoke_capability"]
+    B3 --> B4["HDAI-STORE · Checkpoint / Ledger"]
+  end
+  subgraph C["CURRENT · 084bd4f · 3 execution owners"]
+    S["RT-01 · Ready frontier & parallel wave"] --> A["RT-01 · Step auth & ValidatedToolCall freeze"]
+    A --> D["RT-01 · Scope/Policy/Office/MCP/Registry dispatch"]
+    D --> O["RT-01 · Result observation, retry & recovery hold"]
+    O --> P["RT-02 · Plan, Binding, Approval, Checkpoint & Ledger ports"]
+    P --> L["HDAI-STORE · Checkpoint / Ledger"]
+  end
+  P -. Document V2/V1 next stage .-> T["TARGET · Sole LangGraph · 1 owner"]
+  classDef changed fill:#204361,stroke:#7cb7ef,color:#eff9ff
+  classDef pending fill:#493924,stroke:#dba65e,color:#fff7e8,stroke-dasharray:5 3
+  class S,A,D,O changed
+  class T pending
