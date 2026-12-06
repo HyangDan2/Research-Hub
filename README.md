@@ -38,8 +38,8 @@ npm run check      # 위 4단계를 순서대로 (typecheck → test → validat
 npm run qa:negative    # 데이터 계약 음성 케이스 5종 + 공개 데이터 승인
 npm run audit:public   # 공개 산출물 보안 감사 (dist + public + src, --strict)
 npm run verify         # typecheck → test → validate → negative → audit → build
-npm run qa             # build 후 레이아웃 계측 + 스크린샷 (8해상도 × 6화면 × Light/Dark)
-npm run qa:matrix      # QA-01~22 수락 매트릭스 (10분 내외)
+npm run qa             # build 후 레이아웃 계측 + 스크린샷 + QA-01~22 매트릭스
+npm run qa:matrix      # QA-01~22 수락 매트릭스만 (10분 내외)
 npm run qa:og          # OG 썸네일(SVG→PNG) 재생성
 ```
 

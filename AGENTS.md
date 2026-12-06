@@ -55,8 +55,9 @@ npm run validate:data
 npm run qa:negative      # 데이터 계약 음성 케이스 (변조 데이터가 통과하면 실패)
 npm run audit:public     # 공개 산출물 보안 감사 (--strict)
 npm run build
-node scripts/qa-wo-ui-final.mjs --out=.qa/wo-final --label=after   # 8해상도 × 6화면 × Light/Dark 계측 + 캡처
-node scripts/qa-wo-final-qa.mjs  --out=.qa/wo-final --name=qa       # QA-01~22 수락 매트릭스 (섹션 단위 실행 가능)
+npm run qa             # = scripts/qa-browser.mjs (계측·캡처 + QA-01~22 매트릭스를 순서대로 호출)
+node scripts/qa-wo-ui-final.mjs --out=.qa/wo-final --label=after   # 8해상도 × 6화면 × Light/Dark 계측 + 캡처 만 실행
+node scripts/qa-wo-final-qa.mjs  --out=.qa/wo-final --name=qa --only=QA-07,QA-08   # 매트릭스 일부만 실행
 ```
 
 모든 단계가 통과해야 커밋합니다. 테스트를 통과시키기 위해 검증 규칙을 약화시키지 않습니다.

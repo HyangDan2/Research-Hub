@@ -239,7 +239,7 @@ Chromium 경로는 `CHROMIUM_PATH`, 추가 라이브러리는 `LD_LIBRARY_PATH`�
 2. **문서별 OG 미리보기 미지원** — HashRouter 특성상 정적 크롤러는 한 가지 메타만 봅니다. 필요 시 정적 공유 진입 페이지를 별도 생성해야 합니다.
 3. **모바일 Overview의 상태·최근 문서**는 별도 패널 대신 ⓘ Context Details 안에 있습니다(320×568에서 대시보드 4개 카드를 무스크롤로 배치할 수 없어 우선순위에 따라 이동). 모든 항목은 1탭 거리에 있으며 링크로 이동합니다.
 4. **320px에서 Benchmark 그룹 헤더**(`AGCORE FULL INTELLIGENCE`)는 좁은 열 폭 때문에 단어 중간에서 줄바꿈됩니다. 값(N/A)은 잘리지 않습니다.
-5. **Phase 4 시점의 `scripts/qa-browser.mjs`**는 이전 셸 마크업(`.detail-head`, `.section-nav`)을 전제로 작성되어 현재 UI에서는 그대로 통과하지 않습니다. 새 러너 두 개로 대체되었고, `docs/QA_REPORT.md`는 R1.0.0 Phase 4 시점 기록으로 남겨 두었습니다(문서 상단에 대체 안내 추가).
+5. **`scripts/qa-browser.mjs`**는 Phase 4 당시 셸 마크업을 전제로 작성되어 현재 UI에서는 통과할 수 없습니다. 파일은 그대로 두되, 이제 **새 러너 두 개를 호출하는 위임 스크립트**로 바꿔 기존 명령(`npm run qa:browser`)과 Pages 워크플로 6단계가 계속 동작하도록 했습니다(`--shots`/`--json`/`--md` 인자 유지). `docs/QA_REPORT.md`는 R1.0.0 Phase 4 시점 기록으로 남겨 두었습니다(문서 상단에 대체 안내 추가).
 6. `main` 머지·프로덕션 배포는 **하지 않았습니다**(PO 승인 대기, Draft PR).
 
 ---
