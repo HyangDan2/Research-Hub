@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant AGCore as AGCore (AgentRunner + UnifiedToolRegistry)
+    participant AGTools as AGTools (/api/v1/tools/manifest & /r3/office/capabilities)
+    participant MCP as External MCP Servers
+    participant Prov as AI Gateway / Local Provider Adapter (/limits)
+
+    AGCore->>AGTools: Sync Capability Manifest (Dynamic Discovery)
+    AGTools-->>AGCore: Enabled Capabilities + input_schema + output_schema + error_contract
+    AGCore->>AGCore: Register new tools (0 AGCore code edits) / Unregister disabled tools
+    AGCore->>MCP: discover_tools(server) filtered by Caller ACL
+    MCP-->>AGCore: Scoped MCP Tool Specs
+    AGCore->>Prov: GET /internal/{route}/limits or /internal/provider-adapter/limits
+    Prov-->>AGCore: context_tokens, max_output_tokens, provider_id, model, reasoning_policy
+    AGCore->>AGCore: Compute Dynamic Context Budget & contract_revision (fail-closed if unavailable)

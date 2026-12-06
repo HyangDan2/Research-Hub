@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant LLM as LLM (Sole R1 LangGraph)
+    participant TD as ToolDispatcher._execute_shared
+    participant BR as AutonomousToolBridge
+    participant AA as ApprovalAuthority
+    participant EL as ExecutionLedger
+    participant BE as Backing Store / AGTools
+
+    LLM->>TD: Side-effect tool call (args)
+    TD->>BR: execute(capability, args)
+    BR->>BR: Schema + Scope + Cancel + Rules + caller_permission Hooks
+    BR->>AA: verify_user_approval(context, token, ApprovalBinding(run_id, capability, args_hash))
+    alt Missing Token
+        BR-->>LLM: awaiting_approval (0 side effects, immediate pause)
+    else Forged / Model / Cross-Scope Token
+        AA-->>BR: ApprovalError (approval_rejected)
+        BR-->>TD: Failed (0 side effects)
+    else Valid Signed User ApprovalToken
+        AA-->>BR: ApprovalRecord (nonce consumed)
+        BR->>EL: claim(run_id, idempotency_key, scope_hash)
+        alt Duplicate Call
+            EL-->>BR: Replay prior result (0 duplicate side effects)
+        else First Claim
+            BR->>BE: Invoke Capability
+            BE-->>BR: Result (no blind retry on write/external failure)
+            BR->>EL: succeed(result)
+            BR-->>TD: Verified Result (read-back SHA-256 checked in verify_actual_delivery)
+        end
+    end

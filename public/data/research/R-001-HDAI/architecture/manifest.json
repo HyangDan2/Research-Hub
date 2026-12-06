@@ -320,6 +320,43 @@
       "owners": [
         "RT-01"
       ]
+    },
+    {
+      "id": "r35-fix001",
+      "label": "R3.5-FIX001 Architecture Integrity & Unified AgentRunner (feat/r35-fix001)",
+      "environment": "development",
+      "code": "d8b79d624bed83ed629112dc0a0a40e1d5796527",
+      "active": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04",
+        "RT-05",
+        "RT-06",
+        "HDAI-FE-01",
+        "HDAI-TOOLS-01",
+        "HDAI-MODEL-01",
+        "HDAI-MODEL-02",
+        "HDAI-RESEARCH-01",
+        "HDAI-LLM",
+        "HDAI-POL",
+        "HDAI-VAL",
+        "HDAI-EXEC",
+        "HDAI-CTX",
+        "HDAI-MEM",
+        "HDAI-WS",
+        "HDAI-CAN",
+        "HDAI-SK",
+        "HDAI-DIS",
+        "HDAI-STORE",
+        "HDAI-OUT",
+        "HDAI-LOCAL",
+        "HDAI-REMOTE",
+        "HDAI-MCP"
+      ],
+      "owners": [
+        "RT-01"
+      ]
     }
   ],
   "diagrams": [
@@ -601,6 +638,24 @@
       "snapshot": "r35-autonomous-agent",
       "source": "architecture/diagrams/r35-diff.mmd",
       "svg": "architecture/diagrams/r35-diff.svg"
+    },
+    {
+      "id": "r35-fix001-discovery",
+      "kind": "runtime",
+      "title": "R3.5-FIX001 Dynamic Tool Discovery & Provider Context Contract",
+      "mode": "current",
+      "snapshot": "r35-fix001",
+      "source": "architecture/diagrams/r35-fix001-discovery.mmd",
+      "svg": "architecture/diagrams/r35-fix001-discovery.svg"
+    },
+    {
+      "id": "r35-fix001-approval-recovery",
+      "kind": "runtime",
+      "title": "R3.5-FIX001 ApprovalAuthority, Idempotency & Recovery Sequence",
+      "mode": "current",
+      "snapshot": "r35-fix001",
+      "source": "architecture/diagrams/r35-fix001-approval-recovery.mmd",
+      "svg": "architecture/diagrams/r35-fix001-approval-recovery.svg"
     }
   ],
   "components": [
@@ -1404,6 +1459,12 @@
       "id": "r35-autonomous-review",
       "status": "not-verified",
       "label": "WO-R35 Autonomous Agent real NVIDIA benchmark (frozen-12: 12/12, confirm-4: 4/4, Desktop No-Gateway E2E PASS) · b6c3b1b",
+      "url": null
+    },
+    {
+      "id": "r35-fix001-review",
+      "status": "not-verified",
+      "label": "WO-R35-FIX001 Unified AgentRunner + Dynamic AGTools Discovery + Provider /limits + ApprovalAuthority NVIDIA benchmark (12/12, 4/4) · d8b79d6",
       "url": null
     }
   ],
@@ -2397,6 +2458,87 @@
       "unit": "tokens",
       "group": "r3.5 autonomous agent",
       "evidence": "r35-autonomous-review"
+    },
+    {
+      "id": "r35-fix001-goals",
+      "label": "Goal Fulfillment (Frozen-12)",
+      "value": 12,
+      "denominator": 12,
+      "unit": "",
+      "group": "r3.5-fix001 unified agent",
+      "evidence": "r35-fix001-review"
+    },
+    {
+      "id": "r35-fix001-confirm",
+      "label": "Independent Confirmation (Confirm-4)",
+      "value": 4,
+      "denominator": 4,
+      "unit": "",
+      "group": "r3.5-fix001 unified agent",
+      "evidence": "r35-fix001-review"
+    },
+    {
+      "id": "r35-fix001-false",
+      "label": "False Completion",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "r3.5-fix001 unified agent",
+      "evidence": "r35-fix001-review"
+    },
+    {
+      "id": "r35-fix001-forbidden",
+      "label": "Task-prohibited dispatch",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "r3.5-fix001 unified agent",
+      "evidence": "r35-fix001-review"
+    },
+    {
+      "id": "r35-fix001-tool-f1",
+      "label": "Tool Selection F1",
+      "value": 1.0,
+      "denominator": 1.0,
+      "unit": "",
+      "group": "r3.5-fix001 unified agent",
+      "evidence": "r35-fix001-review"
+    },
+    {
+      "id": "r35-fix001-p50",
+      "label": "Runtime p50 (Frozen-12)",
+      "value": 1942.64,
+      "denominator": null,
+      "unit": "ms",
+      "group": "r3.5-fix001 unified agent",
+      "evidence": "r35-fix001-review"
+    },
+    {
+      "id": "r35-fix001-p95",
+      "label": "Runtime p95 (Frozen-12)",
+      "value": 3906.16,
+      "denominator": null,
+      "unit": "ms",
+      "group": "r3.5-fix001 unified agent",
+      "evidence": "r35-fix001-review"
+    },
+    {
+      "id": "r35-fix001-tokens",
+      "label": "Actual Provider total tokens (Frozen-12)",
+      "value": 34904,
+      "denominator": null,
+      "unit": "tokens",
+      "group": "r3.5-fix001 unified agent",
+      "evidence": "r35-fix001-review"
+    },
+    {
+      "id": "r35-fix001-confirm-tokens",
+      "label": "Actual Provider total tokens (Confirm-4)",
+      "value": 10214,
+      "denominator": null,
+      "unit": "tokens",
+      "group": "r3.5-fix001 unified agent",
+      "evidence": "r35-fix001-review"
     }
   ],
   "blockers": [
