@@ -1,5 +1,11 @@
 # HD2Lab Research Hub — QA Report (Phase 4 Qualification)
 
+> **이 문서는 `WO-RESEARCH-HUB-R100` Phase 4(2026-12-05) 시점의 기록입니다.** 이후 `WO-RH-UI-FINAL-CORRECTION`에서
+> Application Shell·Navigation·Workspace 구조가 개편되어, 아래 표의 일부 선택자(`.detail-head`, `.section-nav`,
+> 우하단 공유 버튼)와 재현 명령(`scripts/qa-browser.mjs`)은 현재 UI에 그대로 적용되지 않습니다.
+> 현재 기준 결과는 **`docs/qa/wo-final/report.md`** 이며, 러너는 `scripts/qa-wo-ui-final.mjs`(계측·캡처)와
+> `scripts/qa-wo-final-qa.mjs`(QA-01~22 매트릭스)입니다.
+
 - **Work Order**: `WO-RESEARCH-HUB-R100` · Release `R1.0.0`
 - **Branch**: `feat/research-hub-r100`
 - **Qualified build**: 프로덕션 빌드 (`npm run build`) 결과 `dist/`를 GitHub Pages 하위 경로 `/Research-Hub/`에서 그대로 서빙

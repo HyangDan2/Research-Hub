@@ -9,9 +9,18 @@ import { StatusBar } from './components/StatusBar';
 export default function App() {
   const state = useDataState();
 
-  /* The official runtime is loaded after mount so it docks into the React slot. */
+  /* The official runtimes are loaded after mount so they dock into the React
+     slots instead of falling back to their floating positions. */
   useEffect(() => {
     void ensureHd2Theme(import.meta.env.BASE_URL);
+
+    /* `hd2-share.js` (unmodified HD2Lab contract) binds `#share-toggle` by id on
+       load. The same button is moved from the document body into the header
+       utility slot, which is how Research Hub drops the floating corner button
+       without touching the shared script or its CSS. */
+    const slot = document.querySelector('[data-share-slot]');
+    const button = document.getElementById('share-toggle');
+    if (slot && button && button.parentElement !== slot) slot.appendChild(button);
   }, []);
 
   const benchmarkStatus =

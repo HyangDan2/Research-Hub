@@ -16,6 +16,7 @@
 | Phase 3 — Data & Visualization | **구현 완료** (Zod 계약, 데이터 파일, ECharts, 검증 스크립트, 문서) |
 | Phase 4 — Qualification (Browser / Visual QA) | **완료** — 9개 해상도 × Light/Dark, QA-01~22 전부 PASS (`docs/QA_REPORT.md`) |
 | Phase 5 — Delivery | **준비 완료** — CI/Pages 워크플로, QA/Release Report, Web-HQ 연동 브랜치·PR. 원격 `HyangDan2/Research-Hub` 저장소 미생성으로 **실제 Pages 배포는 미확인** |
+| `WO-RH-UI-FINAL-CORRECTION` (R1.0.0-rc.1) | **교정 완료 · PO 리뷰 대기(Draft PR)** — Navigation Drawer Root Cause 교정, Hero 제거·Compact Context Bar, 6 Workspace Sub-view 재구성, Occupancy Desktop 80%+/Mobile 70%+, OG 재제작. `docs/qa/wo-final/report.md` |
 | 연구 데이터 (벤치마크 결과) | **측정 전** — 공개된 수치 없음. 화면은 `Benchmark Pending`과 `N/A`만 표시합니다. |
 
 이 저장소는 **측정 이전 단계의 계약·프로토콜·시각화**를 담고 있습니다. HDAI의 실험 실행과 결과 수치는 별도 연구 작업의 산출물이며, 아직 존재하지 않습니다. 빈 차트와 `N/A`는 결함이 아니라 사실입니다.
@@ -37,7 +38,9 @@ npm run check      # 위 4단계를 순서대로 (typecheck → test → validat
 npm run qa:negative    # 데이터 계약 음성 케이스 5종 + 공개 데이터 승인
 npm run audit:public   # 공개 산출물 보안 감사 (dist + public + src, --strict)
 npm run verify         # typecheck → test → validate → negative → audit → build
-npm run qa             # build 후 브라우저 QA 22개 검사 + 스크린샷
+npm run qa             # build 후 레이아웃 계측 + 스크린샷 + QA-01~22 매트릭스
+npm run qa:matrix      # QA-01~22 수락 매트릭스만 (10분 내외)
+npm run qa:og          # OG 썸네일(SVG→PNG) 재생성
 ```
 
 > `npm run dev`도 `base: '/Research-Hub/'`를 사용하므로 주소에 하위 경로가 붙습니다.

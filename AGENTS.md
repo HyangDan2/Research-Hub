@@ -37,9 +37,12 @@
 
 - React 19 + TypeScript strict + Vite. `npx tsc --noEmit`이 통과해야 합니다.
 - 연구 수치를 컴포넌트에 하드코딩하지 않습니다. `public/data` → Zod → domain → component 순서로만 흐릅니다.
-- 스크롤 금지 원칙: `html`, `body`, `#root`, `.app-shell`에 스크롤을 만들지 않습니다. 콘텐츠가 넘치면 Reader/Pane 내부 스크롤, Pagination, Sub-view, Drawer/Modal을 사용합니다.
-- 우하단 고정 공유 버튼(`.hd2-share`, 48px, bottom 18px)과 콘텐츠가 겹치지 않게 스크롤 컨테이너에 `padding-bottom`을 둡니다. 상태바는 `padding-right: 76px`로 버튼 자리를 비웁니다.
-- 스크롤 금지를 이유로 텍스트를 잘라내지 않습니다. 고정 그리드가 들어가지 않는 높이(≤820px)에서는 1열 스택 + 내부 스크롤로 전환합니다.
+- 스크롤 금지 원칙: `html`, `body`, `#root`, `.app-shell`에 스크롤을 만들지 않습니다. 콘텐츠가 넘치면 Reader/Pane 내부 스크롤, Pagination, Sub-view, Drawer/Sheet을 사용합니다.
+  Workspace 전체를 하나의 긴 스크롤 영역으로 만들지 않습니다(FIX-06).
+- 고정 오버레이: `backdrop-filter`/`filter`/`transform`/`contain`이 걸린 요소(예: `.app-header`) 안에 `position: fixed` 오버레이를 렌더하지 않습니다.
+  그 요소가 containing block이 되어 오버레이가 잘립니다(z-index로 해결되지 않음). 오버레이는 `src/components/Overlay.tsx`로 `document.body`에 portal합니다(FIX-01 Root Cause).
+- 공유 버튼은 우하단 floating이 아니라 **헤더 유틸리티**에 둡니다(`[data-share-slot]`으로 공식 `#share-toggle` 이동, FIX-07). 콘텐츠 위에 떠 있는 컨트롤을 만들지 않습니다.
+- 스크롤 금지를 이유로 텍스트를 잘라내지 않습니다. 고정 그리드가 들어가지 않는 높이(≤820px)에서는 밴드 예산을 줄이고(`src/styles/tokens.css`), 그래도 안 들어가면 Sub-view/Compact Selector/Reader로 분리합니다.
 - 새 Workspace를 추가하면 `src/app/navigation.ts`의 `NAV_ITEMS`와 `ROUTE_PATHS`에 함께 등록합니다 (테스트가 검증).
 - 사용자에게 보이는 오류는 "데이터 계약 오류"처럼 원인을 밝히고, 수치를 대신 만들지 않습니다.
 
@@ -52,20 +55,22 @@ npm run validate:data
 npm run qa:negative      # 데이터 계약 음성 케이스 (변조 데이터가 통과하면 실패)
 npm run audit:public     # 공개 산출물 보안 감사 (--strict)
 npm run build
-npm run qa:browser       # 9개 해상도 × Light/Dark, QA-01~22 (+ QA-SELF)
+npm run qa             # = scripts/qa-browser.mjs (계측·캡처 + QA-01~22 매트릭스를 순서대로 호출)
+node scripts/qa-wo-ui-final.mjs --out=.qa/wo-final --label=after   # 8해상도 × 6화면 × Light/Dark 계측 + 캡처 만 실행
+node scripts/qa-wo-final-qa.mjs  --out=.qa/wo-final --name=qa --only=QA-07,QA-08   # 매트릭스 일부만 실행
 ```
 
 모든 단계가 통과해야 커밋합니다. 테스트를 통과시키기 위해 검증 규칙을 약화시키지 않습니다.
 Browser/Visual QA 전에는 "Release Ready"라고 보고하지 않습니다.
 
 - QA 매트릭스(해상도·딥링크)는 `scripts/lib/qa-spec.mjs`가 단일 소스이고 `tests/qa-spec.test.ts`가 강제합니다. 매트릭스를 줄이지 않습니다.
-- 검사기는 `QA-SELF`에서 고의 결함 3종을 스스로 주입해 검출되는지 확인합니다. 이 검사가 실패하면 다른 PASS도 믿지 않습니다.
-- 결함을 찾으면 `docs/QA_REPORT.md` §3에 발견·원인·교정·재검증을 남깁니다.
+- 레이아웃·수락 매트릭스 결과는 JSON으로 남기고, 보고서는 그 값만 인용합니다(손으로 적은 수치 금지).
+- 결함을 찾으면 해당 WO의 QA 문서(예: `docs/qa/wo-final/report.md`)에 발견·원인·교정·재검증을 남깁니다.
 
 ## 6. Git
 
 - 커밋 작성자: `HD2 <chunxiang2022@gmail.com>` (author = committer).
-- 작업 브랜치: `feat/research-hub-r100`.
+- 작업 브랜치: 기능 단위로 새 브랜치를 만들고, 마지막 번호 기준선에서 `git fetch origin` 후 분기합니다(예: `feat/research-hub-r100`, `fix/wo-rh-ui-final-correction`).
 - Web-HQ 등 다른 저장소의 Production 설정을 별도 승인 없이 수정하지 않습니다.
 
 ## 7. 문서

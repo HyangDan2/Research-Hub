@@ -41,19 +41,43 @@ body { overflow: hidden; }
 ```
 
 - 문서(`html/body/#root`)는 절대 스크롤되지 않습니다. 스크롤이 필요한 곳은 **지정된 pane 내부**뿐입니다.
-  - `.reader__scroll` — 장문 보고서 (WS-04)
-  - `.detail-scroll` — 연구 상세 섹션 (WS-02)
-  - `.table-scroll` + Pagination — 긴 표 (UI-04)
+  - `.reader__scroll` — 장문 보고서 Reader (FIX-05.4)
+  - `.table-scroll`, `.metric-grid` — 큰 데이터셋 표 (FIX-05.3)
+  - `.sheet__body` — 상세 Drawer (Context Details, TOC, 문서)
   - `.context-list` — 목록이 화면보다 길 때
-- 잘라내기 금지: 넘치는 콘텐츠는 pane 스크롤·Pagination·Sub-view·Drawer/Modal 중 하나로 **접근 가능**해야 합니다.
+- 잘라내기 금지: 넘치는 콘텐츠는 pane 스크롤·Pagination·Sub-view·Drawer/Sheet 중 하나로 **접근 가능**해야 합니다.
+  Workspace 전체를 하나의 긴 스크롤 영역으로 만들지 않습니다(FIX-06).
 - `100dvh` + `env(safe-area-inset-bottom)`으로 모바일 주소창 변화와 홈 인디케이터를 처리합니다.
 
-### Header / Nav
+### Shell 밴드 예산 (`src/styles/tokens.css`)
 
-- 데스크톱: `brand | nav | actions` 한 줄 (88px, `rgb(250 250 253 / 88%)` + `blur(14px)` + 하단 1px 경계 — Web-HQ `style.css` 기준. V3 랜딩의 투명 헤더 오버라이드는 복제하지 않음).
-- ≤1180px: nav가 두 번째 행으로 분리 (`brand ... actions` / `nav`).
-- ≤930px: nav 숨김 + `menu-button`(44×44) 노출, Drawer(`min(320px, 84vw)`)로 6개 메뉴 제공.
+| 밴드 | Desktop | Mobile (≤650px) | 짧은 화면 (≤820px 높이) |
+| --- | --- | --- | --- |
+| Brand Header (`--header-h`) | 52px | 46px | 44px |
+| Context Bar (`--context-h`) | 36px | 32px | 30px |
+| Sub Navigation (`--subnav-h`) | 34px | 34px | 32px |
+| Footer (`--status-h`) | 26px | 24px | 22px |
+
+Workspace는 남는 공간(`minmax(0,1fr)`)을 전부 차지하고, 8개 해상도에서 콘텐츠 점유율이 Desktop 80% · Mobile 70% 이상이 되도록 유지합니다(`docs/qa/wo-final/report.md`).
+
+### Header / Nav / Overlay
+
+- 데스크톱(≥1024px): `brand | nav | actions` **한 줄**. 배경은 Soft Iris 토큰 `--header-bg` + `blur(14px)` + 하단 1px 경계.
+- <1024px: 상단 탭을 감추고 `☰`(`menu-button` 36×36)만 노출합니다. **탭과 햄버거가 동시에 보이지 않습니다**(중복 메뉴 금지, FIX-01).
+- 헤더 유틸리티: 공식 테마 스위치 슬롯(`[data-hd2-theme-slot]`), 공유 버튼 슬롯(`[data-share-slot]`), 데스크톱 한정 `HQ`/`GitHub` 링크.
+- 공유 버튼은 공식 `#share-toggle` 마크업을 **그대로** 헤더 슬롯으로 옮겨 닿습니다(`src/App.tsx`). 우하단 floating 버튼은 사용하지 않습니다(FIX-07).
 - 320px 폭까지 접미어(`Research Hub`) 축소/숨김 규칙을 `BRAND_PROVENANCE §4.2`대로 유지.
+
+#### 고정 오버레이 규칙 (FIX-01 Root Cause)
+
+`backdrop-filter`·`filter`·`transform`·`will-change`·`contain`이 걸린 요소는 **fixed 자손의 containing block**이 됩니다.
+이 저장소는 `.app-header`에 `backdrop-filter`를 쓰므로, Drawer를 헤더 안에 렌더하면 `inset: 0`이 뷰포트가 아니라
+헤더 높이(67px)로 잘립니다(z-index를 올려도 해결되지 않음 — 실제로 측정된 값).
+
+- 모든 오버레이(메뉴, Context Details, TOC, 문서)는 `src/components/Overlay.tsx`를 쓰고 **`document.body`로 portal** 합니다.
+- 오버레이는 `role="dialog" · aria-modal`, 열 때 포커스 이동, Tab 순환, `Escape`·Backdrop·Close로 닫힘, 닫힐 때 포커스 복원.
+- 열려 있는 동안 `#root`는 `inert`입니다.
+- 새 오버레이를 추가할 때도 이 규칙을 따릅니다(헤더 내부 렌더 금지).
 
 ## 4. 라우팅 (HashRouter)
 
@@ -108,7 +132,7 @@ loadDataset(baseUrl)
 ## 7. 시각화 (Phase 3)
 
 - **Apache ECharts 5** 자체 번들. `src/visualizations/EChart.tsx`가 옵션 변경(테마 포함)마다 인스턴스를 재생성하고 `ResizeObserver`로 크기를 따라갑니다.
-- **Radar**: 측정값이 하나라도 없거나 정규화 공식이 없으면 `src/domain/scorecard.ts`의 `radarSeries()`가 **빈 배열**을 돌려주고, `EmptyRadarGrid`(SVG)가 6축·5링 격자를 그립니다. 폴리곤은 절대 그리지 않습니다.
+- **Radar**: 측정값이 하나라도 없거나 정규화 공식이 없으면 `src/domain/scorecard.ts`의 `radarSeries()`가 **빈 배열**을 돌려주고, `EmptyRadarGrid`가 6축·5링 격자를 그립니다. 폴리곤·마커·중심점은 절대 그리지 않습니다(FIX-08). 격자는 SVG(기하만), 축 이름과 눈금은 **HTML 텍스트(고정 크기)** 로 그려 패널이 120px이든 826px이든 라벨이 잘리거나 겹치지 않습니다.
 - **시리즈 구분(BENCH-02)**: 색 + 선 스타일(dotted/dashed/solid) + 마커(circle/triangle/diamond) + HTML 범례. 색만으로 구분하지 않습니다.
 - **빈 차트**: Quality/Cost, Token, Latency, Pareto는 축·격자만 렌더링하고 `Benchmark Pending` 오버레이를 표시합니다. 시리즈 데이터가 생기면 같은 옵션 빌더가 그대로 그립니다.
 - 테마 변경 → `hd2-theme-change` → `useTheme()` → 팔레트 재계산 → 옵션 재생성 → 차트 재초기화.

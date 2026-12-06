@@ -12,11 +12,13 @@
     "test": "vitest run",
     "validate:data": "node scripts/validate-data.mjs",
     "check": "npm run typecheck && npm run test && npm run validate:data && vite build",
-    "qa:browser": "node scripts/qa-browser.mjs",
+    "qa:browser": "node scripts/qa-wo-ui-final.mjs --out=.qa/wo-final --label=after",
     "qa:negative": "node scripts/qa-negative.mjs",
     "audit:public": "node scripts/audit-public.mjs --strict",
     "verify": "npm run typecheck && npm run test && npm run validate:data && npm run qa:negative && npm run audit:public && npm run build",
-    "qa": "npm run build && npm run qa:browser"
+    "qa": "npm run build && npm run qa:browser",
+    "qa:matrix": "node scripts/qa-wo-final-qa.mjs --out=.qa/wo-final --name=qa",
+    "qa:og": "node scripts/build-og.mjs"
   },
   "dependencies": {
     "dompurify": "^3.2.4",

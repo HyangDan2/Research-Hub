@@ -9,8 +9,7 @@
 
   /* Typography */
   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Apple SD Gothic Neo",
-    "Malgun Gothic", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    "Malgun Gothic", sans-serif;  --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
 
   /* Soft Iris — light */
   --bg: #fafafd;
@@ -49,8 +48,11 @@
   --shadow-card: 0 1px 2px rgb(29 25 43 / 4%);
   --shadow-pop: 0 20px 46px rgb(29 25 43 / 16%);
   --shadow-drawer: -20px 0 50px rgb(29 25 43 / 18%);
-  --header-h: 88px;
-  --status-h: 44px;
+  --header-h: 52px;
+  --status-h: 26px;
+  --context-h: 36px;
+  --subnav-h: 34px;
+  --header-bg: rgb(250 250 253 / 92%);
 
   /* Common share UI (page must provide the colour variables — §6) */
   --hd2-share-bg: #7c5cff;
@@ -97,6 +99,7 @@
 
   --hd2-share-shadow: 0 12px 28px rgb(124 92 255 / 52%), 0 2px 8px rgb(0 0 0 / 46%);
   --hd2-share-shadow-hover: 0 16px 34px rgb(124 92 255 / 58%), 0 2px 8px rgb(0 0 0 / 50%);
+  --header-bg: rgb(11 16 32 / 92%);
 }
 
 /* ---------- base ---------- */
@@ -208,5 +211,27 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Layout budget for the application shell (FIX-04). These are page-local
+   geometry values, not brand colours: the brand tokens above stay untouched. */
+@media (max-width: 650px) {
+  :root {
+    --header-h: 46px;
+    --status-h: 24px;
+    --context-h: 32px;
+    --subnav-h: 34px;
+  }
+}
+
+/* Short viewports (laptops at 720/768 and small phones) get the tightest band
+   budget from the work order so the workspace still owns 80% of the screen. */
+@media (max-height: 820px) {
+  :root {
+    --header-h: 44px;
+    --status-h: 22px;
+    --context-h: 30px;
+    --subnav-h: 32px;
   }
 }
