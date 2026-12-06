@@ -247,6 +247,6 @@ Chromium 경로는 `CHROMIUM_PATH`, 추가 라이브러리는 `LD_LIBRARY_PATH`�
 ## 11. 브랜치 / 커밋 / PR
 
 - 브랜치: `fix/wo-rh-ui-final-correction`
-- 커밋: `<SHA는 PR 본문과 최종 보고에 기재>`
+- 커밋: `124200a95ccabd6e4752197a58357c51d4d02b29` — `fix(ui): rebuild the application shell per WO-RH-UI-FINAL-CORRECTION` (author = committer = `HD2 <chunxiang2022@gmail.com>`), 이 보고서를 담은 문서 커밋이 그 뒤를 잇습니다.
 - Draft PR: `HyangDan2/Research-Hub` — `WO-RH-UI-FINAL-CORRECTION: Research Hub UI 전면 교정 (R1.0.0-rc.1)`
 - 산출물(스크린샷·측정 JSON·QA 매트릭스): `.qa/wo-final/` (로컬 실행 산출물, 저장소에는 스크립트만 포함)
