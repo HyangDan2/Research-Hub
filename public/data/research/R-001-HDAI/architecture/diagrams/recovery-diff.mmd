@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph B["BEFORE · 5ac7df4"]
+    B1["RT-01 · Schedule DAG wave"] --> B2["RT-02 · Read completed and skipped steps"]
+    B3["Operator decision"] --> B4["RT-02 · Update Ledger and checkpoint"]
+  end
+  subgraph C["CURRENT · 46268ca · 4 execution owners"]
+    S["RT-01 · Completed and skipped step frontier"] --> T["RT-02 · Tool dispatch and persisted outputs"]
+    A["Recovery API · Scope and execution lease"] --> R["RT-01 · Retry or abandon transition"]
+    R --> L["Ledger · Check exact attempt and outcome"]
+    R --> P["Checkpoint · Resume hold or terminal state"]
+  end
+  T -. remaining state and dispatch .-> O["TARGET · Sole LangGraph · 1 owner"]
+  classDef changed fill:#204361,stroke:#7cb7ef,color:#eff9ff
+  classDef pending fill:#493924,stroke:#dba65e,color:#fff7e8,stroke-dasharray:5 3
+  class R,S changed
+  class O pending

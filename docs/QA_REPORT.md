@@ -160,3 +160,9 @@ pointer panning and change highlighting on desktop and mobile.
 The updated change record, Approval / Resume sequence and paired development aggregates
 passed all 23 browser checks and the separate desktop/mobile Architecture interaction check.
 The data-integrity, negative and public-surface checks also passed.
+
+### Workflow recovery snapshot
+
+The operator recovery sequence, frontier ownership change and reviewed aggregate
+passed all 23 browser checks, including the separate desktop/mobile Architecture
+interaction flow. The data integrity, negative cases and public-surface checks passed.

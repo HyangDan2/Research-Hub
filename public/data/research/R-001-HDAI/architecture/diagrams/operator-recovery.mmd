@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant User as Operator
+  participant API as Scoped Recovery API
+  participant R as R1 recovery node
+  participant L as Execution Ledger
+  participant C as Workflow Checkpoint
+  User->>API: Confirm retry or abandon
+  API->>C: Verify scope, acquire lease, reload
+  API->>R: Execute recovery transition
+  alt Operator confirms retry
+    R->>L: Confirm matching uncertain attempt
+    R->>C: Transition hold to resumable state
+    R-->>User: Separate resume required
+  else Operator abandons
+    R->>C: Persist terminal failure
+    R-->>User: Failure result and SSE
+  end

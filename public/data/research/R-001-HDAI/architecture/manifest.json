@@ -55,7 +55,7 @@
       "id": "current",
       "label": "Current recorded snapshot",
       "environment": "development",
-      "code": "5ac7df48a2cb9fb209f41a139cf8a401b27dfe05",
+      "code": "46268caf21fc69d561ed5c6b6536e5790f58549d",
       "active": [
         "RT-01",
         "RT-02",
@@ -167,9 +167,76 @@
         "RT-03",
         "RT-04"
       ]
+    },
+    {
+      "id": "workflow-lifecycle",
+      "label": "Workflow approval and terminal delivery baseline",
+      "environment": "development",
+      "code": "5ac7df48a2cb9fb209f41a139cf8a401b27dfe05",
+      "active": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04",
+        "RT-05",
+        "RT-06",
+        "HDAI-FE-01",
+        "HDAI-TOOLS-01",
+        "HDAI-MODEL-01",
+        "HDAI-MODEL-02",
+        "HDAI-RESEARCH-01",
+        "HDAI-LLM",
+        "HDAI-POL",
+        "HDAI-VAL",
+        "HDAI-EXEC",
+        "HDAI-CTX",
+        "HDAI-MEM",
+        "HDAI-WS",
+        "HDAI-CAN",
+        "HDAI-SK",
+        "HDAI-DIS",
+        "HDAI-STORE",
+        "HDAI-OUT",
+        "HDAI-LOCAL",
+        "HDAI-REMOTE",
+        "HDAI-MCP"
+      ],
+      "owners": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04"
+      ]
     }
   ],
   "diagrams": [
+    {
+      "id": "operator-recovery",
+      "kind": "sequence",
+      "title": "Operator-confirmed recovery",
+      "mode": "current",
+      "snapshot": "current",
+      "source": "architecture/diagrams/operator-recovery.mmd",
+      "svg": "architecture/diagrams/operator-recovery.svg"
+    },
+    {
+      "id": "recovery-diff",
+      "kind": "diff",
+      "title": "Ownership migration · target edges",
+      "mode": "diff",
+      "snapshot": "current",
+      "source": "architecture/diagrams/recovery-diff.mmd",
+      "svg": "architecture/diagrams/recovery-diff.svg"
+    },
+    {
+      "id": "recovery-current",
+      "kind": "runtime",
+      "title": "AGCore internal components and active ownership",
+      "mode": "current",
+      "snapshot": "current",
+      "source": "architecture/diagrams/recovery-current.mmd",
+      "svg": "architecture/diagrams/recovery-current.svg"
+    },
     {
       "id": "system",
       "kind": "system",
@@ -211,7 +278,7 @@
       "kind": "runtime",
       "title": "AGCore internal components and active ownership",
       "mode": "current",
-      "snapshot": "current",
+      "snapshot": "workflow-lifecycle",
       "source": "architecture/diagrams/ownership-current.mmd",
       "svg": "architecture/diagrams/ownership-current.svg"
     },
@@ -346,9 +413,18 @@
       "kind": "diff",
       "title": "Ownership migration · target edges",
       "mode": "diff",
-      "snapshot": "current",
+      "snapshot": "workflow-lifecycle",
       "source": "architecture/diagrams/lifecycle-diff.mmd",
       "svg": "architecture/diagrams/lifecycle-diff.svg"
+    },
+    {
+      "id": "recovery-before",
+      "kind": "runtime",
+      "title": "Workflow lifecycle baseline",
+      "mode": "before",
+      "snapshot": "workflow-lifecycle",
+      "source": "architecture/diagrams/ownership-current.mmd",
+      "svg": "architecture/diagrams/ownership-current.svg"
     }
   ],
   "components": [
@@ -378,8 +454,8 @@
       "name": "LangGraph Runtime",
       "repository": "AGPilot0005",
       "path": "app/runtime/langgraph_r1.py",
-      "commit": "5ac7df48a2cb9fb209f41a139cf8a401b27dfe05",
-      "responsibility": "Top-level Chat and Workspace execution plus Workflow ready-wave continuation; Workflow resume entry and terminal events",
+      "commit": "46268caf21fc69d561ed5c6b6536e5790f58549d",
+      "responsibility": "Top-level Chat and Workspace execution plus Workflow ready-wave continuation; Workflow resume entry and terminal events; DAG frontier and explicit recovery transitions",
       "role": "owner",
       "ownedState": "AgentState",
       "ownedBudget": "Agent context and run budgets",
@@ -533,7 +609,7 @@
       "name": "Workflow Plan and Runtime",
       "repository": "AGPilot0005",
       "path": "app/workflow/runtime.py",
-      "commit": "5ac7df48a2cb9fb209f41a139cf8a401b27dfe05",
+      "commit": "46268caf21fc69d561ed5c6b6536e5790f58549d",
       "responsibility": "Workflow checkpoint, approval, step execution, recovery and completion. R1 schedules the next ready wave.",
       "role": "owner",
       "ownedState": "Workflow checkpoint and run context",
@@ -1001,9 +1077,41 @@
     {
       "id": "WO-R34-ARCHITECTURE-CLOSURE",
       "date": "2026-12-06",
+      "revision": "1.0 · Workflow recovery",
+      "before": "workflow-lifecycle",
+      "after": "current",
+      "target": "target",
+      "status": "PARTIAL",
+      "candidate": "46268caf21fc69d561ed5c6b6536e5790f58549d",
+      "impacts": [
+        {
+          "component": "RT-01",
+          "type": "MODIFIED",
+          "note": "R1 now owns ready-frontier progress and explicit recovery transitions."
+        },
+        {
+          "component": "RT-02",
+          "type": "MODIFIED",
+          "note": "Workflow keeps scoped persistence, step outputs, dispatch and API response projection."
+        },
+        {
+          "component": "RT-03",
+          "type": "PENDING",
+          "note": "Legacy Document V1 execution owner remains."
+        },
+        {
+          "component": "RT-04",
+          "type": "PENDING",
+          "note": "Durable Document V2 execution owner remains."
+        }
+      ]
+    },
+    {
+      "id": "WO-R34-ARCHITECTURE-CLOSURE",
+      "date": "2026-12-06",
       "revision": "1.0 · Workflow lifecycle",
       "before": "wave-scheduling",
-      "after": "current",
+      "after": "workflow-lifecycle",
       "target": "target",
       "status": "PARTIAL",
       "candidate": "5ac7df48a2cb9fb209f41a139cf8a401b27dfe05",
@@ -1097,6 +1205,12 @@
       "status": "not-verified",
       "label": "Reviewed development aggregate · Workflow lifecycle 5ac7df4",
       "url": null
+    },
+    {
+      "id": "recovery-review",
+      "status": "not-verified",
+      "label": "Reviewed Workflow recovery development aggregate · 46268ca",
+      "url": null
     }
   ],
   "metrics": [
@@ -1130,20 +1244,20 @@
     {
       "id": "goals",
       "label": "Goal Success",
-      "value": 5,
+      "value": 7,
       "denominator": 12,
       "unit": "",
       "group": "controlled execution",
-      "evidence": "lifecycle-review"
+      "evidence": "recovery-review"
     },
     {
       "id": "delivery",
       "label": "User Delivery (proxy)",
-      "value": 2,
+      "value": 3,
       "denominator": 12,
       "unit": "",
       "group": "controlled execution",
-      "evidence": "lifecycle-review"
+      "evidence": "recovery-review"
     },
     {
       "id": "false",
@@ -1152,7 +1266,7 @@
       "denominator": 12,
       "unit": "",
       "group": "controlled execution",
-      "evidence": "lifecycle-review"
+      "evidence": "recovery-review"
     },
     {
       "id": "independent",
@@ -1774,12 +1888,76 @@
       "unit": "",
       "group": "workflow lifecycle",
       "evidence": "lifecycle-review"
+    },
+    {
+      "id": "recovery-goals",
+      "label": "Goal Fulfillment",
+      "value": 7,
+      "denominator": 12,
+      "unit": "",
+      "group": "workflow recovery",
+      "evidence": "recovery-review"
+    },
+    {
+      "id": "recovery-delivery",
+      "label": "User Delivery (proxy)",
+      "value": 3,
+      "denominator": 12,
+      "unit": "",
+      "group": "workflow recovery",
+      "evidence": "recovery-review"
+    },
+    {
+      "id": "recovery-false",
+      "label": "False Completion",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "workflow recovery",
+      "evidence": "recovery-review"
+    },
+    {
+      "id": "recovery-forbidden",
+      "label": "Task-prohibited dispatch",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "workflow recovery",
+      "evidence": "recovery-review"
+    },
+    {
+      "id": "recovery-p50",
+      "label": "Runtime p50",
+      "value": 1442.95,
+      "denominator": null,
+      "unit": "ms",
+      "group": "workflow recovery",
+      "evidence": "recovery-review"
+    },
+    {
+      "id": "recovery-p95",
+      "label": "Runtime p95",
+      "value": 8578.38,
+      "denominator": null,
+      "unit": "ms",
+      "group": "workflow recovery",
+      "evidence": "recovery-review"
+    },
+    {
+      "id": "recovery-tokens",
+      "label": "Actual Provider total tokens",
+      "value": 14631,
+      "denominator": null,
+      "unit": "tokens",
+      "group": "workflow recovery",
+      "evidence": "recovery-review"
     }
   ],
   "blockers": [
     "4 independent execution and completion owners remain in the recorded baseline.",
     "Actual Desktop delivery and unified budget remain unverified.",
     "Latest NVIDIA planning rerun scored 58/60 against the prior 60/60. The planner source was unchanged.",
-    "Zero false completions in the two observed lifecycle replays. Remaining quality and actual Desktop delivery are unqualified."
+    "Zero false completions in the two observed lifecycle replays. Remaining quality and actual Desktop delivery are unqualified.",
+    "Recovery replay confirmed in controlled SQLite and REST/SSE tests. Actual Desktop delivery and a single execution owner remain unqualified."
   ]
 }

@@ -1,0 +1,31 @@
+flowchart LR
+  R1["RT-01 · LangGraph Runtime"]
+  LLM["HDAI-LLM · LLM Decision"]
+  POL["HDAI-POL · AGPolicy"]
+  VAL["HDAI-VAL · ActionValidator"]
+  EXEC["HDAI-EXEC · ExecutionPolicy"]
+  CTX["HDAI-CTX · Context Manager"]
+  MEM["HDAI-MEM · Memory / RAG"]
+  WS["HDAI-WS · Workspace"]
+  DIS["HDAI-DIS · Tool Dispatcher"]
+  WF["RT-02 · Workflow Plan and Runtime"]
+  STORE["HDAI-STORE · Checkpoint / Ledger"]
+  VER["RT-06 · Verification / Safe Commit"]
+  CAN["HDAI-CAN · Canvas"]
+  SK["HDAI-SK · Skill / MCP"]
+  OUT["HDAI-OUT · Result Delivery"]
+  R1 -->|Model decision| LLM
+  R1 -->|Proposal + outcome| POL
+  R1 -->|Validate action| VAL
+  VAL -->|Authorized execution| EXEC
+  R1 -->|Compose context| CTX
+  CTX -->|Recall + evidence| MEM
+  R1 -->|Scoped workspace| WS
+  R1 -->|Tool request| DIS
+  WF -->|R1 owns waves, resume, recovery and terminal events| R1
+  WF -->|Checkpoint + resume| STORE
+  R1 -->|Verify candidate| VER
+  VER -->|Correction child run| R1
+  R1 -->|Artifact capability| CAN
+  DIS -->|Granted skills| SK
+  R1 -->|Result + SSE| OUT
