@@ -246,7 +246,10 @@ Chromium 경로는 `CHROMIUM_PATH`, 추가 라이브러리는 `LD_LIBRARY_PATH`�
 
 ## 11. 브랜치 / 커밋 / PR
 
-- 브랜치: `fix/wo-rh-ui-final-correction`
-- 커밋: `124200a95ccabd6e4752197a58357c51d4d02b29` — `fix(ui): rebuild the application shell per WO-RH-UI-FINAL-CORRECTION` (author = committer = `HD2 <chunxiang2022@gmail.com>`), 이 보고서를 담은 문서 커밋이 그 뒤를 잇습니다.
-- Draft PR: `HyangDan2/Research-Hub` — `WO-RH-UI-FINAL-CORRECTION: Research Hub UI 전면 교정 (R1.0.0-rc.1)`
-- 산출물(스크린샷·측정 JSON·QA 매트릭스): `.qa/wo-final/` (로컬 실행 산출물, 저장소에는 스크립트만 포함)
+- 브랜치: `fix/wo-rh-ui-final-correction` (기준선 `origin/main` `4da261a`)
+- 커밋 (author = committer = `HD2 <chunxiang2022@gmail.com>`)
+  - `124200a95ccabd6e4752197a58357c51d4d02b29` — `fix(ui): rebuild the application shell per WO-RH-UI-FINAL-CORRECTION`
+  - `d9ff81448d2319da616f300bb384fd511dd82d18` — `docs(qa): record WO-RH-UI-FINAL-CORRECTION measurements and QA matrix`
+  - `55cc3d8` — `test(qa): delegate qa-browser to the shell and acceptance runners`
+- Draft PR: **#1** https://github.com/HyangDan2/Research-Hub/pull/1 — `WO-RH-UI-FINAL-CORRECTION: Research Hub UI 전면 교정 (R1.0.0-rc.1)` (base `main`, Draft)
+- 산출물(스크린샷·측정 JSON·QA 매트릭스): 워크스페이스 `downloads/research-hub-ui-fix/` (`before/`, `after/`, `comparison.md`, `qa-matrix.json`, `research-hub-og.png`) — 저장소에는 스크립트와 OG 산출물만 포함
