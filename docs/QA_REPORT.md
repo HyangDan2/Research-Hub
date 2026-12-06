@@ -154,3 +154,9 @@ reviewed in the recovery branch. GitHub Pages still follows the main-branch depl
 The full browser matrix also passed all 23 checks across the existing nine
 viewports and both themes. The focused Architecture check additionally exercised
 pointer panning and change highlighting on desktop and mobile.
+
+### Workflow lifecycle snapshot
+
+The updated change record, Approval / Resume sequence and paired development aggregates
+passed all 23 browser checks and the separate desktop/mobile Architecture interaction check.
+The data-integrity, negative and public-surface checks also passed.

@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph B["BEFORE · 8cacbb1"]
+    B1["RT-02 · Workflow resume admission"] --> B2["RT-01 · DAG waves"]
+    B2 --> B3["RT-02 · terminal event selection"]
+  end
+  subgraph C["CURRENT · 5ac7df4 · 4 execution owners"]
+    API["Workflow API · Scope and lease"] --> R["RT-01 · Resume admission"]
+    R --> W["RT-01 · DAG wave and terminal selection"]
+    W --> S["RT-02 · Checkpoint · Ledger · result payload"]
+  end
+  S -. pending state and lifecycle transfer .-> T["TARGET · Sole LangGraph · 1 owner"]
+  classDef changed fill:#204361,stroke:#7cb7ef,color:#eff9ff
+  classDef pending fill:#493924,stroke:#dba65e,color:#fff7e8,stroke-dasharray:5 3
+  class R,W changed
+  class T pending
