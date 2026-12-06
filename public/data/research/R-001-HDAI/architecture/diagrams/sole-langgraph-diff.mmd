@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph B["BEFORE · 084bd4f · 3 execution owners"]
+    B1["RT-01 · LangGraph (Chat + Workflow)"]
+    B2["RT-03 · DocumentAnalysisManager._run"]
+    B3["RT-04 · TaskOrchestrator._run / _answer"]
+  end
+  subgraph C["CURRENT · cba1fd4 · Sole LangGraph · 1 execution owner"]
+    R1["RT-01 · Sole Compiled LangGraph"]
+    R1 --> W["Workflow frontier, auth, dispatch & observation"]
+    R1 --> V2["doc_v2_plan → doc_v2_reply / doc_v2_gather ↔ doc_v2_answer"]
+    R1 --> V1["doc_v1_list → doc_v1_batch (wave) → doc_v1_reduce"]
+    V2 --> V2P["RT-04 · TaskRepository & domain ports"]
+    V1 --> V1P["RT-03 · AnalysisStore V1 schema port"]
+    W --> WFP["RT-02 · Plan, Binding, Approval, Checkpoint & Ledger ports"]
+  end
+  classDef changed fill:#204361,stroke:#7cb7ef,color:#eff9ff
+  class R1,W,V2,V1 changed

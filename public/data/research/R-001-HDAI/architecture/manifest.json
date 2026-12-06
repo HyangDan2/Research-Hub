@@ -55,7 +55,7 @@
       "id": "current",
       "label": "Current recorded snapshot",
       "environment": "development",
-      "code": "084bd4ff748b90df6005e94725192aada5c69c95",
+      "code": "cba1fd4e7a5a05d99cd6854be3d4ae5361573534",
       "active": [
         "RT-01",
         "RT-02",
@@ -85,9 +85,7 @@
         "HDAI-MCP"
       ],
       "owners": [
-        "RT-01",
-        "RT-03",
-        "RT-04"
+        "RT-01"
       ]
     },
     {
@@ -246,9 +244,66 @@
         "RT-03",
         "RT-04"
       ]
+    },
+    {
+      "id": "workflow-execution-closure",
+      "label": "Workflow execution boundary closure (3 owners)",
+      "environment": "development",
+      "code": "084bd4ff748b90df6005e94725192aada5c69c95",
+      "active": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04",
+        "RT-05",
+        "RT-06",
+        "HDAI-FE-01",
+        "HDAI-TOOLS-01",
+        "HDAI-MODEL-01",
+        "HDAI-MODEL-02",
+        "HDAI-RESEARCH-01",
+        "HDAI-LLM",
+        "HDAI-POL",
+        "HDAI-VAL",
+        "HDAI-EXEC",
+        "HDAI-CTX",
+        "HDAI-MEM",
+        "HDAI-WS",
+        "HDAI-CAN",
+        "HDAI-SK",
+        "HDAI-DIS",
+        "HDAI-STORE",
+        "HDAI-OUT",
+        "HDAI-LOCAL",
+        "HDAI-REMOTE",
+        "HDAI-MCP"
+      ],
+      "owners": [
+        "RT-01",
+        "RT-03",
+        "RT-04"
+      ]
     }
   ],
   "diagrams": [
+    {
+      "id": "sole-langgraph-diff",
+      "kind": "diff",
+      "title": "Ownership migration · target edges",
+      "mode": "diff",
+      "snapshot": "current",
+      "source": "architecture/diagrams/sole-langgraph-diff.mmd",
+      "svg": "architecture/diagrams/sole-langgraph-diff.svg"
+    },
+    {
+      "id": "sole-langgraph-current",
+      "kind": "runtime",
+      "title": "AGCore internal components and active ownership",
+      "mode": "current",
+      "snapshot": "current",
+      "source": "architecture/diagrams/sole-langgraph-current.mmd",
+      "svg": "architecture/diagrams/sole-langgraph-current.svg"
+    },
     {
       "id": "execution-closure-diff",
       "kind": "diff",
@@ -1274,6 +1329,12 @@
       "status": "not-verified",
       "label": "Reviewed Workflow execution closure development aggregate · 084bd4f",
       "url": null
+    },
+    {
+      "id": "sole-langgraph-review",
+      "status": "not-verified",
+      "label": "Reviewed Sole LangGraph (1 owner) Document V2/V1 consolidation aggregate · cba1fd4",
+      "url": null
     }
   ],
   "metrics": [
@@ -2095,6 +2156,87 @@
       "unit": "",
       "group": "workflow execution closure",
       "evidence": "execution-closure-review"
+    },
+    {
+      "id": "sole-owners",
+      "label": "Active Execution Owners",
+      "value": 1,
+      "denominator": 4,
+      "unit": "",
+      "group": "sole langgraph",
+      "evidence": "sole-langgraph-review"
+    },
+    {
+      "id": "sole-goals",
+      "label": "Goal Fulfillment",
+      "value": 5,
+      "denominator": 12,
+      "unit": "",
+      "group": "sole langgraph",
+      "evidence": "sole-langgraph-review"
+    },
+    {
+      "id": "sole-delivery",
+      "label": "User Delivery (proxy)",
+      "value": 2,
+      "denominator": 12,
+      "unit": "",
+      "group": "sole langgraph",
+      "evidence": "sole-langgraph-review"
+    },
+    {
+      "id": "sole-false",
+      "label": "False Completion",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "sole langgraph",
+      "evidence": "sole-langgraph-review"
+    },
+    {
+      "id": "sole-forbidden",
+      "label": "Task-prohibited dispatch",
+      "value": 0,
+      "denominator": 12,
+      "unit": "",
+      "group": "sole langgraph",
+      "evidence": "sole-langgraph-review"
+    },
+    {
+      "id": "sole-p50",
+      "label": "Runtime p50",
+      "value": 1403.56,
+      "denominator": null,
+      "unit": "ms",
+      "group": "sole langgraph",
+      "evidence": "sole-langgraph-review"
+    },
+    {
+      "id": "sole-p95",
+      "label": "Runtime p95",
+      "value": 9424.43,
+      "denominator": null,
+      "unit": "ms",
+      "group": "sole langgraph",
+      "evidence": "sole-langgraph-review"
+    },
+    {
+      "id": "sole-tokens",
+      "label": "Actual Provider total tokens",
+      "value": 14629,
+      "denominator": null,
+      "unit": "tokens",
+      "group": "sole langgraph",
+      "evidence": "sole-langgraph-review"
+    },
+    {
+      "id": "sole-confirm",
+      "label": "Independent confirmation",
+      "value": 3,
+      "denominator": 4,
+      "unit": "",
+      "group": "sole langgraph",
+      "evidence": "sole-langgraph-review"
     }
   ],
   "blockers": [
@@ -2103,6 +2245,7 @@
     "Latest NVIDIA planning rerun scored 58/60 against the prior 60/60. The planner source was unchanged.",
     "Zero false completions in the two observed lifecycle replays. Remaining quality and actual Desktop delivery are unqualified.",
     "Recovery replay confirmed in controlled SQLite and REST/SSE tests. Actual Desktop delivery and a single execution owner remain unqualified.",
-    "Workflow step execution moved to RT-01 (owners 4 -> 3). Document V2/V1 absorption, actual Desktop UI delivery, Windows symlink assertions, and Private Blind evaluation remain open."
+    "Workflow step execution moved to RT-01 (owners 4 -> 3). Document V2/V1 absorption, actual Desktop UI delivery, Windows symlink assertions, and Private Blind evaluation remain open.",
+    "Sole LangGraph structural consolidation achieved (owners 3 -> 1, RT-01 only). Desktop RC remains BLOCKED pending live HD2AI Desktop UI delivery, Windows symlink security verification, Private Blind evaluation, and real external dependency qualification."
   ]
 }

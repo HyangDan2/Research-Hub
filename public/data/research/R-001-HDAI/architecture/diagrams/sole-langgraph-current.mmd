@@ -1,0 +1,35 @@
+flowchart LR
+  R1["RT-01 · Sole LangGraph Runtime"]
+  LLM["HDAI-LLM · LLM Decision"]
+  POL["HDAI-POL · AGPolicy"]
+  VAL["HDAI-VAL · ActionValidator"]
+  EXEC["HDAI-EXEC · ExecutionPolicy"]
+  CTX["HDAI-CTX · Context Manager"]
+  MEM["HDAI-MEM · Memory / RAG"]
+  WS["HDAI-WS · Workspace"]
+  DIS["HDAI-DIS · Tool Dispatcher"]
+  WF["RT-02 · Workflow Ports"]
+  DOC1["RT-03 · Document V1 Store Port"]
+  DOC2["RT-04 · Document V2 Domain Port"]
+  STORE["HDAI-STORE · Checkpoint / Ledger"]
+  VER["RT-06 · Verification / Safe Commit"]
+  CAN["HDAI-CAN · Canvas"]
+  SK["HDAI-SK · Skill / MCP"]
+  OUT["HDAI-OUT · Result Delivery"]
+  R1 -->|Model decision| LLM
+  R1 -->|Proposal + outcome| POL
+  R1 -->|Validate action + ValidatedToolCall| VAL
+  VAL -->|Authorized execution| EXEC
+  R1 -->|Compose context| CTX
+  CTX -->|Recall + evidence| MEM
+  R1 -->|Scoped workspace| WS
+  R1 -->|Authorized step & tool dispatch| DIS
+  WF -->|Plan, binding & approval ports| R1
+  DOC1 -->|V1 schema & batch/reduce ports| R1
+  DOC2 -->|V2 repository & planner/verifier ports| R1
+  R1 -->|Checkpoint + Ledger ports| STORE
+  R1 -->|Verify candidate| VER
+  VER -->|Correction child run| R1
+  R1 -->|Artifact capability| CAN
+  DIS -->|Granted skills & MCP| SK
+  R1 -->|Result + SSE| OUT

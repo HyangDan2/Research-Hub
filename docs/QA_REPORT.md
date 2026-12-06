@@ -172,3 +172,10 @@ interaction flow. The data integrity, negative cases and public-surface checks p
 The Workflow step execution boundary closure (RT-01 ownership 4 → 3, code `084bd4f`),
 updated diff/runtime diagrams, and non-identifiable development aggregates passed
 data validation, negative cases, public-surface audit, build, and browser checks.
+
+### Sole LangGraph Document V2/V1 consolidation snapshot
+
+Document V2 (`RT-04`) and Document V1 (`RT-03`) execution loops were absorbed into the
+single compiled R1 LangGraph (`RT-01`, ownership **3 → 1**, code `cba1fd4`). Updated
+diff/runtime diagrams and non-identifiable aggregates passed data validation, negative
+cases, strict public-surface audit, build, and all 23 browser checks.
