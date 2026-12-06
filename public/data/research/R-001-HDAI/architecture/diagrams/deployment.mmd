@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph Server["Server / Raspberry Pi · UNVERIFIED"]
+    F[HD2AI] --> A[AGCore]
+    A --> G[Gateway]
+    A --> T[AGTools]
+  end
+  subgraph Nano["Jetson Nano · UNVERIFIED"]
+    N[Optional local inference or device service]
+  end
+  subgraph Desktop["Desktop Portable / BYOK · development"]
+    DF[HD2AI Desktop] --> DA[AGCore]
+    DA --> DG[Gateway]
+    DA --> P[Provider Adapter]
+    DG --> P
+  end
+  G --> R[External Model Provider]
+  P --> R
+  N -. deployment dependent .-> A

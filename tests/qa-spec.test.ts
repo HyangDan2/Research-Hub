@@ -35,9 +35,10 @@ describe('qualification matrix (UI-05 / QA-11)', () => {
 });
 
 describe('deep links (DEPLOY-01 / QA-18)', () => {
-  it('ships the six documented hash routes', () => {
+  it('ships the documented hash routes', () => {
     expect(ROUTES.map((route: { hash: string }) => route.hash)).toEqual([
       '#/overview',
+      '#/architecture',
       '#/research/R-001',
       '#/benchmarks/R-001',
       '#/publications',
@@ -54,7 +55,7 @@ describe('deep links (DEPLOY-01 / QA-18)', () => {
     }
   });
 
-  it('matches the six navigation workspaces one to one', () => {
+  it('matches the navigation workspaces one to one', () => {
     expect(ROUTES.map((route: { key: string }) => route.key)).toEqual(NAV_ITEMS.map((item) => item.id));
   });
 });

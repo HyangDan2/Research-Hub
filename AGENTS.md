@@ -72,3 +72,12 @@ Browser/Visual QA 전에는 "Release Ready"라고 보고하지 않습니다.
 
 - 사용자에게 보이는 문구는 한국어를 기본으로 하되, Workspace 이름·상태 값·지표명은 워크오더의 영문 용어를 유지합니다.
 - `docs/BRAND_PROVENANCE.md`는 Phase 0 감사 기록이므로 사후에 값을 덮어쓰지 않습니다. 변경이 필요하면 변경 이력에 덧붙입니다.
+
+## HDAI Architecture Review Gate
+
+모든 HDAI Work Order는 AGCore의 GATE-01~07과 같은 Component ID 및 Work Order ID를 쓴다.
+구조 변경이 없으면 기존 Snapshot에 UNCHANGED를 기록한다.
+착수 전에 현재/목표 UML, 코드 SHA, 영향도를 공개 가능 범위에서 검토한 뒤 구현한다.
+구현 이후 실제 Snapshot과 Diff, 검증된 평가군 집계, CTQ와 Blocker를 갱신한다.
+운영 형상과 실험 형상, 계획과 실제, 전달 대리지표와 Desktop 전달 실측을 구분한다.
+Research-Hub는 이 기록을 표시하며, 코드 또는 배포 승인 상태를 추정하지 않는다.

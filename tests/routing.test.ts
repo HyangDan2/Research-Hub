@@ -42,6 +42,7 @@ describe('top navigation (UI-02)', () => {
   it('has exactly the six required workspaces in order', () => {
     expect(NAV_ITEMS.map((item) => item.label)).toEqual([
       'Overview',
+      'Architecture',
       'Research',
       'Benchmarks',
       'Publications',

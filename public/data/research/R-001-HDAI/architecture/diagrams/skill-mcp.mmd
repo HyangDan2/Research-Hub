@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant WF as Workflow Plan and Runtime
+  participant SK as Skill / MCP
+  participant DIS as Tool Dispatcher
+  participant MCP as External MCP
+  WF->>SK: Resolve admitted capability grant
+  WF->>DIS: Dispatch authorized step
+  DIS->>MCP: Call MCP capability when selected
+  MCP->>DIS: Tool result
+  DIS->>WF: Store outcome

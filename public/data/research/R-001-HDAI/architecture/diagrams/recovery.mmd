@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant WF as Workflow Plan and Runtime
+  participant DIS as Tool Dispatcher
+  participant STORE as Checkpoint / Ledger
+  WF->>DIS: Execute authorized step
+  DIS->>WF: Classified failure
+  WF->>STORE: Persist failed attempt and side-effect status
+  WF->>WF: Bounded replan or terminate

@@ -11,3 +11,4 @@ export * from './benchmark.js';
 export * from './publication.js';
 export * from './evidence.js';
 export * from './integrity.js';
+export * from './architecture.js';

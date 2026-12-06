@@ -31,7 +31,7 @@ const FAST = argv.includes('--fast');
 const ONLY = (arg('only', '') || '').split(',').map((item) => item.trim()).filter(Boolean);
 const wants = (section) => ONLY.length === 0 || ONLY.includes(section);
 
-const DIST = path.resolve('dist');
+const DIST = path.resolve(arg('dist', 'dist'));
 if (!existsSync(path.join(DIST, 'index.html'))) {
   console.error('dist/index.html not found — run `npm run build` first.');
   process.exit(1);
@@ -63,6 +63,7 @@ const requestProblems = [];
 const screenshots = [];
 
 function record(id, title, fn) {
+  if (ONLY.length === 1 && ONLY[0] === 'architecture' && id !== 'QA-ARCH') return Promise.resolve();
   return (async () => {
     const started = Date.now();
     try {
@@ -539,7 +540,7 @@ function viewportFailures(kindFilter) {
     if (!shell.nav.visible && !shell.nav.menuButton) {
       failures.push(`${entry.viewport}/${entry.theme}: no navigation affordance`);
     }
-    if (shell.nav.visible && shell.nav.tabs !== 6) {
+    if (shell.nav.visible && shell.nav.tabs !== ROUTES.length) {
       failures.push(`${entry.viewport}/${entry.theme}: ${shell.nav.tabs} nav tabs`);
     }
   }
@@ -825,10 +826,10 @@ for (const route of ROUTES) {
   }
 }
 
-await record('QA-10', 'Navigation — 6개 Workspace 정상 전환', async () => {
+await record('QA-10', 'Navigation — Workspace 정상 전환', async () => {
   const { context, page } = await open('#/overview', { width: 1440, height: 900 });
   const visited = [];
-  for (const item of ['Overview', 'Research', 'Benchmarks', 'Publications', 'Evidence', 'Roadmap']) {
+  for (const item of ['Overview', 'Architecture', 'Research', 'Benchmarks', 'Publications', 'Evidence', 'Roadmap']) {
     await page.click(`.nav-tab:has-text("${item}")`);
     await page.waitForTimeout(350);
     const state = await page.evaluate(() => ({
@@ -843,7 +844,7 @@ await record('QA-10', 'Navigation — 6개 Workspace 정상 전환', async () =>
     assert(state.text > 200, `${item}: empty workspace`);
   }
   const hashes = new Set(visited.map((entry) => entry.hash));
-  assert(hashes.size === 6, `workspaces share hashes: ${[...hashes].join(', ')}`);
+  assert(hashes.size === ROUTES.length, `workspaces share hashes: ${[...hashes].join(', ')}`);
   await context.close();
 
   const routeProblems = [];
@@ -862,7 +863,7 @@ await record('QA-10', 'Navigation — 6개 Workspace 정상 전환', async () =>
   assert(routeProblems.length === 0, routeProblems.join(' / '));
 
   return {
-    detail: `Header tabs switch all six workspaces without a page load, and each workspace renders without clipping or overflow at 1440×900, 390×844, 1366×768 and 320×568 (${routeResults.length} route renders).`,
+    detail: `Header tabs switch all workspaces without a page load, and each workspace renders without clipping or overflow at 1440×900, 390×844, 1366×768 and 320×568 (${routeResults.length} route renders).`,
     data: visited,
   };
 });
@@ -1052,7 +1053,7 @@ await record('QA-19', 'Accessibility — Keyboard Navigation 및 Focus', async (
     order.push(item);
   }
   const navTexts = order.filter((item) => item.className.includes('nav-tab')).map((item) => item.text);
-  assert(navTexts.length === 6, `tab order reached ${navTexts.length} nav tabs: ${navTexts.join(', ')}`);
+  assert(navTexts.length === ROUTES.length, `tab order reached ${navTexts.length} nav tabs: ${navTexts.join(', ')}`);
   assert(
     order.some((item) => !/none/.test(item.outline)),
     'no visible focus outline on keyboard focus'
@@ -1092,7 +1093,7 @@ await record('QA-19', 'Accessibility — Keyboard Navigation 및 Focus', async (
     items: [...document.querySelectorAll('.drawer-item')].map((node) => node.textContent.trim()),
     expanded: document.querySelector('.menu-button')?.getAttribute('aria-expanded'),
   }));
-  assert(drawer.open && drawer.items.length === 6, `drawer items: ${drawer.items.join(', ')}`);
+  assert(drawer.open && drawer.items.length === ROUTES.length, `drawer items: ${drawer.items.join(', ')}`);
   await mobile.page.keyboard.press('Escape');
   await mobile.page.waitForTimeout(300);
   const drawerClosed = await mobile.page.evaluate(() => ({
@@ -1104,7 +1105,7 @@ await record('QA-19', 'Accessibility — Keyboard Navigation 및 Focus', async (
 
   return {
     detail:
-      'Skip link is the first tab stop, all six nav tabs are reachable with visible focus outlines, Enter activates navigation, the Conditions dialog and the mobile drawer open from the keyboard and close on Escape.',
+      'Skip link is the first tab stop, all nav tabs are reachable with visible focus outlines, Enter activates navigation, the Conditions dialog and the mobile drawer open from the keyboard and close on Escape.',
     data: { firstFocus, navTexts, afterEnter, modal: { modalOpen, modalClosed }, drawer, drawerClosed },
   };
 });
@@ -1195,6 +1196,51 @@ await record('QA-SELF', 'Instrument control — 결함 주입 시 QA가 실제�
     data: { detected, shell: { fabTextOverlap: shell.fabTextOverlap, clipped: shell.clipped, doc: shell.doc } },
   };
 });
+
+if (wants('architecture')) {
+  await record('QA-ARCH', 'Architecture Workspace — Desktop and mobile', async () => {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const { context, page } = await open('#/architecture', viewport);
+      await page.getByRole('heading', { name: 'HDAI Architecture Control' }).waitFor();
+      await shot(page, `architecture-system-${viewport.width}`);
+      const nav = page.getByRole('navigation', { name: 'Architecture 보기' });
+      await nav.getByRole('button', { name: 'Change Diff' }).click();
+      await page.getByLabel('변경 강조').uncheck();
+      await page.getByAltText('AGCore internal components and active ownership', { exact: true }).waitFor();
+      await page.getByLabel('변경 강조').check();
+      await page.getByAltText('Ownership migration · target edges', { exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Target', exact: true }).click();
+      await page.getByText('PENDING · 목표', { exact: true }).waitFor();
+      const exportLink = page.getByRole('link', { name: 'SVG Export' });
+      const url = new URL(await exportLink.getAttribute('href'), page.url()).href;
+      const response = await page.request.get(url);
+      assert(response.ok() && (await response.text()).includes('<svg'), 'exported diagram is not SVG');
+      await page.getByRole('button', { name: '확대', exact: true }).click();
+      assert(await page.getByLabel('확대 배율').textContent() === '125%', 'diagram did not zoom');
+      const pane = page.locator('.architecture-diagram');
+      const box = await pane.boundingBox();
+      assert(box, 'diagram pane is absent');
+      await page.mouse.move(box.x + box.width / 2, box.y + 40);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 - 70, box.y + 40);
+      await page.mouse.up();
+      assert(await pane.evaluate((element) => element.scrollLeft > 0), 'pointer drag did not pan');
+      await page.getByRole('button', { name: 'Fit', exact: true }).click();
+      assert(await page.getByLabel('확대 배율').textContent() === '100%', 'Fit did not restore scale');
+      await page.getByLabel('Component', { exact: true }).selectOption('RT-01');
+      await page.getByRole('dialog', { name: 'LangGraph Runtime' }).waitFor();
+      await page.keyboard.press('Escape');
+      await nav.getByRole('button', { name: 'Sequence', exact: true }).click();
+      await page.getByLabel('Diagram', { exact: true }).selectOption('resume');
+      await page.getByAltText('Approval / Resume', { exact: true }).waitFor();
+      const overflow = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 1);
+      assert(!overflow, 'Architecture created page scroll');
+      await shot(page, `architecture-${viewport.width}`);
+      await context.close();
+    }
+    return { detail: 'Desktop and mobile route, design switch, change highlight, SVG export, pan, zoom, Fit, component details and sequence selection.' };
+  });
+}
 
 /* --------------------------------------------------------------- F. summary */
 

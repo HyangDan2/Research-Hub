@@ -1,0 +1,19 @@
+stateDiagram-v2
+  state "R1 lifecycle" as R1 {
+    [*] --> Initialized
+    Initialized --> Running
+    Running --> Running: tool result and next decision
+    Running --> Completed
+    Running --> Failed
+    Running --> Cancelled
+  }
+  state "Separate Workflow lifecycle" as Workflow {
+    [*] --> Executing
+    Executing --> AwaitingApproval
+    AwaitingApproval --> Executing: approved and resumed
+    Executing --> RecoveryRequired
+    Executing --> WorkflowCompleted
+    Executing --> WorkflowPartial
+    Executing --> WorkflowFailed
+    Executing --> WorkflowCancelled
+  }

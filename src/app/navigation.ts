@@ -1,4 +1,4 @@
-/** Single source for the six workspaces (UI-02) and the route table (QA-18). */
+/** Single source for the workspaces (UI-02) and the route table (QA-18). */
 
 export interface NavItem {
   id: string;
@@ -8,6 +8,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'overview', label: 'Overview', path: '/overview' },
+  { id: 'architecture', label: 'Architecture', path: '/architecture' },
   { id: 'research', label: 'Research', path: '/research' },
   { id: 'benchmarks', label: 'Benchmarks', path: '/benchmarks' },
   { id: 'publications', label: 'Publications', path: '/publications' },
@@ -19,6 +20,7 @@ export const NAV_ITEMS: NavItem[] = [
 export const ROUTE_PATHS = [
   '/',
   '/overview',
+  '/architecture',
   '/research',
   '/research/:researchId',
   '/benchmarks',

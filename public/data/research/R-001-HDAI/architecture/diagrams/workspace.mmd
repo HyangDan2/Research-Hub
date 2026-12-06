@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant FE as HD2AI
+  participant R1 as LangGraph Runtime
+  participant WS as Workspace
+  participant VAL as ActionValidator
+  participant DIS as Tool Dispatcher
+  participant OUT as Result Delivery
+  FE->>R1: Workspace turn
+  R1->>WS: Resolve scope and selected documents
+  R1->>VAL: Validate model tool action
+  R1->>DIS: Execute granted action
+  R1->>OUT: Deliver terminal state

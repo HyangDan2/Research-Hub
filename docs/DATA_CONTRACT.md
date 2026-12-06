@@ -244,3 +244,15 @@ public/data/
 node scripts/validate-data.mjs   # 계약 + 파일 존재 + 교차 문서 규칙
 npx vitest run tests/schema.test.ts tests/integrity.test.ts
 ```
+
+## Architecture Workspace
+
+연구 항목의 선택적 `architecturePath`는 코드 SHA에 연결된 별도 1.0 Architecture 데이터셋이다.
+`schemas/architecture.js`는 Registry, 관계, Snapshot, Diagram, Work Order의 변경과 지표를 검증한다.
+`schemas/integrity.js`가 참조, 활성 관계, 목표 구분과 검증 근거를 확인한다.
+지표 `null`은 N/A이고, 분모는 각 평가군별로 유지한다.
+외부 공개가 승인되지 않은 원본 근거는 내부 링크와 원문을 제외하고 `not-verified`로 표시한다.
+
+`architecture/diagrams/*.mmd`가 UML 원본이다. Mermaid CLI로 각 원본을 같은 이름의 SVG로 렌더한다.
+예시는 `mmdc -i <diagram>.mmd -o <diagram>.svg -t dark -b '#101110'`이다.
+서비스는 SVG와 원본을 정적 제공한다. Mermaid는 SPA 런타임 의존성이 아니다.

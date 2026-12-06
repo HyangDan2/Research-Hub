@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { ArchitectureWorkspace } from '../workspaces/architecture/ArchitectureWorkspace';
 import { Panel } from '../components/Panel';
 import { BenchmarksWorkspace } from '../workspaces/benchmarks/BenchmarksWorkspace';
 import { EvidenceWorkspace } from '../workspaces/evidence/EvidenceWorkspace';
@@ -29,6 +30,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<Navigate to="/overview" replace />} />
       <Route path="/overview" element={<OverviewWorkspace />} />
+      <Route path="/architecture" element={<ArchitectureWorkspace />} />
       <Route path="/research" element={<ResearchWorkspace />} />
       <Route path="/research/:researchId" element={<ResearchWorkspace />} />
       <Route path="/benchmarks" element={<BenchmarksWorkspace />} />

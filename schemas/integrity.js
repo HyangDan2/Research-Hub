@@ -249,3 +249,61 @@ export function validateDataset(dataset) {
 
   return { ok: issues.every((entry) => entry.level !== 'error'), issues };
 }
+
+/** @param {import('./architecture.js').Architecture} data */
+export function validateArchitecture(data) {
+  /** @type {string[]} */
+  const issues = [];
+  /** @param {string} kind @param {Array<{id: string}>} entries */
+  const unique = (kind, entries) => {
+    const ids = new Set(entries.map(({ id }) => id));
+    if (ids.size !== entries.length) issues.push(`Duplicate ${kind} ID`);
+    return ids;
+  };
+  const components = unique('component', data.components);
+  unique('diagram', data.diagrams);
+  unique('metric', data.metrics);
+  unique('change revision', data.changes.map((item) => ({ id: `${item.id}/${item.revision}` })));
+  const evidence = unique('evidence', data.evidence);
+  const snapshots = unique('snapshot', data.snapshots);
+  const current = data.snapshots.find((item) => item.id === 'current');
+  if (!current || current.environment === 'proposed') issues.push('Current snapshot must be observed');
+  for (const item of data.snapshots) {
+    if (item.active.some((id) => !components.has(id)) || item.owners.some((id) => !item.active.includes(id))) {
+      issues.push(`Invalid snapshot component: ${item.id}`);
+    }
+    if (new Set(item.owners).size !== item.owners.length) issues.push(`Duplicate owner: ${item.id}`);
+  }
+  for (const component of data.components) {
+    if (component.repository && !data.repositories[component.repository]) issues.push(`Unknown repository: ${component.id}`);
+    if (!evidence.has(component.evidence)) issues.push(`Missing component evidence: ${component.id}`);
+  }
+  for (const edge of data.relationships) {
+    if (!current?.active.includes(edge.source) || !current.active.includes(edge.target)) {
+      issues.push(`Unknown or inactive relationship: ${edge.source} → ${edge.target}`);
+    }
+  }
+  for (const change of data.changes) {
+    if (![change.before, change.after, change.target].every((id) => snapshots.has(id))) issues.push(`Unknown change snapshot: ${change.id}`);
+    if (data.snapshots.find((item) => item.id === change.target)?.environment !== 'proposed') issues.push(`Invalid target snapshot: ${change.id}`);
+    for (const impact of change.impacts) {
+      if (!components.has(impact.component)) issues.push(`Unknown change component: ${impact.component}`);
+      const after = data.snapshots.find(({ id }) => id === change.after);
+      if (impact.type === 'REMOVED' && after?.active.includes(impact.component)) issues.push(`Removed component still active: ${impact.component}`);
+    }
+  }
+  for (const diagram of data.diagrams) {
+    const snapshot = data.snapshots.find(({ id }) => id === diagram.snapshot);
+    if (!snapshot || (diagram.mode === 'target') !== (snapshot.environment === 'proposed')) issues.push(`Invalid diagram snapshot: ${diagram.id}`);
+  }
+  for (const metric of data.metrics) {
+    if (!evidence.has(metric.evidence)) issues.push(`Missing metric evidence: ${metric.id}`);
+    if (metric.denominator !== null && metric.value !== null && metric.group !== 'structure' && metric.value > metric.denominator) {
+      issues.push(`Metric exceeds denominator: ${metric.id}`);
+    }
+  }
+  for (const item of data.evidence) {
+    if (item.status === 'verified' && !item.url) issues.push(`Verified evidence has no artifact: ${item.id}`);
+  }
+  return issues;
+}

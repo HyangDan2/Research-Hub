@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant R1 as LangGraph Runtime
+  participant CTX as Context Manager
+  participant MEM as Memory / RAG
+  R1->>CTX: Build model context
+  CTX->>MEM: Read scope and selected evidence
+  MEM->>CTX: Snippets or confirmed facts
+  CTX->>R1: Materialized context

@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant FE as HD2AI
+  participant R1 as LangGraph Runtime
+  participant DIS as Tool Dispatcher
+  participant CAN as Canvas
+  participant OUT as Result Delivery
+  FE->>R1: Artifact request
+  R1->>DIS: Dispatch authorized artifact tool
+  DIS->>CAN: Persist artifact revision
+  R1->>OUT: Deliver artifact reference

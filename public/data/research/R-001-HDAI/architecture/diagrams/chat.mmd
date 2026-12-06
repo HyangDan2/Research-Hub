@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant FE as HD2AI
+  participant R1 as LangGraph Runtime
+  participant CTX as Context Manager
+  participant GW as AI Gateway
+  participant OUT as Result Delivery
+  FE->>R1: Scoped request
+  R1->>CTX: Assemble messages
+  R1->>GW: Model stream
+  R1->>OUT: Publish events
+  OUT->>FE: Result and terminal status

@@ -142,3 +142,15 @@ Phase 4에서 **화면을 실제로 열어 보고** 찾은 결함과 교정 내�
 3. **브라우저 QA 의존성** — `playwright-core`는 앱 의존성이 아니라 QA 실행 시 설치합니다(`npm i --no-save playwright-core@1.64.0`). CI에서는 `npx playwright-core install --with-deps chromium`로 브라우저를 받습니다.
 4. **스크린샷 기준 배율** — 저장소 증거 이미지는 1× 캡처(비교 시트는 라이브 2× 캡처를 1×로 축소)입니다. 픽셀 단위 검증이 필요하면 `downloads/research-hub-qa/`의 1× 원본과 `docs/qa/baseline/`의 2× 라이브 캡처를 함께 보십시오.
 5. **실기기 검증 없음** — iOS Safari·Android Chrome 실기기에서의 주소창 변화(`dvh`) 대응은 뷰포트 에뮬레이션으로만 확인했습니다. 실기기 확인은 저장소 배포 이후 별도 단계가 필요합니다.
+
+## WO-R34-ARCHITECTURE-CLOSURE
+
+Architecture Workspace browser checks passed at 1440×900 and 390×844 on Chromium
+with no console errors or failed requests. The flow covered design mode and highlight
+switches, component details, pan, zoom and Fit, sequence selection, and SVG export.
+The data validator and public artifact audit passed. The architecture dashboard is
+reviewed in the recovery branch. GitHub Pages still follows the main-branch deployment workflow.
+
+The full browser matrix also passed all 23 checks across the existing nine
+viewports and both themes. The focused Architecture check additionally exercised
+pointer panning and change highlighting on desktop and mobile.

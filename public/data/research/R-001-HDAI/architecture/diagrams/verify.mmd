@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant FE as HD2AI
+  participant VER as Verification / Safe Commit
+  participant AT as AGTools
+  participant R1 as LangGraph Runtime
+  FE->>VER: Request scoped artifact verification
+  VER->>AT: Render and evaluate candidate
+  VER->>R1: Optional correction child run on NO_GO
+  VER->>VER: Reverify and commit exact staged bytes if authorized
+  VER->>FE: Return status or explicit failure

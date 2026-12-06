@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant WF as Workflow Plan and Runtime
+  participant STORE as Checkpoint / Ledger
+  participant FE as HD2AI
+  participant R1 as LangGraph Runtime
+  WF->>STORE: Checkpoint exact approval state
+  WF->>FE: Approval pending
+  FE->>WF: Submit decision and resume
+  WF->>STORE: Validate lease and ledger
+  WF->>R1: Re-enter graph without repeating completed effects

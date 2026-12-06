@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant FE as HD2AI
+  participant WF as Workflow Plan and Runtime
+  participant R1 as LangGraph Runtime
+  participant STORE as Checkpoint / Ledger
+  participant OUT as Result Delivery
+  FE->>WF: Admit Workflow request
+  WF->>R1: Invoke compiled graph
+  R1->>WF: Plan and authorize before execution
+  R1->>R1: Advance ready wave or route terminal status
+  WF->>STORE: Checkpoint step and outcome
+  WF->>OUT: Workflow result and events

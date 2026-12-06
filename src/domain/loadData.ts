@@ -13,7 +13,8 @@ import type {
   ResearchDocument,
   ResearchEntry,
 } from './schema';
-import { validateDataset } from '../../schemas/integrity.js';
+import { validateArchitecture, validateDataset } from '../../schemas/integrity.js';
+import { ArchitectureSchema, type Architecture } from '../../schemas/architecture.js';
 
 export class DataContractError extends Error {
   readonly file: string;
@@ -33,6 +34,7 @@ export interface ResearchBundle {
   benchmark: BenchmarkDataset;
   publications: PublicationIndex;
   evidence: EvidenceIndex;
+  architecture?: Architecture;
   /** Directory of the research inside `public/data/` (for markdown and artifacts). */
   dir: string;
 }
@@ -118,7 +120,14 @@ export async function loadDataset(baseUrl: string): Promise<Dataset> {
         throw new DataContractError(`data/${entry.path}`, [`research.id "${research.id}" does not match manifest id "${entry.id}"`]);
       }
 
-      return { entry, research, benchmark, publications, evidence, dir };
+      const architecture = entry.architecturePath
+        ? await loadWithSchema<Architecture>(ArchitectureSchema, dataUrl(baseUrl, entry.architecturePath), entry.architecturePath)
+        : undefined;
+      if (architecture) {
+        const issues = validateArchitecture(architecture);
+        if (issues.length) throw new DataContractError(entry.architecturePath ?? entry.path, issues);
+      }
+      return { entry, research, benchmark, publications, evidence, dir, architecture };
     }),
   );
 

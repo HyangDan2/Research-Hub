@@ -18,6 +18,7 @@ export const VIEWPORTS = [
 
 export const ROUTES = [
   { key: 'overview', hash: '#/overview', heading: 'Research Hub' },
+  { key: 'architecture', hash: '#/architecture', heading: 'HDAI Architecture Control' },
   { key: 'research', hash: '#/research/R-001', heading: 'HDAI' },
   { key: 'benchmarks', hash: '#/benchmarks/R-001', heading: 'HDAI Core Suite' },
   { key: 'publications', hash: '#/publications', heading: 'HD2Lab' },

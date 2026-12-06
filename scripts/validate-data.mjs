@@ -15,6 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  ArchitectureSchema,
+  validateArchitecture,
   BenchmarkDatasetSchema,
   EvidenceIndexSchema,
   ManifestSchema,
@@ -154,6 +156,21 @@ async function main() {
     }
     for (const artifact of evidence.artifacts) {
       await assertFile(path.posix.join('data', researchDir, 'evidence', artifact.path), `${artifact.id} artifact`);
+    }
+
+    if (entry.architecturePath) {
+      const architecture = parseWith(ArchitectureSchema, await readJson(entry.architecturePath), `${entry.id} architecture`);
+      if (architecture) {
+        for (const issue of validateArchitecture(architecture)) report('error', 'architecture', issue);
+        for (const diagram of architecture.diagrams) {
+          for (const asset of [diagram.source, diagram.svg]) {
+            await assertFile(path.posix.join('data', researchDir, asset), diagram.id);
+          }
+        }
+        for (const item of architecture.evidence) {
+          if (item.url) await assertFile(path.posix.join('data', researchDir, item.url), item.id);
+        }
+      }
     }
 
     const result = validateDataset({ manifest, research, benchmark, publications, evidence });

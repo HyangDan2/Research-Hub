@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph Before["CURRENT · AGCore 60ee462 · 4 execution owners"]
+    FE["HD2AI"]
+    FE --> R1["RT-01 · R1 LangGraph<br/>AgentState · Chat / Workspace"]
+    FE --> WF["RT-02 · Workflow<br/>DAG state · checkpoint · completion"]
+    FE --> D["Document Analysis API"]
+    D --> V1["RT-03 · Document V1<br/>Job state · resume · completion"]
+    D --> V2["RT-04 · Document V2<br/>Task state · resume · completion"]
+    WF -->|stage dispatch| R1
+    Q["RT-06 · Verification"] -->|NO_GO → child Agent Run| R1
+    P["RT-05 · Preview · non-production"] -. development .-> FE
+  end

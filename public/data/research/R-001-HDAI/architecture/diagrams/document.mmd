@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant FE as HD2AI
+  participant D2 as Document V2
+  participant GW as AI Gateway
+  FE->>D2: Create durable analysis when selected
+  D2->>D2: Load manifest, read evidence and persist progress
+  D2->>GW: Plan and compose scoped result
+  D2->>FE: Poll or stream analysis result

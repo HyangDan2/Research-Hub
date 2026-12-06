@@ -20,6 +20,7 @@ export const ResearchEntrySchema = z.object({
   benchmarkPath: PublicPath,
   publicationsPath: PublicPath,
   evidencePath: PublicPath,
+  architecturePath: PublicPath.optional(),
 });
 
 /** Research that exists only as a planned structure — no data files, no results. */
