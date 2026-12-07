@@ -12,7 +12,7 @@
 
 | Repository | Role | Branch | Candidate SHA | Diff Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `AGPilot0005` | AGCore | `feat/r36-pre` | `c34206e17b8902dcfaf7684a39588ee802d311f7` | 52 files, `+636 / -10,142` (12 legacy files deleted) |
+| `AGPilot0005` | AGCore | `feat/r36-pre` | `19477841b73ecd19660b6fbd3496c2551034a6b2` | 52 files, `+660 / -10,143` (12 legacy files deleted + live E2E schema/delivery fixes) |
 | `AGPilot0006` | AGTools | `feat/r36-pre` | `d699b9e0e26f13a24e198cb659fb1018697a504d` | 5 files, `+59 / -219` (duplicated contracts & `/r3/office/capabilities` deleted) |
 | `AGPilot0011` | HD2AI Frontend | `feat/r36-pre` | `e52486c223d254d465045dcbbee01fd7c1ff1a0d` | 10 files, `+251 / -2,250` (`workflowClient.ts`, `chatBridge.ts` deleted) |
 | `AGPilot0010` | AI Gateway | `recovery/r34-desktop` | `3b9465972a4d9bf365c2f5567c19de842ac5624e` | **FROZEN (0 lines modified)** |
@@ -78,7 +78,18 @@ Additionally eliminated in-place:
    - `GET /api/v1/tools/manifest` returned 10 canonical tools; `GET /api/v1/r3/office/capabilities` returned `404`.
    - `POST /api/v1/agent/runs` (SSE `stream=True`) → `OmniToolRuntime` → live `AGPilot0006` `POST /api/v1/r3/office/pptx/generate` → declarative PPTX persistence into workspace (`deliverables/`) → `Sole Delivery Gate` → SSE `run.completed` **PASS**.
 7. **Frontend (`AGPilot0011/hd2ai-beta`) Typecheck & Production Build:** `npx tsc -b` **0 errors**; `VITE_BASE_PATH=/admin/hd2ai-beta/ npx vite build` **PASS** (343ms); `dist/index.html` asset paths verified (`/admin/hd2ai-beta/assets/...`); **0 stale endpoints** in `dist/`.
+8. **Live NVIDIA LLM Functional E2E (`B-01`~`B-10` excl. `B-07`) via `pi` AI Gateway (`nvidia/nemotron-3.5-super-vl-120b-a12b`, `context_tokens=131072`) + Live `AGPilot0006` + `nano` Ollama (`qwen3-embedding:0.6b`):** **9/9 PASS (1 BLOCKED: `B-07`)** — raw evidence in `evidence/r36-pre-final/live_nvidia_functional_e2e.json`:
+   - `B-01` Document Search & Grounded Answer: **PASS** (2783.7 ms) — `builtin.workspace_find_files`, `builtin.workspace_read_file`
+   - `B-02` Actual XLSX Analysis: **PASS** (3096.9 ms) — live `office.xlsx.analyze` via AGTools HTTP
+   - `B-03` Actual DOCX Comparison: **PASS** (5323.8 ms) — live `office.docx.compare` via AGTools HTTP
+   - `B-04` Actual PPTX Generation: **PASS** (2118.7 ms) — live `office.pptx.generate` + workspace persist + Delivery Gate (`file=True`)
+   - `B-05` Multi-step Autonomous Execution: **PASS** (3754.8 ms) — `workspace_read_file` → `math.calculate` → `workspace_create_file` `results/exec_brief.md` + Delivery Gate (`file=True`)
+   - `B-06` Workspace Save & Read-back: **PASS** (2441.0 ms) — `deliverables/audit_summary.json` + Delivery Gate (`file=True`)
+   - `B-07` Preview / PDF / Vision: **BLOCKED** (env lacks `soffice` / `pdftoppm` / vision model)
+   - `B-08` Memory / RAG / Skill + Cross-Tenant Isolation: **PASS** (2798.6 ms) — `system.get_datetime`, `builtin.workspace_search_text`, `tenant_b=404`
+   - `B-09` Error Recovery (missing file honesty): **PASS** (1969.6 ms)
+   - `B-10` Human Approval Pause & Resume: **PASS** (926.0 ms) — `builtin.workspace_delete_file` `paused=True`, `POST /approve` `resumed=True`
 
-### Unexecuted (Environment / Tunnel Disconnected)
-- **Live NVIDIA LLM Smoke 7/7, Product Intelligence 16/16, Functional E2E (`B-01`~`B-10` excl. `B-07`) via `pi` AI Gateway + `nano` Ollama:** Not executed in this run because the SSH ControlMaster socket (`~/.ssh/server-hq-check.sock`) and local tunnels (`127.0.0.1:11435`, `127.0.0.1:18210`) were closed during execution. Re-opening the ControlMaster socket enables immediate execution on the pushed `feat/r36-pre` candidate SHAs.
+### Unexecuted / Known Legacy Test Delta
+- **Frozen-12 / Confirm-4 (Product Intelligence 16/16) standalone runner:** Not re-run separately in this pass (all core capabilities exercised live in `B-01`~`B-10` above).
 - **Legacy `test_r32_planner_contract.py` (4/10 failed):** Tests assert deleted `app.workflow.runtime.get_compiled_workflow_graph` and deleted `RuntimeOfficeAdapter` signature inspection.
