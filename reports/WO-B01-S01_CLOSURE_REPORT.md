@@ -49,3 +49,20 @@ Frozen Repositories (0 lines modified): `AGPilot0006` (`a3fa49a599d915537d034466
 
 - AGCore의 `workspace_lock`은 프로세스 내부 락이므로, Folder-backed(`server_mounted_folder`) 환경에서 Pre-write Content Hash 검증 직후 `os.replace` 실행 직전의 극소 시간창(TOCTOU window)에 **외부 OS 프로세스**가 동일 파일을 변경하는 경우까지 OS 레벨에서 원천 차단할 수는 없습니다.
 - AGCore 내부 동시 요청은 `workspace_lock` + SQLite CAS로 100% 직렬화되며, Pre-write 시점에 감지된 외부 변경은 자동 덮어쓰기 없이 `409 CONTENT_CONFLICT` + 메타데이터 조정으로 안전하게 차단합니다.
+
+---
+
+## 4. WO-B01-S01-HF01 — Workspace UI & Binding Alignment Addendum
+
+- **Hotfix Commits:**
+  - `AGPilot0011` (`feat/b01-s01`): `705e8aa66d4d5052dfac041b6ba0dbb50c19b6a6`
+  - `AGPilot0017` (`main`): `1a5263f88174fd81833ced68a5a7b17e2feb69e7`
+  - Frozen Repos (0 lines modified): `AGPilot0005` (`71b737a`), `AGPilot0006` (`a3fa49a`), `AGPilot0010` (`3b94659`), `CDXPilot0007` (`bbc97e8`)
+- **Root Cause Identified:**
+  - `App.tsx`, `runtimeProfile.ts`, `provider.ts`, `workspaceHost.ts`에 하드코딩된 `runtimeProfile?.id === 'beta'` 분기가 존재하여, 정적 배포된 Pi Beta(`window.__HD2AI_PROFILE__ === undefined`)와 HDAI Desktop(`id: "desktop"`) 양쪽 모두에서 `workspaceSessionsEnabled`가 `false`로 평가되어 Legacy 전역 Workspace UI(`legacyWorkspace`, `hd2ai_workspace_active_v1`, 좌하단 전역 버튼)로 진입하던 결함을 제거했습니다.
+  - `AGPilot0017/hdai/shell.py`에 로컬 루프백 `/auth/session` 엔드포인트를 추가하고 `scripts/assemble_b01.sh`에 `VITE_ENABLE_WORKSPACE=true VITE_ENABLE_CANVAS=true VITE_ENABLE_SESSION_ATTACHMENTS=true` 플래그를 반영해 HDAI와 HD2AI가 동일한 Session–Workspace Binding 계약을 공유하도록 정렬했습니다.
+- **Detail Evidence & Matrix:** `evidence/b01-s01/hf01/HF01_VERIFICATION_MATRIX.md` 및 `evidence/b01-s01/hf01/hdai_desktop_hf01_verified.png` 참조.
+- **Deployment & Rollback:**
+  - **Pi Beta:** `/var/www/HD2Lab/hd2ai-beta` → `/var/www/releases/hd2ai-beta/b01-s01-hf01-705e8aa` (`index-D7h9W3Bi.js`, `index-D0MVnT8-.css`, Monochrome 유지). 롤백 명령: `sudo ln -sfn /var/www/releases/hd2ai-beta/b01-s01-5b321bf /var/www/HD2Lab/hd2ai-beta`
+  - **Production:** `/HD2AI/` 및 `hd2lab-agcore-public.service` (8201) 100% 미변경 유지 (`HTTP 200 OK` 확인).
+  - **HDAI Desktop:** `AGPilot0017/dist/HDAI.app` 재조립 완료 (`index-CqfZmfAa.js`, `index-D0MVnT8-.css`).

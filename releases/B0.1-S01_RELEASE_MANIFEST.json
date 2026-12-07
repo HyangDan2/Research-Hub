@@ -1,17 +1,37 @@
 {
   "schema": 1,
   "release": "B0.1-S01",
-  "work_order": "WO-B01-S01",
+  "work_order": "WO-B01-S01 + WO-B01-S01-HF01",
   "date": "2026-12-08",
   "branch": "feat/b01-s01",
   "status": {
     "stage_01_units": "5/5 COMPLETE (U1.1 ~ U1.5)",
-    "pi_beta_deployment": "DEPLOYED_AND_VERIFIED",
-    "hdai_macos_assembly": "ASSEMBLED_AND_VERIFIED",
+    "hf01_workspace_ui_alignment": "COMPLETE (FIX-01 ~ FIX-06)",
+    "pi_beta_deployment": "DEPLOYED_AND_VERIFIED (b01-s01-hf01-705e8aa)",
+    "hdai_macos_assembly": "ASSEMBLED_AND_VERIFIED (1a5263f)",
     "po_uat": "REQUESTED",
     "stage_02": "HOLD",
     "main_merge": "HOLD",
     "production_deployment": "HOLD"
+  },
+  "feature_flags": {
+    "VITE_ENABLE_WORKSPACE": true,
+    "VITE_ENABLE_CANVAS": true,
+    "VITE_ENABLE_SESSION_ATTACHMENTS": true
+  },
+  "deployed_assets": {
+    "pi_beta": {
+      "release_dir": "/var/www/releases/hd2ai-beta/b01-s01-hf01-705e8aa",
+      "symlink": "/var/www/HD2Lab/hd2ai-beta",
+      "js": "assets/index-D7h9W3Bi.js",
+      "css": "assets/index-D0MVnT8-.css",
+      "rollback_target": "/var/www/releases/hd2ai-beta/b01-s01-5b321bf"
+    },
+    "hdai_desktop": {
+      "bundle": "dist/HDAI.app",
+      "js": "assets/index-CqfZmfAa.js",
+      "css": "assets/index-D0MVnT8-.css"
+    }
   },
   "unit_commits": {
     "U1.1_workspace_crud": "27f732ef992304eec7926aa51560fb422907c6e9",
@@ -36,7 +56,7 @@
     "hd2ai": {
       "repo": "https://github.com/HyangDan2/AGPilot0011",
       "branch": "feat/b01-s01",
-      "sha": "5b321bfb068c5ffc418b8f635a0fd54106e72d0b"
+      "sha": "705e8aa66d4d5052dfac041b6ba0dbb50c19b6a6"
     },
     "ai_gateway": {
       "repo": "https://github.com/HyangDan2/AGPilot0010",
@@ -53,7 +73,7 @@
     "hdai_desktop": {
       "repo": "https://github.com/HyangDan2/AGPilot0017",
       "branch": "main",
-      "sha": "f8caa2c128bbd661c63c0989b3a9dfe56d51aabb"
+      "sha": "1a5263f88174fd81833ced68a5a7b17e2feb69e7"
     }
   }
 }
