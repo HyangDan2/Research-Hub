@@ -11,10 +11,10 @@
 | :--- | :--- | :--- | :--- | :--- |
 | AGCore | `https://github.com/HyangDan2/AGPilot0005` | `feat/r36-pre` | `e2cc8ad20adcc722a2610d9526bae1a5abbf6499` | B0.1 Baseline |
 | AGTools | `https://github.com/HyangDan2/AGPilot0006` | `feat/r36-pre` | `a3fa49a599d915537d034466668e16b3a4ea2f0f` | B0.1 Baseline |
-| HD2AI Frontend | `https://github.com/HyangDan2/AGPilot0011` | `feat/r36-pre` | `e52486c223d254d465045dcbbee01fd7c1ff1a0d` | B0.1 Baseline |
+| HD2AI Frontend | `https://github.com/HyangDan2/AGPilot0011` | `feat/r36-pre` | `83d4006ac07e2219f5584ce59e397c675a15ace6` | B0.1 Monochrome UI (`c522345` base + R3.6 single entry) |
 | AI Gateway | `https://github.com/HyangDan2/AGPilot0010` | `recovery/r34-desktop` | `3b9465972a4d9bf365c2f5567c19de842ac5624e` | Frozen (0 diff) |
 | DTA | `https://github.com/HyangDan2/CDXPilot0007` | `refactor/dta-model-runtime` | `bbc97e86134946da68399d767daba7b3609fd879` | Frozen (0 diff) |
-| **HDAI Standalone Desktop** | **`https://github.com/HyangDan2/AGPilot0017`** | `main` | `cac2c565557c682bcdabecbb6871c6e6a3d9d83c` | **New Repo (Assembled)** |
+| **HDAI Standalone Desktop** | **`https://github.com/HyangDan2/AGPilot0017`** | `main` | `778664c8f02cb2c6ee85da3cd6ac003a98a29967` | **New Repo (Assembled, Monochrome)** |
 | Research-Hub (Baseline) | `https://github.com/HyangDan2/Research-Hub` | `feat/r36-pre` | `5199187453733095f71aba2980531f6c53818566` | R3.6 Closure Evidence |
 
 ## 2. HDAI — Standalone Desktop Agent (`AGPilot0017`)
@@ -32,7 +32,7 @@
 
 - **PO Beta 접속 URL:** `https://hd2lab.duckdns.org/admin/hd2ai-beta/`
 - **Active Releases on Pi:**
-  - Frontend (`beta` profile): `2026.12.07.1` (`SHA256: 92b0d75fe37e8a4c9c4242223319c2a05e66d1e1f3f8c8652d65a12a02d59657`, `previous: 2026.12.01.3`)
+  - Frontend (`beta` profile): `2026.12.07.2` (`SHA256: 6a5758a17143dc730ec407dda6071d25de84ce6f07faf2ff263b3c14fc9261ff`, `index-BoQySATt.css` pure Monochrome, `previous: 2026.12.07.1`)
   - AGCore (`hd2lab-agcore.service`, port `8200`): `/var/www/releases/agcore/b01-e2cc8ad` (`93-b01.conf`, SQLite `ExecutionLedger` at `/var/lib/hd2lab-agcore/workflow_ledger.db`)
   - AGTools (`hd2lab-agtools.service`, port `8006`): `/var/www/releases/agtools/b01-a3fa49a` (`93-b01.conf`)
 - **Production Isolation Verified:**
