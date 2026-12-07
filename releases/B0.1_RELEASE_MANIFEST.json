@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "release": "B0.1",
+  "work_order": "WO-B01-RELEASE",
+  "date": "2026-12-07",
+  "status": {
+    "r36_architecture_consolidation": "CLOSED",
+    "b01_product_baseline": "ESTABLISHED",
+    "pi_beta_deployment": "DEPLOYED",
+    "hdai_macos_assembly": "ASSEMBLED_AND_VERIFIED",
+    "production_deployment": "HOLD"
+  },
+  "architecture": "Single Entry -> Omni Runtime -> Autonomous Harness -> Omni Contract -> Native / AGTools / MCP -> Sole Delivery Gate",
+  "components": {
+    "agcore": {
+      "repo": "https://github.com/HyangDan2/AGPilot0005",
+      "branch": "feat/r36-pre",
+      "sha": "e2cc8ad20adcc722a2610d9526bae1a5abbf6499"
+    },
+    "agtools": {
+      "repo": "https://github.com/HyangDan2/AGPilot0006",
+      "branch": "feat/r36-pre",
+      "sha": "a3fa49a599d915537d034466668e16b3a4ea2f0f"
+    },
+    "hd2ai": {
+      "repo": "https://github.com/HyangDan2/AGPilot0011",
+      "branch": "feat/r36-pre",
+      "sha": "e52486c223d254d465045dcbbee01fd7c1ff1a0d"
+    },
+    "ai_gateway": {
+      "repo": "https://github.com/HyangDan2/AGPilot0010",
+      "branch": "recovery/r34-desktop",
+      "sha": "3b9465972a4d9bf365c2f5567c19de842ac5624e",
+      "frozen": true
+    },
+    "dta": {
+      "repo": "https://github.com/HyangDan2/CDXPilot0007",
+      "branch": "refactor/dta-model-runtime",
+      "sha": "bbc97e86134946da68399d767daba7b3609fd879",
+      "frozen": true
+    },
+    "hdai_desktop": {
+      "repo": "https://github.com/HyangDan2/AGPilot0017",
+      "branch": "main",
+      "sha": "cac2c565557c682bcdabecbb6871c6e6a3d9d83c"
+    },
+    "research_hub_baseline": {
+      "repo": "https://github.com/HyangDan2/Research-Hub",
+      "branch": "feat/r36-pre",
+      "sha": "5199187453733095f71aba2980531f6c53818566"
+    }
+  },
+  "downstream_deployments": {
+    "hd2ai_pi_beta": {
+      "url": "https://hd2lab.duckdns.org/admin/hd2ai-beta/",
+      "frontend_release_version": "2026.12.07.1",
+      "frontend_release_sha256": "92b0d75fe37e8a4c9c4242223319c2a05e66d1e1f3f8c8652d65a12a02d59657",
+      "agcore_release_dir": "/var/www/releases/agcore/b01-e2cc8ad",
+      "agtools_release_dir": "/var/www/releases/agtools/b01-a3fa49a",
+      "systemd_dropins": [
+        "/etc/systemd/system/hd2lab-agcore.service.d/93-b01.conf",
+        "/etc/systemd/system/hd2lab-agtools.service.d/93-b01.conf"
+      ],
+      "backup_dir": "/var/backups/hd2ai-b01-pre-20261207",
+      "production_untouched": {
+        "public_agcore": "hd2lab-agcore-public.service (port 8201, version 1.0.0-mvp)",
+        "public_frontend_release": "2026.11.26.1 (/HD2AI/)"
+      }
+    },
+    "hdai_macos_standalone": {
+      "bundle_path": "AGPilot0017/dist/HDAI.app",
+      "cli_path": "AGPilot0017/bin/hdai",
+      "default_ports": {
+        "ui": 8780,
+        "dta": 8767,
+        "agtools": 8781,
+        "agcore": 8782
+      }
+    }
+  }
+}
