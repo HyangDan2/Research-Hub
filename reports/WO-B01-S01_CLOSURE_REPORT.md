@@ -115,3 +115,18 @@ Frozen Repositories (0 lines modified): `AGPilot0006` (`a3fa49a599d915537d034466
   - AGCore 전체 테스트 실패: 53 failed / 63 errors. **정정:** 이 중 114건은 기준선과 같은 기존 실패다(대부분 R36 legacy 제거 후 미정리, 수정 금지). 2건은 S01 신규 실패다(R-01·R-02).
 - **Pending Verification:** HF17 Pi Beta 인증 UI (UAT REQUIRED), 실제 LLM 경유 Workspace 동작 (NOT VERIFIED, PO 지시로 실제 호출 금지).
 - **PO 승인 요청:** **Stage 01 종결 승인**. Claude는 Stage 01을 CLOSED로 처리하지 않는다. S02는 승인 전까지 HOLD다.
+
+## 6. WO-B01-S01-HF02 — Final Baseline Alignment Addendum (2026-12-09, Claude)
+
+> Checkpoint 1은 **HOLD를 유지**한다. Stage 01은 CLOSED가 아니다. S02는 착수하지 않았다. 상세: `reports/WO-B01-S01-HF02_CLOSURE_REPORT.md`.
+
+| FIX | 결과 | Commit |
+|---|---|---|
+| FIX-01 R-01 | 테스트를 S01 계약에 맞게 정정했다. 원본 삭제는 opt-in·confirm과 관계없이 거부(`SOURCE_DELETE_NOT_PERMITTED`)되고, 정상 disconnect 후에도 원본이 보존된다. Production 코드는 변경하지 않았다. | AGCore `6541e1a` |
+| FIX-02 R-02 | Workspace 표시 이름의 trim을 복원했다(`validate_display_name`). 파일시스템 이름에는 기존 `validate_name`을 그대로 적용한다. | AGCore `6b9469a` |
+| FIX-03 Namespace | `builtin.workspace_<op>`를 `workspace.<op>`로 바꿨다(wire `workspace_<op>`). Source, Capability, Handler, Policy는 그대로다. | AGCore `1042037` |
+| FIX-04 O-4 | 고정 SHA로 Frontend를 빌드하고, Bundle 전용 Python runtime을 쓰고, editable install을 제거했다. 조립을 2회 수행해 동일한 결과를 확인했다. | Desktop `629a27f`, `487905a` |
+| FIX-05 | LB-01을 유지했다. Endpoint 표기를 `POST /api/v1/agent/runs`로 정정했다. 114건은 Baseline Backlog로 둔다. | Research-Hub |
+
+- 회귀: 전체 Suite 682 passed / 51 failed / 63 errors. Failset은 `e2cc8ad` Baseline의 114건과 동일하다. 신규 실패 0건, R-01·R-02 해소.
+- 제품 Smoke(QA-09, LLM 없음): Candidate 앱으로 20/20 PASS. Orphan process 0개, 사용자 데이터 변경 없음.

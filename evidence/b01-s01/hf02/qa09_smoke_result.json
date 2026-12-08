@@ -1,0 +1,138 @@
+{
+ "base": "candidate ui (alternate ports)",
+ "results": [
+  {
+   "check": "shell health: shell/agcore/agtools/dta ok",
+   "result": "PASS",
+   "detail": {
+    "product": "HDAI",
+    "release": "B0.1",
+    "shell": "ok",
+    "dta_url": "http://127.0.0.1:18767",
+    "agcore": "ok",
+    "dta": "ok",
+    "agtools": "ok"
+   }
+  },
+  {
+   "check": "frontend index served",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "desktop session authenticated (hdai-desktop)",
+   "result": "PASS",
+   "detail": {
+    "authenticated": true,
+    "service": "hdai-desktop"
+   }
+  },
+  {
+   "check": "allowed root is under the smoke state dir",
+   "result": "PASS",
+   "detail": "state/agcore-state/default/local-user"
+  },
+  {
+   "check": "R-02 create trims display name",
+   "result": "PASS",
+   "detail": "Project A"
+  },
+  {
+   "check": "R-02 whitespace-only name rejected",
+   "result": "PASS",
+   "detail": 400
+  },
+  {
+   "check": "R-02 control-char name rejected",
+   "result": "PASS",
+   "detail": 400
+  },
+  {
+   "check": "R-02 filesystem name keeps trailing dot/space rejection",
+   "result": "PASS",
+   "detail": 400
+  },
+  {
+   "check": "open-folder binds a workspace",
+   "result": "PASS",
+   "detail": 201
+  },
+  {
+   "check": "workspace access readable",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "file listing sees source file",
+   "result": "PASS",
+   "detail": [
+    "docs",
+    "docs/alpha.md"
+   ]
+  },
+  {
+   "check": "file write through workspace (PUT /file)",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "conversation binding recorded",
+   "result": "PASS",
+   "detail": 201
+  },
+  {
+   "check": "conversation binding listed",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "R-01 source delete refused (SOURCE_DELETE_NOT_PERMITTED)",
+   "result": "PASS",
+   "detail": {
+    "status": 403,
+    "body": {
+     "detail": {
+      "code": "source_delete_not_permitted",
+      "message": "external workspace disconnect never deletes host source files",
+      "retryable": false,
+      "context": {
+       "workspace_id": "ws_61e47e6b3392"
+      }
+     }
+    }
+   }
+  },
+  {
+   "check": "R-01 originals intact after refusal",
+   "result": "PASS",
+   "detail": null
+  },
+  {
+   "check": "normal disconnect",
+   "result": "PASS",
+   "detail": {
+    "workspace_id": "ws_61e47e6b3392",
+    "status": "deleted",
+    "lifecycle_state": "deleted",
+    "purged_files": 4,
+    "removed_blobs": 0,
+    "source_files_deleted": 0
+   }
+  },
+  {
+   "check": "originals preserved after disconnect",
+   "result": "PASS",
+   "detail": null
+  },
+  {
+   "check": "disconnected workspace no longer resolvable",
+   "result": "PASS",
+   "detail": 404
+  },
+  {
+   "check": "agent catalogue reachable (no run started)",
+   "result": "PASS",
+   "detail": 200
+  }
+ ]
+}

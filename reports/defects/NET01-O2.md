@@ -40,3 +40,19 @@
 4. 무료 Quota·Credit 소모 최소화 정책(PO 12-08 지시)과의 정합성.
 
 PO 지시에 따라 Claude는 이 항목의 수정이나 검증 호출을 하지 않는다. 결과를 받으면 Checkpoint 문서에 반영만 한다.
+
+## 5. 이관 상태 (WO-B01-S01-HF02, 2026-12-09)
+
+- 상태: **OPEN — Pickle 처리 대기.** `AGPilot0010 feat/b01-net01`는 `5806381`, `CDXPilot0007 feat/b01-net01`는 `d3838bb`에 그대로 있다(2026-12-09 fetch 기준, 신규 커밋 없음).
+- PO가 Pickle에게 요구한 정책:
+  - 자동 Model Check는 기본 OFF로 한다.
+  - 주기 Probe는 OFF로 한다.
+  - 수동 Check는 유지한다.
+  - 기존 Capability 결과를 보존한다.
+  - Inference 경로는 바꾸지 않는다.
+- Claude가 하는 일과 하지 않는 일:
+  - 이 문서의 상태만 관리한다.
+  - Gateway·DTA는 수정하지 않는다.
+  - 자동·수동 모델 테스트는 실행하지 않는다.
+  - O-2 처리를 기다리지 않고 HF02를 진행했다.
+- HF02 Desktop Candidate의 DTA는 `bbc97e8` 그대로다. Smoke는 빈 provider registry(임시 state)로 실행했다. 모든 서비스 로그에서 Provider·model-check·capability 호출은 0건이었다.

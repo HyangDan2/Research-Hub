@@ -18,8 +18,8 @@ INT-03 Stage 1은 `LLMPlannerAdapter`를 하네스에서 **직접 생성해 호�
 
 | 단계 | 결과 |
 | --- | --- |
-| 운영 진입점 | `app/main.py`가 등록하는 router: agent(`/api/v1/runs`), conversations, canvas, workflow(`/tools`, `/skills`, `/mcp/servers`만 남음), workspace, knowledge, library, customizations, learning, verification, commands, demo, render. `/plan` 엔드포인트는 없다. |
-| Agent 실행 경로 | `app/api/agent.py` `POST /runs` → `app.runtime.runner.runner` → `app/runtime/langgraph_r1.py` → `app/runtime/graph.py` `model_node` → `client.execute(...)` (`graph.py:335`) |
+| 운영 진입점 | `app/main.py`가 등록하는 router: agent(`POST /api/v1/agent/runs` — `app/main.py:145` prefix `/api/v1` + `app/api/agent.py:24` prefix `/agent`, `:122` `/runs`; HF02 FIX-05 정정), conversations, canvas, workflow(`/tools`, `/skills`, `/mcp/servers`만 남음), workspace, knowledge, library, customizations, learning, verification, commands, demo, render. `/plan` 엔드포인트는 없다. |
+| Agent 실행 경로 | `POST /api/v1/agent/runs` (`app/api/agent.py:122`) → `app.runtime.runner.runner` → `app/runtime/langgraph_r1.py` → `app/runtime/graph.py` `model_node` → `client.execute(...)` (`graph.py:335`) |
 | `Planner(` / `build_llm_planner(` / `LLMPlannerAdapter(` 생성 | `app/` 안에서 **0건**. `app/workflow/__init__.py`는 이름을 re-export만 한다. `app/library/workflows.py`는 `PlanStep` 타입만 import한다. |
 | `.aplan(` 호출 | `app/workflow/planner.py` 내부(`Planner.aplan` → `self.llm.aplan`)뿐이다. 외부 호출자는 없다. |
 | `AGCORE_R3_LLM_PLANNER` 읽는 곳 | `build_llm_planner()` 한 곳. 이 함수의 호출자가 `app/`에 없으므로 운영 Beta 환경의 `AGCORE_R3_LLM_PLANNER=on`은 **효과가 없다**. |

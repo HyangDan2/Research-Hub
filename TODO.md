@@ -19,7 +19,8 @@
 - [ ] S02 — Attachment / Workspace 참조 통합 및 PDF 읽기 오류 교정.
 - [ ] S03 — RAG / Embedding / Index 호환성 검증. 기존 엔진은 필요한 경우에만 개선.
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.
-- [ ] S05 — Tool Namespace 정상화 (`builtin.workspace_list_files` → `workspace.list_files`; API 전달명 `workspace_list_files`), AGTools 기능 편입. 기존 Tool Discovery 유지.
+- [ ] S05 — AGTools 기능 편입. 기존 Tool Discovery 유지.
+      - [x] Workspace Tool Namespace 정상화는 HF02 FIX-03에서 선행 완료 (`workspace.<op>`, AGCore `1042037`).
 - [ ] S06 — Artifact 전달 및 편집·재입력 방식 검토 (설계 미확정).
 - [ ] Gateway 정상화 후 Intelligence Benchmark 재검증.
 
@@ -45,8 +46,10 @@
 - [x] Checkpoint 1 독립 감사 정정 (2026-12-08, HOLD 유지): `evidence/b01-int01/cp1-audit/CP1_AUDIT_CORRECTION.md`
 - [x] ~~F-INT03-01~~ → LB-01 Legacy Backlog: 실제 Entry에서 도달 불가. 수정 안 함(수정안 반려).
 - [x] O-2 Gateway 자동 Model Check → Pickle 이관 (`reports/defects/NET01-O2.md`). Claude는 모델 테스트를 실행하지 않는다.
-- [ ] (PO 승인) O-4 `assemble_b01.sh` 재현성 교정안 적용 여부 (`cp1-audit/O-4_assemble_b01_proposal.diff`).
-- [ ] (PO 판단) R-01·R-02 S01 신규 실패 2건 (legacy R2 테스트 기대값과 S01 규격 충돌). 미수정.
+- [x] O-4 조립 재현성 → HF02 FIX-04 (Desktop `487905a`). Lockfile 충돌 9건은 병합하지 않음(PO 판단).
+- [x] R-01·R-02 → HF02 FIX-01·02 해소. 전체 회귀 114 Baseline 동일, 신규 0.
+- [x] WO-B01-S01-HF02 완료 (2026-12-09, Checkpoint 1 HOLD 유지): `reports/WO-B01-S01-HF02_CLOSURE_REPORT.md`
+- [ ] (PO 결정) HF02-B1~B4 dormant bare-name 경로(truthfulness 등) 처리 여부.
 - [ ] (PO 결정) Real Provider E2E·LAN 모델 검증 범위와 시점 (NV-1, NV-2). HF17 Pi Beta 인증 UI UAT.
 - [ ] (정리) 격리 Candidate 중지·삭제: Pi transient unit 3개, `/var/lib/hd2lab-int03-cand`, `/var/lib/hd2lab-gw-int03`, `/var/lib/hd2lab-int05-beta`.
 
