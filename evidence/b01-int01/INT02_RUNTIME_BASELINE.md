@@ -1,7 +1,7 @@
 # INT-02 — Gateway / Beta Runtime Baseline (실측)
 
 - 일시: 2026-12-08 12:30–13:00 KST · 방식: Pi ControlMaster 읽기 전용 점검
-- 서비스 재시작: `hd2lab-agcore`(Beta :8200) 1회만 수행했다(PO 승인). Gateway·Public·Solver는 건드리지 않았다.
+- 서비스 재시작: `hd2lab-agcore`(Beta :8200)만 2회 재시작했다. 1회차는 PO 재시작 승인, 2회차는 PYTHONPATH 교정 승인에 따른 것이다. Gateway·Public·Solver는 건드리지 않았다.
 - 판정: 운영 기준선 확정. **운영 Gateway = `3b94659`, NET01 `5806381` = 미배포 Candidate**
 
 ## 1. 실행 버전 (Git tree ↔ 릴리스 파일 SHA-256 전수 대조)
@@ -42,13 +42,21 @@
 | 토큰 없이 `/internal/hd2ai-beta/limits` | 403 |
 | 재시작 후 AGCore `/api/v1/health` | 200, `runtime_engine: langgraph_r1`, `gateway_connected: true` |
 
-## 4. Runtime Configuration Drift (미해결, 설정 변경 승인 필요)
+## 4. Runtime Configuration Drift: 해소됨 (2026-12-08, PO 승인)
 
-- 실행 중인 AGCore 프로세스 환경은 `PYTHONPATH=/var/www/releases/agcore/r32-2120993`이다. 재시작 후에도 같다.
-- 원인: `EnvironmentFile=/etc/hd2lab-agcore/agcore-r32.env`의 `PYTHONPATH`가 drop-in `93-b01.conf`의 `Environment=PYTHONPATH=…/b01-s01-fixed`를 덮어쓴다. systemd는 EnvironmentFile을 Environment보다 우선한다.
-- 영향: uvicorn이 `app_dir`(cwd = b01-s01-fixed)을 `sys.path[0]`에 넣으므로 `app` 패키지는 b01-s01-fixed에서 로드된다. 다만 r32 경로가 sys.path에 남아 있어, cwd에 없는 최상위 모듈은 r32 릴리스에서 로드될 수 있다.
-- 부가: agcore drop-in 16개 중 10개, env 파일 4개가 PYTHONPATH를 각각 지정한다.
-- 교정안(미실행): `agcore-r32.env`의 PYTHONPATH를 b01-s01-fixed로 바꾸거나, 새 drop-in의 EnvironmentFile로 덮어쓴 뒤 재시작한다. **설정 변경이므로 PO 승인 대상이다.**
+- 증상: 실행 중인 AGCore 프로세스의 `PYTHONPATH`가 `/var/www/releases/agcore/r32-2120993`이었다. 1차 재시작 후에도 그대로였다.
+- 원인: `92-r32.conf`의 `EnvironmentFile=/etc/hd2lab-agcore/agcore-r32.env`가 `93-b01.conf`의 `Environment=PYTHONPATH=…/b01-s01-fixed`를 덮어썼다. systemd는 같은 키에 대해 EnvironmentFile 값을 Environment 값보다 우선한다.
+- 교정 방식: `agcore-r32.env`는 수정하지 않았다. 이 파일을 고치면 "93-b01.conf를 지우면 r32로 돌아간다"는 기존 Rollback이 깨지기 때문이다. 대신 B01 전용 파일을 추가했다.
+  - 새 파일 `/etc/hd2lab-agcore/agcore-b01.env` (`PYTHONPATH=/var/www/releases/agcore/b01-s01-fixed` 한 줄)
+  - `93-b01.conf`에 `EnvironmentFile=/etc/hd2lab-agcore/agcore-b01.env` 추가. EnvironmentFile 목록의 마지막에 오므로 r32 값보다 우선한다.
+  - 원본 백업: `/root/93-b01.conf.bak-20261208-pypath`
+  - 실행: `daemon-reload` 후 `hd2lab-agcore`만 재시작했다.
+- 검증:
+  - 3초 안에 `/api/v1/health` 200을 받았다(`gateway_connected:true`).
+  - 프로세스 환경 `PYTHONPATH=/var/www/releases/agcore/b01-s01-fixed`, cwd도 같은 경로다. `AGCORE_GATEWAY_ROUTE=hd2ai-beta`와 ledger 설정은 유지됐다.
+  - Public :8201 200, Gateway·AGTools active로 영향이 없다.
+- Rollback: `agcore-b01.env`의 효과를 없애려면 `93-b01.conf`를 백업본으로 되돌린다. 93-b01을 통째로 지우면 r32로 돌아간다. 어느 쪽이든 `daemon-reload` 후 재시작한다.
+- 잔여(Low, 미조치): agcore drop-in 16개 중 10개와 env 파일 4개가 PYTHONPATH를 각각 지정하는 누적 구조는 그대로다. 정리하려면 별도 승인이 필요하다.
 
 ## 5. Rollback 기준점
 

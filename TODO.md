@@ -33,7 +33,7 @@
 ## WO-B01-INT01 진행 (2026-12-08)
 - [x] INT-01 Incoming Inspection: Gateway 124/2skip, DTA 105, UI 17/17·8/8 재현. 기존 테스트 삭제 0. 결함 0.
 - [x] INT-02 Runtime Baseline 실측(운영 Gateway `3b94659`, Beta caller token 격리 확인).
-- [ ] (PO 승인 필요) AGCore Beta PYTHONPATH drift: `agcore-r32.env`가 `b01-s01-fixed` 지정값을 덮어씀.
+- [x] AGCore Beta PYTHONPATH drift 해소 (2026-12-08, PO 승인): B01 전용 `agcore-b01.env`를 `93-b01.conf`의 EnvironmentFile로 추가 → 프로세스 PYTHONPATH가 `b01-s01-fixed`가 됨. 누적 PYTHONPATH drop-in 정리는 미조치(Low).
 - [ ] (Pickle) `hd2-inference-engine` 내용 변경 시 버전 0.1.0 유지 — Manifest에 소스 SHA 병기로 대응.
 - [ ] (정리) Beta route `no_think_suffix` 잔존값 — passthrough에서 미적용, 설정 정리 여부 판단.
 - [ ] INT-03~06, S01-C01 → Checkpoint 1.
