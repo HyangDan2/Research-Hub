@@ -71,6 +71,12 @@ Frozen Repositories (0 lines modified): `AGPilot0006` (`a3fa49a599d915537d034466
 
 ## 5. WO-B01-S01-CLOSURE Addendum (2026-12-08, Claude)
 
+> **정정 (Checkpoint 1 독립 감사):**
+> - F-INT03-01 → LB-01(도달 불가 legacy, 수정 안 함).
+> - O-4 교정안 제출.
+> - 전체 테스트의 S01 신규 실패 2건(R-01·R-02)을 식별했다.
+> - 상세는 `evidence/b01-int01/cp1-audit/CP1_AUDIT_CORRECTION.md`에 있다.
+
 ### S01-C01 잔여 검증
 
 | 항목 | 결과 | 유형 | 근거 |
@@ -82,7 +88,7 @@ Frozen Repositories (0 lines modified): `AGPilot0006` (`a3fa49a599d915537d034466
 | File / Folder CRUD | **PASS** | Real Product API + Unit | rev1→2, stale 409 `revision_conflict`, folder 201 |
 | Desktop / Server 정합성 | **PASS** | Real Product API | Desktop과 Beta에서 같은 API·같은 결과 |
 | Persistence / Recovery | **PASS** (Unit + Fault Injection 9/9) / Live 재시작 복구는 기존 S01 E2E 기록 | Unit | `test_b01_s01_u15_*` |
-| 회귀 | **134/134 PASSED** | Unit | 17 suites (R36 12 suites 113 + S01 21). 이 보고서 §2-A 수치를 재현 |
+| 회귀 | **134/134 PASSED** (선택 17 suites) | Unit | 17 suites (R36 12 suites 113 + S01 21). 이 보고서 §2-A 수치를 재현. **정정:** 전체 수집 가능 테스트에서는 S01 신규 실패 2건(R-01·R-02)이 있다. 기준선 `e2cc8ad` 대비 |
 
 ### S01-C02 Architecture Preservation
 
@@ -95,8 +101,9 @@ Frozen Repositories (0 lines modified): `AGPilot0006` (`a3fa49a599d915537d034466
 
 - S01 범위에서 새로 수정한 코드는 없다.
 - 교정 후보(모두 승인 필요, 미적용):
-  - **F-INT03-01**: AGCore Planner 계약 이중 전달. Frozen AGCore이므로 PO 승인이 필요하다. `reports/WO-B01-INT01_CLOSURE_REPORT.md` 참고.
-  - **O-4**: `AGPilot0017/scripts/assemble_b01.sh`가 Frontend를 작업 트리에서 빌드하고 공유 `.venv`를 symlink한다. 고정 SHA 조립으로 정렬할지 PO 판단이 필요하다.
+  - ~~F-INT03-01~~ → **LB-01**: 실제 Entry에서 도달할 수 없는 legacy 코드다. 수정하지 않는다(수정안 반려).
+  - **O-4**: `AGPilot0017/scripts/assemble_b01.sh`가 Frontend를 작업 트리에서 빌드하고 공유 `.venv`를 symlink한다. 재현성 한정 교정안을 제출했다(`evidence/b01-int01/cp1-audit/O-4_assemble_b01_proposal.diff`, 미적용).
+  - **R-01 / R-02**: S01 변경(`27f732e`, `2731bf0`)과 legacy R2 테스트 기대값이 충돌한다. 미수정이며 PO 판단이 필요하다.
 - 문서 정정(O-3): §2-A의 Beta 빌드 명령은 실제로 `VITE_BASE_PATH=/admin/hd2ai-beta/ VITE_ENABLE_WORKSPACE=true VITE_ENABLE_CANVAS=true VITE_ENABLE_SESSION_ATTACHMENTS=true vite build`였다. 이 명령으로 빌드하면 배포본 16개 파일과 sha256까지 같다.
 
 ### S01-C04 Closure 정보
@@ -105,6 +112,6 @@ Frozen Repositories (0 lines modified): `AGPilot0006` (`a3fa49a599d915537d034466
 - **Known Limitations:**
   - TOCTOU (§3).
   - Desktop 로컬 쉘의 `/theme-toggle.js` SPA fallback 오류, 로컬 Canvas 503 (HF01 handoff 관찰과 같음).
-  - AGCore 전체 테스트 중 환경 의존 기존 실패(53 failed / 63 errors, S01과 무관).
+  - AGCore 전체 테스트 실패: 53 failed / 63 errors. **정정:** 이 중 114건은 기준선과 같은 기존 실패다(대부분 R36 legacy 제거 후 미정리, 수정 금지). 2건은 S01 신규 실패다(R-01·R-02).
 - **Pending Verification:** HF17 Pi Beta 인증 UI (UAT REQUIRED), 실제 LLM 경유 Workspace 동작 (NOT VERIFIED, PO 지시로 실제 호출 금지).
 - **PO 승인 요청:** **Stage 01 종결 승인**. Claude는 Stage 01을 CLOSED로 처리하지 않는다. S02는 승인 전까지 HOLD다.

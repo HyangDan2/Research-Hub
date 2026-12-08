@@ -28,6 +28,7 @@
   - Frontend를 고정 SHA가 아니라 **작업 트리**에서 빌드한다.
   - Python 런타임으로 공유 `.venv`를 **symlink**한다. 이 `.venv`에는 DTA가 `CDXPilot0007` checkout에서 editable로 설치되어 있고, 엔진은 출처 SHA를 알 수 없는 복사본이다.
   - 이번 Candidate는 이 스크립트를 쓰지 않고 별도 절차로 조립했다. 스크립트 수정은 S01 수정 범위에 해당하므로 PO 판단을 받는다.
+  - 교정안(재현성 한정, 미적용): `cp1-audit/O-4_assemble_b01_proposal.diff`. 설명은 `cp1-audit/CP1_AUDIT_CORRECTION.md` §4에 있다.
 
 ## 3. HDAI Desktop Candidate (로컬, 격리)
 

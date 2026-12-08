@@ -1,6 +1,8 @@
 # INT-06 — Pre-Cutover Qualification (Candidate 격리 환경)
 
 - 일시: 2026-12-08 · 제약: PO 정정 지시에 따라 실제 LLM, Provider, Probe 호출은 0회다.
+> **정정 (2026-12-08, Checkpoint 1 독립 감사):** Public/Solver/Beta-QA 행, AGCore 전체 테스트 행, F-INT03-01 표기를 정정했다. 상세는 `cp1-audit/CP1_AUDIT_CORRECTION.md` §1·§2·§5에 있다.
+
 - 판정: **격리 검증 PASS** (Regression / Contract / 비LLM E2E / Rollback). Real Provider E2E와 Pi 인증 UI UAT는 **NOT VERIFIED / UAT REQUIRED**.
 
 ## 1. Candidate Qualification Matrix
@@ -10,10 +12,10 @@
 | Gateway Regression | pytest 124 passed / 2 skipped | Unit + Mock | PASS (skip 2 = 배포 스크립트 부재, NOT VERIFIED) |
 | DTA Regression | pytest 105 passed (엔진 3b94659·5806381 각각) | Unit + Mock + Real loopback | PASS |
 | AGCore Regression | S01 17 suites **134/134** (R36 12 suites 113 + S01 21). 기존 Closure Report 수치를 재현 | Unit + Fault Injection | PASS |
-| AGCore 전체 수집 가능 테스트 | 651 passed / 53 failed / 63 collection errors | Unit | 기존 환경 의존 실패(공개 저장소에 없는 모듈, 형제 저장소 경로 등). NET01과 무관하다. Candidate에서 AGCore 코드 변경은 0이다. |
-| Prompt Passthrough · Tool Schema · Stream · task_instructions | AGCore 실코드 → Gateway 실코드 → Mock Provider 2단계 캡처 | Contract | Gateway PASS. Candidate와 운영 payload가 같다. **AGCore F-INT03-01 FAIL** (planner 계약 이중 전달) |
+| AGCore 전체 수집 가능 테스트 | 651 passed / 53 failed / 63 errors. 기준선 `e2cc8ad`는 632 / 51 / 63 | Unit | **정정:** 기존 실패 114건은 기준선과 같다(대부분 R36 legacy 제거 후 미정리 테스트, 수정 금지). **S01 신규 실패 2건**(R-01, R-02)이 있다. NET01과는 무관하다. `cp1-audit/REGRESSION_FAILSET.md` |
+| Prompt Passthrough · Tool Schema · Stream · task_instructions | AGCore 실코드 → Gateway 실코드 → Mock Provider 2단계 캡처 | Contract | Gateway PASS. Candidate와 운영 payload가 같다. (정정: F-INT03-01은 도달 불가 legacy → LB-01) |
 | Overflow reject · Persona 충돌 · Caller 인증 | Candidate UDS 실호출 | Integration | PASS (422·422·403) |
-| Public / Solver / Beta-QA 호환 | 운영 정책 rev 141 사본, 같은 caller body | Contract | PASS. 6개 case 모두 Candidate와 운영 Provider payload가 byte 단위로 같다. |
+| Public / Solver / Beta-QA 호환 | 운영 정책 rev 141 사본. **정정: 합성 caller body 2종**(system_user, history+stream), route당 2 case. 스크립트 `int03-capture/int06_routes_capture.py`, 결과 `int06_cand.json`·`int06_prod.json`(제출 누락분 보완) | Contract | PASS. 6개 case 모두 Candidate와 운영 payload가 같다. 실제 caller 형태(tools, task_instructions, 이미지)는 NOT VERIFIED |
 | Model Management · Registry 보존 | 운영 정책·상태 사본으로 관리 API 9종 호출 | Integration (Mock auth) | PASS. 기존 데이터가 같고, 파일 쓰기와 비밀 노출이 없다. |
 | Desktop Assembly E2E | Workspace 생성·close·reopen·rev1→2·stale 409·삭제, stop 후 orphan 0 | Real Product (비LLM) | PASS |
 | Beta Candidate E2E | Workspace CRUD·CAS·Folder, Session–Workspace Binding, proxy secret 없으면 401, 타 서비스 403·타 사용자 404 | Real Product API (비LLM) | PASS |

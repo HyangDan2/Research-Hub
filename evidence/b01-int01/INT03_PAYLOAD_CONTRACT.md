@@ -1,10 +1,16 @@
 # INT-03 (2/2) — Outbound Payload Capture와 Contract Test
 
 - 일시: 2026-12-08 14:40 KST
+> **정정 (2026-12-08, Checkpoint 1 독립 감사):**
+> - Stage 1은 실제 Agent Entry가 아니라 하네스에서 `AIGatewayClient`·`LLMPlannerAdapter`를 직접 호출한 형태 재현이다.
+> - Planner와 Task service 경로는 현행 Runtime에서 도달할 수 없다.
+> - 그래서 F-INT03-01은 Legacy Backlog(LB-01)로 이관했고, 수정안은 반려했다.
+> - 상세는 `cp1-audit/CP1_AUDIT_CORRECTION.md` §1에 있다. 아래 본문은 제출 당시 기록이며, 정정한 줄에는 표시를 남겼다.
+
 - 범위: PO 정정 지시에 따라 실제 Provider 호출, Capability Probe, 자동 Model Check를 모두 금지한 상태에서 수행했다. 외부 통신은 차단했다.
 - 판정:
   - Gateway Candidate `5806381`: **PASS**. Passthrough, tool schema, stream, task_instructions 삽입이 모두 계약대로 동작한다. 운영 `3b94659`와 Provider payload가 byte 단위로 같다.
-  - AGCore 쪽: **결함 1건(F-INT03-01)**. Planner 계약 프롬프트가 중복 전달된다.
+  - ~~AGCore 쪽: 결함 1건(F-INT03-01)~~ → **정정: 도달 불가 legacy 경로. LB-01로 이관하고 수정하지 않는다.**
 
 ## 1. 방법 (2단계 캡처, 실코드 사용)
 
@@ -14,7 +20,7 @@
 | Stage 2 | Pi, `systemd-run IPAddressDeny=any` | Gateway Candidate `5806381`과 운영 `3b94659`을 각각 in-process ASGI로 실행. 정책은 **운영 rev 141 복사본** | Provider transport를 MockTransport로 대체. credential과 caller token은 synthetic 값. lifespan을 실행하지 않아 model_checks 루프가 돌지 않는다. |
 
 - 외부 호출 0회, Provider 과금·Quota 소모 0.
-- 캡처된 Provider host는 `provider.invalid` 하나뿐이다.
+- 이 beta 캡처의 Provider host는 `provider.invalid` 하나뿐이다. 정정: INT-06 route 캡처에는 운영 engine host가 나타난다. 모두 MockTransport가 가로챘고 외부 전송은 0이다.
 
 ## 2. 결과 (Candidate = 운영, 모든 case에서 payload sha256 일치)
 
@@ -22,15 +28,18 @@
 | --- | --- | --- | --- |
 | 일반 대화 + tool 이력, non-stream (`graph.py`) | system, user, assistant(tool_calls), tool, user | 입력과 완전히 같다 | PASS: passthrough, persona·suffix 주입 0, tools 동일, `tool_choice=auto` 유지 |
 | 일반 대화 + tool 이력, stream | 같음 | 같음, `stream=true` | PASS |
-| Task service (`services.py`, user + task_instructions) | user | system(task_instructions), user | PASS: 1회 삽입 |
+| user + task_instructions 형태. 정정: `services.py`는 도달 불가. 같은 형태로 실제 도달하는 호출자는 `app/library/learning.py:194` | user | system(task_instructions), user | PASS: 1회 삽입 |
 | Semantic memory (system + user) | system, user | 같음 | PASS |
-| **LLM Planner** (`planner.py`, `AGCORE_R3_LLM_PLANNER=on`) | system(계약 1433자), user, 그리고 `task_instructions` = 같은 계약 | **system(계약), system(계약), user** | **FAIL (AGCore)**: 계약 2회 전달 |
+| LLM Planner (`planner.py`). **정정: 실제 Entry에서 도달 불가** | system(계약 1433자), user, 그리고 `task_instructions` = 같은 계약 | system(계약), system(계약), user | Gateway는 계약대로 동작. AGCore 쪽 중복은 LB-01(legacy, 미수정) |
 
 - Tool 이름: AGCore ToolNameCodec이 `agtools.web_search`를 `agtools_web_search`로 바꾼다. Gateway는 이를 변경 없이 전달한다.
 - Provider body 키: `model, messages, stream, temperature, max_tokens, tools, tool_choice`(chat case). 그 밖의 키는 없다.
 - `reasoning_effort` 전달은 이번 synthetic credential 범위 밖이다. route가 서비스 프로필로 엔진을 정하기 때문이다. **NOT VERIFIED**로 둔다.
 
-## 3. F-INT03-01: AGCore LLM Planner 계약 이중 전달 (Medium, NET01 결함 아님)
+## 3. ~~F-INT03-01~~ → LB-01: AGCore LLM Planner 계약 이중 전달 (정정: 도달 불가 Legacy, 수정 안 함)
+
+> 아래 "영향"과 "최소 변경안"은 **철회**한다. 운영 Beta에서는 발생하지 않는다. `build_llm_planner()`를 호출하는 곳이 `app/`에 없고, `c34206e`에서 연결이 제거됐다. 수정안 diff는 증적에서 삭제했다(이력은 `7c0a827`).
+
 
 - 원인:
   - `app/workflow/planner.py` (`LLMPlannerAdapter.aplan`)는 계약을 `messages[0]`(system)에 넣고, 같은 내용을 `task_instructions`로도 보낸다.
@@ -54,6 +63,6 @@
 
 | 유형 | 상태 |
 | --- | --- |
-| Contract (실코드 + 운영 정책 + Mock Provider) | PASS (Gateway), FAIL 1 (AGCore planner) |
+| Contract (Gateway 실코드 + 운영 정책 + Mock Provider; AGCore 쪽은 직접 호출 형태 재현) | PASS (Gateway). AGCore planner 중복은 LB-01(도달 불가) |
 | Real Provider E2E | NOT VERIFIED (PO 지시로 금지. 조립 완료 후 제품 E2E에서 수행) |
 | Capability Probe / Model Check | 실행 안 함 (금지) |

@@ -1,0 +1,231 @@
+{
+ "results": [
+  {
+   "route": "hd2ai-public",
+   "case": "system_user",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "user"
+   ],
+   "payload_sha256": "bb5d7d0caa3e2101",
+   "error": null
+  },
+  {
+   "route": "hd2ai-public",
+   "case": "history",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "user",
+    "assistant",
+    "user"
+   ],
+   "payload_sha256": "34b24cc5fbdad7ca",
+   "error": null
+  },
+  {
+   "route": "hd2ai-solver",
+   "case": "system_user",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "system",
+    "user"
+   ],
+   "payload_sha256": "813c3e5d360888e3",
+   "error": null
+  },
+  {
+   "route": "hd2ai-solver",
+   "case": "history",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "user",
+    "assistant",
+    "user"
+   ],
+   "payload_sha256": "1a5d2bfbbd3a9a06",
+   "error": null
+  },
+  {
+   "route": "hd2ai-beta-qa",
+   "case": "system_user",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "user"
+   ],
+   "payload_sha256": "e5e4f145a11e0bde",
+   "error": null
+  },
+  {
+   "route": "hd2ai-beta-qa",
+   "case": "history",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "user",
+    "assistant",
+    "user"
+   ],
+   "payload_sha256": "b5fd7ec9a12370ec",
+   "error": null
+  }
+ ],
+ "payloads": [
+  {
+   "host": "api.exaone.ai",
+   "path": "/v1/chat/completions",
+   "body": {
+    "model": "k-exaone_v2.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "<route persona redacted: sha256=e1d39941d91e77a4 len=475>"
+     },
+     {
+      "role": "user",
+      "content": "hello"
+     }
+    ],
+    "stream": false,
+    "temperature": 0.2,
+    "max_tokens": 64
+   }
+  },
+  {
+   "host": "api.exaone.ai",
+   "path": "/v1/chat/completions",
+   "body": {
+    "model": "k-exaone_v2.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "<route persona redacted: sha256=e1d39941d91e77a4 len=475>"
+     },
+     {
+      "role": "user",
+      "content": "q1"
+     },
+     {
+      "role": "assistant",
+      "content": "a1"
+     },
+     {
+      "role": "user",
+      "content": "q2"
+     }
+    ],
+    "stream": true,
+    "temperature": 0.2,
+    "max_tokens": 64
+   }
+  },
+  {
+   "host": "generativelanguage.googleapis.com",
+   "path": "/v1beta/openai/chat/completions",
+   "body": {
+    "model": "gemini-3.6-flash",
+    "messages": [
+     {
+      "role": "system",
+      "content": "<route persona redacted: sha256=dd3f0f13f073896b len=710>"
+     },
+     {
+      "role": "system",
+      "content": "CALLER_SYSTEM"
+     },
+     {
+      "role": "user",
+      "content": "hello"
+     }
+    ],
+    "stream": false,
+    "temperature": 0.1,
+    "max_tokens": 64,
+    "reasoning_effort": "medium"
+   }
+  },
+  {
+   "host": "generativelanguage.googleapis.com",
+   "path": "/v1beta/openai/chat/completions",
+   "body": {
+    "model": "gemini-3.6-flash",
+    "messages": [
+     {
+      "role": "system",
+      "content": "<route persona redacted: sha256=dd3f0f13f073896b len=710>"
+     },
+     {
+      "role": "user",
+      "content": "q1"
+     },
+     {
+      "role": "assistant",
+      "content": "a1"
+     },
+     {
+      "role": "user",
+      "content": "q2"
+     }
+    ],
+    "stream": true,
+    "temperature": 0.1,
+    "max_tokens": 64,
+    "reasoning_effort": "medium"
+   }
+  },
+  {
+   "host": "provider.invalid",
+   "path": "/v1/chat/completions",
+   "body": {
+    "model": "synthetic-model",
+    "messages": [
+     {
+      "role": "system",
+      "content": "CALLER_SYSTEM"
+     },
+     {
+      "role": "user",
+      "content": "hello"
+     }
+    ],
+    "stream": false,
+    "temperature": 0.2,
+    "max_tokens": 64
+   }
+  },
+  {
+   "host": "provider.invalid",
+   "path": "/v1/chat/completions",
+   "body": {
+    "model": "synthetic-model",
+    "messages": [
+     {
+      "role": "user",
+      "content": "q1"
+     },
+     {
+      "role": "assistant",
+      "content": "a1"
+     },
+     {
+      "role": "user",
+      "content": "q2"
+     }
+    ],
+    "stream": true,
+    "temperature": 0.2,
+    "max_tokens": 64
+   }
+  }
+ ],
+ "_note": "Provider payloads captured by MockTransport (no network). Route persona text from the production policy copy is redacted to sha256/len; caller test strings are kept."
+}

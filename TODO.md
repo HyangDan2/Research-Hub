@@ -42,9 +42,11 @@
 - [x] INT-06 Pre-Cutover: 격리 검증 PASS, Rollback 실증 PASS.
 - [x] S01-C01~C04: HF14 PASS(실브라우저), Binding·CRUD API E2E PASS, 회귀 134/134, HF17 UAT REQUIRED.
 - [x] **Checkpoint 1 제출 (2026-12-08) — STOP. PO 승인 대기:** ① Stage 01 종결 ② NET01 Cutover ③ 미해결 항목 처리.
-- [ ] (PO 승인 필요) F-INT03-01 AGCore Planner 계약 이중 전달 교정 (현재 운영 Beta에서 발생 중, 최소 변경안 검증 완료).
-- [ ] (PO 판단) O-2 Gateway 자동 Model Check의 실제 Provider probe.
-- [ ] (PO 판단) O-4 `assemble_b01.sh` 고정 SHA 조립으로 정렬.
+- [x] Checkpoint 1 독립 감사 정정 (2026-12-08, HOLD 유지): `evidence/b01-int01/cp1-audit/CP1_AUDIT_CORRECTION.md`
+- [x] ~~F-INT03-01~~ → LB-01 Legacy Backlog: 실제 Entry에서 도달 불가. 수정 안 함(수정안 반려).
+- [x] O-2 Gateway 자동 Model Check → Pickle 이관 (`reports/defects/NET01-O2.md`). Claude는 모델 테스트를 실행하지 않는다.
+- [ ] (PO 승인) O-4 `assemble_b01.sh` 재현성 교정안 적용 여부 (`cp1-audit/O-4_assemble_b01_proposal.diff`).
+- [ ] (PO 판단) R-01·R-02 S01 신규 실패 2건 (legacy R2 테스트 기대값과 S01 규격 충돌). 미수정.
 - [ ] (PO 결정) Real Provider E2E·LAN 모델 검증 범위와 시점 (NV-1, NV-2). HF17 Pi Beta 인증 UI UAT.
 - [ ] (정리) 격리 Candidate 중지·삭제: Pi transient unit 3개, `/var/lib/hd2lab-int03-cand`, `/var/lib/hd2lab-gw-int03`, `/var/lib/hd2lab-int05-beta`.
 

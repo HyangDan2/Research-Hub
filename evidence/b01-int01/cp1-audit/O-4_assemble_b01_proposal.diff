@@ -1,0 +1,75 @@
+--- a/scripts/assemble_b01.sh	2026-12-08 16:59:00
++++ b/scripts/assemble_b01.sh	2026-12-08 16:59:00
+@@ -10,7 +10,14 @@
+ AGTOOLS_SHA="a3fa49a599d915537d034466668e16b3a4ea2f0f"
+ DTA_SHA="bbc97e86134946da68399d767daba7b3609fd879"
+ FRONTEND_SHA="705e8aa66d4d5052dfac041b6ba0dbb50c19b6a6"
++# Source of hd2_inference_engine (AGPilot0010 packages/). DTA pins only the version (0.1.0), so the
++# source SHA must be pinned here (NET01 O-1). Keep it paired with DTA_SHA: bbc97e8 <-> 3b94659.
++ENGINE_SHA="3b9465972a4d9bf365c2f5567c19de842ac5624e"
++PYTHON_BIN="${HDAI_PYTHON:-python3.12}"
+ 
++STAGE="$(mktemp -d "${TMPDIR:-/tmp}/hdai-assemble.XXXXXX")"
++trap 'rm -rf "$STAGE"' EXIT
++
+ APP_DIR="$ROOT/dist/HDAI.app"
+ RES_DIR="$APP_DIR/Contents/Resources"
+ MACOS_DIR="$APP_DIR/Contents/MacOS"
+@@ -28,18 +35,37 @@
+ echo "==> Exporting pinned DTA ($DTA_SHA)"
+ git -C "$WS/CDXPilot0007" archive "$DTA_SHA" | tar -xf - -C "$RES_DIR/components/dta"
+ 
+-echo "==> Building Desktop Frontend ($FRONTEND_SHA, VITE_BASE_PATH=/)"
+-(cd "$WS/AGPilot0011/hd2ai-beta" && VITE_BASE_PATH=/ VITE_ENABLE_WORKSPACE=true VITE_ENABLE_CANVAS=true VITE_ENABLE_SESSION_ATTACHMENTS=true npx vite build --outDir "$RES_DIR/components/frontend")
++echo "==> Building Desktop Frontend from pinned $FRONTEND_SHA (VITE_BASE_PATH=/)"
++# Build from the pinned tree only (hd2ai-beta + hd2ai-shared), never from the working tree.
++git -C "$WS/AGPilot0011" archive "$FRONTEND_SHA" hd2ai-beta hd2ai-shared | tar -xf - -C "$STAGE"
++(cd "$STAGE/hd2ai-beta" \
++  && npm ci --no-audit --no-fund \
++  && VITE_BASE_PATH=/ VITE_ENABLE_WORKSPACE=true VITE_ENABLE_CANVAS=true VITE_ENABLE_SESSION_ATTACHMENTS=true \
++     npx --no-install vite build --outDir "$RES_DIR/components/frontend")
+ cp -R "$RES_DIR/components/frontend" "$ROOT/dist/frontend"
+ 
+ echo "==> Installing HDAI supervisor & manifest into bundle"
+ cp -R "$ROOT/hdai" "$RES_DIR/hdai"
+ cp "$ROOT/release-manifest.json" "$RES_DIR/release-manifest.json"
+ 
+-echo "==> Copying isolated Python runtime (.venv) into bundle"
+-if [[ -d "$WS/.venv" ]]; then
+-  ln -sfn "$WS/.venv" "$RES_DIR/.venv"
++echo "==> Building isolated Python runtime in bundle (no shared .venv, no editable installs)"
++VENV="$RES_DIR/.venv"
++"$PYTHON_BIN" -m venv --copies "$VENV"
++PIP=("$VENV/bin/python" -m pip --disable-pip-version-check --no-input)
++"${PIP[@]}" install -r "$RES_DIR/components/agcore/requirements.lock" \
++                    -r "$RES_DIR/components/agtools/requirements.lock"
++git -C "$WS/AGPilot0010" archive "$ENGINE_SHA" packages/hd2_inference_engine | tar -xf - -C "$STAGE"
++"${PIP[@]}" install --no-deps "$STAGE/packages/hd2_inference_engine"
++# DTA from the pinned archive (not the CDXPilot0007 checkout), as a regular install.
++mkdir -p "$STAGE/dta" && git -C "$WS/CDXPilot0007" archive "$DTA_SHA" | tar -xf - -C "$STAGE/dta"
++"${PIP[@]}" install "$STAGE/dta"
++"${PIP[@]}" freeze --all > "$RES_DIR/python-freeze.txt"
++if grep -qE '^-e |__editable__' "$RES_DIR/python-freeze.txt" \
++   || ls "$VENV"/lib/python*/site-packages | grep -q '__editable__'; then
++  echo "ERROR: editable install found in bundled runtime" >&2; exit 1
+ fi
++printf '{"engine_source_sha": "%s", "dta_sha": "%s", "frontend_sha": "%s"}\n' \
++  "$ENGINE_SHA" "$DTA_SHA" "$FRONTEND_SHA" > "$RES_DIR/assembly-provenance.json"
+ 
+ cat > "$APP_DIR/Contents/Info.plist" <<'PLIST'
+ <?xml version="1.0" encoding="UTF-8"?>
+@@ -71,10 +97,10 @@
+ set -euo pipefail
+ CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
+ RES="$CONTENTS/Resources"
+-if [[ -x "$RES/.venv/bin/python" ]]; then
+-  PY="$RES/.venv/bin/python"
+-else
+-  PY="$(command -v python3)"
++PY="$RES/.venv/bin/python"
++if [[ ! -x "$PY" ]]; then
++  echo "HDAI: bundled runtime missing ($PY); refusing to fall back to system python" >&2
++  exit 1
+ fi
+ export PYTHONPATH="$RES${PYTHONPATH:+:$PYTHONPATH}"
+ exec "$PY" -m hdai.cli start

@@ -13,7 +13,7 @@
     "stage_02": "HOLD",
     "main_merge": "HOLD",
     "production_deployment": "HOLD",
-    "checkpoint_1": "SUBMITTED 2026-12-08 — awaiting PO (S01 closure / NET01 cutover / pending items)",
+    "checkpoint_1": "SUBMITTED 2026-12-08 — HOLD; audit corrections applied (evidence/b01-int01/cp1-audit/)",
     "net01_integration": "PRE-CUTOVER QUALIFIED (isolated, no provider calls) — CUTOVER NOT EXECUTED",
     "s01_closure_c01_c04": "REPORTED (HF14 PASS, HF17 UAT REQUIRED) — CLOSURE NOT APPROVED"
   },
@@ -144,17 +144,20 @@
       "gateway_pytest": "124 passed / 2 skipped",
       "dta_pytest": "105 passed",
       "agcore_s01_regression": "134/134",
-      "payload_contract": "PASS (candidate == deployed for beta/public/solver/beta-qa)",
+      "payload_contract": "PASS (candidate == deployed). beta: AGCore-shaped bodies; public/solver/beta-qa: 2 synthetic bodies each (corrected 2026-12-08)",
       "rollback_drill": "PASS (isolated socket)",
       "real_provider_e2e": "NOT VERIFIED (PO: no provider calls before product E2E)",
-      "pi_beta_ui_uat": "UAT REQUIRED"
+      "pi_beta_ui_uat": "UAT REQUIRED",
+      "agcore_full_suite": "651 passed / 53 failed / 63 errors; baseline e2cc8ad 632/51/63; 114 pre-existing, 2 new from S01 (R-01, R-02)"
     },
     "evidence": "evidence/b01-int01/",
     "report": "reports/WO-B01-INT01_CLOSURE_REPORT.md"
   },
   "pending_items": [
-    "F-INT03-01 AGCore planner contract duplicated (PO approval to modify frozen AGCore)",
-    "O-2 gateway automatic model checks call real providers",
-    "O-4 assemble_b01.sh not pinned (working-tree frontend, shared .venv symlink)"
+    "LB-01 (ex F-INT03-01) LLMPlannerAdapter contract duplication — unreachable legacy path, not fixed (proposal rejected)",
+    "O-2 gateway automatic model checks call real providers — handed over to Pickle (reports/defects/NET01-O2.md)",
+    "O-4 assemble_b01.sh reproducibility — correction proposal submitted, not applied (PO approval)",
+    "R-01 S01 new failure: test_source_deletion_requires_operator_opt_in (27f732e)",
+    "R-02 S01 new failure: test_workspace_crud_and_restart_persistence (2731bf0)"
   ]
 }
