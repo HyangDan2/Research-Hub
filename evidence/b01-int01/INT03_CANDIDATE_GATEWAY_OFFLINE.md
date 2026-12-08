@@ -44,6 +44,6 @@
 
 ## 4. 남은 항목
 
-- passthrough 실 payload 형태, tool schema, stream/non-stream, task_instructions 삽입 위치는 Real Provider 호출이 필요하다 → PO 비용 승인 후 진행한다.
+- PO 정정 지시(2026-12-08): 실제 Provider 호출, Probe, 자동 Model Check를 금지했다. payload는 Outbound Capture와 Contract Test로 검증했다 → `INT03_PAYLOAD_CONTRACT.md`. Real Provider는 NOT VERIFIED로 둔다.
 - Candidate의 socket 권한은 0666이다. 운영은 `socket_mode.py`를 ExecStartPost로 실행한다. 상위 RuntimeDirectory가 0750이라 접근 범위는 제한된다.
 - 정리: `systemctl stop hd2lab-gw-int03-cand`, 이후 `/var/lib/hd2lab-int03-cand`와 `/var/lib/hd2lab-gw-int03` 삭제.

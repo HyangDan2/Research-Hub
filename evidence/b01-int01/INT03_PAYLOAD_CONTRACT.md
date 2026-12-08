@@ -39,7 +39,15 @@
 - 영향:
   - 현재 운영 Beta(Planner on)의 workflow 계획 호출마다 계약 약 1.4k자가 중복된다. 입력 토큰이 낭비되고, 같은 system 지시가 반복된다.
   - Gateway는 계약대로 동작하므로 NET01 결함이 아니다(`reports/defects/` 대상 아님).
-- 교정안(미실행): AGCore planner에서 passthrough route일 때 `task_instructions`를 보내지 않거나 system 메시지를 빼서 한 번만 전달한다. 회귀 테스트도 추가한다.
+- 최소 변경안(미적용, `int03-capture/F-INT03-01_proposal.diff`):
+  - `task_instructions`를 쓸 때는 `messages[1:]`(user만)을 보내고, 계약은 task_instructions 채널로 한 번만 전달한다.
+  - `invalid_task_instructions` fallback일 때는 원래 `messages`(system 포함)로 되돌린다.
+  - `planner.py`는 +4/−1줄이고, 회귀 테스트 2건을 추가한다.
+- 변경안 검증(폐기용 worktree에서 실행, AGCore 저장소 무변경):
+  - planner 계약 테스트 12/12 PASS.
+  - Stage 1 재캡처 결과: Gateway 입력이 `[user]`와 task_instructions다. 따라서 Provider에는 `[system(계약), user]`로 한 번만 간다.
+  - AGCore 전체 수집 가능 테스트를 기준선과 비교했다(기준선 651 passed / 53 failed / 63 errors, 환경 의존 기존 실패).
+  - 실패 집합이 같다. 예외 1건은 형제 저장소 상대경로(`../AGPilot0006`)를 찾는 테스트로, worktree 위치 때문에 생긴 것이며 원위치에서는 PASS한다.
 - **AGCore는 Frozen 상태라 수정하려면 PO 승인이 필요하다.** Checkpoint 1에서 결정을 요청한다.
 
 ## 4. 검증 유형
