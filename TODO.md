@@ -36,7 +36,17 @@
 - [x] AGCore Beta PYTHONPATH drift 해소 (2026-12-08, PO 승인): B01 전용 `agcore-b01.env`를 `93-b01.conf`의 EnvironmentFile로 추가 → 프로세스 PYTHONPATH가 `b01-s01-fixed`가 됨. 누적 PYTHONPATH drop-in 정리는 미조치(Low).
 - [ ] (Pickle) `hd2-inference-engine` 내용 변경 시 버전 0.1.0 유지 — Manifest에 소스 SHA 병기로 대응.
 - [ ] (정리) Beta route `no_think_suffix` 잔존값 — passthrough에서 미적용, 설정 정리 여부 판단.
-- [ ] INT-03~06, S01-C01 → Checkpoint 1.
+- [x] INT-03 Prompt Ownership: Outbound Capture + Contract로 검증(PO 지시: Provider 호출 0). Gateway Candidate와 운영 payload 동일.
+- [x] INT-04 Model Adapter: 운영 데이터 사본 호환 PASS, 실제 추론 NOT VERIFIED.
+- [x] INT-05 Candidate Assembly: Desktop(로컬)·Beta(Pi transient unit) 격리 조립.
+- [x] INT-06 Pre-Cutover: 격리 검증 PASS, Rollback 실증 PASS.
+- [x] S01-C01~C04: HF14 PASS(실브라우저), Binding·CRUD API E2E PASS, 회귀 134/134, HF17 UAT REQUIRED.
+- [x] **Checkpoint 1 제출 (2026-12-08) — STOP. PO 승인 대기:** ① Stage 01 종결 ② NET01 Cutover ③ 미해결 항목 처리.
+- [ ] (PO 승인 필요) F-INT03-01 AGCore Planner 계약 이중 전달 교정 (현재 운영 Beta에서 발생 중, 최소 변경안 검증 완료).
+- [ ] (PO 판단) O-2 Gateway 자동 Model Check의 실제 Provider probe.
+- [ ] (PO 판단) O-4 `assemble_b01.sh` 고정 SHA 조립으로 정렬.
+- [ ] (PO 결정) Real Provider E2E·LAN 모델 검증 범위와 시점 (NV-1, NV-2). HF17 Pi Beta 인증 UI UAT.
+- [ ] (정리) 격리 Candidate 중지·삭제: Pi transient unit 3개, `/var/lib/hd2lab-int03-cand`, `/var/lib/hd2lab-gw-int03`, `/var/lib/hd2lab-int05-beta`.
 
 ## 원칙
 - 기존 Embedding Engine, Cache, Batch, Index는 이번 Gateway 작업에서 변경하지 않음.

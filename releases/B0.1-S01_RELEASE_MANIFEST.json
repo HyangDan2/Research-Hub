@@ -12,7 +12,10 @@
     "po_uat": "REQUESTED",
     "stage_02": "HOLD",
     "main_merge": "HOLD",
-    "production_deployment": "HOLD"
+    "production_deployment": "HOLD",
+    "checkpoint_1": "SUBMITTED 2026-12-08 — awaiting PO (S01 closure / NET01 cutover / pending items)",
+    "net01_integration": "PRE-CUTOVER QUALIFIED (isolated, no provider calls) — CUTOVER NOT EXECUTED",
+    "s01_closure_c01_c04": "REPORTED (HF14 PASS, HF17 UAT REQUIRED) — CLOSURE NOT APPROVED"
   },
   "feature_flags": {
     "VITE_ENABLE_WORKSPACE": true,
@@ -75,5 +78,83 @@
       "branch": "main",
       "sha": "1a5263f88174fd81833ced68a5a7b17e2feb69e7"
     }
-  }
+  },
+  "deployed_runtime": {
+    "_note": "Actual Pi runtime measured 2026-12-08 (INT-02). Distinct from candidate SHAs below.",
+    "ai_gateway": {
+      "sha": "3b9465972a4d9bf365c2f5567c19de842ac5624e",
+      "release": "/opt/hd2lab-ai-gateway/releases/r36-3b94659",
+      "policy_revision": 141
+    },
+    "agcore_beta": {
+      "sha": "71b737afc0ccc7fcf31b23d4d8ea1cccc7e63f8a",
+      "release": "/var/www/releases/agcore/b01-s01-fixed",
+      "pythonpath_drift": "resolved 2026-12-08 (PO): agcore-b01.env"
+    },
+    "agtools": {
+      "sha": "a3fa49a599d915537d034466668e16b3a4ea2f0f",
+      "release": "/var/www/releases/agtools/b01-a3fa49a"
+    },
+    "hd2ai_beta_static": {
+      "sha": "705e8aa66d4d5052dfac041b6ba0dbb50c19b6a6",
+      "release": "/var/www/releases/hd2ai-beta/b01-s01-hf01-705e8aa"
+    },
+    "dta": {
+      "sha": null,
+      "note": "Desktop-only; no Pi deployment"
+    }
+  },
+  "net01_candidate": {
+    "_note": "CANDIDATE ONLY — not deployed. Cutover requires separate PO approval (INT-07).",
+    "ai_gateway": {
+      "repo": "https://github.com/HyangDan2/AGPilot0010",
+      "branch": "feat/b01-net01",
+      "sha": "5806381939592b0ec5d2ae85fb20d381d8b4dd26"
+    },
+    "dta": {
+      "repo": "https://github.com/HyangDan2/CDXPilot0007",
+      "branch": "feat/b01-net01",
+      "sha": "d3838bbf884bda04e66be828f042a0d3f20430b6"
+    },
+    "hd2_inference_engine": {
+      "version": "0.1.0",
+      "source_sha": "5806381939592b0ec5d2ae85fb20d381d8b4dd26",
+      "note": "O-1: version unchanged although content changed; identify by source SHA"
+    },
+    "assemblies": {
+      "hdai_desktop_candidate": {
+        "agcore": "71b737a",
+        "agtools": "a3fa49a",
+        "dta": "d3838bb",
+        "frontend": "705e8aa",
+        "desktop_shell": "1a5263f",
+        "frontend_js": "assets/index-CqfZmfAa.js",
+        "build": "VITE_BASE_PATH=/ + 3 feature flags"
+      },
+      "hd2ai_beta_candidate": {
+        "agcore": "71b737a",
+        "agtools": "a3fa49a",
+        "ai_gateway": "5806381",
+        "frontend": "705e8aa",
+        "frontend_js": "assets/index-D7h9W3Bi.js (byte-identical to deployed)",
+        "build": "VITE_BASE_PATH=/admin/hd2ai-beta/ + 3 feature flags"
+      }
+    },
+    "qualification": {
+      "gateway_pytest": "124 passed / 2 skipped",
+      "dta_pytest": "105 passed",
+      "agcore_s01_regression": "134/134",
+      "payload_contract": "PASS (candidate == deployed for beta/public/solver/beta-qa)",
+      "rollback_drill": "PASS (isolated socket)",
+      "real_provider_e2e": "NOT VERIFIED (PO: no provider calls before product E2E)",
+      "pi_beta_ui_uat": "UAT REQUIRED"
+    },
+    "evidence": "evidence/b01-int01/",
+    "report": "reports/WO-B01-INT01_CLOSURE_REPORT.md"
+  },
+  "pending_items": [
+    "F-INT03-01 AGCore planner contract duplicated (PO approval to modify frozen AGCore)",
+    "O-2 gateway automatic model checks call real providers",
+    "O-4 assemble_b01.sh not pinned (working-tree frontend, shared .venv symlink)"
+  ]
 }

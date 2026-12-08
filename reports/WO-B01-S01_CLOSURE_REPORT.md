@@ -66,3 +66,45 @@ Frozen Repositories (0 lines modified): `AGPilot0006` (`a3fa49a599d915537d034466
   - **Pi Beta:** `/var/www/HD2Lab/hd2ai-beta` → `/var/www/releases/hd2ai-beta/b01-s01-hf01-705e8aa` (`index-D7h9W3Bi.js`, `index-D0MVnT8-.css`, Monochrome 유지). 롤백 명령: `sudo ln -sfn /var/www/releases/hd2ai-beta/b01-s01-5b321bf /var/www/HD2Lab/hd2ai-beta`
   - **Production:** `/HD2AI/` 및 `hd2lab-agcore-public.service` (8201) 100% 미변경 유지 (`HTTP 200 OK` 확인).
   - **HDAI Desktop:** `AGPilot0017/dist/HDAI.app` 재조립 완료 (`index-CqfZmfAa.js`, `index-D0MVnT8-.css`).
+
+---
+
+## 5. WO-B01-S01-CLOSURE Addendum (2026-12-08, Claude)
+
+### S01-C01 잔여 검증
+
+| 항목 | 결과 | 유형 | 근거 |
+| --- | --- | --- | --- |
+| HF14 Legacy LocalStorage Key Cleanup | **PASS** | Real Browser (Chromium, Desktop Candidate) | `hd2ai_workspace_active_v1` 주입 → reload → 제거됨. 무관한 키는 보존. 이전 상태 "SANDBOX-BLOCKED" 해소 |
+| HF17 Pi Beta 인증 UI UAT | **UAT REQUIRED** | — | 관리자 로그인이 필요하다. 302 게이트·정적 자산 응답만으로는 PASS로 처리하지 않는다. |
+| Session–Workspace Binding | **PASS** | Real Product API (Beta Candidate, 비LLM) + Unit | 바인딩 200, 재바인딩 409 `conversation_workspace_conflict`, 타인 workspace 404, NULL 바인딩 200 |
+| Workspace CRUD | **PASS** | Real Product API (Desktop + Beta Candidate) | create/close/reopen/delete |
+| File / Folder CRUD | **PASS** | Real Product API + Unit | rev1→2, stale 409 `revision_conflict`, folder 201 |
+| Desktop / Server 정합성 | **PASS** | Real Product API | Desktop과 Beta에서 같은 API·같은 결과 |
+| Persistence / Recovery | **PASS** (Unit + Fault Injection 9/9) / Live 재시작 복구는 기존 S01 E2E 기록 | Unit | `test_b01_s01_u15_*` |
+| 회귀 | **134/134 PASSED** | Unit | 17 suites (R36 12 suites 113 + S01 21). 이 보고서 §2-A 수치를 재현 |
+
+### S01-C02 Architecture Preservation
+
+- Frontend `705e8aa`: 하드코딩 제품 분기(`runtimeProfile.id === 'beta'|'desktop'`) 0건. Legacy 전역 Workspace 키는 정리용 상수로만 남아 있다.
+- Monochrome CSS `index-D0MVnT8-.css`는 Desktop·Beta 공통이다.
+- 제품 격리 확인: 타 서비스 403(`workspace_disabled_for_service`), 타 사용자 404, proxy secret이 없으면 401.
+- AGCore·AGTools·Frontend 코드 변경 0. Sole Workspace Authority·Composite Scope·CAS·Migration 계약에 변경이 없다.
+
+### S01-C03 Residual Fix
+
+- S01 범위에서 새로 수정한 코드는 없다.
+- 교정 후보(모두 승인 필요, 미적용):
+  - **F-INT03-01**: AGCore Planner 계약 이중 전달. Frozen AGCore이므로 PO 승인이 필요하다. `reports/WO-B01-INT01_CLOSURE_REPORT.md` 참고.
+  - **O-4**: `AGPilot0017/scripts/assemble_b01.sh`가 Frontend를 작업 트리에서 빌드하고 공유 `.venv`를 symlink한다. 고정 SHA 조립으로 정렬할지 PO 판단이 필요하다.
+- 문서 정정(O-3): §2-A의 Beta 빌드 명령은 실제로 `VITE_BASE_PATH=/admin/hd2ai-beta/ VITE_ENABLE_WORKSPACE=true VITE_ENABLE_CANVAS=true VITE_ENABLE_SESSION_ATTACHMENTS=true vite build`였다. 이 명령으로 빌드하면 배포본 16개 파일과 sha256까지 같다.
+
+### S01-C04 Closure 정보
+
+- **최종 S01 Candidate Baseline:** AGCore `71b737a`, AGTools `a3fa49a`, HD2AI `705e8aa`, Desktop `1a5263f`. 이 baseline은 Pi Beta 운영 배포본과 파일 해시가 같다.
+- **Known Limitations:**
+  - TOCTOU (§3).
+  - Desktop 로컬 쉘의 `/theme-toggle.js` SPA fallback 오류, 로컬 Canvas 503 (HF01 handoff 관찰과 같음).
+  - AGCore 전체 테스트 중 환경 의존 기존 실패(53 failed / 63 errors, S01과 무관).
+- **Pending Verification:** HF17 Pi Beta 인증 UI (UAT REQUIRED), 실제 LLM 경유 Workspace 동작 (NOT VERIFIED, PO 지시로 실제 호출 금지).
+- **PO 승인 요청:** **Stage 01 종결 승인**. Claude는 Stage 01을 CLOSED로 처리하지 않는다. S02는 승인 전까지 HOLD다.
