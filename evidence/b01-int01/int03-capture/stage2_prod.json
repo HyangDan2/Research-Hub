@@ -1,0 +1,294 @@
+{
+ "results": [
+  {
+   "case": "planner",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "system",
+    "user"
+   ],
+   "caller_messages_preserved_in_order": false,
+   "messages_identical_to_caller": false,
+   "task_instructions_occurrences": 2,
+   "tools_identical": true,
+   "tool_choice_out": null,
+   "stream_out": false,
+   "extra_body_keys": [],
+   "out_sha256": "9e9628151a6812c0"
+  },
+  {
+   "case": "chat_tools_stream=False",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "user",
+    "assistant",
+    "tool",
+    "user"
+   ],
+   "caller_messages_preserved_in_order": true,
+   "messages_identical_to_caller": true,
+   "task_instructions_occurrences": 0,
+   "tools_identical": true,
+   "tool_choice_out": "auto",
+   "stream_out": false,
+   "extra_body_keys": [],
+   "out_sha256": "96799c45e3460dc8"
+  },
+  {
+   "case": "chat_tools_stream=True",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "user",
+    "assistant",
+    "tool",
+    "user"
+   ],
+   "caller_messages_preserved_in_order": true,
+   "messages_identical_to_caller": true,
+   "task_instructions_occurrences": 0,
+   "tools_identical": true,
+   "tool_choice_out": "auto",
+   "stream_out": true,
+   "extra_body_keys": [],
+   "out_sha256": "96799c45e3460dc8"
+  },
+  {
+   "case": "task_service",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "user"
+   ],
+   "caller_messages_preserved_in_order": true,
+   "messages_identical_to_caller": false,
+   "task_instructions_occurrences": 1,
+   "tools_identical": true,
+   "tool_choice_out": null,
+   "stream_out": false,
+   "extra_body_keys": [],
+   "out_sha256": "535f92c770bddce1"
+  },
+  {
+   "case": "semantic_memory",
+   "status": 200,
+   "provider_calls": 1,
+   "out_roles": [
+    "system",
+    "user"
+   ],
+   "caller_messages_preserved_in_order": true,
+   "messages_identical_to_caller": true,
+   "task_instructions_occurrences": 0,
+   "tools_identical": true,
+   "tool_choice_out": null,
+   "stream_out": false,
+   "extra_body_keys": [],
+   "out_sha256": "47cb76a2fccd5dc7"
+  }
+ ],
+ "provider_payloads": [
+  {
+   "host": "provider.invalid",
+   "path": "/v1/chat/completions",
+   "body": {
+    "model": "synthetic-model",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are the R3 workflow planner for AGCore. Return ONE JSON object and nothing else.\nRules:\n- Only use capabilities from the provided catalogue; never invent a capability.\n- Build a DAG: `depends_on` may only reference earlier step ids, no cycles.\n- At most 4 steps.\n- Pass data between steps with the binding language: $request.<field>, $context.<path>, $scope.<field>, $outputs.<output_key>[.path], $steps.<step_id>[.path], $rules.<key>.\n- Set approval_required=true for anything destructive or externally visible.\n- Output must match this JSON schema: {\"type\": \"object\", \"required\": [\"goal\", \"steps\"], \"properties\": {\"goal\": {\"type\": \"string\"}, \"steps\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"step_id\", \"capability\"], \"properties\": {\"step_id\": {\"type\": \"string\", \"pattern\": \"^[A-Za-z0-9][A-Za-z0-9_.\\\\-]{0,63}$\"}, \"name\": {\"type\": \"string\"}, \"capability\": {\"type\": \"string\"}, \"tool_name\": {\"type\": [\"string\", \"null\"]}, \"skill_name\": {\"type\": [\"string\", \"null\"]}, \"depends_on\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"parallel_group\": {\"type\": [\"string\", \"null\"]}, \"input_bindings\": {\"type\": \"object\"}, \"output_key\": {\"type\": [\"string\", \"null\"]}, \"approval_required\": {\"type\": \"boolean\"}, \"max_retries\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 10}, \"timeout_seconds\": {\"type\": \"number\"}, \"condition\": {\"type\": [\"string\", \"null\"]}}, \"additionalProperties\": false}}}, \"additionalProperties\": false}"
+     },
+     {
+      "role": "system",
+      "content": "You are the R3 workflow planner for AGCore. Return ONE JSON object and nothing else.\nRules:\n- Only use capabilities from the provided catalogue; never invent a capability.\n- Build a DAG: `depends_on` may only reference earlier step ids, no cycles.\n- At most 4 steps.\n- Pass data between steps with the binding language: $request.<field>, $context.<path>, $scope.<field>, $outputs.<output_key>[.path], $steps.<step_id>[.path], $rules.<key>.\n- Set approval_required=true for anything destructive or externally visible.\n- Output must match this JSON schema: {\"type\": \"object\", \"required\": [\"goal\", \"steps\"], \"properties\": {\"goal\": {\"type\": \"string\"}, \"steps\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"step_id\", \"capability\"], \"properties\": {\"step_id\": {\"type\": \"string\", \"pattern\": \"^[A-Za-z0-9][A-Za-z0-9_.\\\\-]{0,63}$\"}, \"name\": {\"type\": \"string\"}, \"capability\": {\"type\": \"string\"}, \"tool_name\": {\"type\": [\"string\", \"null\"]}, \"skill_name\": {\"type\": [\"string\", \"null\"]}, \"depends_on\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"parallel_group\": {\"type\": [\"string\", \"null\"]}, \"input_bindings\": {\"type\": \"object\"}, \"output_key\": {\"type\": [\"string\", \"null\"]}, \"approval_required\": {\"type\": \"boolean\"}, \"max_retries\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 10}, \"timeout_seconds\": {\"type\": \"number\"}, \"condition\": {\"type\": [\"string\", \"null\"]}}, \"additionalProperties\": false}}}, \"additionalProperties\": false}"
+     },
+     {
+      "role": "user",
+      "content": "{\"query\": \"보고서를 요약하고 표로 정리해 줘\", \"capabilities\": [{\"capability\": \"doc.read\"}], \"context\": {}}"
+     }
+    ],
+    "stream": false,
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "response_format": {
+     "type": "json_object"
+    }
+   }
+  },
+  {
+   "host": "provider.invalid",
+   "path": "/v1/chat/completions",
+   "body": {
+    "model": "synthetic-model",
+    "messages": [
+     {
+      "role": "system",
+      "content": "SYSTEM_SENTINEL"
+     },
+     {
+      "role": "user",
+      "content": "USER_1"
+     },
+     {
+      "role": "assistant",
+      "tool_calls": [
+       {
+        "id": "call1",
+        "type": "function",
+        "function": {
+         "name": "agtools_web_search",
+         "arguments": "{\"query\":\"x\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "content": "TOOL_RESULT_SENTINEL",
+      "tool_call_id": "call1"
+     },
+     {
+      "role": "user",
+      "content": "USER_2"
+     }
+    ],
+    "stream": false,
+    "temperature": 0.2,
+    "max_tokens": 32768,
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "agtools_web_search",
+       "description": "Search the web",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "query"
+        ]
+       }
+      }
+     }
+    ],
+    "tool_choice": "auto"
+   }
+  },
+  {
+   "host": "provider.invalid",
+   "path": "/v1/chat/completions",
+   "body": {
+    "model": "synthetic-model",
+    "messages": [
+     {
+      "role": "system",
+      "content": "SYSTEM_SENTINEL"
+     },
+     {
+      "role": "user",
+      "content": "USER_1"
+     },
+     {
+      "role": "assistant",
+      "tool_calls": [
+       {
+        "id": "call1",
+        "type": "function",
+        "function": {
+         "name": "agtools_web_search",
+         "arguments": "{\"query\":\"x\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "content": "TOOL_RESULT_SENTINEL",
+      "tool_call_id": "call1"
+     },
+     {
+      "role": "user",
+      "content": "USER_2"
+     }
+    ],
+    "stream": true,
+    "temperature": 0.2,
+    "max_tokens": 32768,
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "agtools_web_search",
+       "description": "Search the web",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "query"
+        ]
+       }
+      }
+     }
+    ],
+    "tool_choice": "auto"
+   }
+  },
+  {
+   "host": "provider.invalid",
+   "path": "/v1/chat/completions",
+   "body": {
+    "model": "synthetic-model",
+    "messages": [
+     {
+      "role": "system",
+      "content": "TASK_INSTRUCTIONS_SENTINEL"
+     },
+     {
+      "role": "user",
+      "content": "TASK_BODY"
+     }
+    ],
+    "stream": false,
+    "temperature": 0.2,
+    "max_tokens": 512,
+    "response_format": {
+     "type": "json_object"
+    }
+   }
+  },
+  {
+   "host": "provider.invalid",
+   "path": "/v1/chat/completions",
+   "body": {
+    "model": "synthetic-model",
+    "messages": [
+     {
+      "role": "system",
+      "content": "MEMORY_PROMPT"
+     },
+     {
+      "role": "user",
+      "content": "{}"
+     }
+    ],
+    "stream": false,
+    "temperature": 0.2,
+    "max_tokens": 768
+   }
+  }
+ ]
+}
