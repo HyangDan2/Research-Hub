@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AppRoutes } from './app/AppRoutes';
 import { useDataState } from './app/DataProvider';
 import { ensureHd2Theme } from './app/theme';
@@ -14,8 +15,17 @@ export default function App() {
     void ensureHd2Theme(import.meta.env.BASE_URL);
   }, []);
 
-  const benchmarkStatus =
-    state.status === 'ready' ? state.dataset.bundles[0]?.benchmark.status ?? 'pending' : undefined;
+  /* The status bar reports the track on screen. Deep links carry the track id
+     (/benchmarks/R-004); a workspace that merges tracks may not claim one status. */
+  const location = useLocation();
+  const benchmarkStatus = (() => {
+    if (state.status !== 'ready') return undefined;
+    const { bundles, bundleById } = state.dataset;
+    const scoped = bundleById.get(location.pathname.split('/')[2] ?? '');
+    if (scoped) return scoped.benchmark.status;
+    const statuses = new Set(bundles.map((entry) => entry.benchmark.status));
+    return statuses.size > 1 ? 'mixed' : bundles[0]?.benchmark.status ?? 'pending';
+  })();
 
   return (
     <div className="app-shell">

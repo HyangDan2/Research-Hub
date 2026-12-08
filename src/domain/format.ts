@@ -78,6 +78,9 @@ export function labelStatus(status: string): string {
       return 'Running';
     case 'aborted':
       return 'Aborted';
+    /* More than one published track with different benchmark states (status bar). */
+    case 'mixed':
+      return 'Mixed';
     case 'in-progress':
       return 'In progress';
     case 'not-started':

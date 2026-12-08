@@ -77,6 +77,11 @@ const ROUTES = [
   ['publications', '#/publications/PR-001'],
   ['evidence', '#/evidence'],
   ['roadmap', '#/roadmap'],
+  // Second registered track: the same workspaces must hold for a measured dataset.
+  ['research-chai', '#/research/R-004'],
+  ['benchmarks-chai', '#/benchmarks/R-004'],
+  ['evidence-chai', '#/evidence/R-004'],
+  ['roadmap-chai', '#/roadmap/R-004'],
 ];
 
 const problems = [];

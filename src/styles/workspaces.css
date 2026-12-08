@@ -91,10 +91,11 @@
   gap: clamp(9px, 1vw, 14px);
   min-height: 0;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1.32fr) auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.32fr) auto auto minmax(0, 1fr);
   grid-template-areas:
     "featured featured featured featured featured scorecard scorecard scorecard scorecard scorecard scorecard scorecard"
     "kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi"
+    "tracks tracks tracks tracks tracks tracks tracks tracks tracks tracks tracks tracks"
     "status status status status status recent recent recent recent recent recent recent";
 }
 
@@ -104,6 +105,10 @@
 
 .scorecard-panel {
   grid-area: scorecard;
+}
+
+.scorecard-panel .panel__body {
+  overflow-y: auto;
 }
 
 .kpi-strip {
@@ -116,6 +121,11 @@
 
 .status-panel {
   grid-area: status;
+}
+
+.tracks-strip {
+  grid-area: tracks;
+  min-width: 0;
 }
 
 .recent-panel {
@@ -681,9 +691,11 @@
 
 /* ---------- Evidence ---------- */
 
+/* 측정 항목이 많은 트랙(CHAI: 10개 카테고리, 조건 14행)에서도 패널이 세로로
+   잘리지 않도록 열에 최소 폭을 주고, 폭이 부족하면 column이 아니라 행으로 쌓는다. */
 .evidence-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  grid-template-columns: minmax(360px, 1.18fr) minmax(330px, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 10px;
   min-height: 0;
@@ -707,6 +719,17 @@
 
 .evidence-runs .panel__body {
   padding-bottom: 6px;
+}
+
+/* 긴 실행 환경 문자열은 줄바꿈하고, 값 열은 잘리지 않는다. */
+.evidence-grid .kv__value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 내용이 행 높이보다 크면 패널 본문이 스스로 스크롤한다 — 잘려서 접근 불가해지는 텍스트를 남기지 않는다. */
+.evidence-grid .panel__body {
+  overflow-y: auto;
 }
 
 .result-list {
@@ -741,6 +764,18 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* ID와 SHA는 한 줄로 두고, 라벨만 남는 폭에서 줄바꿈한다. */
+.artifact-list li > code:first-child,
+.artifact-list .badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.artifact-list li > span {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .artifact-list__sha {
@@ -949,6 +984,7 @@
   .featured-panel,
   .scorecard-panel,
   .kpi-strip,
+  .tracks-strip,
   .status-panel,
   .recent-panel {
     grid-area: auto;
@@ -1053,11 +1089,18 @@
     padding-bottom: 12px;
   }
 
-  .workspace-main--three .subnav {
+  .workspace-main--three .subnav,
+  .workspace-main--three .subnav-pair {
     position: sticky;
     top: 0;
     z-index: 2;
     background: var(--bg);
+  }
+
+  .tracks-strip {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
 
   /* A flex row would collapse the panels inside the now-scrolling column;
@@ -1097,5 +1140,148 @@
 
   .stage-dot {
     flex: 1 1 30px;
+  }
+}
+
+/* ---------------------------------------------------------------- track switching
+   허브가 여러 연구 트랙을 publish한다 — 전환 nav와 트랙 목록, 비교군 측정 상태.
+   기존 subnav/recent-item 토큰만 재사용하고 새 색·그림자를 introduce하지 않는다. */
+.subnav--tracks {
+  margin-bottom: 12px;
+}
+
+/* Inline mode lives inside another navigation row, so it drops the block spacing. */
+.subnav--tracks.is-inline {
+  margin: 0;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+.subnav--tracks.is-inline .subnav__item {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+/* Benchmarks keeps view tabs and track tabs on one grid row. */
+.subnav-pair {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+.subnav-pair > .subnav {
+  margin: 0;
+}
+
+.subnav__item.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.track-switch__count {
+  margin-left: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.context-note--groups {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.context-note--groups li {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---------- registered tracks (overview) ---------- */
+.tracks-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.tracks-strip__head {
+  min-width: 0;
+}
+
+.tracks-strip__note {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.track-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 한 칩은 한 줄이다. 행이 늘어나면 아래 패널이 줄어들어 텍스트가 화면 밖으로 나가므로
+   좁을 때는 메타 정보를 숨겨 높이를 일정하게 유지한다. */
+.track-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.track-item:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.track-item.is-disabled {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+.track-item__id {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent-text);
+}
+
+.track-item strong {
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.track-item__meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 칩이 두 줄로 쌓일 만큼 좁을 때만 메타 정보를 숨긴다 (1440/1366에서는 한 줄에 들어간다). */
+@media (max-width: 1100px) {
+  .track-item__meta {
+    display: none;
   }
 }

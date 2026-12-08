@@ -7,8 +7,9 @@ import { DataTable, type Column } from '../../components/DataTable';
 import { Modal } from '../../components/Modal';
 import { Badge, EmptyState, Measurement, Panel, SectionTitle } from '../../components/Panel';
 import { WorkspaceHeader } from '../../components/WorkspaceHeader';
+import { TrackSwitch } from '../../components/TrackSwitch';
 import { benchmarkStatusTone, formatDateTime, labelStatus } from '../../domain/format';
-import { hasAnyMeasurement, scorecardRows, unmeasuredConditionCount } from '../../domain/scorecard';
+import { groupMeasurementSummary, hasAnyMeasurement, scorecardRows, unmeasuredConditionCount } from '../../domain/scorecard';
 import type { BenchmarkRun } from '../../domain/schema';
 import type { ResearchBundle } from '../../domain/loadData';
 import { GroupLegendSwatch, IntelligenceRadar } from '../../visualizations/IntelligenceRadar';
@@ -53,6 +54,8 @@ export function BenchmarksWorkspace() {
   const rows = scorecardRows(research, benchmark);
   const pending = !hasAnyMeasurement(benchmark);
   const openConditions = unmeasuredConditionCount(research);
+  const groups = groupMeasurementSummary(research, benchmark);
+  const measuredAxes = groups.reduce((max, group) => Math.max(max, group.measured), 0);
 
   const metricColumns: Array<Column<(typeof rows)[number]>> = [
     {
@@ -72,7 +75,12 @@ export function BenchmarksWorkspace() {
       header: group.label,
       align: 'right',
       width: '22%',
-      render: (row) => <Measurement value={row.value} pending={row.normalizationDefined ? 'Pending' : 'N/A'} />,
+      render: (row) =>
+        row.normalizationDefined ? (
+          <Measurement value={row.values[group.id] ?? null} pending="Not measured" />
+        ) : (
+          <Measurement value={null} />
+        ),
     })),
   ];
 
@@ -95,13 +103,20 @@ export function BenchmarksWorkspace() {
         title="Benchmark"
         activeId={research.id}
         items={[
-          {
-            id: research.id,
-            label: `${research.shortTitle} Core Suite`,
-            meta: research.title,
-            to: `/benchmarks/${research.id}`,
-            badge: <Badge tone={benchmarkStatusTone(benchmark.status)}>{labelStatus(benchmark.status)}</Badge>,
-          },
+          ...dataset.bundles.map((entry) => ({
+            id: entry.research.id,
+            label: `${entry.research.shortTitle} Core Suite`,
+            meta: entry.research.title,
+            to: `/benchmarks/${entry.research.id}`,
+            badge: <Badge tone={benchmarkStatusTone(entry.benchmark.status)}>{labelStatus(entry.benchmark.status)}</Badge>,
+          })),
+          ...dataset.manifest.planned.map((item) => ({
+            id: item.id,
+            label: item.shortTitle,
+            meta: item.title,
+            disabled: true,
+            badge: <Badge tone="neutral">Not started</Badge>,
+          })),
         ]}
         footer={
           <div className="context-groups">
@@ -117,6 +132,14 @@ export function BenchmarksWorkspace() {
             <p className="context-note">
               {benchmark.runs.length} run(s) · {benchmark.trials ?? 'N/A'} trials per condition
             </p>
+            <ul className="context-note context-note--groups">
+              {groups.map((group) => (
+                <li key={group.groupId}>
+                  {group.measured}/{group.total} measured
+                  {group.completedRuns === 0 ? ' · not run' : ` · ${group.completedRuns} run(s)`}
+                </li>
+              ))}
+            </ul>
           </div>
         }
       />
@@ -125,12 +148,13 @@ export function BenchmarksWorkspace() {
         <WorkspaceHeader
           eyebrow={`${research.id} · Benchmarks`}
           title={`${research.shortTitle} Core Suite`}
-          description="세 실험군을 동일 조건에서 비교합니다. 측정 전에는 격자만 표시하고 폴리곤을 그리지 않습니다."
+          description={`${benchmark.groups.length}개 실험군을 동일 조건에서 비교합니다. 실행하지 않은 군은 값을 빌리지 않고 "Not measured"로 남기며, 폴리곤은 그 군의 completed run이 모든 축을 가질 때만 그려집니다.`}
           badges={
             <>
               <Badge tone={benchmarkStatusTone(benchmark.status)}>Benchmark {labelStatus(benchmark.status)}</Badge>
               <Badge>{benchmark.runs.length} runs</Badge>
               <Badge tone="neutral">Trials {benchmark.trials ?? 'N/A'}</Badge>
+              <Badge tone={measuredAxes > 0 ? 'ok' : 'neutral'}>{measuredAxes}/{research.metrics.length} axes measured</Badge>
             </>
           }
           actions={
@@ -140,19 +164,23 @@ export function BenchmarksWorkspace() {
           }
         />
 
-        <nav className="subnav" aria-label="Benchmark views">
-          {VIEWS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`subnav__item ${view === item.id ? 'is-current' : ''}`}
-              aria-pressed={view === item.id}
-              onClick={() => setView(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
+        <div className="subnav-pair">
+          <nav className="subnav" aria-label="Benchmark views">
+            {VIEWS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`subnav__item ${view === item.id ? 'is-current' : ''}`}
+                aria-pressed={view === item.id}
+                onClick={() => setView(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <TrackSwitch route="/benchmarks" label="Benchmark tracks" inline />
+        </div>
 
         <div className="bench-body">
           {view === 'comparison' && (
@@ -160,9 +188,14 @@ export function BenchmarksWorkspace() {
               <Panel
                 className="panel--radar"
                 eyebrow="Intelligence Radar"
-                title="Six dimensions"
+                title={`${research.metrics.length} dimensions`}
                 actions={<Badge tone={pending ? 'neutral' : 'ok'}>{pending ? 'Pending' : 'Measured'}</Badge>}
-                footer={<p className="panel-note">0–100 정규화. 정규화 공식이 없는 축은 점수를 표시하지 않습니다.</p>}
+                footer={
+                  <p className="panel-note">
+                    0–100 정규화. 정규화 공식이 없는 축은 점수를 표시하지 않고, 실행하지 않은 비교군은 폴리곤을 그리지 않는다.
+                    Intelligence Score(복합 점수)는 정의가 없어 표시하지 않는다 (BENCH-03).
+                  </p>
+                }
               >
                 <IntelligenceRadar research={research} benchmark={benchmark} />
                 {pending && (
@@ -177,7 +210,12 @@ export function BenchmarksWorkspace() {
                 eyebrow="Metric Comparison"
                 title="Experimental groups × dimensions"
                 actions={<Badge>{benchmark.groups.length} groups</Badge>}
-                footer={<p className="panel-note">모든 축은 0–100 정규화 값입니다. 정규화 공식이 없는 축은 N/A로 남깁니다.</p>}
+                footer={
+                  <p className="panel-note">
+                    모든 축은 0–100 정규화 값이고, 각 열은 **그 군의 completed run만** 읽는다. 실행하지 않은 군은
+                    Not measured로 남는다 — 조건이 다른 결과와 나란히 비교하지 않는다.
+                  </p>
+                }
               >
                 <DataTable
                   className="data-table--fit"

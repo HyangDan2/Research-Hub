@@ -1,4 +1,5 @@
 import type { Manifest } from '../domain/schema';
+import { labelStatus } from '../domain/format';
 
 export function StatusBar({ manifest, benchmarkStatus }: { manifest?: Manifest; benchmarkStatus?: string }) {
   const revision = manifest?.site.revision ?? 'R1.0.0-dev';
@@ -17,7 +18,7 @@ export function StatusBar({ manifest, benchmarkStatus }: { manifest?: Manifest; 
         <span className="status-bar__sep status-bar__sep--date" aria-hidden="true">
           ·
         </span>
-        <span className={pending ? 'status-bar__pending' : undefined}>Benchmarks {benchmarkStatus ?? 'Pending'}</span>
+        <span className={pending ? 'status-bar__pending' : undefined}>Benchmarks {labelStatus(benchmarkStatus ?? 'pending')}</span>
       </p>
     </footer>
   );

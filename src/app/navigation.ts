@@ -28,6 +28,7 @@ export const ROUTE_PATHS = [
   '/evidence',
   '/evidence/:researchId',
   '/roadmap',
+  '/roadmap/:researchId',
   '*',
 ] as const;
 

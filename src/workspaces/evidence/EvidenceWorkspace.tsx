@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { useDataset } from '../../app/DataProvider';
+import { TrackSwitch } from '../../components/TrackSwitch';
 import { ContextPanel } from '../../components/ContextPanel';
 import { Badge, EmptyState, KeyValueList, Measurement, Panel, SectionTitle } from '../../components/Panel';
 import { WorkspaceHeader } from '../../components/WorkspaceHeader';
@@ -7,7 +9,9 @@ import { formatDateTime, labelStatus } from '../../domain/format';
 
 export function EvidenceWorkspace() {
   const dataset = useDataset();
-  const bundle = dataset.bundles[0];
+  // /evidence 또는 /evidence/R-004 — 트랙을 전환해도 실험 목록은 그 트랙의 것만 보여준다.
+  const { researchId } = useParams();
+  const bundle = (researchId ? dataset.bundleById.get(researchId) : dataset.bundles[0]) ?? dataset.bundles[0];
   const { research, evidence, benchmark } = bundle;
   const [selectedId, setSelectedId] = useState(evidence.experiments[0]?.id ?? '');
   const selected = evidence.experiments.find((item) => item.id === selectedId) ?? evidence.experiments[0];
@@ -30,12 +34,13 @@ export function EvidenceWorkspace() {
         }))}
         footer={
           <p className="context-note">
-            {evidence.artifacts.length} artifact(s) · {verifiedArtifacts.length} verified
+            {research.shortTitle}: {evidence.experiments.length} experiments · {evidence.artifacts.length} artifacts ·{' '}
+            {verifiedArtifacts.length} verified
           </p>
         }
       />
 
-      <div className="workspace-main">
+      <div className="workspace-main workspace-main--three">
         <WorkspaceHeader
           eyebrow={`${research.id} · Traceability`}
           title={selected ? selected.title : 'Evidence registry'}
@@ -48,6 +53,8 @@ export function EvidenceWorkspace() {
             </>
           }
         />
+
+        <TrackSwitch route="/evidence" label="Evidence tracks" />
 
         {!selected ? (
           <Panel title="Evidence registry">

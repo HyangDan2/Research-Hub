@@ -1,4 +1,6 @@
+import { useParams } from 'react-router-dom';
 import { useDataset } from '../../app/DataProvider';
+import { TrackSwitch } from '../../components/TrackSwitch';
 import { Badge, Panel, SectionTitle } from '../../components/Panel';
 import { WorkspaceHeader } from '../../components/WorkspaceHeader';
 import { labelStatus } from '../../domain/format';
@@ -6,7 +8,8 @@ import { roadmapProgress } from '../../domain/scorecard';
 
 export function RoadmapWorkspace() {
   const dataset = useDataset();
-  const bundle = dataset.bundles[0];
+  const { researchId } = useParams();
+  const bundle = (researchId ? dataset.bundleById.get(researchId) : dataset.bundles[0]) ?? dataset.bundles[0];
   const { research } = bundle;
   const progress = roadmapProgress(research);
 
@@ -30,6 +33,7 @@ export function RoadmapWorkspace() {
       />
 
       <div className="roadmap-legend">
+        <TrackSwitch route="/roadmap" label="Roadmap tracks" inline />
         <span>
           <i className="legend-dot legend-dot--dev" aria-hidden="true" /> Development — 문서·구현이 준비됨
         </span>

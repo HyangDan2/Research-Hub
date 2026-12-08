@@ -35,26 +35,37 @@ describe('qualification matrix (UI-05 / QA-11)', () => {
 });
 
 describe('deep links (DEPLOY-01 / QA-18)', () => {
-  it('ships the six documented hash routes', () => {
+  /**
+   * The matrix names one route per navigation workspace, plus the deep link that
+   * proves a *second* registered track resolves (P3-05: R-004 CHAI). Trimming any
+   * of these still fails — the list is exact, it just grew past six entries.
+   */
+  it('ships every navigation workspace plus the registered-track deep links', () => {
     expect(ROUTES.map((route: { hash: string }) => route.hash)).toEqual([
       '#/overview',
       '#/research/R-001',
       '#/benchmarks/R-001',
       '#/publications',
       '#/evidence',
+      '#/research/R-004',
+      '#/benchmarks/R-004',
+      '#/evidence/R-004',
       '#/roadmap',
     ]);
   });
 
   it('has a route pattern behind every deep link', () => {
     for (const route of ROUTES) {
-      const pattern = route.hash.replace(/^#/, '').replace('/R-001', '/:researchId');
-      const known = ROUTE_PATHS.some((candidate) => candidate === pattern || candidate === pattern.replace('/:researchId', ''));
-      expect(known).toBe(true);
+      const pattern = route.hash.replace(/^#/, '').replace(/\/R-\d{3}$/, '/:researchId');
+      const known = ROUTE_PATHS.some(
+        (candidate) => candidate === pattern || candidate === pattern.replace('/:researchId', ''),
+      );
+      expect(known, route.hash).toBe(true);
     }
   });
 
-  it('matches the six navigation workspaces one to one', () => {
-    expect(ROUTES.map((route: { key: string }) => route.key)).toEqual(NAV_ITEMS.map((item) => item.id));
+  it('covers each navigation workspace exactly once at its base route', () => {
+    const workspaceKeys = ROUTES.map((route: { key: string }) => route.key.replace(/-chai$/, ''));
+    expect([...new Set(workspaceKeys)]).toEqual(NAV_ITEMS.map((item) => item.id));
   });
 });

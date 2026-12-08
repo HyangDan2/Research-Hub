@@ -38,6 +38,7 @@ export function AppRoutes() {
       <Route path="/evidence" element={<EvidenceWorkspace />} />
       <Route path="/evidence/:researchId" element={<EvidenceWorkspace />} />
       <Route path="/roadmap" element={<RoadmapWorkspace />} />
+      <Route path="/roadmap/:researchId" element={<RoadmapWorkspace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

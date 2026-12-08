@@ -22,6 +22,9 @@ export const ROUTES = [
   { key: 'benchmarks', hash: '#/benchmarks/R-001', heading: 'HDAI Core Suite' },
   { key: 'publications', hash: '#/publications', heading: 'HD2Lab' },
   { key: 'evidence', hash: '#/evidence', heading: 'Evidence' },
+  { key: 'research-chai', hash: '#/research/R-004', heading: 'CHAI' },
+  { key: 'benchmarks-chai', hash: '#/benchmarks/R-004', heading: 'CHAI Core Suite' },
+  { key: 'evidence-chai', hash: '#/evidence/R-004', heading: 'Evidence' },
   { key: 'roadmap', hash: '#/roadmap', heading: 'Roadmap' },
 ];
 

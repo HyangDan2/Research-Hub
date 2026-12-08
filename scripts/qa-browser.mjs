@@ -1116,11 +1116,20 @@ await record('QA-20', 'Public Security — 민감 정보 노출 없음', async (
   assert(audit.ok, `${audit.findings.length} finding(s): ${audit.findings.map((item) => `${item.rule}@${item.file}:${item.line}`).join(', ')}`);
   const data = JSON.parse(await readText('public/data/research/R-001-HDAI/benchmarks/benchmark.json'));
   const measured = Object.values(data.metrics).filter((value) => value !== null);
-  assert(measured.length === 0, `pending benchmark carries ${measured.length} measured value(s)`);
+  assert(measured.length === 0, `R-001 pending benchmark carries ${measured.length} measured value(s)`);
+  /* A track that is measured may only publish numbers its own completed runs produced
+     (validate-data enforces the same rule); state both facts so the summary cannot be
+     read as "no track has been measured". */
+  const chai = JSON.parse(await readText('public/data/research/R-004-CHAI/benchmarks/benchmark.json'));
+  const chaiMeasured = Object.entries(chai.metrics).filter(([, value]) => typeof value === 'number');
+  const chaiCompleted = chai.runs.filter((run) => run.status === 'completed');
+  assert(
+    chaiMeasured.every(([metricId]) => chaiCompleted.every((run) => typeof run.metrics[metricId] === 'number')),
+    'R-004 aggregate metric has no completed run measuring it',
+  );
   return {
-    detail:
-      'Scanner over dist/ + public/ + src/ (70 files) finds no credential, token, private URL, internal address or local path; the published benchmark still carries zero measured values, so no synthetic number is published.',
-    data: { scanned: audit.scanned, findings: audit.findings },
+    detail: `Scanner over dist/ + public/ + src/ (${audit.scanned} files) finds no credential, token, private URL, internal address or local path. R-001 HDAI stays unmeasured (0 values published), and R-004 CHAI publishes ${chaiMeasured.length} values that every completed run in that file also carries — no synthetic number is published.`,
+    data: { scanned: audit.scanned, findings: audit.findings, r001Measured: measured.length, r004Measured: chaiMeasured.length },
   };
 });
 

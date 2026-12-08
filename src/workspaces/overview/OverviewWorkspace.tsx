@@ -2,18 +2,37 @@ import { Link } from 'react-router-dom';
 import { useDataset } from '../../app/DataProvider';
 import { Badge, KpiCard, Measurement, Panel } from '../../components/Panel';
 import { formatDate, labelStatus } from '../../domain/format';
-import { hasAnyMeasurement, kpiSet, roadmapProgress, scorecardRows, unmeasuredConditionCount } from '../../domain/scorecard';
+import { groupMeasurementSummary, hasAnyMeasurement, kpiSet, measuredMetricCount, roadmapProgress, scorecardRows, unmeasuredConditionCount } from '../../domain/scorecard';
 import { IntelligenceRadar } from '../../visualizations/IntelligenceRadar';
 
 export function OverviewWorkspace() {
   const dataset = useDataset();
   const bundle = dataset.bundles[0];
-  const { research, benchmark, publications } = bundle;
-  const kpi = kpiSet(bundle);
+  const { research, benchmark } = bundle;
+  /* Record counts are hub-wide: with two registered tracks a single-track tally reads as
+     the whole archive. Intelligence gain stays null — it is never computed (BENCH-03). */
+  const hub = dataset.bundles.reduce(
+    (total, entry) => {
+      const set = kpiSet(entry);
+      total.runs += set.benchmarkRuns;
+      total.completed += set.completedRuns;
+      total.publications += set.publications;
+      total.published += set.publishedPublications;
+      total.artifacts += set.evidenceArtifacts;
+      total.verified += set.verifiedArtifacts;
+      return total;
+    },
+    { runs: 0, completed: 0, publications: 0, published: 0, artifacts: 0, verified: 0 },
+  );
   const progress = roadmapProgress(research);
   const pending = !hasAnyMeasurement(benchmark);
   const rows = scorecardRows(research, benchmark);
-  const recent = [...publications.publications].sort((left, right) => right.date.localeCompare(left.date)).slice(0, 3);
+  const measuredAxes = measuredMetricCount(research, benchmark);
+  const groups = groupMeasurementSummary(research, benchmark);
+  const recent = dataset.bundles
+    .flatMap((entry) => entry.publications.publications.map((item) => ({ item, research: entry.research })))
+    .sort((left, right) => right.item.date.localeCompare(left.item.date))
+    .slice(0, 3);
   const nextStage = research.roadmap.find((stage) => stage.research !== 'verified');
 
   return (
@@ -81,12 +100,14 @@ export function OverviewWorkspace() {
 
         <Panel
           className="scorecard-panel"
-          eyebrow="HDAI Intelligence Scorecard"
-          title="6 dimensions, 0 measured"
-          actions={<Badge tone={pending ? 'neutral' : 'ok'}>{pending ? 'Not measured' : 'Measured'}</Badge>}
+          eyebrow={`${research.shortTitle} Intelligence Scorecard`}
+          title={`${rows.length} dimensions, ${measuredAxes} measured`}
+          actions={<Badge tone={pending ? 'neutral' : 'ok'}>{pending ? 'Not measured' : `${measuredAxes}/${rows.length} measured`}</Badge>}
           footer={
             <p className="panel-note">
-              정규화 공식이 확정되기 전에는 어떤 차원 점수도 표시하지 않습니다. 현재 모든 축은 <code>N/A</code>입니다.
+              {pending
+                ? '정규화 공식이 확정되기 전에는 어떤 차원 점수도 표시하지 않습니다. 현재 모든 축은 N/A입니다.'
+                : `${groups.filter((group) => group.measured > 0).length}/${groups.length}개 비교군만 실측되었습니다. 실행하지 않은 비교군은 값을 빌리지 않으며, 복합 Intelligence Score는 정의가 없어 미평가입니다 (BENCH-03).`}
             </p>
           }
         >
@@ -108,12 +129,53 @@ export function OverviewWorkspace() {
           </div>
         </Panel>
 
-        <div className="kpi-strip" aria-label="Research KPIs">
-          <KpiCard label="Benchmark runs" value={kpi.benchmarkRuns} note={`${kpi.completedRuns} completed`} />
-          <KpiCard label="Publications" value={kpi.publications} note={`${kpi.publishedPublications} published`} tone="accent" />
-          <KpiCard label="Evidence artifacts" value={kpi.evidenceArtifacts} note={`${kpi.verifiedArtifacts} verified`} />
+        <div className="kpi-strip" aria-label="Hub totals across registered tracks">
+          <KpiCard
+            label="Benchmark runs"
+            value={hub.runs}
+            note={`${hub.completed} completed · ${dataset.bundles.length} tracks`}
+          />
+          <KpiCard label="Publications" value={hub.publications} note={`${hub.published} published`} tone="accent" />
+          <KpiCard label="Evidence artifacts" value={hub.artifacts} note={`${hub.verified} verified`} />
           <KpiCard label="Intelligence gain" value="Pending" note="not computed (BENCH-03)" tone="neutral" />
         </div>
+
+        {/* Registered tracks sit in their own grid row: a stacked panel inside the
+            status cell would overlap the neighbouring panel and cut rows off-screen. */}
+        <section className="tracks-strip" aria-label="Registered tracks">
+          <div className="tracks-strip__head">
+            <p className="question-label">Registered tracks</p>
+            <p className="tracks-strip__note">
+              {dataset.bundles.length} published · {dataset.manifest.planned.length} planned
+            </p>
+          </div>
+          <ul className="track-list">
+            {dataset.bundles.map((entry) => {
+              const axes = measuredMetricCount(entry.research, entry.benchmark);
+              const done = entry.benchmark.runs.filter((run) => run.status === 'completed').length;
+              return (
+                <li key={entry.research.id}>
+                  <Link className="track-item" to={`/benchmarks/${entry.research.id}`}>
+                    <span className="track-item__id">{entry.research.id}</span>
+                    <strong>{entry.research.shortTitle}</strong>
+                    <span className="track-item__meta">
+                      {axes}/{entry.research.metrics.length} axes · {done}/{entry.benchmark.runs.length} runs
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+            {dataset.manifest.planned
+              .filter((item) => !dataset.bundles.some((entry) => entry.research.id === item.id))
+              .map((item) => (
+                <li key={item.id} className="track-item is-disabled" aria-disabled="true" title={item.note}>
+                  <span className="track-item__id">{item.id}</span>
+                  <strong>{item.shortTitle}</strong>
+                  <Badge tone="neutral">planned</Badge>
+                </li>
+              ))}
+          </ul>
+        </section>
 
         <Panel className="status-panel" eyebrow="Research status" title={research.shortTitle}>
           <dl className="status-grid">
@@ -171,14 +233,14 @@ export function OverviewWorkspace() {
           }
         >
           <ul className="recent-list">
-            {recent.map((publication) => (
-              <li key={publication.id}>
+            {recent.map(({ item: publication, research: owner }) => (
+              <li key={`${owner.id}-${publication.id}`}>
                 <Link className="recent-item" to={`/publications/${publication.id}`}>
                   <span className="recent-item__id">{publication.id}</span>
                   <span className="recent-item__body">
                     <span className="recent-item__title">{publication.title}</span>
                     <span className="recent-item__meta">
-                      rev {publication.revision} · {formatDate(publication.date)} · {publication.type}
+                      {owner.shortTitle} · rev {publication.revision} · {formatDate(publication.date)} · {publication.type}
                     </span>
                   </span>
                   <Badge tone={publication.status === 'published' ? 'ok' : 'neutral'}>{publication.status}</Badge>
@@ -188,8 +250,11 @@ export function OverviewWorkspace() {
           </ul>
           <Link className="benchmark-shortcut" to={`/benchmarks/${research.id}`}>
             <span>
-              <strong>Benchmark workspace</strong>
-              <em>3 experimental groups · pending measurements</em>
+              <strong>{research.shortTitle} benchmark</strong>
+              <em>
+                {benchmark.groups.length} experimental groups ·{' '}
+                {pending ? 'pending measurements' : `${measuredAxes}/${research.metrics.length} axes measured`}
+              </em>
             </span>
             <span aria-hidden="true">→</span>
           </Link>

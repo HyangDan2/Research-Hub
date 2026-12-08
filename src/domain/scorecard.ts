@@ -13,7 +13,24 @@ export interface ScorecardRow {
   unit: string;
   candidates: string[];
   normalizationDefined: boolean;
+  /** Aggregate across completed runs (all groups). `null` = not measured. */
   value: number | null;
+  /** Per-group values from that group's own completed runs — never borrowed from another group. */
+  values: Record<string, number | null>;
+}
+
+/**
+ * A group's own value for a metric: the mean of its completed runs. A group with
+ * no completed run measuring the metric is `null`, so an unmeasured comparison arm
+ * can never display the treatment arm's number.
+ */
+export function groupMetricValue(benchmark: BenchmarkDataset, groupId: string, metricId: string): number | null {
+  const values = benchmark.runs
+    .filter((run) => run.groupId === groupId && run.status === 'completed')
+    .map((run) => run.metrics[metricId])
+    .filter((value): value is number => typeof value === 'number');
+  if (values.length === 0) return null;
+  return Number((values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1));
 }
 
 export function scorecardRows(research: ResearchDocument, benchmark: BenchmarkDataset): ScorecardRow[] {
@@ -25,6 +42,39 @@ export function scorecardRows(research: ResearchDocument, benchmark: BenchmarkDa
     candidates: metric.candidates,
     normalizationDefined: metric.normalization !== null,
     value: benchmark.metrics[metric.id] ?? null,
+    values: Object.fromEntries(
+      benchmark.groups.map((group) => [
+        group.id,
+        metric.normalization === null ? null : groupMetricValue(benchmark, group.id, metric.id),
+      ]),
+    ),
+  }));
+}
+
+/** How many declared metrics this dataset actually measures (per group). */
+export function measuredMetricCount(research: ResearchDocument, benchmark: BenchmarkDataset, groupId?: string): number {
+  const rows = scorecardRows(research, benchmark);
+  if (!groupId) return rows.filter((row) => typeof row.value === 'number').length;
+  return rows.filter((row) => typeof row.values[groupId] === 'number').length;
+}
+
+export interface GroupMeasurementSummary {
+  groupId: string;
+  label: string;
+  measured: number;
+  total: number;
+  completedRuns: number;
+  plannedRuns: number;
+}
+
+export function groupMeasurementSummary(research: ResearchDocument, benchmark: BenchmarkDataset): GroupMeasurementSummary[] {
+  return benchmark.groups.map((group) => ({
+    groupId: group.id,
+    label: group.label,
+    measured: measuredMetricCount(research, benchmark, group.id),
+    total: research.metrics.length,
+    completedRuns: benchmark.runs.filter((run) => run.groupId === group.id && run.status === 'completed').length,
+    plannedRuns: benchmark.runs.filter((run) => run.groupId === group.id && run.status === 'planned').length,
   }));
 }
 
@@ -42,15 +92,18 @@ export interface RadarSeries {
 }
 
 /**
- * A radar polygon is only valid when every axis has a measured, normalised
- * value. Partial coverage would draw a shape that implies data we do not have.
+ * A radar polygon is only valid when every axis has a measured, normalised value
+ * **for that group**. Using the dataset-wide aggregate for every arm would draw the
+ * treatment arm's shape under an unmeasured baseline (BENCH-03 / 동일 조건 비교만 허용),
+ * so each series reads its own group's completed runs and an arm with no numbers is
+ * simply absent.
  */
 export function radarSeries(research: ResearchDocument, benchmark: BenchmarkDataset): RadarSeries[] {
   if (research.metrics.length === 0) return [];
   if (research.metrics.some((metric) => metric.normalization === null)) return [];
 
   return benchmark.groups.flatMap((group) => {
-    const values = research.metrics.map((metric) => benchmark.metrics[metric.id] ?? null);
+    const values = research.metrics.map((metric) => groupMetricValue(benchmark, group.id, metric.id));
     if (values.some((value) => typeof value !== 'number')) return [];
     return [{ groupId: group.id, label: group.label, values: values as number[] }];
   });

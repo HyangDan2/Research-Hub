@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../schemas/integrity.js';
 import { formatMeasurement } from '../src/domain/format';
-import { kpiSet, radarSeries, roadmapProgress } from '../src/domain/scorecard';
+import { groupMetricValue, kpiSet, radarSeries, roadmapProgress, scorecardRows } from '../src/domain/scorecard';
 import { clone, loadPublishedDataset } from './helpers/dataset';
 
 type AnyDataset = {
@@ -130,21 +130,64 @@ describe('view state keeps missing data missing', () => {
     expect(radarSeries(data.research, data.benchmark)).toEqual([]);
   });
 
-  it('produces a radar series only when every axis and normalisation exists', () => {
+  /** Group values come from that group's own completed runs, never from the
+   * dataset-wide aggregate — otherwise an unmeasured baseline would inherit the
+   * treatment arm's polygon (P3-05: 동일 조건 비교만 허용). */
+  const GROUP_SCORES = { retrieval: 60, memory: 55, reasoning: 70, toolUsage: 65, verification: 58, efficiency: 40 };
+
+  function measuredFixture() {
     const research = clone(data.research);
     research.metrics = research.metrics.map((metric: any) => ({
       ...metric,
       normalization: { scale: [0, 100], formula: 'normalised' },
     }));
     const benchmark = clone(data.benchmark);
-    benchmark.metrics = { retrieval: 60, memory: 55, reasoning: 70, toolUsage: 65, verification: 58, efficiency: 40 };
+    benchmark.metrics = { ...GROUP_SCORES };
+    benchmark.runs = benchmark.groups.map((group: any, index: number) => ({
+      id: `BR-1${index}`,
+      groupId: group.id,
+      status: 'completed',
+      startedAt: '2026-12-04T00:00:00Z',
+      completedAt: '2026-12-04T01:00:00Z',
+      condition: clone(benchmark.runs[0]?.condition ?? {}),
+      metrics: { ...GROUP_SCORES },
+      evidenceIds: [],
+      notes: null,
+    }));
+    return { research, benchmark };
+  }
+
+  it('produces a radar series only when every axis and normalisation exists', () => {
+    const { research, benchmark } = measuredFixture();
 
     const series = radarSeries(research, benchmark);
     expect(series).toHaveLength(3);
     expect(series[2].values).toHaveLength(6);
 
-    benchmark.metrics.efficiency = null;
+    benchmark.runs.forEach((run: any) => {
+      run.metrics.efficiency = null;
+    });
     expect(radarSeries(research, benchmark)).toEqual([]);
+  });
+
+  it('drops a comparison arm that has no completed run of its own', () => {
+    const { research, benchmark } = measuredFixture();
+    benchmark.runs = benchmark.runs.filter((run: any) => run.groupId === 'agcore-full');
+
+    const series = radarSeries(research, benchmark);
+    expect(series.map((entry: any) => entry.groupId)).toEqual(['agcore-full']);
+    // 집계값은 그대로다 — 비교군이 실행되지 않았다는 사실만 차트에 반영된다.
+    expect(benchmark.metrics.efficiency).toBe(40);
+  });
+
+  it('scores a group from its own runs instead of borrowing the aggregate', () => {
+    const { research, benchmark } = measuredFixture();
+    benchmark.runs.find((run: any) => run.groupId === 'pure-llm').metrics.retrieval = 20;
+
+    expect(groupMetricValue(benchmark, 'pure-llm', 'retrieval')).toBe(20);
+    expect(groupMetricValue(benchmark, 'basic-agent', 'retrieval')).toBe(60);
+    expect(groupMetricValue(benchmark, 'no-such-group', 'retrieval')).toBeNull();
+    expect(scorecardRows(research, benchmark)[0].values['pure-llm']).toBe(20);
   });
 
   it('never derives an intelligence gain', () => {

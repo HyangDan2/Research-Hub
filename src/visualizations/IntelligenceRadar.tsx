@@ -10,8 +10,8 @@ const CX = 160;
 const CY = 136;
 const R = 100;
 
-function polar(index: number, ratio: number): [number, number] {
-  const angle = -Math.PI / 2 + (Math.PI * 2 * index) / 6;
+function polar(index: number, ratio: number, axes = 6): [number, number] {
+  const angle = -Math.PI / 2 + (Math.PI * 2 * index) / axes;
   return [CX + Math.cos(angle) * R * ratio, CY + Math.sin(angle) * R * ratio];
 }
 
@@ -31,14 +31,14 @@ function EmptyRadarGrid({ labels }: { labels: string[] }) {
       {rings.map((ratio) => (
         <polygon
           key={ratio}
-          points={labels.map((_, index) => polar(index, ratio).join(',')).join(' ')}
+          points={labels.map((_, index) => polar(index, ratio, labels.length).join(',')).join(' ')}
           fill="none"
           style={ringStyle}
           strokeWidth={1}
         />
       ))}
       {labels.map((label, index) => {
-        const [x, y] = polar(index, 1);
+        const [x, y] = polar(index, 1, labels.length);
         return <line key={`axis-${label}`} x1={CX} y1={CY} x2={x} y2={y} style={axisStyle} strokeWidth={1} />;
       })}
       {[20, 40, 60, 80, 100].map((tick, index) => (
@@ -47,8 +47,8 @@ function EmptyRadarGrid({ labels }: { labels: string[] }) {
         </text>
       ))}
       {labels.map((label, index) => {
-        const [x, y] = polar(index, 1.17);
-        const angle = -Math.PI / 2 + (Math.PI * 2 * index) / 6;
+        const [x, y] = polar(index, 1.17, labels.length);
+        const angle = -Math.PI / 2 + (Math.PI * 2 * index) / labels.length;
         const cosine = Math.cos(angle);
         const anchor = Math.abs(cosine) < 0.2 ? 'middle' : cosine > 0 ? 'start' : 'end';
         return (
@@ -85,8 +85,13 @@ export function IntelligenceRadar({ research, benchmark }: { research: ResearchD
       <div className="radar__plot">
         {series.length === 0 ? (
           <EmptyRadarGrid labels={research.metrics.map((metric) => metric.label)} />
+
         ) : (
-          <EChart option={option} ariaLabel="HDAI Intelligence radar — measured dimensions" className="radar__chart" />
+          <EChart
+            option={option}
+            ariaLabel={`${research.shortTitle} Intelligence radar — measured dimensions`}
+            className="radar__chart"
+          />
         )}
       </div>
       <ul className="legend" aria-label="Experimental groups">

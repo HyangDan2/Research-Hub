@@ -60,13 +60,13 @@ export function ResearchWorkspace() {
         title="Research"
         activeId={research.id}
         items={[
-          {
-            id: research.id,
-            label: research.shortTitle,
-            meta: research.title,
-            to: `/research/${research.id}`,
-            badge: <Badge tone="accent">{labelStatus(research.status)}</Badge>,
-          },
+          ...dataset.bundles.map((entry) => ({
+            id: entry.research.id,
+            label: entry.research.shortTitle,
+            meta: entry.research.title,
+            to: `/research/${entry.research.id}`,
+            badge: <Badge tone="accent">{labelStatus(entry.research.status)}</Badge>,
+          })),
           ...dataset.manifest.planned.map((item) => ({
             id: item.id,
             label: item.shortTitle,

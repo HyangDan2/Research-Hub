@@ -35,6 +35,32 @@ async function settle(times = 6) {
 
 beforeEach(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  // jsdom lacks ResizeObserver and a real canvas; the measured track (R-004) mounts
+  // ECharts, so the harness stands in for both without touching the product code.
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const noop = () => undefined;
+  const contextStub = new Proxy(
+    {},
+    {
+      get: (_target, prop) => {
+        if (prop === 'canvas') return { width: 640, height: 400 };
+        if (prop === 'measureText') return () => ({ width: 8 });
+        if (prop === 'createLinearGradient' || prop === 'createRadialGradient' || prop === 'createPattern')
+          return () => ({ addColorStop: noop });
+        if (prop === 'getImageData') return () => ({ data: new Uint8ClampedArray(4) });
+        return noop;
+      },
+      set: () => true,
+    },
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(contextStub as CanvasRenderingContext2D);
   localStorage.clear();
   document.documentElement.setAttribute('data-theme', 'light');
   window.location.hash = '#/overview';
@@ -150,5 +176,68 @@ describe('application shell renders against the published dataset', () => {
     expect(text).toContain('Basic Agent');
     expect(text).toContain('AGCore Full Intelligence');
     expect(container.querySelectorAll('.data-table').length).toBeGreaterThan(0);
+  });
+
+  it('renders the second registered track with its own measured values', async () => {
+    await render();
+    await act(async () => {
+      window.location.hash = '#/benchmarks/R-004';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await settle(8);
+
+    const text = container.textContent ?? '';
+    expect(text).toContain('CHAI Core Suite');
+    expect(text).toContain('Instruction Following');
+    // 실측된 축은 숫자로, 실행하지 않은 비교군은 값 없이 남는다.
+    expect(text).toContain('10 dimensions');
+    const cells = Array.from(container.querySelectorAll('.data-table td')).map((node) => node.textContent ?? '');
+    expect(cells.some((value) => value.trim() === '100')).toBe(true);
+    expect(text).toContain('Not measured');
+    // 트랙 전환 nav가 같은 화면에서 다른 트랙으로 데려간다.
+    const switches = Array.from(container.querySelectorAll('.subnav--tracks a')).map((node) => node.getAttribute('href'));
+    expect(switches).toContain('#/benchmarks/R-001');
+  });
+
+  it('keeps unmeasured comparison arms out of the radar polygon', async () => {
+    // product-level guard: pure-llm·basic-agent는 실행되지 않아 집계값을 빌리지 않는다.
+    await render();
+    await act(async () => {
+      window.location.hash = '#/benchmarks/R-004';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await settle(8);
+    const legend = Array.from(container.querySelectorAll('.legend__item')).map((node) => node.textContent ?? '');
+    expect(legend.some((entry) => entry.includes('N/A'))).toBe(true);
+  });
+
+  it('reports the on-screen track in the status bar', async () => {
+    // two tracks with different benchmark states must not be flattened into one claim.
+    await render();
+    expect(container.querySelector('.status-bar__meta')?.textContent).toContain('Mixed');
+
+    await act(async () => {
+      window.location.hash = '#/benchmarks/R-004';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await settle(8);
+    expect(container.querySelector('.status-bar__meta')?.textContent).toContain('Partial');
+
+    await act(async () => {
+      window.location.hash = '#/benchmarks/R-001';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await settle();
+    expect(container.querySelector('.status-bar__meta')?.textContent).toContain('Pending');
+  });
+
+  it('lists both tracks in the overview registry and merges publications', async () => {
+    await render();
+    const text = container.textContent ?? '';
+    expect(text).toContain('Registered tracks');
+    expect(text).toContain('CHAI');
+    expect(text).toContain('Statelia');
+    expect(text).toContain('HDAI Intelligence Scorecard');
+    expect(text).toContain('6 dimensions, 0 measured');
   });
 });

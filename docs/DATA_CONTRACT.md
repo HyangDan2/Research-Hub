@@ -219,7 +219,47 @@ public/data/
 
 오류가 하나라도 있으면 `validate-data.mjs`는 종료 코드 1, 앱은 데이터 오류 화면을 표시합니다.
 
-## 9. 새 연구 추가 절차
+## 9. 등록된 트랙과 화면 계약 (멀티 트랙)
+
+`schemaVersion`은 바뀌지 않았습니다(`1.0`). 이 절은 **같은 계약으로 두 번째 트랙을 등록했을 때 화면이 지켜야 할 규칙**을 기록합니다.
+
+### 9.1 등록 상태
+
+| ID | slug | `benchmark.status` | 측정 | 근거 데이터 |
+| --- | --- | --- | --- | --- |
+| `R-001` | `R-001-HDAI` | `pending` | 0개 축 (값 전부 `null`) | HDAI 프로토콜·로드맵만 공개 |
+| `R-004` | `R-004-CHAI` | `partial` | 10개 축, 완료 Run 1개(`BR-001`) | CHAI Core Suite v0.5 gold 프롭 실측 |
+| `R-002` / `R-003` | — | — | — | `manifest.planned`에만 존재, 데이터 파일 없음 |
+
+`R-004` 배너는 사람이 숫자를 손으로 쓰지 않습니다. 생성기는 증거 JSON에서만 값을 읽으며
+(`QBPilot0001/benchmarks/b01/export_research_hub.py`), 공개 전 민감 정보 스캐너를 통과한 파일만 `evidence/artifacts/`에 들어갑니다.
+
+### 9.2 라우팅
+
+| 경로 | 동작 |
+| --- | --- |
+| `/research/:researchId`, `/benchmarks/:researchId`, `/evidence/:researchId`, `/roadmap/:researchId` | 해당 트랙의 데이터만 표시 |
+| id 없는 위 경로 | `manifest.researches`의 첫 항목 |
+| `/publications`, `/publications/:publicationId` | 트랙을 합쳐 최신순 목록, 문서는 소유 트랙으로 렌더 |
+
+id는 `manifest.researches[].id`로만 해석됩니다. 존재하지 않는 id는 첫 트랙으로 넘어가지 않고 데이터 오류 화면이 뜨지 않도록, 목록 바깥 id는 빈 번들로 처리됩니다.
+
+### 9.3 비교 규칙 — 동일 조건 비교만 허용
+
+1. 실험군의 값은 **그 군의 completed run에서만** 계산합니다 (`src/domain/scorecard.ts` → `groupMetricValue`). `benchmark.metrics` 집계값을 다른 군에 복사하지 않습니다.
+2. 레이더 폴리곤은 그 군이 모든 축을 own completed run으로 갖고, 각 축에 `normalization`이 정의될 때만 그려집니다. 조건이 하나라도 깨지면 그 군은 도형 없이 `N/A`로 남습니다.
+3. `normalization`이 `null`인 축은 어떤 군에서도 점수를 표시하지 않습니다.
+4. 실행하지 않은 비교군은 `status: "planned"`, `metrics: {}`, `notes: "[NOT-RUN: …]"`로 두고 화면에 `Not measured`로 냅니다.
+5. 복합 Intelligence Score는 스키마 단계(`forbidden-aggregate-score`)와 화면(BENCH-03 안내문) 양쪽에서 차단합니다.
+
+### 9.4 상태 표시줄
+
+| 화면 | 표시 |
+| --- | --- |
+| 특정 트랙의 workspace | 그 트랙의 `benchmark.status` (`Pending` / `Partial` / …) |
+| 트랙이 섞인 화면 (Overview·Publications) | 상태가 서로 다르면 `Mixed`, 같으면 그 상태 |
+
+### 9.5 새 연구 추가 절차
 
 1. `public/data/research/R-002-STATELIA/` 디렉터리와 4개 JSON, Markdown 파일 생성.
 2. `manifest.json`의 `researches`에 항목 추가(또는 `planned`에서 이동).
@@ -227,6 +267,8 @@ public/data/
 4. `node scripts/validate-data.mjs` → 오류 0 확인.
 5. `npm run test` (라우팅·무결성 테스트 포함) → `npm run build`.
 6. 화면에서 `#/research/R-002`, `#/benchmarks/R-002` 직접 접근 확인.
+7. `scripts/lib/qa-spec.mjs`의 `ROUTES`에 새 트랙 항목을 추가하고 `npx vitest run tests/qa-spec.test.ts`와
+   `npm run qa:browser`로 9개 해상도 × 2개 테마에서 잘림·오버플로가 없는지 확인합니다.
 
 ## 10. 버전 관리
 

@@ -17,9 +17,14 @@ const typeTone = {
 export function PublicationsWorkspace() {
   const dataset = useDataset();
   const { publicationId } = useParams();
-  const bundle = dataset.bundles[0];
-  const publications = bundle.publications.publications;
-  const selected = publications.find((item) => item.id === publicationId) ?? publications[0];
+  // 등록한 모든 트랙의 문서를 한 아카이브로 노출한다(문서 id는 트랙별로 고유하다).
+  const documents = dataset.bundles.flatMap((entry) =>
+    entry.publications.publications.map((item) => ({ item, bundle: entry })),
+  );
+  const ordered = [...documents].sort((left, right) => right.item.date.localeCompare(left.item.date));
+  const chosen = documents.find((entry) => entry.item.id === publicationId) ?? ordered[0];
+  const bundle = chosen?.bundle ?? dataset.bundles[0];
+  const selected = chosen?.item;
 
   if (!selected) {
     return (
@@ -37,14 +42,19 @@ export function PublicationsWorkspace() {
     <div className="workspace workspace--split">
       <ContextPanel
         title="Archive"
-        items={publications.map((item) => ({
+        items={ordered.map(({ item, bundle: owner }) => ({
           id: item.id,
           label: item.title,
-          meta: `${item.type} · rev ${item.revision} · ${formatDate(item.date)}`,
+          meta: `${owner.research.shortTitle} · ${item.type} · rev ${item.revision} · ${formatDate(item.date)}`,
           to: `/publications/${item.id}`,
           badge: <Badge tone={item.status === 'published' ? 'ok' : 'neutral'}>{item.status}</Badge>,
         }))}
-        footer={<p className="context-note">보고서 본문은 Reader Panel 내부에서만 스크롤됩니다.</p>}
+        footer={
+          <p className="context-note">
+            {documents.length} document(s) across {dataset.bundles.length} track(s) · 보고서 본문은 Reader Panel
+            내부에서만 스크롤됩니다.
+          </p>
+        }
       />
 
       <div className="workspace-main">
