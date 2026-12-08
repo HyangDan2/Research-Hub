@@ -24,13 +24,19 @@
 - [ ] Gateway 정상화 후 Intelligence Benchmark 재검증.
 
 ## WO-B01-NET01 이월 항목 (다음 작업에서 필요)
-- [ ] 배포 Gateway 실제 SHA 확인(호스트): `systemctl cat hd2lab-ai-gateway.service` +
-      `git rev-parse HEAD`. 문서 선언은 `3b94659`이나 Pi 서비스 목록에 Gateway 유닛이 없어 미확정.
-      절차: `evidence/b01-net01/NET01_DEPLOYED_VERSION_EVIDENCE.md` §4.
+- [x] 배포 Gateway 실제 SHA 확인 → `3b94659` (파일 해시 48/48 일치, 정책 rev 141). `evidence/b01-int01/INT02_RUNTIME_BASELINE.md`
 - [ ] 실 Provider E2E로 declared → verified 승격 1회(Gateway: 모델 1개, DTA: LAN 모델 1대).
 - [ ] Pi Beta UAT: 관리자 로그인 후 `/admin/ai-gateway/` 모델 등록 체크박스·서비스 할당 표 클릭 검증.
 - [ ] (정책 결정) 평문 HTTP LAN 서버에 자격 증명이 필요한 경우의 허용 여부 — 현재는 HTTPS 등록만 허용.
 - [ ] (선택) Structured Output / Embedding / Reranking 검증 프로브 추가 여부 결정 — 현재 `not_probeable`로 정직 표기.
+
+## WO-B01-INT01 진행 (2026-12-08)
+- [x] INT-01 Incoming Inspection: Gateway 124/2skip, DTA 105, UI 17/17·8/8 재현. 기존 테스트 삭제 0. 결함 0.
+- [x] INT-02 Runtime Baseline 실측(운영 Gateway `3b94659`, Beta caller token 격리 확인).
+- [ ] (PO 승인 필요) AGCore Beta PYTHONPATH drift: `agcore-r32.env`가 `b01-s01-fixed` 지정값을 덮어씀.
+- [ ] (Pickle) `hd2-inference-engine` 내용 변경 시 버전 0.1.0 유지 — Manifest에 소스 SHA 병기로 대응.
+- [ ] (정리) Beta route `no_think_suffix` 잔존값 — passthrough에서 미적용, 설정 정리 여부 판단.
+- [ ] INT-03~06, S01-C01 → Checkpoint 1.
 
 ## 원칙
 - 기존 Embedding Engine, Cache, Batch, Index는 이번 Gateway 작업에서 변경하지 않음.
