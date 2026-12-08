@@ -1,0 +1,189 @@
+{
+  "schemaVersion": "1.0",
+  "researchId": "R-004",
+  "status": "partial",
+  "updatedAt": "2026-12-08T09:36:17Z",
+  "metrics": {
+    "instructionFollowing": 100.0,
+    "reasoning": 100.0,
+    "planning": 100.0,
+    "toolIntelligence": 100.0,
+    "contextIntelligence": 100.0,
+    "memoryIntelligence": 100.0,
+    "skillIntelligence": 100.0,
+    "grounding": 66.7,
+    "reliability": 100.0,
+    "efficiency": 98.7
+  },
+  "trials": 22,
+  "groups": [
+    {
+      "id": "pure-llm",
+      "label": "Pure LLM (NVIDIA, 도구·기억·스킬 없음)",
+      "role": "baseline",
+      "lineStyle": "dotted",
+      "marker": "circle",
+      "description": "같은 provider·생성 파라미터로 단일 프롬프트만 사용하는 기준선. 이번 work order에서 실행하지 않았다 — 미측정이라 점수가 없다."
+    },
+    {
+      "id": "basic-agent",
+      "label": "Basic Agent (도구만, 압축·메모리·스킬 없음)",
+      "role": "control",
+      "lineStyle": "dashed",
+      "marker": "triangle",
+      "description": "도구 호출만 허용하고 압축·영구 메모리·스킬을 켜지 않은 비교군. 이번 work order에서 실행하지 않았다 — 미측정이라 점수가 없다."
+    },
+    {
+      "id": "agcore-full",
+      "label": "CHAI Full Stack (Deep Agents + 도구·메모리·스킬·압축)",
+      "role": "treatment",
+      "lineStyle": "solid",
+      "marker": "diamond",
+      "description": "운영 단일 구성 그대로 — create_deep_agent() + calc/word_count + MCP fs_* 14종 + /memories + SkillsMiddleware + SummarizationMiddleware."
+    }
+  ],
+  "runs": [
+    {
+      "id": "BR-001",
+      "groupId": "agcore-full",
+      "status": "completed",
+      "startedAt": "2026-12-08T09:23:19Z",
+      "completedAt": "2026-12-08T09:36:17Z",
+      "condition": {
+        "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "modelRevision": null,
+        "datasetId": "chai-core",
+        "datasetRevision": "0.5",
+        "sampling": "{\"max_tokens\": 4096, \"request_timeout_s\": 120.0, \"stream_usage\": true, \"temperature\": 0.2}",
+        "contextBudgetTokens": 131072,
+        "tokenBudget": 8000,
+        "toolAvailability": "calc, word_count, MCP fs_* 14종",
+        "memoryAvailability": "/memories/preferences.md",
+        "executionLimit": "recursion_limit=40",
+        "evaluatorVersion": "chai-core-scorer-0.4",
+        "trials": 22,
+        "seed": null
+      },
+      "metrics": {
+        "instructionFollowing": 100.0,
+        "reasoning": 100.0,
+        "planning": 100.0,
+        "toolIntelligence": 100.0,
+        "contextIntelligence": 100.0,
+        "memoryIntelligence": 100.0,
+        "skillIntelligence": 100.0,
+        "grounding": 66.7,
+        "reliability": 100.0,
+        "efficiency": 98.7
+      },
+      "evidenceIds": [
+        "EV-001",
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "notes": "CHAI Core Suite v0.5 — gold 프롭 22회 + §5 기능 검증 evidence 재사용 10건. 카테고리 값과 n은 evidence/artifacts의 intel-summary-sanitized.json에 있다."
+    },
+    {
+      "id": "BR-002",
+      "groupId": "pure-llm",
+      "status": "planned",
+      "startedAt": null,
+      "completedAt": null,
+      "condition": {
+        "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "modelRevision": null,
+        "datasetId": "chai-core",
+        "datasetRevision": "0.5",
+        "sampling": "{\"max_tokens\": 4096, \"request_timeout_s\": 120.0, \"stream_usage\": true, \"temperature\": 0.2}",
+        "contextBudgetTokens": 131072,
+        "tokenBudget": 8000,
+        "toolAvailability": "none",
+        "memoryAvailability": "none",
+        "executionLimit": "recursion_limit=40",
+        "evaluatorVersion": "chai-core-scorer-0.4",
+        "trials": null,
+        "seed": null
+      },
+      "metrics": {},
+      "evidenceIds": [],
+      "notes": "[NOT-RUN: 이번 work order 범위 밖] 실행하지 않은 비교군에 점수를 부여하지 않는다."
+    },
+    {
+      "id": "BR-003",
+      "groupId": "basic-agent",
+      "status": "planned",
+      "startedAt": null,
+      "completedAt": null,
+      "condition": {
+        "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "modelRevision": null,
+        "datasetId": "chai-core",
+        "datasetRevision": "0.5",
+        "sampling": "{\"max_tokens\": 4096, \"request_timeout_s\": 120.0, \"stream_usage\": true, \"temperature\": 0.2}",
+        "contextBudgetTokens": 131072,
+        "tokenBudget": 8000,
+        "toolAvailability": "calc, word_count, MCP fs_* 14종",
+        "memoryAvailability": "none",
+        "executionLimit": "recursion_limit=40",
+        "evaluatorVersion": "chai-core-scorer-0.4",
+        "trials": null,
+        "seed": null
+      },
+      "metrics": {},
+      "evidenceIds": [],
+      "notes": "[NOT-RUN: 이번 work order 범위 밖] 스택 축소비교(ablation)는 아직 돌리지 않았다."
+    }
+  ],
+  "ablation": [
+    {
+      "component": "SummarizationMiddleware (압축)",
+      "contribution": null,
+      "note": "제거 실험을 실행하지 않아 기여도는 미측정이다."
+    },
+    {
+      "component": "Persistent Memory + embedding index",
+      "contribution": null,
+      "note": "제거 실험을 실행하지 않아 기여도는 미측정이다."
+    },
+    {
+      "component": "SkillsMiddleware",
+      "contribution": null,
+      "note": "제거 실험을 실행하지 않아 기여도는 미측정이다."
+    },
+    {
+      "component": "MCP fs_* 도구",
+      "contribution": null,
+      "note": "제거 실험을 실행하지 않아 기여도는 미측정이다."
+    },
+    {
+      "component": "Approval 게이트",
+      "contribution": null,
+      "note": "제거 실험을 실행하지 않아 기여도는 미측정이다."
+    }
+  ],
+  "qualityCost": [
+    {
+      "runId": "BR-001",
+      "groupId": "agcore-full",
+      "quality": null,
+      "costUsd": null
+    }
+  ],
+  "tokenConsumption": [
+    {
+      "runId": "BR-001",
+      "groupId": "agcore-full",
+      "tokens": 236185
+    }
+  ],
+  "latency": [
+    {
+      "runId": "BR-001",
+      "groupId": "agcore-full",
+      "p50Ms": 5113,
+      "p95Ms": 20884
+    }
+  ],
+  "pareto": []
+}

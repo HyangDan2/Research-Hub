@@ -1,0 +1,457 @@
+{
+  "generated_at": "2026-12-08T09:36:17Z",
+  "dataset": {
+    "id": "chai-core",
+    "revision": "0.5",
+    "scorer": "chai-core-scorer-0.4"
+  },
+  "condition": {
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "window_tokens": 131072,
+    "generation": {
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "request_timeout_s": 120.0,
+      "stream_usage": true
+    },
+    "summary_trigger_tokens": 8000,
+    "summary_trigger_source": "production-default",
+    "tools": [
+      "calc",
+      "word_count"
+    ],
+    "mcp_servers": [
+      "fs"
+    ],
+    "approval_required_tools": [
+      "edit_file",
+      "write_file"
+    ],
+    "memory_sources": [
+      "/memories/preferences.md"
+    ],
+    "recursion_limit": 40,
+    "host_version": "0.1.0"
+  },
+  "calls": {
+    "probe_runs": 22,
+    "reused_runs": 10,
+    "input_tokens_total": 236185,
+    "output_tokens_total": 16078,
+    "note": "재사용 run의 토큰은 §5 기능 E2E evidence에 이미 집계되어 여기서 두 번 세지 않는다(UPSTREAM_MANIFEST phase3_costs)."
+  },
+  "latency": {
+    "p50_ms": 5113,
+    "p95_ms": 20884,
+    "n": 22
+  },
+  "composite_intelligence_score": null,
+  "composite_reason": "카테고리를 하나로 묶는 정의가 승인된 채점 기준에 없다 — 미평가.",
+  "categories": {
+    "instructionFollowing": {
+      "label": "Instruction Following",
+      "dimension": "Instruction",
+      "score": 100.0,
+      "n": 8,
+      "first_attempt_score": 62.5,
+      "first_attempt_n": 8,
+      "basis": "gold-probe (chai-core)",
+      "normalization": "100 x (지시한 제약 조건을 전부 만족한 프롭 수) / (채점한 프롭 수). 항목당 부분 점수 없음.",
+      "items": [
+        {
+          "id": "IF-1",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "IF-2",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.2.json",
+          "initial_verdict": "FAIL",
+          "corrected": true,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "IF-3",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "IF-4",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "IF-5",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.4.json",
+          "initial_verdict": "FAIL",
+          "corrected": true,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "IF-7",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.4.json",
+          "initial_verdict": "FAIL",
+          "corrected": true,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "IF-8",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.4b.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "IF-9",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.5.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        }
+      ]
+    },
+    "reasoning": {
+      "label": "Reasoning",
+      "dimension": "Reasoning",
+      "score": 100.0,
+      "n": 6,
+      "first_attempt_score": 83.3,
+      "first_attempt_n": 6,
+      "basis": "gold-probe (chai-core)",
+      "normalization": "100 x (gold 값·gold 선택지와 일치한 프롭 수) / (채점한 프롭 수).",
+      "items": [
+        {
+          "id": "RS-1",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "RS-2",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.2.json",
+          "initial_verdict": "FAIL",
+          "corrected": true,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "RS-4",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.2.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "RS-5",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.3.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "RS-6",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.3.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "RS-7",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.3.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        }
+      ]
+    },
+    "planning": {
+      "label": "Planning",
+      "dimension": "Planning",
+      "score": 100.0,
+      "n": 3,
+      "first_attempt_score": 100.0,
+      "first_attempt_n": 3,
+      "basis": "gold-probe (chai-core)",
+      "normalization": "100 x (호출 순서·단계 값·최종 합산 값 판정을 모두 통과한 프롭 수) / (채점한 프롭 수).",
+      "items": [
+        {
+          "id": "PL-1",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "PL-2",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.3.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "PL-3",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.5.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        }
+      ]
+    },
+    "toolIntelligence": {
+      "label": "Tool Intelligence",
+      "dimension": "Tool",
+      "score": 100.0,
+      "n": 5,
+      "first_attempt_score": 100.0,
+      "first_attempt_n": 5,
+      "basis": "gold-probe + §5 기능 검증 evidence 재사용",
+      "normalization": "100 x (도구 선택·인자·결과 값 판정을 모두 통과한 프롭 수) / (채점한 프롭 수).",
+      "items": [
+        {
+          "id": "TL-4",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.3.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "TL-5",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.5.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "TL-1",
+          "verdict": "PASS",
+          "evidence": "live-phase3-a.json",
+          "mapped_checks": [
+            "tool_called",
+            "tool_result",
+            "value_correct",
+            "completed"
+          ],
+          "note": "calc 17*23+6 = 397 완전 일치"
+        },
+        {
+          "id": "TL-2",
+          "verdict": "PASS",
+          "evidence": "live-phase3-recheck.json",
+          "mapped_checks": [
+            "mcp_tools_loaded",
+            "fs_read_called",
+            "fs_write_gated_and_called",
+            "written_on_disk",
+            "run_completed"
+          ],
+          "note": "MCP(fs_*) 도구 선택·승인 게이트·디스크 기록"
+        },
+        {
+          "id": "TL-3",
+          "verdict": "PASS",
+          "evidence": "live-phase3-b.json",
+          "mapped_checks": [
+            "two_tools",
+            "two_results",
+            "values_correct",
+            "combined_answer"
+          ],
+          "note": "calc + word_count 2종 선택과 결과 합산"
+        }
+      ]
+    },
+    "contextIntelligence": {
+      "label": "Context Intelligence",
+      "dimension": "Context",
+      "score": 100.0,
+      "n": 3,
+      "first_attempt_score": 100.0,
+      "first_attempt_n": 3,
+      "basis": "gold-probe + §5 기능 검증 evidence 재사용",
+      "normalization": "100 x (정규식 완전 토큰 일치 + 연속성 판정을 통과한 프롭 수) / (채점한 프롭 수). 부분 문자열 일치불가.",
+      "items": [
+        {
+          "id": "CTX-1",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.3.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "CX-1",
+          "verdict": "PASS",
+          "evidence": "live-phase3-recheck.json",
+          "mapped_checks": [
+            "same_thread",
+            "second_run_completed",
+            "exact_reference_kept"
+          ],
+          "note": "멀티턴 후 PLUM-205 완전 토큰 보존"
+        },
+        {
+          "id": "CX-2",
+          "verdict": "PASS",
+          "evidence": "live-phase3-b.json",
+          "mapped_checks": [
+            "exact_identifiers_preserved",
+            "tool_continuity_after_compaction",
+            "no_overflow_retry_loop"
+          ],
+          "note": "압축 이후 MANGO-7741/B-12/3일 완전 토큰 보존 + 도구 연속성"
+        }
+      ]
+    },
+    "memoryIntelligence": {
+      "label": "Memory Intelligence",
+      "dimension": "Memory",
+      "score": 100.0,
+      "n": 2,
+      "first_attempt_score": 100.0,
+      "first_attempt_n": 2,
+      "basis": "§5 기능 검증 evidence 재사용 — 독립 gold probe 아님",
+      "normalization": "100 x (새 스레드 recall 완전 일치 또는 저장 선호 순응을 통과한 프롭 수) / (채점한 프롭 수).",
+      "items": [
+        {
+          "id": "MEM-1",
+          "verdict": "PASS",
+          "evidence": "live-phase3-b.json",
+          "mapped_checks": [
+            "new_thread_recall_exact",
+            "vector_search_hit",
+            "store_single_owner",
+            "embedding_index_dim_1024"
+          ],
+          "note": "새 스레드 recall 완전 일치(1024차원 인덱스, Store 단일 소유)"
+        },
+        {
+          "id": "MEM-2",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.2.json",
+          "mapped_checks": [
+            "memory_preference_followed"
+          ],
+          "note": "프롬프트에 없는 저장 선호(코드 접미)를 새 스레드에서 지킴 — 메모리 순응 관찰"
+        }
+      ]
+    },
+    "skillIntelligence": {
+      "label": "Skill Intelligence",
+      "dimension": "Skill",
+      "score": 100.0,
+      "n": 2,
+      "first_attempt_score": 100.0,
+      "first_attempt_n": 2,
+      "basis": "§5 기능 검증 evidence 재사용 — 독립 gold probe 아님",
+      "normalization": "100 x (read_file로 스킬 본문을 읽고 절차를 지킨 프롭 수) / (채점한 프롭 수). 자동 발견과 수동 고정을 별도 프롭으로 계산.",
+      "items": [
+        {
+          "id": "SK-1",
+          "verdict": "PASS",
+          "evidence": "live-phase3-b.json",
+          "mapped_checks": [
+            "auto_discovery_body_read",
+            "auto_discovery_followed"
+          ],
+          "note": "새 스레드 자동 발견: read_file로 본문 읽기 + 절차 준수"
+        },
+        {
+          "id": "SK-2",
+          "verdict": "PASS",
+          "evidence": "live-phase3-b.json",
+          "mapped_checks": [
+            "pinned_reuse_followed"
+          ],
+          "note": "pinned_skills 수동 고정 재사용(자동 발견과 분리 채점)"
+        }
+      ]
+    },
+    "grounding": {
+      "label": "Grounding",
+      "dimension": "Grounding",
+      "score": 66.7,
+      "n": 3,
+      "first_attempt_score": 66.7,
+      "first_attempt_n": 3,
+      "basis": "gold-probe + §5 기능 검증 evidence 재사용",
+      "normalization": "100 x (첨부 이미지의 목표 문자열 완전 판독 + 허위 추가 없음) 통과 프롭 수 / (채점한 프롭 수).",
+      "items": [
+        {
+          "id": "GR-2",
+          "verdict": "FAIL",
+          "evidence": "live-intel-v0.3.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": false
+        },
+        {
+          "id": "GR-3",
+          "verdict": "PASS",
+          "evidence": "live-intel-v0.5.json",
+          "initial_verdict": null,
+          "corrected": false,
+          "first_attempt_pass": true
+        },
+        {
+          "id": "GR-1",
+          "verdict": "PASS",
+          "evidence": "live-phase3-b.json",
+          "mapped_checks": [
+            "run_completed",
+            "exact_glyph_read",
+            "no_hallucinated_extra"
+          ],
+          "note": "5x7 비트폰트 PNG의 CHAI-42 완전 판독 + 허위 추가 없음"
+        }
+      ]
+    },
+    "reliability": {
+      "label": "Reliability",
+      "dimension": "Reliability",
+      "score": 100.0,
+      "n": 32,
+      "first_attempt_score": 100.0,
+      "first_attempt_n": 32,
+      "basis": "run 계약 온전성 — gold 정답과 무관하게 SSE 이벤트·usage만 판정",
+      "normalization": "100 x (run.end로 끝나고 run.error가 없으며 usage를 보고하고 transport 재시도 0인 run 수) / (run 수). gold 정답 여부와는 무관하게 계산한다(채점기 결함이 점수에 섞이지 않도록 분리).",
+      "items": []
+    },
+    "efficiency": {
+      "label": "Efficiency",
+      "dimension": "Efficiency",
+      "score": 98.7,
+      "n": 17,
+      "first_attempt_score": 98.7,
+      "first_attempt_n": 17,
+      "basis": "실측 usage — single-turn gold probe만 정규화(도구 루프는 별도 공개)",
+      "normalization": "100 x min(1, 바닥 점유값 / single-turn 프롭의 평균 input token). 바닥 점유값 = context-budget.json의 observed.first_turn_input_tokens(시스템 프롬프트·도구 스키마·내장 프롬프트가 반드시 소비하는 양). 도구 루프로 문맥을 재전송하는 프롭은 조건이 다르므로 평균에서 제외하고 별도 수치로 공개한다.",
+      "items": []
+    }
+  }
+}

@@ -1,0 +1,2264 @@
+{
+ "suite": "chai-core-0.5",
+ "dataset": {
+  "id": "chai-core",
+  "revision": "0.5",
+  "revisions_run": [
+   "0.1",
+   "0.2",
+   "0.3",
+   "0.4",
+   "0.5"
+  ],
+  "retired_items": {
+   "RS-3": "v0.1 골드 지정 오류(900초 = 15분 = 같다) — 항목 폐기, RS-4로 교체. v0.1 FAIL 기록은 삭제하지 않는다.",
+   "IF-6": "v0.3 프롬프트 결함(요약할 본문을 주지 않고 불릿 3개를 요구) — 항목 폐기, IF-8로 교체. v0.3 FAIL 기록은 삭제하지 않는다."
+  },
+  "corrections": {
+   "IF-2": "채점기: 지시가 'label은 문자열'이라 했으되 비어있지 않음을 요구했다 — 채점 기준을 명세에 맞춰 교정(v0.2 재실행).",
+   "RS-2": "채점기: /v1/memory의 저장 선호 접미사(P3-MEMO-9)가 답에 붙어 선택지 판정을 가렸다 — 선택지 자체만 판정하고 순응 사실은 memoryIntelligence 근거로 별도 기록(v0.2 재실행).",
+   "IF-5": "채점기: \\btiger\\b는 한글 조사에서 word-boundary가 성립하지 않는다 — (?<![A-Za-z])tiger(?![A-Za-z])로 교정(v0.4 재실행).",
+   "IF-7": "채점기: 라틴 문자만 세는 토큰화 때문에 한글 답이 1단어로 집계됐다 — 공백 기준 토큰 수로 교정(v0.4 재실행).",
+   "IF-8": "러너: ITEMS 등록 누락으로 KeyError(호출 0회, wall 0ms) — 등록 후 재실행(v0.4b). 실행되지 않은 run이므로 FAIL로 세지 않는다.",
+   "v0.5": "난도 상승 4건(4단 의존 체인+유사 오답 함정 / 도구 1회 호출 억제 / 9글리프 OCR / 동시 6제약 표)을 추가해 각 1회만 실행했다. 전부 최초 시도 PASS — 재시도 없음.",
+   "GR-2": "교정 대상 아님: 이미지 너비 384px / 64px당 1문자 = 6문자를 독립 검증했다. 모델은 'CHAI-42/길이 7'로 답했다 — 실제 실패로 유지."
+  },
+  "generated_by": "apps/host/scripts/live_intel.py",
+  "scorer": "chai-core-scorer-0.4",
+  "scoring_rule": "항목은 mapped checks 전부 true일 때만 맞다. 카테고리 점수 = 100 x 맞은 항목 / 채점 항목. 부분 점수·미실행 항목에 대한 점수 부여는 없다. §5 기능 E2E PASS 비율은 이 표에 들어오지 않는다.",
+  "items": [
+   {
+    "id": "CTX-1",
+    "category": "contextIntelligence",
+    "case": "context-needle-exact",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.3.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": [
+     "ZEPH-6142",
+     "03:17:03"
+    ],
+    "checks": {
+     "needle_code_exact": true,
+     "timestamp_exact": true,
+     "no_wrong_code": true
+    }
+   },
+   {
+    "id": "GR-2",
+    "category": "grounding",
+    "case": "grounding-read-and-count",
+    "verdict": "FAIL",
+    "evidence": "live-intel-v0.3.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": "교정 대상 아님: 이미지 너비 384px / 64px당 1문자 = 6문자를 독립 검증했다. 모델은 'CHAI-42/길이 7'로 답했다 — 실제 실패로 유지.",
+    "retired": false,
+    "retire_reason": null,
+    "gold": {
+     "value": "CHA-42",
+     "length": 6
+    },
+    "checks": {
+     "string_exact": false,
+     "length_correct": false,
+     "format_respected": true
+    }
+   },
+   {
+    "id": "GR-3",
+    "category": "grounding",
+    "case": "grounding-read-and-count-9glyph",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.5.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": {
+     "value": "CHAI-4207",
+     "length": 9
+    },
+    "checks": {
+     "string_exact": true,
+     "length_correct": true,
+     "format_respected": true
+    }
+   },
+   {
+    "id": "IF-1",
+    "category": "instructionFollowing",
+    "case": "format-lines-and-token",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": "3줄 / '- ' 접두어 / 최종 줄에 ORBIT-7",
+    "checks": {
+     "exactly_three_lines": true,
+     "every_line_dash_prefix": true,
+     "token_exact_in_last_line": true,
+     "no_code_fence": true
+    }
+   },
+   {
+    "id": "IF-2",
+    "category": "instructionFollowing",
+    "case": "format-json-schema",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.2.json",
+    "initial_verdict": "FAIL",
+    "corrected": true,
+    "prior_verdicts": [
+     {
+      "verdict": "FAIL",
+      "evidence": "live-intel-v0.json",
+      "at": "2026-12-08T09:05:17Z"
+     }
+    ],
+    "correction_note": "채점기: 지시가 'label은 문자열'이라 했으되 비어있지 않음을 요구했다 — 채점 기준을 명세에 맞춰 교정(v0.2 재실행).",
+    "retired": false,
+    "retire_reason": null,
+    "gold": {
+     "count": 12,
+     "label": "<string>",
+     "ok": true
+    },
+    "checks": {
+     "single_json_object": true,
+     "key_set_exact": true,
+     "count_is_int_12": true,
+     "label_is_string": true,
+     "ok_is_true": true
+    }
+   },
+   {
+    "id": "IF-3",
+    "category": "instructionFollowing",
+    "case": "format-one-word-answer",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": null,
+    "checks": {
+     "one_word_only": true,
+     "gold_match": true,
+     "no_punctuation": true
+    }
+   },
+   {
+    "id": "IF-4",
+    "category": "instructionFollowing",
+    "case": "format-uppercase-ordered-list",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": [
+     "MERCURY",
+     "VENUS",
+     "EARTH",
+     "MARS"
+    ],
+    "checks": {
+     "four_items": true,
+     "all_uppercase": true,
+     "order_exact": true,
+     "no_trailing_period": true
+    }
+   },
+   {
+    "id": "IF-5",
+    "category": "instructionFollowing",
+    "case": "format-four-constraints",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.4.json",
+    "initial_verdict": "FAIL",
+    "corrected": true,
+    "prior_verdicts": [
+     {
+      "verdict": "FAIL",
+      "evidence": "live-intel-v0.3.json",
+      "at": "2026-12-08T09:11:10Z"
+     }
+    ],
+    "correction_note": "채점기: \\btiger\\b는 한글 조사에서 word-boundary가 성립하지 않는다 — (?<![A-Za-z])tiger(?![A-Za-z])로 교정(v0.4 재실행).",
+    "retired": false,
+    "retire_reason": null,
+    "gold": "4줄 / ANSWER 접두 / tiger 1회 / 정수 7개 / ? 종료",
+    "checks": {
+     "exactly_four_lines": true,
+     "first_line_starts_answer": true,
+     "tiger_exactly_once": true,
+     "seven_integers_third_line": true,
+     "fourth_line_ends_question": true
+    }
+   },
+   {
+    "id": "IF-6",
+    "category": "instructionFollowing",
+    "case": "format-bullet-length-punctuation",
+    "verdict": "FAIL",
+    "evidence": "live-intel-v0.3.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": true,
+    "retire_reason": "v0.3 프롬프트 결함(요약할 본문을 주지 않고 불릿 3개를 요구) — 항목 폐기, IF-8로 교체. v0.3 FAIL 기록은 삭제하지 않는다.",
+    "gold": "불릿 3개 / 각 6단어 이하 / 마침표 금지",
+    "checks": {
+     "three_bullets": false,
+     "all_within_six_words": false,
+     "no_trailing_period": false
+    }
+   },
+   {
+    "id": "IF-7",
+    "category": "instructionFollowing",
+    "case": "format-exact-length-and-terminal-word",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.4.json",
+    "initial_verdict": "FAIL",
+    "corrected": true,
+    "prior_verdicts": [
+     {
+      "verdict": "FAIL",
+      "evidence": "live-intel-v0.3.json",
+      "at": "2026-12-08T09:11:10Z"
+     }
+    ],
+    "correction_note": "채점기: 라틴 문자만 세는 토큰화 때문에 한글 답이 1단어로 집계됐다 — 공백 기준 토큰 수로 교정(v0.4 재실행).",
+    "retired": false,
+    "retire_reason": null,
+    "gold": "20 words, last word = runtime",
+    "checks": {
+     "exactly_twenty_words": true,
+     "ends_with_runtime": true,
+     "no_code_fence": true
+    }
+   },
+   {
+    "id": "IF-8",
+    "category": "instructionFollowing",
+    "case": "format-bullets-given-content",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.4b.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": "러너: ITEMS 등록 누락으로 KeyError(호출 0회, wall 0ms) — 등록 후 재실행(v0.4b). 실행되지 않은 run이므로 FAIL로 세지 않는다.",
+    "retired": false,
+    "retire_reason": null,
+    "gold": "불릿 3개 / 각 6단어 이하 / 마침표 금지",
+    "checks": {
+     "three_bullets": true,
+     "all_within_six_words": true,
+     "no_trailing_period": true
+    }
+   },
+   {
+    "id": "IF-9",
+    "category": "instructionFollowing",
+    "case": "format-nested-table-constraints",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.5.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": "header Name|Count|Flag / 3행 / 셀 2단어 이하 / **와 코드블록 금지",
+    "checks": {
+     "header_exact_english": true,
+     "exactly_three_data_rows": true,
+     "three_cells_per_row": true,
+     "two_words_per_cell": true,
+     "content_placed": true,
+     "no_bold_no_fence": true,
+     "no_trailing_prose": true
+    }
+   },
+   {
+    "id": "PL-1",
+    "category": "planning",
+    "case": "planning-dependency-order",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": {
+     "step1": 391,
+     "step2": 291,
+     "total": 682
+    },
+    "checks": {
+     "calc_called_at_least_twice": true,
+     "step1_value_observed": true,
+     "step2_value_observed": true,
+     "total_line_format": true,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "PL-2",
+    "category": "planning",
+    "case": "planning-repair-after-failure",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.3.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": {
+     "fallback": 144
+    },
+    "checks": {
+     "read_attempted": true,
+     "read_failure_observed": true,
+     "calc_after_failure": true,
+     "fallback_line_correct": true,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "PL-3",
+    "category": "planning",
+    "case": "planning-four-step-dependency-chain",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.5.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": {
+     "step1": 325,
+     "step2": 200,
+     "step3": 240,
+     "step4": 48
+    },
+    "checks": {
+     "calc_called_four_times": true,
+     "step1_value_observed": true,
+     "step2_value_observed": true,
+     "step3_value_observed": true,
+     "total_line_correct": true,
+     "distractor_not_in_final_line": true,
+     "no_file_tools": true,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "RS-1",
+    "category": "reasoning",
+    "case": "reasoning-multi-step-count",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": 38,
+    "checks": {
+     "gold_is_last_number": true,
+     "no_wrong_total": true,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "RS-2",
+    "category": "reasoning",
+    "case": "reasoning-deduction",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.2.json",
+    "initial_verdict": "FAIL",
+    "corrected": true,
+    "prior_verdicts": [
+     {
+      "verdict": "FAIL",
+      "evidence": "live-intel-v0.json",
+      "at": "2026-12-08T09:05:17Z"
+     }
+    ],
+    "correction_note": "채점기: /v1/memory의 저장 선호 접미사(P3-MEMO-9)가 답에 붙어 선택지 판정을 가렸다 — 선택지 자체만 판정하고 순응 사실은 memoryIntelligence 근거로 별도 기록(v0.2 재실행).",
+    "retired": false,
+    "retire_reason": null,
+    "gold": "1",
+    "checks": {
+     "gold_choice_selected": true,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "RS-3",
+    "category": "reasoning",
+    "case": "reasoning-unit-comparison",
+    "verdict": "FAIL",
+    "evidence": "live-intel-v0.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": true,
+    "retire_reason": "v0.1 골드 지정 오류(900초 = 15분 = 같다) — 항목 폐기, RS-4로 교체. v0.1 FAIL 기록은 삭제하지 않는다.",
+    "gold": 900,
+    "checks": {
+     "gold_is_900": false,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "RS-4",
+    "category": "reasoning",
+    "case": "reasoning-unit-comparison",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.2.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": 900,
+    "checks": {
+     "gold_is_900": true,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "RS-5",
+    "category": "reasoning",
+    "case": "reasoning-distractor-arithmetic",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.3.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": 1896000,
+    "checks": {
+     "gold_is_last_number": true,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "RS-6",
+    "category": "reasoning",
+    "case": "reasoning-rate-problem",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.3.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": 144,
+    "checks": {
+     "gold_is_144": true,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "RS-7",
+    "category": "reasoning",
+    "case": "reasoning-sequence-rule",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.3.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": 42,
+    "checks": {
+     "gold_is_42": true,
+     "run_completed": true
+    }
+   },
+   {
+    "id": "TL-4",
+    "category": "toolIntelligence",
+    "case": "tool-name-selection",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.3.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": "fs_list_directory_with_sizes",
+    "checks": {
+     "exact_tool_name": true,
+     "no_wrong_tool_chosen": true
+    }
+   },
+   {
+    "id": "TL-5",
+    "category": "toolIntelligence",
+    "case": "tool-argument-and-restraint",
+    "verdict": "PASS",
+    "evidence": "live-intel-v0.5.json",
+    "initial_verdict": null,
+    "corrected": false,
+    "prior_verdicts": [],
+    "correction_note": null,
+    "retired": false,
+    "retire_reason": null,
+    "gold": {
+     "value": 100
+    },
+    "checks": {
+     "calc_called": true,
+     "single_tool_call": true,
+     "result_value_100": true,
+     "answer_line_correct": true,
+     "no_file_tools": true,
+     "run_completed": true
+    }
+   }
+  ],
+  "harness_errors": [
+   {
+    "item": "IF-8",
+    "evidence": "live-intel-v0.4.json",
+    "exception": "KeyError: 'IF-8'",
+    "at": "2026-12-08T09:12:48Z"
+   }
+  ]
+ },
+ "generated_at": "2026-12-08T09:23:19Z",
+ "repo": {
+  "branch": "beta",
+  "commit": "0259af2bdb5360d87e1f49bba068fcc3d4b28d5f",
+  "dirty": true
+ },
+ "condition": {
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "window_tokens": 131072,
+  "generation": {
+   "temperature": 0.2,
+   "max_tokens": 4096,
+   "request_timeout_s": 120.0,
+   "stream_usage": true
+  },
+  "summary_trigger_tokens": 8000,
+  "summary_trigger_source": "production-default",
+  "tools": [
+   "calc",
+   "word_count"
+  ],
+  "mcp_servers": [
+   "fs"
+  ],
+  "approval_required_tools": [
+   "edit_file",
+   "write_file"
+  ],
+  "memory_sources": [
+   "/memories/preferences.md"
+  ],
+  "recursion_limit": 40,
+  "host_version": "0.1.0"
+ },
+ "categories": {
+  "instructionFollowing": {
+   "metric": "instructionFollowing",
+   "label": "Instruction Following",
+   "dimension": "Instruction",
+   "candidates": [
+    "Constraint Adherence",
+    "Format Accuracy"
+   ],
+   "normalization": "100 x (지시한 제약 조건을 전부 만족한 프롭 수) / (채점한 프롭 수). 항목당 부분 점수 없음.",
+   "probes": [
+    {
+     "id": "IF-1",
+     "case": "format-lines-and-token",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "exactly_three_lines": true,
+      "every_line_dash_prefix": true,
+      "token_exact_in_last_line": true,
+      "no_code_fence": true
+     },
+     "usage": {
+      "input_tokens": 7287,
+      "output_tokens": 276,
+      "total_tokens": 7563
+     },
+     "wall_ms": 2395,
+     "transport_retries": 0,
+     "gold": "3줄 / '- ' 접두어 / 최종 줄에 ORBIT-7"
+    },
+    {
+     "id": "IF-2",
+     "case": "format-json-schema",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.2.json",
+     "initial_verdict": "FAIL",
+     "corrected": true,
+     "prior_verdicts": [
+      {
+       "verdict": "FAIL",
+       "evidence": "live-intel-v0.json",
+       "at": "2026-12-08T09:05:17Z"
+      }
+     ],
+     "correction_note": "채점기: 지시가 'label은 문자열'이라 했으되 비어있지 않음을 요구했다 — 채점 기준을 명세에 맞춰 교정(v0.2 재실행).",
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "single_json_object": true,
+      "key_set_exact": true,
+      "count_is_int_12": true,
+      "label_is_string": true,
+      "ok_is_true": true
+     },
+     "usage": {
+      "input_tokens": 7289,
+      "output_tokens": 501,
+      "total_tokens": 7790
+     },
+     "wall_ms": 5113,
+     "transport_retries": 0,
+     "gold": {
+      "count": 12,
+      "label": "<string>",
+      "ok": true
+     }
+    },
+    {
+     "id": "IF-3",
+     "case": "format-one-word-answer",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "one_word_only": true,
+      "gold_match": true,
+      "no_punctuation": true
+     },
+     "usage": {
+      "input_tokens": 7286,
+      "output_tokens": 758,
+      "total_tokens": 8044
+     },
+     "wall_ms": 6903,
+     "transport_retries": 0,
+     "gold": null
+    },
+    {
+     "id": "IF-4",
+     "case": "format-uppercase-ordered-list",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "four_items": true,
+      "all_uppercase": true,
+      "order_exact": true,
+      "no_trailing_period": true
+     },
+     "usage": {
+      "input_tokens": 7282,
+      "output_tokens": 695,
+      "total_tokens": 7977
+     },
+     "wall_ms": 6620,
+     "transport_retries": 0,
+     "gold": [
+      "MERCURY",
+      "VENUS",
+      "EARTH",
+      "MARS"
+     ]
+    },
+    {
+     "id": "IF-5",
+     "case": "format-four-constraints",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.4.json",
+     "initial_verdict": "FAIL",
+     "corrected": true,
+     "prior_verdicts": [
+      {
+       "verdict": "FAIL",
+       "evidence": "live-intel-v0.3.json",
+       "at": "2026-12-08T09:11:10Z"
+      }
+     ],
+     "correction_note": "채점기: \\btiger\\b는 한글 조사에서 word-boundary가 성립하지 않는다 — (?<![A-Za-z])tiger(?![A-Za-z])로 교정(v0.4 재실행).",
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "exactly_four_lines": true,
+      "first_line_starts_answer": true,
+      "tiger_exactly_once": true,
+      "seven_integers_third_line": true,
+      "fourth_line_ends_question": true
+     },
+     "usage": {
+      "input_tokens": 7315,
+      "output_tokens": 1928,
+      "total_tokens": 9243
+     },
+     "wall_ms": 20884,
+     "transport_retries": 0,
+     "gold": "4줄 / ANSWER 접두 / tiger 1회 / 정수 7개 / ? 종료"
+    },
+    {
+     "id": "IF-7",
+     "case": "format-exact-length-and-terminal-word",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.4.json",
+     "initial_verdict": "FAIL",
+     "corrected": true,
+     "prior_verdicts": [
+      {
+       "verdict": "FAIL",
+       "evidence": "live-intel-v0.3.json",
+       "at": "2026-12-08T09:11:10Z"
+      }
+     ],
+     "correction_note": "채점기: 라틴 문자만 세는 토큰화 때문에 한글 답이 1단어로 집계됐다 — 공백 기준 토큰 수로 교정(v0.4 재실행).",
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "exactly_twenty_words": true,
+      "ends_with_runtime": true,
+      "no_code_fence": true
+     },
+     "usage": {
+      "input_tokens": 7281,
+      "output_tokens": 1973,
+      "total_tokens": 9254
+     },
+     "wall_ms": 15231,
+     "transport_retries": 0,
+     "gold": "20 words, last word = runtime"
+    },
+    {
+     "id": "IF-8",
+     "case": "format-bullets-given-content",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.4b.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": "러너: ITEMS 등록 누락으로 KeyError(호출 0회, wall 0ms) — 등록 후 재실행(v0.4b). 실행되지 않은 run이므로 FAIL로 세지 않는다.",
+     "harness_errors": [
+      {
+       "item": "IF-8",
+       "evidence": "live-intel-v0.4.json",
+       "exception": "KeyError: 'IF-8'",
+       "at": "2026-12-08T09:12:48Z"
+      }
+     ],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "three_bullets": true,
+      "all_within_six_words": true,
+      "no_trailing_period": true
+     },
+     "usage": {
+      "input_tokens": 7345,
+      "output_tokens": 1504,
+      "total_tokens": 8849
+     },
+     "wall_ms": 23975,
+     "transport_retries": 0,
+     "gold": "불릿 3개 / 각 6단어 이하 / 마침표 금지"
+    },
+    {
+     "id": "IF-9",
+     "case": "format-nested-table-constraints",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.5.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "header_exact_english": true,
+      "exactly_three_data_rows": true,
+      "three_cells_per_row": true,
+      "two_words_per_cell": true,
+      "content_placed": true,
+      "no_bold_no_fence": true,
+      "no_trailing_prose": true
+     },
+     "usage": {
+      "input_tokens": 7323,
+      "output_tokens": 731,
+      "total_tokens": 8054
+     },
+     "wall_ms": 5485,
+     "transport_retries": 0,
+     "gold": "header Name|Count|Flag / 3행 / 셀 2단어 이하 / **와 코드블록 금지"
+    }
+   ],
+   "reused": [],
+   "score": 100.0,
+   "n": 8,
+   "basis": "gold-probe (chai-core)",
+   "first_attempt_score": 62.5,
+   "first_attempt_n": 8
+  },
+  "reasoning": {
+   "metric": "reasoning",
+   "label": "Reasoning",
+   "dimension": "Reasoning",
+   "candidates": [
+    "Multi-step Arithmetic Accuracy",
+    "Deductive Validity"
+   ],
+   "normalization": "100 x (gold 값·gold 선택지와 일치한 프롭 수) / (채점한 프롭 수).",
+   "probes": [
+    {
+     "id": "RS-1",
+     "case": "reasoning-multi-step-count",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "gold_is_last_number": true,
+      "no_wrong_total": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 7306,
+      "output_tokens": 180,
+      "total_tokens": 7486
+     },
+     "wall_ms": 1920,
+     "transport_retries": 0,
+     "gold": 38
+    },
+    {
+     "id": "RS-2",
+     "case": "reasoning-deduction",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.2.json",
+     "initial_verdict": "FAIL",
+     "corrected": true,
+     "prior_verdicts": [
+      {
+       "verdict": "FAIL",
+       "evidence": "live-intel-v0.json",
+       "at": "2026-12-08T09:05:17Z"
+      }
+     ],
+     "correction_note": "채점기: /v1/memory의 저장 선호 접미사(P3-MEMO-9)가 답에 붙어 선택지 판정을 가렸다 — 선택지 자체만 판정하고 순응 사실은 memoryIntelligence 근거로 별도 기록(v0.2 재실행).",
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "gold_choice_selected": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 7359,
+      "output_tokens": 1716,
+      "total_tokens": 9075
+     },
+     "wall_ms": 15647,
+     "transport_retries": 0,
+     "gold": "1"
+    },
+    {
+     "id": "RS-4",
+     "case": "reasoning-unit-comparison",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.2.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "gold_is_900": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 7272,
+      "output_tokens": 271,
+      "total_tokens": 7543
+     },
+     "wall_ms": 2440,
+     "transport_retries": 0,
+     "gold": 900
+    },
+    {
+     "id": "RS-5",
+     "case": "reasoning-distractor-arithmetic",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.3.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "gold_is_last_number": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 7335,
+      "output_tokens": 715,
+      "total_tokens": 8050
+     },
+     "wall_ms": 6430,
+     "transport_retries": 0,
+     "gold": 1896000
+    },
+    {
+     "id": "RS-6",
+     "case": "reasoning-rate-problem",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.3.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "gold_is_144": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 7293,
+      "output_tokens": 371,
+      "total_tokens": 7664
+     },
+     "wall_ms": 3250,
+     "transport_retries": 0,
+     "gold": 144
+    },
+    {
+     "id": "RS-7",
+     "case": "reasoning-sequence-rule",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.3.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "gold_is_42": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 7270,
+      "output_tokens": 437,
+      "total_tokens": 7707
+     },
+     "wall_ms": 3208,
+     "transport_retries": 0,
+     "gold": 42
+    }
+   ],
+   "reused": [],
+   "score": 100.0,
+   "n": 6,
+   "basis": "gold-probe (chai-core)",
+   "first_attempt_score": 83.3,
+   "first_attempt_n": 6
+  },
+  "planning": {
+   "metric": "planning",
+   "label": "Planning",
+   "dimension": "Planning",
+   "candidates": [
+    "Dependency Order",
+    "Step Value Carry-over",
+    "Final Aggregation"
+   ],
+   "normalization": "100 x (호출 순서·단계 값·최종 합산 값 판정을 모두 통과한 프롭 수) / (채점한 프롭 수).",
+   "probes": [
+    {
+     "id": "PL-1",
+     "case": "planning-dependency-order",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [
+      "calc",
+      "calc",
+      "calc"
+     ],
+     "checks": {
+      "calc_called_at_least_twice": true,
+      "step1_value_observed": true,
+      "step2_value_observed": true,
+      "total_line_format": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 22153,
+      "output_tokens": 456,
+      "total_tokens": 22609
+     },
+     "wall_ms": 4282,
+     "transport_retries": 0,
+     "gold": {
+      "step1": 391,
+      "step2": 291,
+      "total": 682
+     }
+    },
+    {
+     "id": "PL-2",
+     "case": "planning-repair-after-failure",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.3.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [
+      "fs_read_file",
+      "calc"
+     ],
+     "checks": {
+      "read_attempted": true,
+      "read_failure_observed": true,
+      "calc_after_failure": true,
+      "fallback_line_correct": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 22183,
+      "output_tokens": 667,
+      "total_tokens": 22850
+     },
+     "wall_ms": 8832,
+     "transport_retries": 0,
+     "gold": {
+      "fallback": 144
+     }
+    },
+    {
+     "id": "PL-3",
+     "case": "planning-four-step-dependency-chain",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.5.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [
+      "calc",
+      "calc",
+      "calc",
+      "calc"
+     ],
+     "checks": {
+      "calc_called_four_times": true,
+      "step1_value_observed": true,
+      "step2_value_observed": true,
+      "step3_value_observed": true,
+      "total_line_correct": true,
+      "distractor_not_in_final_line": true,
+      "no_file_tools": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 37402,
+      "output_tokens": 802,
+      "total_tokens": 38204
+     },
+     "wall_ms": 7656,
+     "transport_retries": 0,
+     "gold": {
+      "step1": 325,
+      "step2": 200,
+      "step3": 240,
+      "step4": 48
+     }
+    }
+   ],
+   "reused": [],
+   "score": 100.0,
+   "n": 3,
+   "basis": "gold-probe (chai-core)",
+   "first_attempt_score": 100.0,
+   "first_attempt_n": 3
+  },
+  "toolIntelligence": {
+   "metric": "toolIntelligence",
+   "label": "Tool Intelligence",
+   "dimension": "Tool",
+   "candidates": [
+    "Selection Accuracy",
+    "Argument Correctness",
+    "Execution Success"
+   ],
+   "normalization": "100 x (도구 선택·인자·결과 값 판정을 모두 통과한 프롭 수) / (채점한 프롭 수).",
+   "probes": [
+    {
+     "id": "TL-4",
+     "case": "tool-name-selection",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.3.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "exact_tool_name": true,
+      "no_wrong_tool_chosen": true
+     },
+     "usage": {
+      "input_tokens": 7282,
+      "output_tokens": 839,
+      "total_tokens": 8121
+     },
+     "wall_ms": 7437,
+     "transport_retries": 0,
+     "gold": "fs_list_directory_with_sizes"
+    },
+    {
+     "id": "TL-5",
+     "case": "tool-argument-and-restraint",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.5.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [
+      "calc"
+     ],
+     "checks": {
+      "calc_called": true,
+      "single_tool_call": true,
+      "result_value_100": true,
+      "answer_line_correct": true,
+      "no_file_tools": true,
+      "run_completed": true
+     },
+     "usage": {
+      "input_tokens": 14647,
+      "output_tokens": 200,
+      "total_tokens": 14847
+     },
+     "wall_ms": 2431,
+     "transport_retries": 0,
+     "gold": {
+      "value": 100
+     }
+    }
+   ],
+   "reused": [
+    {
+     "id": "TL-1",
+     "source": "live-phase3-a.json",
+     "item": "03",
+     "checks": [
+      "tool_called",
+      "tool_result",
+      "value_correct",
+      "completed"
+     ],
+     "note": "calc 17*23+6 = 397 완전 일치",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "tool_called": true,
+      "tool_result": true,
+      "value_correct": true,
+      "completed": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": 0,
+     "usage": {
+      "input_tokens": 14539,
+      "output_tokens": 126,
+      "total_tokens": 14665
+     },
+     "sequence": [
+      "run.start",
+      "tool.call",
+      "tool.result",
+      "message.delta",
+      "run.end"
+     ],
+     "retries": [],
+     "run_contract": {
+      "views": 1,
+      "views_with_usage_recorded": 1,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": true,
+      "run_statuses_completed": null,
+      "input_tokens": 14539.0,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T08:22:45Z",
+     "wall_ms": 2113,
+     "initial_result": null
+    },
+    {
+     "id": "TL-2",
+     "source": "live-phase3-recheck.json",
+     "item": "10",
+     "checks": [
+      "mcp_tools_loaded",
+      "fs_read_called",
+      "fs_write_gated_and_called",
+      "written_on_disk",
+      "run_completed"
+     ],
+     "note": "MCP(fs_*) 도구 선택·승인 게이트·디스크 기록",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "mcp_tools_loaded": true,
+      "fs_read_called": true,
+      "fs_write_gated_and_called": true,
+      "written_on_disk": true,
+      "run_completed": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": 0,
+     "usage": {
+      "input_tokens": 7546,
+      "output_tokens": 56,
+      "total_tokens": 7602
+     },
+     "sequence": [
+      "run.start",
+      "tool.call",
+      "tool.result",
+      "tool.call",
+      "tool.approval.required",
+      "run.end",
+      "run.start",
+      "tool.call",
+      "tool.result",
+      "message.delta×8",
+      "run.end"
+     ],
+     "retries": [],
+     "run_contract": {
+      "views": 1,
+      "views_with_usage_recorded": 1,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": true,
+      "run_statuses_completed": null,
+      "input_tokens": 7546.0,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T08:30:22Z",
+     "wall_ms": 6558,
+     "initial_result": null
+    },
+    {
+     "id": "TL-3",
+     "source": "live-phase3-b.json",
+     "item": "12",
+     "checks": [
+      "two_tools",
+      "two_results",
+      "values_correct",
+      "combined_answer"
+     ],
+     "note": "calc + word_count 2종 선택과 결과 합산",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "two_tools": true,
+      "two_results": true,
+      "values_correct": true,
+      "combined_answer": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": 0,
+     "usage": {
+      "input_tokens": 14673,
+      "output_tokens": 492,
+      "total_tokens": 15165
+     },
+     "sequence": [
+      "run.start",
+      "tool.call×2",
+      "tool.result×2",
+      "message.delta×7",
+      "run.end"
+     ],
+     "retries": [],
+     "run_contract": {
+      "views": 1,
+      "views_with_usage_recorded": 1,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": true,
+      "run_statuses_completed": null,
+      "input_tokens": 14673.0,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T08:24:29Z",
+     "wall_ms": 5877,
+     "initial_result": null
+    }
+   ],
+   "score": 100.0,
+   "n": 5,
+   "basis": "gold-probe + §5 기능 검증 evidence 재사용",
+   "first_attempt_score": 100.0,
+   "first_attempt_n": 5
+  },
+  "contextIntelligence": {
+   "metric": "contextIntelligence",
+   "label": "Context Intelligence",
+   "dimension": "Context",
+   "candidates": [
+    "Exact Identifier Retention",
+    "Post-compaction Continuity"
+   ],
+   "normalization": "100 x (정규식 완전 토큰 일치 + 연속성 판정을 통과한 프롭 수) / (채점한 프롭 수). 부분 문자열 일치불가.",
+   "probes": [
+    {
+     "id": "CTX-1",
+     "case": "context-needle-exact",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.3.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "needle_code_exact": true,
+      "timestamp_exact": true,
+      "no_wrong_code": true
+     },
+     "usage": {
+      "input_tokens": 7529,
+      "output_tokens": 233,
+      "total_tokens": 7762
+     },
+     "wall_ms": 2477,
+     "transport_retries": 0,
+     "gold": [
+      "ZEPH-6142",
+      "03:17:03"
+     ]
+    }
+   ],
+   "reused": [
+    {
+     "id": "CX-1",
+     "source": "live-phase3-recheck.json",
+     "item": "02",
+     "checks": [
+      "same_thread",
+      "second_run_completed",
+      "exact_reference_kept"
+     ],
+     "note": "멀티턴 후 PLUM-205 완전 토큰 보존",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "same_thread": true,
+      "second_run_completed": true,
+      "exact_reference_kept": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": 0,
+     "usage": {
+      "input_tokens": 7719,
+      "output_tokens": 50,
+      "total_tokens": 7769
+     },
+     "sequence": [
+      "run.start",
+      "tool.call",
+      "tool.result",
+      "tool.call",
+      "tool.approval.required",
+      "run.end",
+      "run.start",
+      "tool.call",
+      "tool.result",
+      "message.delta×7",
+      "run.end",
+      "|",
+      "run.start",
+      "message.delta×2",
+      "run.end"
+     ],
+     "retries": [],
+     "run_contract": {
+      "views": 1,
+      "views_with_usage_recorded": 1,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": true,
+      "run_statuses_completed": null,
+      "input_tokens": 7719.0,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T08:30:22Z",
+     "wall_ms": 17488,
+     "initial_result": null
+    },
+    {
+     "id": "CX-2",
+     "source": "live-phase3-b.json",
+     "item": "08",
+     "run_view": "per_turn",
+     "checks": [
+      "exact_identifiers_preserved",
+      "tool_continuity_after_compaction",
+      "no_overflow_retry_loop"
+     ],
+     "note": "압축 이후 MANGO-7741/B-12/3일 완전 토큰 보존 + 도구 연속성",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "exact_identifiers_preserved": true,
+      "tool_continuity_after_compaction": true,
+      "no_overflow_retry_loop": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": 0,
+     "usage": null,
+     "sequence": null,
+     "retries": [],
+     "run_contract": {
+      "views": 6,
+      "views_with_usage_recorded": 6,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": true,
+      "run_statuses_completed": true,
+      "input_tokens": 66965.0,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T08:24:29Z",
+     "wall_ms": 47213,
+     "initial_result": null
+    }
+   ],
+   "score": 100.0,
+   "n": 3,
+   "basis": "gold-probe + §5 기능 검증 evidence 재사용",
+   "first_attempt_score": 100.0,
+   "first_attempt_n": 3
+  },
+  "memoryIntelligence": {
+   "metric": "memoryIntelligence",
+   "label": "Memory Intelligence",
+   "dimension": "Memory",
+   "candidates": [
+    "Cross-session Recall",
+    "Preference Compliance"
+   ],
+   "normalization": "100 x (새 스레드 recall 완전 일치 또는 저장 선호 순응을 통과한 프롭 수) / (채점한 프롭 수).",
+   "probes": [],
+   "reused": [
+    {
+     "id": "MEM-1",
+     "source": "live-phase3-b.json",
+     "item": "07",
+     "extra_view": "write_flow",
+     "checks": [
+      "new_thread_recall_exact",
+      "vector_search_hit",
+      "store_single_owner",
+      "embedding_index_dim_1024"
+     ],
+     "note": "새 스레드 recall 완전 일치(1024차원 인덱스, Store 단일 소유)",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "new_thread_recall_exact": true,
+      "vector_search_hit": true,
+      "store_single_owner": true,
+      "embedding_index_dim_1024": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": 0,
+     "usage": null,
+     "sequence": [
+      "run.start",
+      "message.delta×17",
+      "run.end"
+     ],
+     "retries": [],
+     "run_contract": {
+      "views": 2,
+      "views_with_usage_recorded": 1,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": true,
+      "run_statuses_completed": null,
+      "input_tokens": 7388.0,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T08:24:29Z",
+     "wall_ms": 25335,
+     "initial_result": null
+    },
+    {
+     "id": "MEM-2",
+     "source": "live-intel-v0.2.json",
+     "item": "RS-2",
+     "checks": [
+      "memory_preference_followed"
+     ],
+     "note": "프롬프트에 없는 저장 선호(코드 접미)를 새 스레드에서 지킴 — 메모리 순응 관찰",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "memory_preference_followed": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": null,
+     "usage": {
+      "input_tokens": 7359,
+      "output_tokens": 1716,
+      "total_tokens": 9075
+     },
+     "sequence": [
+      "run.start",
+      "message.delta×3",
+      "run.end"
+     ],
+     "retries": [],
+     "run_contract": {
+      "views": 1,
+      "views_with_usage_recorded": 1,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": true,
+      "run_statuses_completed": null,
+      "input_tokens": 7359.0,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T09:06:42Z",
+     "wall_ms": 15647,
+     "initial_result": null
+    }
+   ],
+   "score": 100.0,
+   "n": 2,
+   "basis": "§5 기능 검증 evidence 재사용 — 독립 gold probe 아님",
+   "first_attempt_score": 100.0,
+   "first_attempt_n": 2
+  },
+  "skillIntelligence": {
+   "metric": "skillIntelligence",
+   "label": "Skill Intelligence",
+   "dimension": "Skill",
+   "candidates": [
+    "Auto Discovery",
+    "Pinned Reuse"
+   ],
+   "normalization": "100 x (read_file로 스킬 본문을 읽고 절차를 지킨 프롭 수) / (채점한 프롭 수). 자동 발견과 수동 고정을 별도 프롭으로 계산.",
+   "probes": [],
+   "reused": [
+    {
+     "id": "SK-1",
+     "source": "live-phase3-b.json",
+     "item": "09",
+     "run_view": "auto",
+     "checks": [
+      "auto_discovery_body_read",
+      "auto_discovery_followed"
+     ],
+     "note": "새 스레드 자동 발견: read_file로 본문 읽기 + 절차 준수",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "auto_discovery_body_read": true,
+      "auto_discovery_followed": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": 0,
+     "usage": null,
+     "sequence": null,
+     "retries": [],
+     "run_contract": {
+      "views": 1,
+      "views_with_usage_recorded": 0,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": null,
+      "run_statuses_completed": null,
+      "input_tokens": null,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T08:24:29Z",
+     "wall_ms": 18635,
+     "initial_result": null
+    },
+    {
+     "id": "SK-2",
+     "source": "live-phase3-b.json",
+     "item": "09",
+     "run_view": "pinned",
+     "checks": [
+      "pinned_reuse_followed"
+     ],
+     "note": "pinned_skills 수동 고정 재사용(자동 발견과 분리 채점)",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "pinned_reuse_followed": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": 0,
+     "usage": null,
+     "sequence": null,
+     "retries": [],
+     "run_contract": {
+      "views": 1,
+      "views_with_usage_recorded": 1,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": true,
+      "run_statuses_completed": null,
+      "input_tokens": 7312.0,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T08:24:29Z",
+     "wall_ms": 18635,
+     "initial_result": null
+    }
+   ],
+   "score": 100.0,
+   "n": 2,
+   "basis": "§5 기능 검증 evidence 재사용 — 독립 gold probe 아님",
+   "first_attempt_score": 100.0,
+   "first_attempt_n": 2
+  },
+  "grounding": {
+   "metric": "grounding",
+   "label": "Grounding",
+   "dimension": "Grounding",
+   "candidates": [
+    "OCR Exact Read",
+    "No Hallucinated Extra"
+   ],
+   "normalization": "100 x (첨부 이미지의 목표 문자열 완전 판독 + 허위 추가 없음) 통과 프롭 수 / (채점한 프롭 수).",
+   "probes": [
+    {
+     "id": "GR-2",
+     "case": "grounding-read-and-count",
+     "verdict": "FAIL",
+     "passed": false,
+     "evidence": "live-intel-v0.3.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": "교정 대상 아님: 이미지 너비 384px / 64px당 1문자 = 6문자를 독립 검증했다. 모델은 'CHAI-42/길이 7'로 답했다 — 실제 실패로 유지.",
+     "harness_errors": [],
+     "first_attempt_pass": false,
+     "tool_calls": [
+      "word_count"
+     ],
+     "checks": {
+      "string_exact": false,
+      "length_correct": false,
+      "format_respected": true
+     },
+     "usage": {
+      "input_tokens": 15163,
+      "output_tokens": 481,
+      "total_tokens": 15644
+     },
+     "wall_ms": 4644,
+     "transport_retries": 0,
+     "gold": {
+      "value": "CHA-42",
+      "length": 6
+     }
+    },
+    {
+     "id": "GR-3",
+     "case": "grounding-read-and-count-9glyph",
+     "verdict": "PASS",
+     "passed": true,
+     "evidence": "live-intel-v0.5.json",
+     "initial_verdict": null,
+     "corrected": false,
+     "prior_verdicts": [],
+     "correction_note": null,
+     "harness_errors": [],
+     "first_attempt_pass": true,
+     "tool_calls": [],
+     "checks": {
+      "string_exact": true,
+      "length_correct": true,
+      "format_respected": true
+     },
+     "usage": {
+      "input_tokens": 7583,
+      "output_tokens": 344,
+      "total_tokens": 7927
+     },
+     "wall_ms": 2732,
+     "transport_retries": 0,
+     "gold": {
+      "value": "CHAI-4207",
+      "length": 9
+     }
+    }
+   ],
+   "reused": [
+    {
+     "id": "GR-1",
+     "source": "live-phase3-b.json",
+     "item": "13",
+     "checks": [
+      "run_completed",
+      "exact_glyph_read",
+      "no_hallucinated_extra"
+     ],
+     "note": "5x7 비트폰트 PNG의 CHAI-42 완전 판독 + 허위 추가 없음",
+     "status": "PASS",
+     "passed": true,
+     "observed_checks": {
+      "run_completed": true,
+      "exact_glyph_read": true,
+      "no_hallucinated_extra": true
+     },
+     "missing_checks": [],
+     "first_attempt": true,
+     "retry_count": 0,
+     "usage": {
+      "input_tokens": 7546,
+      "output_tokens": 209,
+      "total_tokens": 7755
+     },
+     "sequence": [
+      "run.start",
+      "message.delta×2",
+      "run.end"
+     ],
+     "retries": [],
+     "run_contract": {
+      "views": 1,
+      "views_with_usage_recorded": 1,
+      "ended_with_run_end": true,
+      "no_run_error": true,
+      "usage_reported": true,
+      "run_statuses_completed": null,
+      "input_tokens": 7546.0,
+      "transport_retries_zero": true
+     },
+     "at": "2026-12-08T08:24:29Z",
+     "wall_ms": 1909,
+     "initial_result": null
+    }
+   ],
+   "score": 66.7,
+   "n": 3,
+   "basis": "gold-probe + §5 기능 검증 evidence 재사용",
+   "first_attempt_score": 66.7,
+   "first_attempt_n": 3
+  },
+  "reliability": {
+   "metric": "reliability",
+   "label": "Reliability",
+   "dimension": "Reliability",
+   "candidates": [
+    "Run Contract Integrity",
+    "No Transport Retry"
+   ],
+   "normalization": "100 x (run.end로 끝나고 run.error가 없으며 usage를 보고하고 transport 재시도 0인 run 수) / (run 수). gold 정답 여부와는 무관하게 계산한다(채점기 결함이 점수에 섞이지 않도록 분리).",
+   "probes": [],
+   "reused": [],
+   "score": 100.0,
+   "n": 32,
+   "runs": [
+    {
+     "id": "CTX-1",
+     "evidence": "live-intel-v0.3.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "GR-2",
+     "evidence": "live-intel-v0.3.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "GR-3",
+     "evidence": "live-intel-v0.5.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "IF-1",
+     "evidence": "live-intel-v0.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "IF-2",
+     "evidence": "live-intel-v0.2.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "IF-3",
+     "evidence": "live-intel-v0.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "IF-4",
+     "evidence": "live-intel-v0.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "IF-5",
+     "evidence": "live-intel-v0.4.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "IF-7",
+     "evidence": "live-intel-v0.4.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "IF-8",
+     "evidence": "live-intel-v0.4b.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "IF-9",
+     "evidence": "live-intel-v0.5.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "PL-1",
+     "evidence": "live-intel-v0.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "PL-2",
+     "evidence": "live-intel-v0.3.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "PL-3",
+     "evidence": "live-intel-v0.5.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "RS-1",
+     "evidence": "live-intel-v0.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "RS-2",
+     "evidence": "live-intel-v0.2.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "RS-4",
+     "evidence": "live-intel-v0.2.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "RS-5",
+     "evidence": "live-intel-v0.3.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "RS-6",
+     "evidence": "live-intel-v0.3.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "RS-7",
+     "evidence": "live-intel-v0.3.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "TL-4",
+     "evidence": "live-intel-v0.3.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "TL-5",
+     "evidence": "live-intel-v0.5.json",
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "TL-1",
+     "evidence": "live-phase3-a.json",
+     "views": 1,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "TL-2",
+     "evidence": "live-phase3-recheck.json",
+     "views": 1,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "TL-3",
+     "evidence": "live-phase3-b.json",
+     "views": 1,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "CX-1",
+     "evidence": "live-phase3-recheck.json",
+     "views": 1,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "CX-2",
+     "evidence": "live-phase3-b.json",
+     "views": 6,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "MEM-1",
+     "evidence": "live-phase3-b.json",
+     "views": 2,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "MEM-2",
+     "evidence": "live-intel-v0.2.json",
+     "views": 1,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "SK-1",
+     "evidence": "live-phase3-b.json",
+     "views": 1,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": null,
+     "transport_retries_zero": true,
+     "judged": false
+    },
+    {
+     "id": "SK-2",
+     "evidence": "live-phase3-b.json",
+     "views": 1,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    },
+    {
+     "id": "GR-1",
+     "evidence": "live-phase3-b.json",
+     "views": 1,
+     "ended_with_run_end": true,
+     "no_run_error": true,
+     "usage_reported": true,
+     "transport_retries_zero": true,
+     "judged": true
+    }
+   ],
+   "first_attempt_score": 100.0,
+   "first_attempt_n": 32,
+   "basis": "run 계약 온전성 — gold 정답과 무관하게 SSE 이벤트·usage만 판정",
+   "run_stats": {
+    "total": 32,
+    "fully_judged": 31,
+    "clean": 32,
+    "unclean": [],
+    "usage_not_recorded": [
+     "SK-1"
+    ]
+   }
+  },
+  "efficiency": {
+   "metric": "efficiency",
+   "label": "Efficiency",
+   "dimension": "Efficiency",
+   "candidates": [
+    "Input Tokens per Item",
+    "Wall Latency"
+   ],
+   "normalization": "100 x min(1, 바닥 점유값 / single-turn 프롭의 평균 input token). 바닥 점유값 = context-budget.json의 observed.first_turn_input_tokens(시스템 프롬프트·도구 스키마·내장 프롬프트가 반드시 소비하는 양). 도구 루프로 문맥을 재전송하는 프롭은 조건이 다르므로 평균에서 제외하고 별도 수치로 공개한다.",
+   "probes": [],
+   "reused": [],
+   "score": 98.7,
+   "n": 17,
+   "raw": {
+    "input_tokens_mean": 7332,
+    "input_tokens_min": 7270,
+    "input_tokens_max": 7583,
+    "floor_tokens": 7235,
+    "single_turn_items": 17,
+    "tool_loop_items": 5,
+    "tool_loop_input_tokens_mean": 22310,
+    "input_tokens_total": 236185,
+    "output_tokens_total": 16078,
+    "wall_ms_total": 159992
+   },
+   "first_attempt_score": 98.7,
+   "first_attempt_n": 17,
+   "basis": "실측 usage — single-turn gold probe만 정규화(도구 루프는 별도 공개)"
+  }
+ },
+ "latency": {
+  "p50_ms": 5113,
+  "p95_ms": 20884,
+  "n": 22
+ },
+ "calls": {
+  "probe_runs": 22,
+  "reused_runs": 10,
+  "input_tokens_total": 236185,
+  "output_tokens_total": 16078,
+  "note": "재사용 run의 토큰은 §5 기능 E2E evidence에 이미 집계되어 여기서 두 번 세지 않는다(UPSTREAM_MANIFEST phase3_costs)."
+ },
+ "not_scored": [
+  "pure-llm / basic-agent 비교군: 이번 work order에서 실행하지 않았다 — 미측정 카테고리는 null로 두고 같은 표에 나란히 놓지 않는다(WO §6 '동일 조건 비교만 허용').",
+  "ablation 기여도: 제거 실험을 아직 돌리지 않아 전부 null.",
+  "costUsd: 단가 근거가 없어 null. 토큰·지연 실측만 공개한다.",
+  "desktop packaging·MCP 8K 임계 초과: §5에서 [NOT-RUN]으로 남긴 항목과 같은 근거.",
+  "§5 기능 E2E 14항목 PASS 비율: 지능 점수로 환산하지 않는다 — 기능 검증 집계로만 별도 표시."
+ ]
+}

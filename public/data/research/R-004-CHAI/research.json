@@ -1,0 +1,467 @@
+{
+  "schemaVersion": "1.0",
+  "id": "R-004",
+  "slug": "R-004-CHAI",
+  "title": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
+  "shortTitle": "CHAI",
+  "subtitle": "게이트웨이·오케스트레이터 없이 Deep Agents 네이티브 런타임만으로 구성한 에이전트가 공식 provider 환경에서 지시 준수·추론·계획·도구·문맥·기억·스킬·그라운딩·신뢰성·효율을 얼마나 정답으로 수행하는가",
+  "question": "How far does a native Deep Agents runtime get on one official provider configuration?",
+  "status": "active",
+  "phase": "Phase 3 — Stabilization & Intelligence Qualification",
+  "startedAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "lead": "HD2Lab Research",
+  "summary": "CHAI B0.1은 Sole Repository·Sole Runtime·Sole Frontend·Zero HDAI 제약 위에서 만든 에이전트 호스트다. Phase 3 §5의 단일 운영 구성 순차 기능 E2E는 15 PASS / 0 FAIL / 0 NOT-RUN으로 끝났고(기능 검증), 같은 구성으로 gold가 있는 프롭만 따로 채점한 지능 벤치가 CHAI Core Suite다. 카테고리 값은 evidence의 checks와 provider usage에서만 계산했으며, 기능 E2E PASS 비율을 지능 점수로 환산하지 않는다. 비교군(pure-llm·basic-agent)과 ablation은 실행하지 않아 미측정이고, 카테고리 점수를 하나로 묶는 Intelligence Score 정의는 승인되지 않아 공개하지 않는다.",
+  "hypothesis": {
+    "statement": "동일한 공식 provider 구성에서 네이티브 Deep Agents 런타임(도구·압축·영구 메모리·스킬·승인 게이트)을 사용하면, 정답이 gold로 고정된 프롭 세트에서 지시 준수·추론·계획·도구·문맥·기억·스킬·그라운딩 카테고리의 정답률이 높게 유지되고, 그 대가로 들어가는 토큰·지연은 첫 턴 바닥 점유값으로 예측 가능한 범위 안에 있어야 한다. 실패가 관찰되면 그것은 모델이 아니라 런타임·채점기 결함 중 하나여야 하며, 어느 쪽인지 증거로 분리해야 한다.",
+    "markdown": "hypothesis.md"
+  },
+  "methodology": {
+    "markdown": "methodology.md",
+    "steps": [
+      {
+        "id": "M-01",
+        "title": "Architecture Freeze",
+        "detail": "Deep Agents 네이티브 middleware·backend만 쓰고 게이트웨이·오케스트레이터·메모리 프레임워크 신규 도입을 금지한다."
+      },
+      {
+        "id": "M-02",
+        "title": "Official Configuration Only",
+        "detail": "provider nvidia / nvidia/nemotron-3.5-super-vl-120b-a12b 단일 구성. 자동 fallback 없음, 연결된 모델에 반복 connectivity test 금지, E2E에 필요한 호출만 수행."
+      },
+      {
+        "id": "M-03",
+        "title": "Functional Sequential E2E",
+        "detail": "14항목을 한 호스트·한 설정에서 순차 실행하고 최초 시도와 재시도를 분리 기록한다. 별도 설정 결과를 모아 전체 PASS로 부르지 않는다."
+      },
+      {
+        "id": "M-04",
+        "title": "Gold Probe Suite",
+        "detail": "정답이 있는 프롭만 채점한다. 정답 prompt 사전 주입 금지, capability 실패 재시도 금지, 채점 기준(normalization 공식)을 항목 정의와 함께 공개한다."
+      },
+      {
+        "id": "M-05",
+        "title": "Defect Separation",
+        "detail": "FAIL은 모델 결함·채점기 결함·항목 결함·환경 제약으로 나눠 원인 교정 후 개별 재검증하고, 최초 판정 기록을 삭제·소급하지 않는다."
+      },
+      {
+        "id": "M-06",
+        "title": "Evidence Publication",
+        "detail": "원본 실행 로그는 비공개로 두고, 루프백·절대 경로·키성 값을 치환한 Sanitized Artifact만 공개한다."
+      }
+    ]
+  },
+  "architecture": [
+    {
+      "id": "A-01",
+      "name": "create_deep_agent() (Deep Agents 0.7.46)",
+      "responsibility": "유일한 agent runtime. LangGraph graph와 middleware를 패키지 그대로 조립하고 자체 루프를 만들지 않는다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-02",
+      "name": "FilesystemMiddleware + CompositeBackend",
+      "responsibility": "StateBackend와 /memories·/skills → StoreBackend 라우팅. 저장소는 SQLite 단일 소유.",
+      "status": "defined"
+    },
+    {
+      "id": "A-03",
+      "name": "SummarizationMiddleware",
+      "responsibility": "트리거 8000 tok(production-default)에서 요약 치환/offload를 발생시키고, 압축 발생 여부와 압축 후 정보 보존을 분리 판정한다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-04",
+      "name": "SkillsMiddleware (+ pinned_skills)",
+      "responsibility": "네이티브 스킬 자동 발견과 수동 고정을 분리 실행·분리 채점한다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-05",
+      "name": "HumanInTheLoopMiddleware",
+      "responsibility": "fs_write_file·write_file·edit_file 승인 게이트. 거절 시 도구가 실행되지 않는다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-06",
+      "name": "Native Tools + MCP fs_* (14종)",
+      "responsibility": "calc·word_count와 MCP 파일시스템 도구를 네이티브 tool binding으로 로드한다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-07",
+      "name": "FastAPI + SSE 계약 7종",
+      "responsibility": "run.start·message.delta·tool.call·tool.approval.required·tool.result·run.end·run.error. 프런트는 이 이벤트 외 상태를 만들지 않는다.",
+      "status": "defined"
+    },
+    {
+      "id": "A-08",
+      "name": "Embedding 파생 인덱스 (qwen3-embedding:0.6b, 1024 dim)",
+      "responsibility": "Store 원문에서 파생한 검색 인덱스만 보유(이중 저장 없음). chat provider와 무관하게 유지.",
+      "status": "defined"
+    }
+  ],
+  "experimentalDesign": {
+    "independentVariable": "에이전트 스택 적용 범위 (Pure LLM / Basic Agent / CHAI Full Stack)",
+    "comparisonGroups": [
+      {
+        "id": "pure-llm",
+        "label": "Pure LLM (NVIDIA, 도구·기억·스킬 없음)",
+        "description": "같은 provider·생성 파라미터로 단일 프롬프트만 사용하는 기준선. 이번 work order에서 실행하지 않았다 — 미측정이라 점수가 없다."
+      },
+      {
+        "id": "basic-agent",
+        "label": "Basic Agent (도구만, 압축·메모리·스킬 없음)",
+        "description": "도구 호출만 허용하고 압축·영구 메모리·스킬을 켜지 않은 비교군. 이번 work order에서 실행하지 않았다 — 미측정이라 점수가 없다."
+      },
+      {
+        "id": "agcore-full",
+        "label": "CHAI Full Stack (Deep Agents + 도구·메모리·스킬·압축)",
+        "description": "운영 단일 구성 그대로 — create_deep_agent() + calc/word_count + MCP fs_* 14종 + /memories + SkillsMiddleware + SummarizationMiddleware."
+      }
+    ],
+    "comparability": [
+      {
+        "key": "Model",
+        "value": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "note": "공식 평가 provider는 NVIDIA cloud 단일."
+      },
+      {
+        "key": "Model Revision",
+        "value": null,
+        "note": "provider가 리비전을 보고하지 않아 미기록."
+      },
+      {
+        "key": "Dataset",
+        "value": "chai-core"
+      },
+      {
+        "key": "Dataset Revision",
+        "value": "0.5"
+      },
+      {
+        "key": "Sampling Parameters",
+        "value": "{\"max_tokens\": 4096, \"request_timeout_s\": 120.0, \"stream_usage\": true, \"temperature\": 0.2}"
+      },
+      {
+        "key": "Context Budget",
+        "value": "131072 tokens"
+      },
+      {
+        "key": "Token Budget",
+        "value": "summary trigger 8000 tokens (production-default)"
+      },
+      {
+        "key": "Tool Availability",
+        "value": "calc, word_count + MCP fs_* 14종 (assembled)"
+      },
+      {
+        "key": "Memory Availability",
+        "value": "/memories/preferences.md + 1024차원 파생 인덱스"
+      },
+      {
+        "key": "Execution Limit",
+        "value": "recursion_limit=40"
+      },
+      {
+        "key": "Evaluator Version",
+        "value": "chai-core-scorer-0.4"
+      },
+      {
+        "key": "Number of Trials",
+        "value": "gold 프롭 22회 + §5 evidence 재사용 10건"
+      },
+      {
+        "key": "Random Seed",
+        "value": null,
+        "note": "provider가 시드를 보고하지 않아 반복 분포로 대체한다."
+      },
+      {
+        "key": "Fallback Policy",
+        "value": "none"
+      },
+      {
+        "key": "Excluded Chat Providers",
+        "value": "ollama"
+      }
+    ],
+    "trialsPerCondition": 22,
+    "seedPolicy": "provider가 seed를 받지 않아 고정하지 못한다. 대신 동일 항목을 임의로 반복 실행하지 않고 transport 오류 재시도만 기록하며, 카테고리 점수는 시행 1회 판정으로 계산한다(n에 그대로 노출).",
+    "evaluator": "chai-core-scorer-0.4 — gold 프롭 판정은 정규식·값 일치 등 결정적 코드만 사용하고, 채점 기준 문자열을 metric.normalization에 공개한다."
+  },
+  "metrics": [
+    {
+      "id": "instructionFollowing",
+      "label": "Instruction Following",
+      "dimension": "Instruction",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "Constraint Adherence",
+        "Format Accuracy"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x (지시한 제약 조건을 전부 만족한 프롭 수) / (채점한 프롭 수). 항목당 부분 점수 없음.",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=8 (probe 8 + §5 재사용 0)."
+      }
+    },
+    {
+      "id": "reasoning",
+      "label": "Reasoning",
+      "dimension": "Reasoning",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "Multi-step Arithmetic Accuracy",
+        "Deductive Validity"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x (gold 값·gold 선택지와 일치한 프롭 수) / (채점한 프롭 수).",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=6 (probe 6 + §5 재사용 0)."
+      }
+    },
+    {
+      "id": "planning",
+      "label": "Planning",
+      "dimension": "Planning",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "Dependency Order",
+        "Step Value Carry-over",
+        "Final Aggregation"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x (호출 순서·단계 값·최종 합산 값 판정을 모두 통과한 프롭 수) / (채점한 프롭 수).",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=3 (probe 3 + §5 재사용 0)."
+      }
+    },
+    {
+      "id": "toolIntelligence",
+      "label": "Tool Intelligence",
+      "dimension": "Tool",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "Selection Accuracy",
+        "Argument Correctness",
+        "Execution Success"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x (도구 선택·인자·결과 값 판정을 모두 통과한 프롭 수) / (채점한 프롭 수).",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=5 (probe 2 + §5 재사용 3)."
+      }
+    },
+    {
+      "id": "contextIntelligence",
+      "label": "Context Intelligence",
+      "dimension": "Context",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "Exact Identifier Retention",
+        "Post-compaction Continuity"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x (정규식 완전 토큰 일치 + 연속성 판정을 통과한 프롭 수) / (채점한 프롭 수). 부분 문자열 일치불가.",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=3 (probe 1 + §5 재사용 2)."
+      }
+    },
+    {
+      "id": "memoryIntelligence",
+      "label": "Memory Intelligence",
+      "dimension": "Memory",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "Cross-session Recall",
+        "Preference Compliance"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x (새 스레드 recall 완전 일치 또는 저장 선호 순응을 통과한 프롭 수) / (채점한 프롭 수).",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=2 (probe 0 + §5 재사용 2)."
+      }
+    },
+    {
+      "id": "skillIntelligence",
+      "label": "Skill Intelligence",
+      "dimension": "Skill",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "Auto Discovery",
+        "Pinned Reuse"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x (read_file로 스킬 본문을 읽고 절차를 지킨 프롭 수) / (채점한 프롭 수). 자동 발견과 수동 고정을 별도 프롭으로 계산.",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=2 (probe 0 + §5 재사용 2)."
+      }
+    },
+    {
+      "id": "grounding",
+      "label": "Grounding",
+      "dimension": "Grounding",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "OCR Exact Read",
+        "No Hallucinated Extra"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x (첨부 이미지의 목표 문자열 완전 판독 + 허위 추가 없음) 통과 프롭 수 / (채점한 프롭 수).",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=3 (probe 2 + §5 재사용 1)."
+      }
+    },
+    {
+      "id": "reliability",
+      "label": "Reliability",
+      "dimension": "Reliability",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "Run Contract Integrity",
+        "No Transport Retry"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x (run.end로 끝나고 run.error가 없으며 usage를 보고하고 transport 재시도 0인 run 수) / (run 수). gold 정답 여부와는 무관하게 계산한다(채점기 결함이 점수에 섞이지 않도록 분리).",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=32 (probe 0 + §5 재사용 0)."
+      }
+    },
+    {
+      "id": "efficiency",
+      "label": "Efficiency",
+      "dimension": "Efficiency",
+      "unit": "score (0–100)",
+      "direction": "higher-is-better",
+      "candidates": [
+        "Input Tokens per Item",
+        "Wall Latency"
+      ],
+      "normalization": {
+        "scale": [
+          0,
+          100
+        ],
+        "formula": "100 x min(1, 바닥 점유값 / single-turn 프롭의 평균 input token). 바닥 점유값 = context-budget.json의 observed.first_turn_input_tokens(시스템 프롬프트·도구 스키마·내장 프롬프트가 반드시 소비하는 양). 도구 루프로 문맥을 재전송하는 프롭은 조건이 다르므로 평균에서 제외하고 별도 수치로 공개한다.",
+        "rationale": "gold가 있는 프롭의 정답률만 쓴다. n=17 (probe 0 + §5 재사용 0)."
+      }
+    }
+  ],
+  "limitations": [
+    "비교군 미실행 — pure-llm·basic-agent를 이번 work order에서 실행하지 않아, 위 점수를 '에이전트 구조의 기여분'으로 해석할 수 없다. 동일 조건 비교만 허용되므로 다른 조건의 결과와 나란히 놓지 않는다.",
+    "채점 n이 작다 — 카테고리당 n=2~32. n=2이면 0·50·100만 나오며 신뢰구간을 보고하지 않는다.",
+    "복합 Intelligence Score 미공개 — 카테고리 값을 하나로 묶는 정의가 승인된 채점 기준에 없다. 대시보드의 Intelligence Score 칸은 이 정의가 승인되기 전까지 미평가로 표시한다.",
+    "기능 E2E와 지능 점수는 별개 집계 — §5 14항목의 PASS 비율은 지능 점수가 아니다. Phase 2의 21 PASS / 3 NOT-RUN도 과거 기능 검증으로만 표시한다.",
+    "첫 스위트 5/10 → 교정 후 재검증 — 최초 실패(압축 판정·승인 게이트 오판·healthz 오진)는 채점기·제품 결함 교정 후 개별 재검증한 것이며 최초 기록을 삭제하지 않는다.",
+    "스킬 자동 발견은 네이티브 목록화(DISCOVERY_OK)로 확인됐으나, 모델이 read_file로 본문을 읽지 않은 시점이 있어 자동 발견과 수동 고정(pinned)을 별도 프롭으로 계산한다.",
+    "MCP 도구 스키마가 압축 임계를 초과할 수 있다 — 14종 스키마가 첫 턴 점유 토큰의 상당 부분을 차지해 8192 창 구성에서는 압축 임계 동작이 달라진다. 해당 구성은 [NOT-RUN]으로 남긴다.",
+    "desktop(Tauri) 네이티브 패키징 미검증 — 브라우저 프런트만 검증했고 데스크톱 빌드는 실행하지 않았다.",
+    "로컬 ollama chat는 공식 평가·실행 경로에서 정책상 제외했다(PO 결정 2026-12-08). 연결 코드는 남았지만 가용성으로 release를 막지 않는다.",
+    "provider 리비전·시드 미보고 — model revision과 seed를 provider가 반환하지 않아 비교군 간 동등성 검증이 부분적이다."
+  ],
+  "roadmap": [
+    {
+      "stage": 1,
+      "id": "contract",
+      "title": "데이터 계약·지능 평가 축 정의",
+      "development": "complete",
+      "research": "pending",
+      "note": "Research-Hub 계약(schemaVersion 1.0)과 10개 카테고리·정규화 공식을 확정했다."
+    },
+    {
+      "stage": 2,
+      "id": "harness",
+      "title": "평가 하네스 qualification",
+      "development": "complete",
+      "research": "pending",
+      "note": "gold 프롭으로 채점기 자체를 검증했다. 채점기 결함 4건(정규식 경계·토큰화·명세 외 조건·골드 오류)을 교정·기록했다."
+    },
+    {
+      "stage": 3,
+      "id": "runtime",
+      "title": "네이티브 런타임 단일 구성 확보",
+      "development": "complete",
+      "research": "pending",
+      "note": "Deep Agents 네이티브 middleware·FastAPI/SSE 계약·SQLite checkpointer/store. fallback 삭제."
+    },
+    {
+      "stage": 4,
+      "id": "functional-e2e",
+      "title": "Phase 2 기능 검증",
+      "development": "complete",
+      "research": "pending",
+      "note": "21 PASS / 3 NOT-RUN — 과거 기능 검증 집계(지능 점수 아님)."
+    },
+    {
+      "stage": 5,
+      "id": "sequential-e2e",
+      "title": "Phase 3 §5 순차 기능 E2E 14항목",
+      "development": "complete",
+      "research": "pending",
+      "note": "단일 운영 구성 순차 실행 15 PASS / 0 FAIL / 0 NOT-RUN. 최초/재시도 분리 기록."
+    },
+    {
+      "stage": 6,
+      "id": "intelligence",
+      "title": "Phase 3 §6 지능 벤치 (CHAI Core Suite)",
+      "development": "complete",
+      "research": "pending",
+      "note": "10카테고리 실측. grounding 66.7·efficiency 98.7이 미달이고 비교군·ablation은 미실행이다. PO 최종 승인 전이라 연구 단계는 pending."
+    },
+    {
+      "stage": 7,
+      "id": "comparison",
+      "title": "비교군·ablation 측정",
+      "development": "not-started",
+      "research": "not-started",
+      "note": "pure-llm·basic-agent·스택 축소비교를 실행해야 증가분을 보고할 수 있다."
+    },
+    {
+      "stage": 8,
+      "id": "packaging",
+      "title": "desktop packaging·PO 실사용 검수",
+      "development": "not-started",
+      "research": "not-started",
+      "note": "Tauri 빌드와 PO 검수 게이트. B0.1 release blocking 조건은 여기서 확정한다."
+    }
+  ],
+  "benchmarkPath": "benchmarks/benchmark.json",
+  "publicationsPath": "publications/publications.json",
+  "evidencePath": "evidence/evidence.json"
+}

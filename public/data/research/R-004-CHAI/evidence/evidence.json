@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.0",
+  "researchId": "R-004",
+  "updatedAt": "2026-12-08T09:36:17Z",
+  "experiments": [
+    {
+      "id": "E-001",
+      "title": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
+      "status": "completed",
+      "benchmarkRunId": "BR-001",
+      "datasetRevision": "0.5",
+      "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": "087983cd418a60ac806c60117a801fa9f295a952b85779c8d71e663815d8713b",
+      "evaluatorVersion": "chai-core-scorer-0.4",
+      "executionEnvironment": "host CHAI 0.1.0 · provider nvidia (cloud endpoint) · runtime create_deep_agent() + tools + MCP fs",
+      "result": {
+        "status": "measured",
+        "metrics": {
+          "instructionFollowing": 100.0,
+          "reasoning": 100.0,
+          "planning": 100.0,
+          "toolIntelligence": 100.0,
+          "contextIntelligence": 100.0,
+          "memoryIntelligence": 100.0,
+          "skillIntelligence": 100.0,
+          "grounding": 66.7,
+          "reliability": 100.0,
+          "efficiency": 98.7
+        }
+      }
+    },
+    {
+      "id": "E-002",
+      "title": "Phase 3 §5 단일 운영 구성 순차 기능 E2E 14항목 — 기능 검증 (지능 점수 아님)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": null,
+      "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": null,
+      "evaluatorVersion": "live_phase3.py harness",
+      "executionEnvironment": "local host + NVIDIA cloud endpoint",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-003",
+      "title": "Phase 2 기능 검증 집계 21 PASS / 3 NOT-RUN — 과거 결과(소급·삭제 없음)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": null,
+      "modelId": null,
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": null,
+      "evaluatorVersion": "live_phase2.py harness",
+      "executionEnvironment": "local host + provider 혼합(Phase 2 시점)",
+      "result": null
+    },
+    {
+      "id": "E-004",
+      "title": "미검증으로 남은 항목 — desktop packaging, MCP+8192 창 제약, 비교군·ablation",
+      "status": "planned",
+      "benchmarkRunId": null,
+      "datasetRevision": null,
+      "modelId": null,
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": null,
+      "evaluatorVersion": null,
+      "executionEnvironment": null,
+      "result": null
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "EV-001",
+      "experimentId": "E-001",
+      "label": "CHAI Core Suite 점수 집계 (카테고리·n·정규화·raw)",
+      "path": "artifacts/chai-core-scorecard-sanitized.json",
+      "sha256": "628fe97ba31f5bb59af90bf6e369810be2496ca6c080b6219000ecae9732eb3b",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-08T09:36:17Z",
+      "reviewNote": "채점기 원문과 checks·usage를 대조 확인했고, 루프백·절대경로·키성 값 치환 스캔을 통과했다 (scripts/lib/public-audit.mjs 규칙과 같은 패턴). PO 실사용 검수는 별도 게이트다."
+    },
+    {
+      "id": "EV-002",
+      "experimentId": "E-001",
+      "label": "CHAI Core Suite v0.5 gold 프롭 원 판정 (항목별 checks·usage)",
+      "path": "artifacts/chai-core-v0.5-probes-sanitized.json",
+      "sha256": "1f41032b2e0ac28fffb99f9cbf51fa37e966146ddce072a1d7db167f1afcc27a",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-08T09:36:17Z",
+      "reviewNote": "채점기 원문과 checks·usage를 대조 확인했고, 루프백·절대경로·키성 값 치환 스캔을 통과했다 (scripts/lib/public-audit.mjs 규칙과 같은 패턴). PO 실사용 검수는 별도 게이트다."
+    },
+    {
+      "id": "EV-003",
+      "experimentId": "E-002",
+      "label": "Phase 3 §5 순차 기능 E2E 14항목 집계 (기능 검증)",
+      "path": "artifacts/phase3-functional-e2e-sanitized.json",
+      "sha256": "b8046bc2cfe1cedf8435a4ee467fa9ff43235c9ac64d9477ad091e4238fd6e50",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-08T09:36:17Z",
+      "reviewNote": "채점기 원문과 checks·usage를 대조 확인했고, 루프백·절대경로·키성 값 치환 스캔을 통과했다 (scripts/lib/public-audit.mjs 규칙과 같은 패턴). PO 실사용 검수는 별도 게이트다."
+    },
+    {
+      "id": "EV-004",
+      "experimentId": "E-001",
+      "label": "CHAI Core Suite 카테고리 점수 캡처 (증거 이미지)",
+      "path": "artifacts/chai-core-scorecard.png",
+      "sha256": "2d74d3ae61ec8c1031ea7ba1f1e7a9f834c2a7bbfa0382c369960bbd715129b0",
+      "sanitized": true,
+      "verification": "pending",
+      "reviewedAt": null,
+      "reviewNote": "렌더된 표 이미지는 사람이 읽는 용도 — 수치 출처는 EV-001 JSON이며, 여기 값에서 계산하지 않았다."
+    }
+  ]
+}

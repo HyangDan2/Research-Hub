@@ -1,0 +1,557 @@
+{
+ "suite": "phase3-official",
+ "title": "CHAI B0.1 — Phase 3 단일 운영 구성(NVIDIA) 검증 결과",
+ "show_attempts": true,
+ "foot": "mock 없음. 백엔드 13항목은 <code>apps/host/scripts/live_phase3.py</code>가 <code>apps/host/scripts/run_official_host.sh</code> 구성(nvidia nemotron-3.5-super-vl-120b-a12b, 창 131072, max_tokens 4096, temperature 0.2, 자동 fallback 없음)에서 순차 실행한 결과, 항목 14는 <code>npx playwright test --config benchmarks/b01/browser-phase3.config.ts</code> 결과다. 상태·근거는 <code>benchmarks/b01/build_phase3_summary.py</code>가 증거 JSON(<code>live-phase3-a.json, live-phase3-b.json, live-phase3-restart.json, live-phase3-recheck.json, playwright-phase3-results.json, context-budget.json, skill-discovery-probe.json</code>)만 읽어 조립했고 렌더러는 그 JSON을 그린다. 최초 시도 실패는 삭제하지 않고 '교정 후 재검증'으로 병기한다. 정책 확인은 별도 프로브(<code>live-phase3-policy-probe.json</code>, <code>live-phase3-d1-probe.json</code>)로, 스위트 판정에는 합산하지 않는다.",
+ "generated_at": "2026-12-08T09:24:32Z",
+ "repo": {
+  "branch": "beta",
+  "commit": "0259af2bdb5360d87e1f49bba068fcc3d4b28d5f",
+  "dirty": true
+ },
+ "providers": {
+  "default": "nvidia nvidia/nemotron-3.5-super-vl-120b-a12b (창 131072)",
+  "vision": "nvidia nvidia/nemotron-3.5-super-vl-120b-a12b"
+ },
+ "generation": {
+  "temperature": 0.2,
+  "max_tokens": 4096,
+  "request_timeout_s": 120.0,
+  "stream_usage": true
+ },
+ "model_policy": {
+  "official_evaluation_provider": "nvidia",
+  "active_provider": "nvidia",
+  "automatic_fallback": "none",
+  "chat_excluded_providers": [
+   "ollama"
+  ],
+  "chat_exclusion_enforced": true,
+  "ollama_embedding": "retained (derived index only)",
+  "provider_ready": true,
+  "note": "ollama chat은 연결 코드만 유지 — 공식 평가/라이브 회귀/도구 호출/압축/스킬 학습 경로에서 제외"
+ },
+ "metrics": {
+  "input_tokens_total": 66683,
+  "output_tokens_total": 1484,
+  "wall_ms_total": 159383,
+  "per_item": [
+   {
+    "item": "01",
+    "wall_ms": 5151,
+    "usage": {
+     "input_tokens": 7235,
+     "output_tokens": 343,
+     "total_tokens": 7578
+    }
+   },
+   {
+    "item": "02",
+    "wall_ms": 17488,
+    "usage": {
+     "input_tokens": 7719,
+     "output_tokens": 50,
+     "total_tokens": 7769
+    }
+   },
+   {
+    "item": "03",
+    "wall_ms": 2113,
+    "usage": {
+     "input_tokens": 14539,
+     "output_tokens": 126,
+     "total_tokens": 14665
+    }
+   },
+   {
+    "item": "04",
+    "wall_ms": 7072,
+    "usage": null
+   },
+   {
+    "item": "05",
+    "wall_ms": 14712,
+    "usage": null
+   },
+   {
+    "item": "06",
+    "wall_ms": 1175,
+    "usage": null
+   },
+   {
+    "item": "06b",
+    "wall_ms": 1399,
+    "usage": null
+   },
+   {
+    "item": "07",
+    "wall_ms": 25335,
+    "usage": null
+   },
+   {
+    "item": "08",
+    "wall_ms": 47213,
+    "usage": null
+   },
+   {
+    "item": "09",
+    "wall_ms": 18635,
+    "usage": null
+   },
+   {
+    "item": "10",
+    "wall_ms": 6558,
+    "usage": {
+     "input_tokens": 7546,
+     "output_tokens": 56,
+     "total_tokens": 7602
+    }
+   },
+   {
+    "item": "11",
+    "wall_ms": 4746,
+    "usage": {
+     "input_tokens": 7425,
+     "output_tokens": 208,
+     "total_tokens": 7633
+    }
+   },
+   {
+    "item": "12",
+    "wall_ms": 5877,
+    "usage": {
+     "input_tokens": 14673,
+     "output_tokens": 492,
+     "total_tokens": 15165
+    }
+   },
+   {
+    "item": "13",
+    "wall_ms": 1909,
+    "usage": {
+     "input_tokens": 7546,
+     "output_tokens": 209,
+     "total_tokens": 7755
+    }
+   },
+   {
+    "item": "14",
+    "wall_ms": null,
+    "usage": null
+   }
+  ],
+  "note": "증거 JSON의 usage/wall 합산. 지능 점수(intelligence score)가 아니며, 미실행 항목은 0으로 섞지 않았다."
+ },
+ "counts": {
+  "PASS": 15
+ },
+ "groups": [
+  {
+   "group": "§5 단일 운영 구성(NVIDIA) 순차 E2E — 최초 시도/재시도 분리 기록",
+   "items": [
+    {
+     "id": "01",
+     "label": "E2E-01 채팅/스트리밍",
+     "status": "PASS",
+     "why": "contract_events · streamed · completed · usage_recorded · answer_non_empty",
+     "evidence": "live-phase3-a.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 5151,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "contract_events": true,
+      "streamed": true,
+      "completed": true,
+      "usage_recorded": true,
+      "answer_non_empty": true
+     }
+    },
+    {
+     "id": "02",
+     "label": "E2E-02 멀티턴 문맥",
+     "status": "PASS",
+     "why": "최초 FAIL → 교정 후 재검증 · same_thread · first_run_completed · second_run_completed · exact_reference_kept",
+     "evidence": "live-phase3-recheck.json",
+     "first_attempt": false,
+     "retries": 0,
+     "wall_ms": 17488,
+     "initial": "FAIL",
+     "reverified": true,
+     "checks": {
+      "same_thread": true,
+      "first_run_completed": true,
+      "second_run_completed": true,
+      "exact_reference_kept": true
+     }
+    },
+    {
+     "id": "03",
+     "label": "E2E-03 도구 호출",
+     "status": "PASS",
+     "why": "tool_called · tool_result · value_correct · completed",
+     "evidence": "live-phase3-a.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 2113,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "tool_called": true,
+      "tool_result": true,
+      "value_correct": true,
+      "completed": true
+     }
+    },
+    {
+     "id": "04",
+     "label": "E2E-04 승인/거부",
+     "status": "PASS",
+     "why": "최초 FAIL → 교정 후 재검증 · approval_event · approve_written · reject_decided · reject_blocked_write",
+     "evidence": "live-phase3-recheck.json",
+     "first_attempt": false,
+     "retries": 0,
+     "wall_ms": 7072,
+     "initial": "FAIL",
+     "reverified": true,
+     "checks": {
+      "approval_event": true,
+      "approve_written": true,
+      "reject_decided": true,
+      "reject_blocked_write": true
+     }
+    },
+    {
+     "id": "05",
+     "label": "E2E-05 정지·취소·복구",
+     "status": "PASS",
+     "why": "cancel_signal · stream_stopped_early · thread_reusable · recovery_answer",
+     "evidence": "live-phase3-a.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 14712,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "cancel_signal": true,
+      "stream_stopped_early": true,
+      "thread_reusable": true,
+      "recovery_answer": true
+     }
+    },
+    {
+     "id": "06",
+     "label": "E2E-06 세션 저장/복원",
+     "status": "PASS",
+     "why": "listed · messages_restored · turns_counted · title_persisted",
+     "evidence": "live-phase3-a.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 1175,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "listed": true,
+      "messages_restored": true,
+      "turns_counted": true,
+      "title_persisted": true
+     }
+    },
+    {
+     "id": "06b",
+     "label": "E2E-06b 재시작 후 복원",
+     "status": "PASS",
+     "why": "thread_id_known · messages_survived_restart · session_listed",
+     "evidence": "live-phase3-restart.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 1399,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "thread_id_known": true,
+      "messages_survived_restart": true,
+      "session_listed": true
+     }
+    },
+    {
+     "id": "07",
+     "label": "E2E-07 영구 메모리/회상",
+     "status": "PASS",
+     "why": "memory_written_via_approval · store_single_owner · embedding_index_dim_1024 · vector_search_hit · new_thread_recall_exact",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 25335,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "memory_written_via_approval": true,
+      "store_single_owner": true,
+      "embedding_index_dim_1024": true,
+      "vector_search_hit": true,
+      "new_thread_recall_exact": true
+     }
+    },
+    {
+     "id": "08",
+     "label": "E2E-08 컨텍스트 압축",
+     "status": "PASS",
+     "why": "compaction_occurred · history_offloaded_to_backend · exact_identifiers_preserved · post_compaction_run_completed · tool_continuity_after_compaction · no_overflow_retry_loop",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 47213,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "compaction_occurred": true,
+      "history_offloaded_to_backend": true,
+      "exact_identifiers_preserved": true,
+      "post_compaction_run_completed": true,
+      "tool_continuity_after_compaction": true,
+      "no_overflow_retry_loop": true
+     }
+    },
+    {
+     "id": "09",
+     "label": "E2E-09 스킬 학습/발견/재사용",
+     "status": "PASS",
+     "why": "skill_saved_via_approval · skill_in_store · auto_discovery_body_read · auto_discovery_followed · pinned_reuse_followed",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 18635,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "skill_saved_via_approval": true,
+      "skill_in_store": true,
+      "auto_discovery_body_read": true,
+      "auto_discovery_followed": true,
+      "pinned_reuse_followed": true
+     }
+    },
+    {
+     "id": "10",
+     "label": "E2E-10 MCP 도구 실행",
+     "status": "PASS",
+     "why": "최초 NOT-RUN → 교정 후 재검증 · mcp_tools_loaded · fs_read_called · fs_write_gated_and_called · written_on_disk · run_completed",
+     "evidence": "live-phase3-recheck.json",
+     "first_attempt": null,
+     "retries": 0,
+     "wall_ms": 6558,
+     "initial": "NOT-RUN",
+     "reverified": true,
+     "checks": {
+      "mcp_tools_loaded": true,
+      "fs_read_called": true,
+      "fs_write_gated_and_called": true,
+      "written_on_disk": true,
+      "run_completed": true
+     }
+    },
+    {
+     "id": "11",
+     "label": "E2E-11 파일·산출물",
+     "status": "PASS",
+     "why": "file_created · content_correct · downloadable · attachment_disposition · approval_round_trip",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 4746,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "file_created": true,
+      "content_correct": true,
+      "downloadable": true,
+      "attachment_disposition": true,
+      "approval_round_trip": true
+     }
+    },
+    {
+     "id": "12",
+     "label": "E2E-12 플래닝/멀티스텝",
+     "status": "PASS",
+     "why": "two_tools · two_results · values_correct · combined_answer",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 5877,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "two_tools": true,
+      "two_results": true,
+      "values_correct": true,
+      "combined_answer": true
+     }
+    },
+    {
+     "id": "13",
+     "label": "E2E-13 비전 그라운딩",
+     "status": "PASS",
+     "why": "run_completed · exact_glyph_read · no_hallucinated_extra",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": 1909,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "run_completed": true,
+      "exact_glyph_read": true,
+      "no_hallucinated_extra": true
+     }
+    },
+    {
+     "id": "14",
+     "label": "E2E-14 프런트-백엔드 통합",
+     "status": "PASS",
+     "why": "E14-a 승인 왕복: approval-tray -> approve -> tool.result -> 산출물 다운로드(1/1) · E14-b 거부 결정: reject -> write_file 미실행 -> 파일 없음(1/1) · E14-c 중단 버튼: POST /cancel -> delta 정지 -> 같은 스레드 복구(1/1) · E14-d 세션 복원 + 첨부 -> 산출물 다운로드 (스킬 패널 포함 단일 화면)(1/1)",
+     "evidence": "playwright-phase3-results.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": null,
+     "initial": null,
+     "reverified": false,
+     "checks": {
+      "spec_1": true,
+      "spec_2": true,
+      "spec_3": true,
+      "spec_4": true
+     }
+    }
+   ]
+  },
+  {
+   "group": "§3 P3-01 압축 교정 — '압축 발생'과 '정보 보존'을 분리 판정",
+   "items": [
+    {
+     "id": "P3-01a",
+     "label": "압축 발생 (요약 치환/offload)",
+     "status": "PASS",
+     "why": "offload 1건, peak input 15679 tok / 임계 8000 tok",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": true,
+     "retries": 0,
+     "wall_ms": null,
+     "checks": {}
+    },
+    {
+     "id": "P3-01b",
+     "label": "압축 후 핵심 식별자 정확 보존",
+     "status": "PASS",
+     "why": "판정: {\"code\": true, \"room\": true, \"limit\": true} (정규식 완전 토큰 일치, 부분 문자열 아님)",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": null,
+     "retries": 0,
+     "wall_ms": null,
+     "checks": {}
+    },
+    {
+     "id": "P3-01c",
+     "label": "압축 후 도구 실행 연속성",
+     "status": "PASS",
+     "why": "압축 이후 같은 스레드에서 calc 호출·결과 확인",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": null,
+     "retries": 0,
+     "wall_ms": null,
+     "checks": {}
+    },
+    {
+     "id": "P3-01d",
+     "label": "오버플로 무한 재시도 없음",
+     "status": "PASS",
+     "why": "overflow 재시도 0회 (호스트 재시도 루프 없음 + Deep Agents 'at most one smaller retry')",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": null,
+     "retries": 0,
+     "wall_ms": null,
+     "checks": {}
+    },
+    {
+     "id": "P3-01e",
+     "label": "컨텍스트 예산 · 시스템 프롬프트 점유율 · MCP 스키마 주입",
+     "status": "PASS",
+     "why": "출발 예산 7235 tok / 창 131072 = 5.52% · 시스템 프롬프트 로컬 248 tok · MCP 스키마 로컬 1095 tok",
+     "evidence": "context-budget.json",
+     "first_attempt": null,
+     "retries": 0,
+     "wall_ms": null,
+     "checks": {}
+    },
+    {
+     "id": "P3-01f",
+     "label": "운영/시험 임계값 구별",
+     "status": "PASS",
+     "why": "trigger=8000 출처=production-default (env 오버라이드면 여기에서 시험용으로 드러난다)",
+     "evidence": "live-phase3-a.json:config",
+     "first_attempt": null,
+     "retries": 0,
+     "wall_ms": null,
+     "checks": {}
+    }
+   ]
+  },
+  {
+   "group": "§4 P3-02 네이티브 스킬 — 자동 발견과 수동 고정(pinned) 분리 점수",
+   "items": [
+    {
+     "id": "P3-02a",
+     "label": "새 스레드 자동 발견 (read_file로 본문 읽기 + 절차 준수)",
+     "status": "PASS",
+     "why": "tool.call/read_file 관찰 + 답이 절차 접두어·코드를 지켰는지",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": null,
+     "retries": 0,
+     "wall_ms": null,
+     "checks": {}
+    },
+    {
+     "id": "P3-02b",
+     "label": "수동 고정 pinned_skills 재사용",
+     "status": "PASS",
+     "why": "pinned_skills=[fruit-answer] 요청에서 절차 준수",
+     "evidence": "live-phase3-b.json",
+     "first_attempt": null,
+     "retries": 0,
+     "wall_ms": null,
+     "checks": {}
+    },
+    {
+     "id": "P3-02c",
+     "label": "네이티브 목록화 진단 (backend.als + SKILL.md 파싱)",
+     "status": "PASS",
+     "why": "DISCOVERY_OK — 네이티브 목록화·파싱 성공. 실패 시 원인은 모델의 read_file 미호출 쪽",
+     "evidence": "skill-discovery-probe.json",
+     "first_attempt": null,
+     "retries": 0,
+     "wall_ms": null,
+     "checks": {}
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "backend_a": "live-phase3-a.json",
+  "backend_b": "live-phase3-b.json",
+  "restart": "live-phase3-restart.json",
+  "recheck": "live-phase3-recheck.json",
+  "browser": "playwright-phase3-results.json",
+  "budget": "context-budget.json",
+  "skill_probe": "skill-discovery-probe.json",
+  "provider_policy": "live-phase3-policy-probe.json",
+  "d1_finish_reason": "live-phase3-d1-probe.json"
+ },
+ "report_checks": {
+  "sections": "①②③④⑤⑥⑦⑧⑨⑩",
+  "figures": 8,
+  "table_index": 0,
+  "detail_rows": 15,
+  "mobile_png": "phase3-report-mobile.png"
+ }
+}

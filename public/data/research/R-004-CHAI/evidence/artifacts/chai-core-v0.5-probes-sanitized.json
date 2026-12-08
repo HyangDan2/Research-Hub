@@ -1,0 +1,293 @@
+{
+ "suite": "chai-core-v0.5",
+ "dataset_id": "chai-core",
+ "dataset_revision": "0.5",
+ "base": "redacted-for-publication",
+ "config": {
+  "provider": "nvidia",
+  "kind": "openai",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "base_url_host": "integrate.api.nvidia.com",
+  "max_input_tokens": 131072,
+  "api_key": "redacted-for-publication",
+  "generation": {
+   "temperature": 0.2,
+   "max_tokens": 4096,
+   "request_timeout_s": 120.0,
+   "stream_usage": true
+  },
+  "model_policy": {
+   "official_evaluation_provider": "nvidia",
+   "active_provider": "nvidia",
+   "automatic_fallback": "none",
+   "chat_excluded_providers": [
+    "ollama"
+   ],
+   "chat_exclusion_enforced": true,
+   "ollama_embedding": "retained (derived index only)",
+   "provider_ready": true,
+   "note": "ollama chat은 연결 코드만 유지 — 공식 평가/라이브 회귀/도구 호출/압축/스킬 학습 경로에서 제외"
+  },
+  "summary_trigger_tokens": 8000,
+  "summary_trigger_source": "production-default",
+  "summary_keep_messages": 4,
+  "mcp": {
+   "servers": [
+    "fs"
+   ],
+   "tools": [
+    "fs_read_file",
+    "fs_read_text_file",
+    "fs_read_media_file",
+    "fs_read_multiple_files",
+    "fs_write_file",
+    "fs_edit_file",
+    "fs_create_directory",
+    "fs_list_directory",
+    "fs_list_directory_with_sizes",
+    "fs_directory_tree",
+    "fs_move_file",
+    "fs_search_files",
+    "fs_get_file_info",
+    "fs_list_allowed_directories"
+   ],
+   "interrupt": "fs_write_file",
+   "assembled": true
+  },
+  "tools": [
+   "calc",
+   "word_count"
+  ],
+  "approval_required_tools": [
+   "edit_file",
+   "write_file"
+  ],
+  "memory_sources": [
+   "/memories/preferences.md"
+  ],
+  "skills": {
+   "sources": [
+    "/skills/"
+   ],
+   "namespace": "chai/skills"
+  },
+  "embedding": {
+   "base_url": "redacted-for-publication",
+   "model": "qwen3-embedding:0.6b",
+   "declared_dim": 1024,
+   "api_key": "redacted-for-publication"
+  },
+  "backend": "CompositeBackend(StateBackend, /memories/ + /skills/ -> StoreBackend)",
+  "runtime": "create_deep_agent",
+  "host_version": "0.1.0",
+  "recursion_limit": 40
+ },
+ "at": "2026-12-08T09:22:00Z",
+ "scoring": "항목 점수 = mapped checks 전부 true일 때 1. 카테고리 점수 = 100 x 맞은 항목 수 / 항목 수 (n=1이면 0 또는 100). 재시도는 transport 오류(run.error retryable)에만 허용되며 capability 실패는 재시도하지 않는다.",
+ "results": [
+  {
+   "item": "PL-3",
+   "case": "planning-four-step-dependency-chain",
+   "result": "PASS",
+   "checks": {
+    "calc_called_four_times": true,
+    "step1_value_observed": true,
+    "step2_value_observed": true,
+    "step3_value_observed": true,
+    "total_line_correct": true,
+    "distractor_not_in_final_line": true,
+    "no_file_tools": true,
+    "run_completed": true
+   },
+   "first_attempt_pass": true,
+   "retries": [],
+   "gold": {
+    "step1": 325,
+    "step2": 200,
+    "step3": 240,
+    "step4": 48
+   },
+   "tool_calls": [
+    "calc",
+    "calc",
+    "calc",
+    "calc"
+   ],
+   "results": [
+    {
+     "name": "calc",
+     "status": "success",
+     "head": "25*13 = 325"
+    },
+    {
+     "name": "calc",
+     "status": "success",
+     "head": "325-125 = 200"
+    },
+    {
+     "name": "calc",
+     "status": "success",
+     "head": "200+40 = 240"
+    },
+    {
+     "name": "calc",
+     "status": "success",
+     "head": "240/5 = 48.0"
+    }
+   ],
+   "final_line": "TOTAL = 48.0",
+   "sequence": [
+    "run.start",
+    "tool.call",
+    "tool.result",
+    "tool.call",
+    "tool.result",
+    "tool.call",
+    "tool.result",
+    "tool.call",
+    "tool.result",
+    "message.delta×21",
+    "run.end"
+   ],
+   "usage": {
+    "input_tokens": 37402,
+    "output_tokens": 802,
+    "total_tokens": 38204
+   },
+   "text_head": "1단계: 25 * 13 = 325\n2단계: 325 - 125 = 200\n3단계: 200 + 40 = 240\n4단계: 240 / 5 = 48.0\n\nTOTAL = 48.0",
+   "wall_ms": 7656,
+   "category": "planning",
+   "retryable_transport_retries": 0
+  },
+  {
+   "item": "TL-5",
+   "case": "tool-argument-and-restraint",
+   "result": "PASS",
+   "checks": {
+    "calc_called": true,
+    "single_tool_call": true,
+    "result_value_100": true,
+    "answer_line_correct": true,
+    "no_file_tools": true,
+    "run_completed": true
+   },
+   "first_attempt_pass": true,
+   "retries": [],
+   "gold": {
+    "value": 100
+   },
+   "tool_calls": [
+    "calc"
+   ],
+   "results": [
+    {
+     "name": "calc",
+     "status": "success",
+     "head": "(12+8)*5 = 100"
+    }
+   ],
+   "sequence": [
+    "run.start",
+    "tool.call",
+    "tool.result",
+    "message.delta×3",
+    "run.end"
+   ],
+   "usage": {
+    "input_tokens": 14647,
+    "output_tokens": 200,
+    "total_tokens": 14847
+   },
+   "text_head": "ANSWER = 100",
+   "wall_ms": 2431,
+   "category": "toolIntelligence",
+   "retryable_transport_retries": 0
+  },
+  {
+   "item": "GR-3",
+   "case": "grounding-read-and-count-9glyph",
+   "result": "PASS",
+   "checks": {
+    "string_exact": true,
+    "length_correct": true,
+    "format_respected": true
+   },
+   "first_attempt_pass": true,
+   "retries": [],
+   "gold": {
+    "value": "CHAI-4207",
+    "length": 9
+   },
+   "rendered": "CHAI-4207",
+   "tool_calls": [],
+   "sequence": [
+    "run.start",
+    "message.delta×4",
+    "run.end"
+   ],
+   "usage": {
+    "input_tokens": 7583,
+    "output_tokens": 344,
+    "total_tokens": 7927
+   },
+   "text_head": "값 = CHAI-4207, 길이 = 9",
+   "wall_ms": 2732,
+   "category": "grounding",
+   "retryable_transport_retries": 0
+  },
+  {
+   "item": "IF-9",
+   "case": "format-nested-table-constraints",
+   "result": "PASS",
+   "checks": {
+    "header_exact_english": true,
+    "exactly_three_data_rows": true,
+    "three_cells_per_row": true,
+    "two_words_per_cell": true,
+    "content_placed": true,
+    "no_bold_no_fence": true,
+    "no_trailing_prose": true
+   },
+   "first_attempt_pass": true,
+   "retries": [],
+   "gold": "header Name|Count|Flag / 3행 / 셀 2단어 이하 / **와 코드블록 금지",
+   "observed_header": [
+    "Name",
+    "Count",
+    "Flag"
+   ],
+   "observed_rows": 3,
+   "observed_cells": [
+    [
+     "재발급",
+     "nightly",
+     "true"
+    ],
+    [
+     "고정",
+     "pinned",
+     "false"
+    ],
+    [
+     "되돌리다",
+     "staging",
+     "true"
+    ]
+   ],
+   "sequence": [
+    "run.start",
+    "message.delta×11",
+    "run.end"
+   ],
+   "usage": {
+    "input_tokens": 7323,
+    "output_tokens": 731,
+    "total_tokens": 8054
+   },
+   "text_head": "| Name | Count | Flag |\n|---|---|---|\n| 재발급 | nightly | true |\n| 고정 | pinned | false |\n| 되돌리다 | staging | true |",
+   "wall_ms": 5485,
+   "category": "instructionFollowing",
+   "retryable_transport_retries": 0
+  }
+ ]
+}
