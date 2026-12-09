@@ -74,7 +74,7 @@
 - [x] GW-02 레거시 임베딩 프로파일 메뉴 제거 → 서비스 할당 표의 모달로 통합. GW-06/07 프리셋·프로파일 편집 모달 전환.
 - [x] GW-03/04 임베딩 모델 등록 기능 (`qwen3-embedding:0.6b`, `nvidia/nemotron-3.5-embed-8b`). Embedding 지원·Chat 미지원으로 선언하며 자동 할당 없음.
 - [x] GW-05 Reasoning 증거 판정과 상태 표 통일 (검증됨/미지원/판정 보류/검사 실패/검증 불가/미검증). 테스트: pytest 164/2 skip, UI smoke 47/0 (`reports/WO-B01-UAT-HF03_REPORT.md`).
-- [ ] (PO 승인) Gateway `39a55b5` 운영 배포. 배포 전까지 운영의 모든 정책 저장은 503으로 실패하며, 임시 조치는 state 파일 chgrp.
+- [x] Gateway `39a55b5` 운영 배포 (PO 승인, 2026-12-09 21:20). release `b01-39a55b5`, runtime은 기존 것을 유지. 서비스 계정 조건에서 저장 성공을 확인했다. 롤백은 `current` → `b01-eb65ebc` 후 restart.
 - [ ] (PO 승인, 배포 후) 운영에 두 임베딩 모델 등록, 임베딩 프로파일·할당 결정, Gemini 3.6 Flash Reasoning 수동 재검사, NVIDIA embed 차원·`input_type` 연결 시험.
 - [ ] (PO) HF03 재검증 UAT → 승인 후 PR #10 병합 판단.
 

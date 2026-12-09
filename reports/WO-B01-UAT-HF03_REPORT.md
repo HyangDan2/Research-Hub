@@ -89,3 +89,29 @@
 - AGCore, AGTools, DTA, Shared Frontend, Inference Runtime, Provider Adapter, Embedding Backend와 저장 구조는 변경하지 않았다.
 - 신규 Engine, Registry, Wrapper는 만들지 않았다. 기존 custom engine과 local model 경로를 재사용했다.
 - 기존 서비스의 모델 할당은 변경하지 않았다. main 병합과 force push는 하지 않았다.
+
+## 운영 배포 (PO 승인 2026-12-09) — 완료
+- 21:20 KST에 공유 AI Gateway(`hd2lab-ai-gateway`)를 `39a55b5`로 바꿨다.
+  - 새 release는 `releases/b01-39a55b5`이고, `git archive 39a55b5` 그대로 56개 파일이다(tar sha256 `9149f655…`).
+  - 실행 중이던 `b01-eb65ebc`와 비교하면 차이는 HF03 변경 10개 파일뿐이다.
+- runtime은 기존 `runtimes/b01-eb65ebc/venv`를 그대로 쓴다. HF03는 `packages/`와 `requirements.lock`을 바꾸지 않았다. drop-in과 unit도 변경하지 않았고 `current` symlink만 교체했다.
+- 확인 결과:
+  - 서비스 active, `/health` 200
+  - 프로세스 cwd는 새 release, 그룹은 `www-data`만이다(운영 조건 그대로)
+  - 관리 화면과 API는 인증 없이 401이다(정상)
+- GW-01 운영 조건 검증:
+  - 방법: 서비스 계정으로(`setpriv`, gid `www-data`만) 운영 `gateway.json` 사본에 저장해 봤다. 사본의 소유자와 권한은 운영과 같은 서비스계정:서비스그룹 600이다.
+  - `b01-eb65ebc`: `PermissionError` (재현)
+  - `b01-39a55b5`: 저장 성공. 결과 파일은 서비스계정:`www-data` 600이다.
+  - 사본은 삭제했다. 운영 데이터는 변경하지 않았다(rev 141).
+- 배포 전 state 백업은 Pi의 root 전용 디렉터리(`b01-hf03-predeploy-20261209T212016`)에 있다.
+- 롤백 절차:
+  1. `current`를 `releases/b01-eb65ebc`로 되돌린다.
+  2. `systemctl restart hd2lab-ai-gateway`를 실행한다.
+  - runtime과 drop-in을 바꾸지 않았으므로 이 두 단계면 된다.
+- 하지 않은 것 (PO 판단 필요):
+  - 두 임베딩 모델 운영 등록
+  - 임베딩 프로파일 생성과 할당
+  - Gemini Reasoning 재검사
+  - NVIDIA embed 연결 시험
+  - 이 중 실제 Provider 호출이 따르는 항목은 PO가 직접 실행한다.
