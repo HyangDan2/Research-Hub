@@ -8,7 +8,7 @@
     "stage_01_units": "5/5 COMPLETE (U1.1 ~ U1.5)",
     "hf01_workspace_ui_alignment": "COMPLETE (FIX-01 ~ FIX-06)",
     "pi_beta_deployment": "DEPLOYED_AND_VERIFIED (b01-s01-hf01-705e8aa)",
-    "hdai_macos_assembly": "CANDIDATE ASSEMBLED_AND_VERIFIED (Desktop 487905a, reproducible) — existing HDAI.app not replaced",
+    "hdai_macos_assembly": "INT02 CANDIDATE (HF02 + NET01) ASSEMBLED_AND_VERIFIED — existing HDAI.app not replaced",
     "po_uat": "REQUESTED",
     "stage_02": "HOLD",
     "main_merge": "HOLD",
@@ -16,7 +16,8 @@
     "checkpoint_1": "HOLD — audit corrections + HF02 applied; closure review requested",
     "net01_integration": "PRE-CUTOVER QUALIFIED (isolated, no provider calls) — CUTOVER NOT EXECUTED",
     "s01_closure_c01_c04": "REPORTED (HF14 PASS, HF17 UAT REQUIRED) — CLOSURE NOT APPROVED",
-    "hf02_final_baseline_alignment": "IMPLEMENTED_AND_VERIFIED 2026-12-09 (FIX-01..05; regression 114 baseline / 0 new; QA-09 20/20) — Checkpoint 1 HOLD maintained"
+    "hf02_final_baseline_alignment": "IMPLEMENTED_AND_VERIFIED 2026-12-09 (FIX-01..05; regression 114 baseline / 0 new; QA-09 20/20) — Checkpoint 1 HOLD maintained",
+    "int02_final_assembly": "DESKTOP CANDIDATE READY; BETA CANDIDATE PENDING PI ACCESS — PO UAT requested; cutover/S02/main/prod HOLD"
   },
   "feature_flags": {
     "VITE_ENABLE_WORKSPACE": true,
@@ -49,7 +50,7 @@
     "agcore": {
       "repo": "https://github.com/HyangDan2/AGPilot0005",
       "branch": "feat/b01-s01",
-      "sha": "104203711f89bcba5c12ca12e736426e0853fcfc"
+      "sha": "a362612d56f0bdb3bf3351e5e1ccaf0800a9221c"
     },
     "agtools": {
       "repo": "https://github.com/HyangDan2/AGPilot0006",
@@ -77,15 +78,9 @@
     "hdai_desktop": {
       "repo": "https://github.com/HyangDan2/AGPilot0017",
       "branch": "feat/b01-s01",
-      "sha": "487905aed784f762ca295cfea551bab50e7383ab",
+      "sha": "84203d5badc8d865a350ad22da5191dd6614f6d4",
       "candidate": "dist/candidate/HDAI.app",
       "python_lock": "runtime/python-runtime.lock"
-    },
-    "inference_engine_assembly_pin": {
-      "repo": "https://github.com/HyangDan2/AGPilot0010",
-      "path": "packages/hd2_inference_engine",
-      "sha": "3b9465972a4d9bf365c2f5567c19de842ac5624e",
-      "note": "paired with DTA bbc97e8; NET01 SHAs only after Cutover approval"
     }
   },
   "deployed_runtime": {
@@ -166,8 +161,9 @@
     "LB-01 (ex F-INT03-01) LLMPlannerAdapter contract duplication — unreachable legacy path, not fixed (proposal rejected)",
     "O-2 gateway automatic model checks call real providers — handed over to Pickle (reports/defects/NET01-O2.md)",
     "O-4 resolved in HF02 FIX-04 (Desktop 629a27f/487905a); AGCore/AGTools lockfile conflict (9 packages) not merged — PO/owner decision",
-    "HF02-B1..B4 pre-existing dormant bare-name consumers (truthfulness, recovery, grounded_synthesis, conversation_state) — not fixed, PO decision",
-    "114 pre-existing AGCore failures — Baseline Backlog (no fix in HF02)"
+    "114 pre-existing AGCore failures — Baseline Backlog (no fix in HF02)",
+    "HF02-B1 fixed in INT02 (a362612); HF02-B2/B4 -> S02 Backlog; HF02-B3 -> S03 Backlog",
+    "Pickle: Service Profile Chat filter, Embedding unsupported/unassigned display, O-2 auto model check — take in new SHAs on delivery"
   ],
   "hf02": {
     "report": "reports/WO-B01-S01-HF02_CLOSURE_REPORT.md",
@@ -185,17 +181,32 @@
     "model_calls": 0
   },
   "agcore_full_suite": {
-    "sha": "1042037",
-    "passed": 682,
+    "sha": "a362612",
+    "passed": 689,
     "failed": 51,
     "errors": 63,
     "skipped": 167,
     "failset": 114,
     "new_failures": 0,
-    "resolved": [
-      "R-01",
-      "R-02"
-    ],
     "baseline": "e2cc8ad (identical failset)"
+  },
+  "integration_int02": {
+    "report": "reports/WO-B01-INT02_REPORT.md",
+    "evidence": "evidence/b01-int02/",
+    "gateway": {
+      "repo": "https://github.com/HyangDan2/AGPilot0010",
+      "branch": "feat/b01-net01",
+      "sha": "5806381939592b0ec5d2ae85fb20d381d8b4dd26",
+      "shared_gateway_cutover": "HOLD"
+    },
+    "dta": {
+      "repo": "https://github.com/HyangDan2/CDXPilot0007",
+      "branch": "feat/b01-net01",
+      "sha": "d3838bbf884bda04e66be828f042a0d3f20430b6"
+    },
+    "inference_engine": "5806381939592b0ec5d2ae85fb20d381d8b4dd26",
+    "hdai_desktop_candidate": "READY (dist/candidate/HDAI.app; smoke 20/20; runtime SHAs verified)",
+    "hd2ai_beta_candidate": "PENDING Pi access (payload prepared: AGCore a362612)",
+    "model_calls": 0
   }
 }

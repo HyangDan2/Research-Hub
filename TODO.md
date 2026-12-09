@@ -1,6 +1,6 @@
 # HDAI / HD2AI TODO
 
-2026-12-08 · B0.1
+2026-12-09 · B0.1
 
 ## 지금 할 일
 - [x] AI Gateway 정상화: Passthrough, 모델 등록 체크박스, Chat / Embedding / Reranking 프로파일.
@@ -16,8 +16,8 @@
         (`handoffs/HANDOFF_B01_NET01_TO_CLAUDE.md` §5·§8). 배포·main 병합은 여전히 HOLD.
 
 ## 다음 단계
-- [ ] S02 — Attachment / Workspace 참조 통합 및 PDF 읽기 오류 교정.
-- [ ] S03 — RAG / Embedding / Index 호환성 검증. 기존 엔진은 필요한 경우에만 개선.
+- [ ] S02 — Attachment / Workspace 참조 통합 및 PDF 읽기 오류 교정. (+ Backlog HF02-B2 recovery, HF02-B4 conversation state)
+- [ ] S03 — RAG / Embedding / Index 호환성 검증. 기존 엔진은 필요한 경우에만 개선. (+ Backlog HF02-B3 grounded synthesis)
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.
 - [ ] S05 — AGTools 기능 편입. 기존 Tool Discovery 유지.
       - [x] Workspace Tool Namespace 정상화는 HF02 FIX-03에서 선행 완료 (`workspace.<op>`, AGCore `1042037`).
@@ -49,7 +49,14 @@
 - [x] O-4 조립 재현성 → HF02 FIX-04 (Desktop `487905a`). Lockfile 충돌 9건은 병합하지 않음(PO 판단).
 - [x] R-01·R-02 → HF02 FIX-01·02 해소. 전체 회귀 114 Baseline 동일, 신규 0.
 - [x] WO-B01-S01-HF02 완료 (2026-12-09, Checkpoint 1 HOLD 유지): `reports/WO-B01-S01-HF02_CLOSURE_REPORT.md`
-- [ ] (PO 결정) HF02-B1~B4 dormant bare-name 경로(truthfulness 등) 처리 여부.
+- [x] HF02-B1 저장 성공 오경고 교정 (AGCore `a362612`). Rule·권한·승인 호환성 확인: 차이 0건.
+
+## WO-B01-INT02 (2026-12-09) — HF02 + NET01 통합 Candidate
+- [x] Desktop 통합 Candidate (`AGPilot0017 84203d5`; Gateway·Engine `5806381`, DTA `d3838bb`). Smoke 20/20, Runtime SHA 확인, 모델 호출 0.
+- [ ] HD2AI Beta 통합 Candidate: Pi 격리 AGCore를 `a362612`로 교체 — **Pi 접속(SSH socket) 대기**.
+- [ ] PO UAT (`reports/WO-B01-INT02_REPORT.md` §5). 실제 LLM 호출은 승인된 시나리오에서만.
+- [ ] (Pickle) Service Profile Chat Filter, Embedding Unsupported/Unassigned 표시, O-2. 납품되면 SHA를 인수해 통합.
+- [ ] (PO 승인) Candidate 승격, Beta·공유 Gateway Cutover, Stage 01 종결.
 - [ ] (PO 결정) Real Provider E2E·LAN 모델 검증 범위와 시점 (NV-1, NV-2). HF17 Pi Beta 인증 UI UAT.
 - [ ] (정리) 격리 Candidate 중지·삭제: Pi transient unit 3개, `/var/lib/hd2lab-int03-cand`, `/var/lib/hd2lab-gw-int03`, `/var/lib/hd2lab-int05-beta`.
 
