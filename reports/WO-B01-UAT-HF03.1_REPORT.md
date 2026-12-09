@@ -2,7 +2,7 @@
 
 - 일자: 2026-12-09
 - 단계: Phase B0.1 S01 Final PO UAT. **Checkpoint 1 HOLD 유지.**
-- Gateway: `HyangDan2/AGPilot0010` 브랜치 `fix/b01-uat-hf03.1`, 커밋 **`70c4d9d8343a988b71c3273c71bc0655364e3835`** (추가 Acceptance Criteria 반영. 이전 커밋 `5a85c99`)
+- Gateway: `HyangDan2/AGPilot0010` 브랜치 `fix/b01-uat-hf03.1`, 커밋 **`3537a438c530365cff1e4c9f534c2e3b7d62f553`** (Residual Correction). 이전 커밋: `70c4d9d`(추가 Acceptance Criteria), `5a85c99`
   - 기준: 운영에 배포된 `39a55b5`
   - PR #11 (Draft, base `fix/b01-uat-hf03`)
 - **HF03.1 코드는 운영에 배포하지 않았다.**
@@ -104,8 +104,62 @@
   - Gateway pytest: 175 passed, 2 skipped. 신규 5건이 추가됐고, 기존 listing 응답 기대값에 `listing` 필드가 추가됐다.
   - UI smoke: 75 ok, 0 FAIL. jsdom에 `structuredClone` polyfill을 추가했다.
 
+## Residual Correction (커밋 `3537a43`, 기준 `70c4d9d`)
+독립 코드 리뷰에서 미충족 2건이 확인됐다. 증적은 `evidence/b01-uat-hf03-1/residual/`에 있다: `residual.diff`, `diffstat.txt`, `pytest_residual_scope.txt`.
+
+**FIX-01 — Legacy 등록 경로**
+- 추론 Probe 호출
+  - `gateway.py`에서 `probe_local_model`과 `probe_custom_engine`을 모두 제거했다(import 포함, 참조 0건).
+  - 이 내용은 소스 검사 테스트로 확인한다.
+- 등록 경로
+  - `local-models`, `local-models/sync`(Bulk Import), `custom-engines/add`가 공통 `_register()`를 쓴다.
+  - 공통 등록은 목록만 확인하고, 모델과 선언을 1 revision에 함께 저장한다.
+  - 등록 직후 상태는 Declared(chat) / 미검증이다.
+- 응답 스키마
+  - 일반 등록의 응답은 기존대로 policy이고, `registration` 필드가 추가됐다.
+  - sync의 응답은 기존 `{added, failed, policy}`를 유지한다.
+- `custom-engines/{id}/test`는 목록만 확인한다.
+- 오류 응답은 기존 NET-05 분류 Envelope(`code`, `detail`, `error.diagnostic`)를 유지한다.
+
+| 코드 | HTTP 상태 |
+|---|---|
+| `auth_failed` | 400 |
+| `connection_failed` | 502 |
+| `listing_unavailable` | 502 |
+| `model_missing` | 404 |
+
+- 중복 등록 판정
+  - 같은 Endpoint의 같은 모델이라도 다른 키로 등록하면 별도 엔진이다. 기존 동작과 같다.
+  - 같은 키로 다시 등록하면 409를 돌려준다.
+
+**FIX-02 — Credential 정제**
+- 마스킹
+  - 실제 요청에 쓴 인증 헤더 값과 `?key=` 값을 직접 찾아 `***`로 바꾼다.
+  - 그 다음 기존 패턴 치환을 적용한다.
+- 다음 중 하나라도 해당하면 상세 메시지를 버리고 `http_NNN`만 기록한다.
+  - 정제 후 키의 8자 이상 조각이 남아 있다.
+  - 출처를 모르는 고엔트로피 토큰(32자 이상, 서로 다른 문자 12종 이상)이 있다.
+  - 키가 8자 미만이라 탐지를 보장할 수 없다.
+  - 응답이 JSON 오류 형식이 아니다.
+- Response Body 원문은 저장하지 않는다. 저장하는 것은 `error.message`, `message`, `detail` 중 하나를 정제한 텍스트(최대 200자)뿐이다.
+
+**검증 (변경 범위만. 기존 175 PASS / UI 75 PASS 증적 재사용. 전체 Regression 재실행 없음)**
+- 신규 Mock Test 6건 PASS(`tests/test_b01_uat_hf03_1_residual.py`)
+  - Legacy local과 Bulk Import 경로, Legacy cloud 경로와 연결 테스트에서 추론 Endpoint 호출이 0건이고, 요청은 목록 GET뿐임을 확인한다.
+  - 키 원문 마스킹, 정제 불가 시 상세 폐기, header와 query 키 수집을 확인한다.
+- 변경 모듈 범위
+  - HF03 / HF03.1 / auto-checks-off: 47 passed
+  - Legacy 등록 경로를 호출하는 기존 테스트 24건(grep으로 선별, 43 test node): 43 passed
+- 기존 테스트 변경: `tests/test_gateway.py` 4건
+  - Mock이 추론 Probe 대신 모델 목록(`/v1/models`)에 응답하도록 계약을 바꿨다.
+  - 각 테스트의 의도는 유지했다: 실패한 모델은 추가하지 않는다, 실패 시 키를 저장하지 않는다, key_ref를 재사용한다.
+  - 추론 호출 0건 assert를 추가했다.
+  - 테스트 1건은 "probe 실패 모델"을 "목록에 없는 모델(404 `model_missing`)"로 바꿨다.
+- UI 변경은 없다. UI 75 PASS 증적을 그대로 쓴다.
+- 운영 Registry(rev 152)와 서비스 설정은 건드리지 않았다. 실제 Provider 호출도 없었다.
+
 ## 운영 반영 대기 (PO 승인 필요 · 미수행)
-1. HF03.1 `70c4d9d` 배포. 배포 방법은 HF03과 같다: release 디렉터리를 교체하고 runtime은 그대로 쓴다. HF03.1은 `packages/`와 `requirements.lock`을 바꾸지 않았다.
+1. HF03.1 `3537a43` 배포. 배포 방법은 HF03과 같다: release 디렉터리를 교체하고 runtime은 그대로 쓴다. HF03.1은 `packages/`와 `requirements.lock`을 바꾸지 않았다.
 2. 배포 후 PO 작업
    - Gemini 3.6 Flash Reasoning 재검사
    - 임베딩 프로파일 생성과 할당

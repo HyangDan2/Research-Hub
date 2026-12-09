@@ -1,0 +1,556 @@
+diff --git a/gateway.py b/gateway.py
+index 0b9d164..079596e 100644
+--- a/gateway.py
++++ b/gateway.py
+@@ -14,7 +14,7 @@ import httpx
+ from fastapi import FastAPI,Request,HTTPException
+ from fastapi.responses import FileResponse,JSONResponse,StreamingResponse
+ from policy import MODELS,ROUTES,LEGACY_ROUTES,DEFAULT,Policies,CallersStore,RegistryRequests,DynamicKeysStore,validate,atomic,migrate,validate_custom_engines,MODEL_CAPABILITY_KEYS,MODEL_CAPABILITY_LIMITS
+-from engine import LOCAL,local_url,EngineError,Runtime,prepare,nvidia,bounded,load_credential,resolve_custom_key,probe_local_model,probe_custom_engine,configured_model_label,provider_identity
++from engine import LOCAL,local_url,EngineError,Runtime,prepare,nvidia,bounded,load_credential,resolve_custom_key,configured_model_label,provider_identity
+ from readiness import Readiness
+ from usage import Usage
+ from model_checks import ModelChecks, automatic_checks_enabled, catalog
+@@ -28,6 +28,9 @@ LOG=logging.getLogger('hd2lab.gateway')
+ #: UAT-HF03: what an embedding-only model is declared as at registration (Declared, not Verified).
+ EMBEDDING_ONLY_DECLARATION={'enabled':True,'chat':False,'reasoning':False,'vision':False,'tool_calling':False,
+                             'structured_output':False,'embedding':True,'reranking':False}
++#: HF03.1 residual FIX-01: what the legacy chat registration paths declare when the caller sends
++#: no declaration.  Chat only; every other capability stays undeclared, nothing is verified.
++LEGACY_CHAT_DECLARATION={'enabled':True,'chat':True}
+ 
+ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth_transport=None,registry_path=None,registry_token=None,dynamic_keys_path=None,embedding_profiles_path=None):
+     resolved_policy_path=Path(policy_path or os.environ['GATEWAY_POLICY'])
+@@ -482,14 +485,16 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         return {'policy':p,'models':p.get('local_models',MODELS),'nvidia_key_registered':registered,'nvidia_model':nvidia_model,'custom_key_status':ckeys,'available_key_refs':sorted(refs),'local_endpoint':LOCAL,'stats':dict(runtime.stats),'usage':dict(usage.totals),'usage_persisted':usage.healthy,'active':runtime.active,'active_by_route':dict(runtime.by_route),'states':runtime.states.copy(),'started_at':runtime.started,'now':time.time(),'engine_status':engine_cache,'registry_requests':registry.list_all(),'token_estimate':'보수적인 UTF-8 바이트 기반 예산이며 정확한 tokenizer 계산은 아닙니다.'}
+     @app.post('/admin/ai-gateway/api/local-models')
+     async def add_local_model_api(request:Request):
++        """Legacy local registration: now the shared listing-only path (HF03.1 FIX-01).
++
++        The response is still the policy (plus ``registration``); the model starts Declared /
++        미검증.  No generation is sent to the engine.
++        """
+         await admin(request);data=await request.json()
+         model=data.get('model','').strip() if isinstance(data,dict) else ''
+         if not model:raise HTTPException(422,'로컬 모델명을 입력하세요.')
+-        try:
+-            await probe_local_model(model,transport)
+-        except EngineError as exc:
+-            raise classified(exc) from None
+-        return await policies.apply({},add_local_model=model)
++        declaration=_declaration(data['capabilities']) if data.get('capabilities') is not None else dict(LEGACY_CHAT_DECLARATION)
++        return await _register('local',model,declaration)
+     async def _listing(url, headers=None):
+         """Read a provider model *listing* (Ollama /api/tags, OpenAI-style /models).
+ 
+@@ -501,12 +506,15 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         try:
+             async with httpx.AsyncClient(transport=transport,timeout=8,trust_env=False,follow_redirects=False) as c:
+                 async with c.stream('GET',url,headers=headers or {}) as r:
+-                    if r.status_code in (401,403):return None,'auth'
+-                    r.raise_for_status();data=json.loads(await bounded(r,1048576))
++                    if r.status_code in (401,403):return None,('auth',r.status_code)
++                    if r.status_code!=200:return None,('unavailable',r.status_code)
++                    data=json.loads(await bounded(r,1048576))
++        except (httpx.TransportError,asyncio.TimeoutError):
++            return None,('unreachable',None)
+         except Exception:
+-            return None,'unavailable'
++            return None,('unavailable',None)
+         items=data.get('models') if isinstance(data,dict) and 'models' in data else (data.get('data') if isinstance(data,dict) else None)
+-        if not isinstance(items,list):return None,'unavailable'
++        if not isinstance(items,list):return None,('unavailable',None)
+         ids=set()
+         for item in items:
+             if isinstance(item,dict):
+@@ -514,6 +522,21 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+                 if isinstance(value,str):ids.add(value)
+         return ids,None
+     LISTING_AUTH='제공자가 API 키를 거부했습니다(401/403). 키를 확인하세요. 수동 등록으로 우회할 수 없습니다.'
++    def _listing_error(reason,network='cloud',model=None):
++        """A listing outcome as the existing NET-05 classified error envelope (code, detail,
++        error.diagnostic), so the legacy registration APIs keep their error schema."""
++        where='로컬 엔진' if network=='local' else '제공자'
++        if model is not None:
++            exc=EngineError('model_missing',f'모델 목록에 없는 모델 ID입니다(미지원): {model}',404)
++        else:
++            kind,status=reason
++            if kind=='auth':exc=EngineError('auth_failed',LISTING_AUTH,400,upstream_status=status)
++            elif kind=='unreachable':
++                exc=EngineError('connection_failed',f'{where}에 연결할 수 없어 모델 목록을 조회할 수 없습니다(목록 조회 불가).',502)
++            else:
++                exc=EngineError('listing_unavailable',f'{where}의 모델 목록을 조회할 수 없습니다(목록 조회 불가). 모델 미지원과는 다른 상태입니다. '
++                                '목록 API가 없는 제공자라면 수동 등록(미검증)을 선택하세요.',502,upstream_status=status)
++        return classified(exc)
+     def _declaration(value):
+         """The capabilities declared at registration, checked like the Registry PUT (NET-02)."""
+         if not isinstance(value,dict):raise HTTPException(422,'등록할 모델의 기능 선언을 확인하세요.')
+@@ -560,7 +583,11 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+             if key_ref:engine_cfg['key_ref']=key_ref
+             try:validate_custom_engines([engine_cfg])
+             except ValueError as e:raise HTTPException(422,f'모델 등록 형식 오류: {e}') from None
+-            if any(e.get('model')==model and str(e.get('base_url','')).rstrip('/')==base_url for e in policy.get('custom_engines',[])):
++            # Same model, endpoint and key = the same registration.  The same model under another
++            # key is a separate engine, as the legacy custom-engines/add always allowed.
++            target=key_ref or engine_cfg['id']
++            if any(e.get('model')==model and str(e.get('base_url','')).rstrip('/')==base_url
++                   and (e.get('key_ref') or e['id'])==target for e in policy.get('custom_engines',[])):
+                 raise HTTPException(409,f'이미 등록된 모델입니다: {model} · 기존 기능 선언과 검증 이력은 변경하지 않습니다.')
+             if any(e['id']==engine_cfg['id'] for e in policy.get('custom_engines',[])):
+                 raise HTTPException(409,f"이미 사용 중인 엔진 ID입니다: {engine_cfg['id']}")
+@@ -579,12 +606,9 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+             listed,reason=await _listing(base_url+'/models',{'Authorization':'Bearer '+key})
+             ref='custom/'+engine_cfg['id'];draft['custom_engines']=[*draft['custom_engines'],engine_cfg]
+             changes={'add_custom_engine':engine_cfg}
+-        if reason=='auth':raise HTTPException(400,LISTING_AUTH)
+-        if listed is None and not manual:
+-            raise HTTPException(502,('로컬 엔진' if network=='local' else '제공자')+'의 모델 목록을 조회할 수 없습니다(목록 조회 불가). '
+-                                    '모델 미지원과는 다른 상태입니다. 목록 API가 없는 제공자라면 수동 등록(미검증)을 선택하세요.')
+-        if listed is not None and model not in listed:
+-            raise HTTPException(404,f'모델 목록에 없는 모델 ID입니다(미지원): {model}')
++        if reason and reason[0]=='auth':raise _listing_error(reason,network)
++        if listed is None and not manual:raise _listing_error(reason,network)
++        if listed is not None and model not in listed:raise _listing_error(reason,network,model)
+         new_key=bool(network!='local' and api_key)
+         previous_key=dynamic_keys.get(target_key) if new_key else None
+         try:
+@@ -644,7 +668,7 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         if not isinstance(data,dict):raise HTTPException(422,'요청 형식을 확인하세요.')
+         if data.get('network')=='local':
+             listed,reason=await _listing(local_url()+'/api/tags')
+-            if listed is None:raise HTTPException(502,f'로컬 엔진({LOCAL})의 설치 목록을 조회할 수 없습니다(목록 조회 불가).')
++            if listed is None:raise _listing_error(reason,'local')
+             return {'models':sorted(listed),'listing':'confirmed'}
+         base_url=str(data.get('base_url','') or '').strip().rstrip('/')
+         key_ref=str(data.get('key_ref','') or '').strip()
+@@ -654,8 +678,7 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         key=api_key or (resolve_custom_key(credential,key_ref,dynamic_keys,base_url=base_url) if key_ref else None)
+         if not key:raise HTTPException(400,'모델 목록을 조회할 API 키가 없습니다. 기존 키를 선택하거나 새 API 키를 입력하세요.')
+         listed,reason=await _listing(base_url+'/models',{'Authorization':'Bearer '+key})
+-        if reason=='auth':raise HTTPException(400,LISTING_AUTH)
+-        if listed is None:raise HTTPException(502,'제공자의 모델 목록을 조회할 수 없습니다(목록 조회 불가). 모델 미지원과는 다른 상태이며, 목록 API가 없는 제공자는 수동 등록(미검증)할 수 있습니다.')
++        if listed is None:raise _listing_error(reason)
+         return {'models':sorted(listed),'listing':'confirmed'}
+     @app.delete('/admin/ai-gateway/api/local-models/{model:path}')
+     async def remove_local_model_api(request:Request,model:str):
+@@ -680,14 +703,14 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         added=[];failed=[]
+         for name in candidates:
+             if name in current:continue
++            # HF03.1 FIX-01: each installed model is registered through the shared listing-only
++            # path (Declared chat / 미검증); no model is asked to generate.
+             try:
+-                await probe_local_model(name,transport)
+-                p=await policies.apply({},add_local_model=name)
++                p=await _register('local',name,dict(LEGACY_CHAT_DECLARATION))
++                p.pop('registration',None)
+                 current.add(name);added.append(name)
+             except EngineError as e:
+-                failed.append({'model':name,'reason':e.message,
+-                               'diagnostic':failure_diagnostics.classify(
+-                                   e.code,e.message,upstream_status=e.upstream_status)})
++                failed.append({'model':name,'reason':e.message,'diagnostic':(e.details or {}).get('diagnostic')})
+             except HTTPException as e:
+                 failed.append({'model':name,'reason':getattr(e,'detail',str(e))})
+         return {'added':added,'failed':failed,'policy':p}
+@@ -697,40 +720,20 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         return await policies.apply(data,custom_engines=True)
+     @app.post('/admin/ai-gateway/api/custom-engines/add')
+     async def add_custom_engine_verified(request:Request):
++        """Legacy cloud registration: now the shared listing-only path (HF03.1 FIX-01).
++
++        Same request fields (id, name, base_url, model, key_ref | api_key) and the policy as the
++        response (plus ``registration``).  The provider's model listing replaces the old chat
++        "ping"; the engine starts Declared / 미검증.
++        """
+         await admin(request);data=await request.json()
+         if not isinstance(data,dict):raise HTTPException(422,'요청 형식을 확인하세요.')
+-        eid=str(data.get('id','') or '').strip()
+-        key_ref=str(data.get('key_ref','') or '').strip()
+-        api_key=str(data.get('api_key','') or '').strip()
+-        engine_cfg={'id':eid,'name':str(data.get('name','') or '').strip(),'base_url':str(data.get('base_url','') or '').strip(),'model':str(data.get('model','') or '').strip()}
+-        if key_ref:engine_cfg['key_ref']=key_ref
+-        try:validate_custom_engines([engine_cfg])
+-        except ValueError as e:raise HTTPException(422,f'커스텀 엔진 형식 오류: {e}') from None
+-        target_key_name=key_ref or eid
+-        if target_key_name=='nvidia' and api_key:
+-            raise HTTPException(400,"'nvidia'는 서버 기본 NVIDIA 키 전용 참조 이름입니다. 새 API 키를 입력할 때는 다른 key_ref를 사용하세요.")
+-        if api_key:
+-            try:
+-                await probe_custom_engine(engine_cfg,api_key,transport)
+-            except EngineError as exc:
+-                raise classified(exc) from None
+-            await dynamic_keys.set(target_key_name,api_key)
+-        else:
+-            if target_key_name=='nvidia':
+-                try:
+-                    n=nvidia(credential)
+-                except Exception:
+-                    raise HTTPException(400,"서버에 기본 NVIDIA 키가 설정되어 있지 않습니다.")
+-                if engine_cfg['base_url'].rstrip('/')!=n['base_url'].rstrip('/'):
+-                    raise HTTPException(400,f"기본 NVIDIA 키('nvidia')는 동일한 Base-URL({n['base_url']})인 경우에만 재사용할 수 있습니다.")
+-            resolved=resolve_custom_key(credential,target_key_name,dynamic_keys,base_url=engine_cfg['base_url'])
+-            if not resolved:
+-                raise HTTPException(400,f"'{engine_cfg['name']}'({target_key_name})의 API 키가 없습니다. 새 API 키를 입력하거나 기존 key_ref를 선택하세요.")
+-            try:
+-                await probe_custom_engine(engine_cfg,resolved,transport)
+-            except EngineError as exc:
+-                raise classified(exc) from None
+-        return await policies.apply({},add_custom_engine=engine_cfg)
++        text=lambda key:str(data.get(key,'') or '').strip()
++        if not text('id'):raise HTTPException(422,'커스텀 엔진 형식 오류: id')
++        declaration=_declaration(data['capabilities']) if data.get('capabilities') is not None else dict(LEGACY_CHAT_DECLARATION)
++        return await _register('cloud',text('model'),declaration,base_url=text('base_url').rstrip('/'),
++                               key_ref=text('key_ref'),api_key=text('api_key'),name=text('name'),
++                               engine_id=text('id'),manual=data.get('manual') is True)
+     @app.delete('/admin/ai-gateway/api/custom-engines/{engine_id}')
+     async def remove_custom_engine_api(request:Request,engine_id:str):
+         await admin(request)
+@@ -754,11 +757,12 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         api_key=resolve_custom_key(credential,key_name,dynamic_keys,base_url=engine.get('base_url'))
+         if not api_key:
+             raise HTTPException(400,f"'{engine['name']}'({key_name})의 API 키가 없습니다. 동적 키를 등록하거나 서버의 config.json을 점검하세요.")
+-        try:
+-            await probe_custom_engine(engine,api_key,transport)
+-        except EngineError as exc:
+-            raise classified(exc) from None
+-        return {'reachable':True,'message':f"'{engine['name']}' 엔드포인트 연결 및 모델 확인 성공"}
++        # HF03.1 FIX-01: a connection test reads the model listing only; it sends no inference.
++        base=str(engine.get('base_url') or '').rstrip('/')
++        listed,reason=await _listing(base+'/models',{'Authorization':'Bearer '+api_key})
++        if listed is None:raise _listing_error(reason)
++        if engine['model'] not in listed:raise _listing_error(reason,model=engine['model'])
++        return {'reachable':True,'message':f"'{engine['name']}' 엔드포인트 연결 및 모델 목록 확인 성공 (추론 호출 없음 · 기능은 미검증)"}
+     @app.post('/admin/ai-gateway/api/settings')
+     async def deprecated_save(request:Request):await admin(request);raise HTTPException(405,'각 서비스 카드의 검증 후 적용 버튼을 사용하세요.')
+     @app.post('/admin/ai-gateway/api/routes')
+diff --git a/model_checks.py b/model_checks.py
+index 2d85434..b1044ec 100644
+--- a/model_checks.py
++++ b/model_checks.py
+@@ -11,7 +11,7 @@ import secrets
+ import hmac
+ import struct
+ import time
+-from urllib.parse import urlsplit
++from urllib.parse import parse_qsl, urlsplit
+ import zlib
+ 
+ import httpx
+@@ -52,11 +52,60 @@ def catalog(policy, credential):
+                'fingerprint': hashlib.sha256(json.dumps(identity).encode()).hexdigest()}
+ 
+ 
+-async def provider_error_detail(response):
+-    """The provider's own error message, short and on one line (HF03.1).
++#: Header names whose values are credentials (HF03.1 residual FIX-02).
++SECRET_HEADERS = ('authorization', 'api-key', 'x-api-key', 'x-goog-api-key', 'proxy-authorization')
++#: A long opaque token: if a key-like one survives masking the detail cannot be shown as safe.
++_TOKEN = re.compile(r'[A-Za-z0-9_\-+/=.]{32,}')
++_PATTERNS = (re.compile(r'(?i)(bearer\s+|basic\s+)\S+'), re.compile(r'(?i)((?:api[_-]?)?key\s*[=:]\s*)\S+'),
++             re.compile(r'(?:sk-|nvapi-|AIza|gsk_|xai-)[A-Za-z0-9_\-]{8,}'))
+ 
+-    Only ``error.message`` / ``message`` / ``detail`` text is kept, capped at 200 characters,
+-    so a stored result never carries a request echo, a header or a key.
++
++def request_secrets(headers=None, url=None):
++    """The credential strings a probe request actually carried (header values, ?key=)."""
++    found = []
++    for name, value in (headers or {}).items():
++        if str(name).lower() in SECRET_HEADERS and isinstance(value, str):
++            value = value.strip()
++            found.append(value)
++            scheme, _, token = value.partition(' ')
++            if token and scheme.lower() in ('bearer', 'basic'):
++                found.append(token.strip())
++    if url:
++        found += [v for k, v in parse_qsl(urlsplit(str(url)).query) if k.lower() in ('key', 'api_key', 'apikey')]
++    return [item for item in found if item]
++
++
++def sanitize_detail(text, credentials=()):
++    """Mask credentials in a provider message, or return None when that cannot be assured.
++
++    The exact secret strings the request used are masked first (not only pattern matches).
++    If a secret is too short to detect reliably, or any secret fragment or long opaque token
++    is still present afterwards, the detail is dropped and only the status code is kept.
++    """
++    if not isinstance(text, str):
++        return None
++    text = ' '.join(text.split())
++    for secret in sorted({s for s in credentials if s}, key=len, reverse=True):
++        if len(secret) < 8:
++            return None                               # cannot be told apart from ordinary text
++        text = text.replace(secret, '***')
++    for pattern in _PATTERNS:
++        text = pattern.sub(lambda m: (m.group(1) if m.groups() else '') + '***', text)
++    for secret in credentials:
++        if secret and any(secret[i:i + 8] in text for i in range(0, len(secret) - 7)):
++            return None                               # a fragment of the key survived
++    if any(len(set(token)) >= 12 for token in _TOKEN.findall(text)):
++        return None                                   # an unknown key-like (high-variety) token
++    text = text[:200].strip()
++    return text or None
++
++
++async def provider_error_detail(response, credentials=()):
++    """The provider's own error message, short, on one line and credential-free (HF03.1).
++
++    Only ``error.message`` / ``message`` / ``detail`` text is considered; the response body
++    itself is never kept.  Anything that cannot be sanitised safely yields ``None`` so the
++    caller records the status code alone (e.g. ``http_400``).
+     """
+     try:
+         data = json.loads(await bounded(response, 16384))
+@@ -72,8 +121,7 @@ async def provider_error_detail(response):
+                   data.get('detail') if isinstance(data, dict) else None]
+     for text in candidates:
+         if isinstance(text, str) and text.strip():
+-            text = re.sub(r'(?i)(bearer\s+|key[=:]\s*)\S+', r'\1***', ' '.join(text.split()))
+-            return text[:200]
++            return sanitize_detail(text, credentials)
+     return None
+ 
+ 
+@@ -346,7 +394,8 @@ class ModelChecks:
+                     async with client.stream('POST', plan['url'], json=plan['body'], headers=plan['headers']) as response:
+                         if response.status_code != 200:
+                             failure = {'state': 'failed', 'code': 'http_' + str(response.status_code)}
+-                            reason = await provider_error_detail(response)
++                            reason = await provider_error_detail(
++                                response, request_secrets(plan['headers'], plan['url']))
+                             if reason:
+                                 failure['detail'] = reason
+                             return failure
+diff --git a/tests/test_b01_uat_hf03_1_residual.py b/tests/test_b01_uat_hf03_1_residual.py
+new file mode 100644
+index 0000000..c06df25
+--- /dev/null
++++ b/tests/test_b01_uat_hf03_1_residual.py
+@@ -0,0 +1,139 @@
++"""B01 UAT-HF03.1 Residual Correction (offline; every engine/provider reply is a MockTransport).
++
++* FIX-01  the legacy registration paths (local-models, local-models/sync = Bulk Import,
++          custom-engines/add) and the custom engine connection test run on the shared
++          listing-only registration: 0 inference calls, same response schema, Declared / 미검증.
++* FIX-02  a failed model check never stores the API key it used: the exact key string is
++          masked, and a detail that cannot be sanitised safely is dropped (status code only).
++"""
++from __future__ import annotations
++
++import asyncio
++import json
++from pathlib import Path
++
++import httpx
++
++import model_checks
++from tests.test_b01_uat_hf03 import NVIDIA_BASE, REGISTRY, _custom_policy, _model, _Runtime, hf03  # noqa: F401
++from tests.test_b01_uat_hf03_1 import INFERENCE_PATHS, _assert_no_inference, _revision
++from tests.test_net01_net05_gateway import call, run
++
++API = '/admin/ai-gateway/api/'
++
++
++# ---------------------------------------------------------------------------------- FIX-01
++def test_gateway_no_longer_calls_the_inference_probes():
++    source = (Path(__file__).parents[1] / 'gateway.py').read_text(encoding='utf-8')
++    assert 'probe_local_model' not in source and 'probe_custom_engine' not in source
++
++
++def _unverified(registry, ref):
++    caps = _model(registry, ref)['capabilities']
++    assert caps['chat']['declared'] is True                             # Declared
++    assert all(item['verified_at'] is None for item in caps.values())  # 미검증
++
++
++def test_legacy_local_registration_and_bulk_import_are_listing_only(hf03):
++    app = hf03['make']()
++
++    async def case():
++        start = await _revision(app)
++        added = await call(app, 'POST', API + 'local-models', body={'model': 'qwen3-embedding:0.6b'})
++        assert added.status_code == 200, added.text
++        body = added.json()
++        assert 'qwen3-embedding:0.6b' in body['local_models'] and 'routes' in body    # policy schema kept
++        assert body['registration']['verification'] == 'unverified'
++        assert await _revision(app) == start + 1                                    # one revision
++        _unverified((await call(app, 'GET', REGISTRY)).json(), 'ollama/qwen3-embedding:0.6b')
++        missing = await call(app, 'POST', API + 'local-models', body={'model': 'absent:1b'})
++        assert missing.status_code == 404 and missing.json()['code'] == 'model_missing'
++        # Bulk Import: nothing new left to add, then one new model after a removal
++        removed = await call(app, 'DELETE', API + 'local-models/qwen3-embedding:0.6b')
++        assert removed.status_code == 200, removed.text
++        synced = await call(app, 'POST', API + 'local-models/sync', body={})
++        assert synced.status_code == 200, synced.text
++        assert set(synced.json()) == {'added', 'failed', 'policy'}                 # schema kept
++        assert synced.json()['added'] == ['qwen3-embedding:0.6b'] and synced.json()['failed'] == []
++        assert 'registration' not in synced.json()['policy']
++        _unverified((await call(app, 'GET', REGISTRY)).json(), 'ollama/qwen3-embedding:0.6b')
++    run(case())
++    _assert_no_inference(hf03['seen'])
++    assert {path for _, path, _ in hf03['seen']} == {'/api/tags'}
++
++
++def test_legacy_cloud_registration_and_connection_test_are_listing_only(hf03):
++    app = hf03['make']()
++
++    async def case():
++        added = await call(app, 'POST', API + 'custom-engines/add', body={
++            'id': 'ce1', 'name': 'Cosmos', 'base_url': NVIDIA_BASE, 'model': 'nvidia/cosmos-reason2-8b',
++            'key_ref': 'nvidia'})
++        assert added.status_code == 200, added.text
++        body = added.json()
++        assert any(e['id'] == 'ce1' for e in body['custom_engines'])            # policy schema kept
++        assert body['registration'] == {'ref': 'custom/ce1', 'listing': 'confirmed',
++                                        'verification': 'unverified', 'manual': False}
++        _unverified((await call(app, 'GET', REGISTRY)).json(), 'custom/ce1')
++        tested = await call(app, 'POST', API + 'custom-engines/ce1/test', body={})
++        assert tested.status_code == 200 and tested.json()['reachable'] is True
++        absent = await call(app, 'POST', API + 'custom-engines/add', body={
++            'id': 'ce2', 'name': 'Absent', 'base_url': NVIDIA_BASE, 'model': 'vendor/absent', 'key_ref': 'nvidia'})
++        assert absent.status_code == 404 and absent.json()['code'] == 'model_missing'
++        assert absent.json()['error']['diagnostic']['category'] == 'invalid_model_id'   # NET-05 schema kept
++        refused = await call(app, 'POST', API + 'custom-engines/add', body={
++            'id': 'ce3', 'name': 'Denied', 'base_url': 'https://denied.example/v1', 'model': 'm', 'api_key': 'NEW_TEST_KEY'})
++        assert refused.status_code == 400 and refused.json()['code'] == 'auth_failed'
++    run(case())
++    _assert_no_inference(hf03['seen'])
++    assert {path for _, path, _ in hf03['seen']} == {'/v1/models'}
++
++
++# ---------------------------------------------------------------------------------- FIX-02
++KEY = 'gk7Q2mZx9LpR4tVb8NcW1sYd'          # what the request sends; no 'sk-'/'key=' pattern to hit
++
++
++def _probe_with(tmp_path, status, reply, key=KEY):
++    sent = []
++
++    def handler(request):
++        sent.append(request.headers.get('authorization'))
++        assert request.url.path not in INFERENCE_PATHS - {'/v1/chat/completions'}
++        if isinstance(reply, str):
++            return httpx.Response(status, text=reply)
++        return httpx.Response(status, json=reply)
++
++    credential = tmp_path / 'config.json'
++    credential.write_text(json.dumps({'base_url': 'https://provider.example/v1', 'api_key': 'TEST_ONLY',
++                                      'model': 'm', 'custom_keys': {'gem': key}}))
++    checks = model_checks.ModelChecks(tmp_path / 'model-checks.json', None, str(credential), None,
++                                      _Runtime(httpx.MockTransport(handler)))
++    model = {'ref': 'custom/gemini36flash', 'name': 'Gemini 3.6 Flash', 'style': 'reasoning_effort'}
++    outcome = asyncio.run(checks.probe(model, 'text', _custom_policy('https://api.other.example/v1')))
++    assert sent == ['Bearer ' + key]
++    return outcome
++
++
++def test_the_exact_key_the_request_used_is_masked(tmp_path):
++    outcome = _probe_with(tmp_path, 401, {'error': {'message': f'Credential {KEY} is not valid for this project'}})
++    assert outcome == {'state': 'failed', 'code': 'http_401', 'detail': 'Credential *** is not valid for this project'}
++
++
++def test_a_detail_that_cannot_be_sanitised_is_dropped_for_the_status_code(tmp_path):
++    fragment = {'error': {'message': f'key ending in {KEY[6:20]} was revoked'}}            # partial echo
++    unknown = {'error': {'message': 'trace Zq81Lx0Pw3Ny7Rv2Mt5Ks9Jh4Gf6Dc1B for support'}}  # key-like token
++    raw_text = f'<html>Unauthorized {KEY}</html>'                                         # not a JSON error
++    for reply in (fragment, unknown, raw_text):
++        outcome = _probe_with(tmp_path, 400, reply)
++        assert outcome == {'state': 'failed', 'code': 'http_400'}, outcome
++    short = _probe_with(tmp_path, 400, {'error': {'message': 'bad request'}}, key='k1')    # undetectable key
++    assert short == {'state': 'failed', 'code': 'http_400'}
++
++
++def test_request_secrets_cover_headers_and_query_keys():
++    found = model_checks.request_secrets({'Authorization': 'Bearer ' + KEY, 'x-goog-api-key': 'G' * 20,
++                                          'Content-Type': 'application/json'}, 'https://h/v1?key=QUERYKEY12345')
++    assert KEY in found and 'G' * 20 in found and 'QUERYKEY12345' in found
++    assert 'application/json' not in found
++    detail = model_checks.sanitize_detail(f'bad {KEY} and QUERYKEY12345', found)
++    assert detail == 'bad *** and ***'
+diff --git a/tests/test_gateway.py b/tests/test_gateway.py
+index de5669f..0b6b1ce 100644
+--- a/tests/test_gateway.py
++++ b/tests/test_gateway.py
+@@ -484,10 +484,13 @@ def test_dynamic_local_model_probe_required_and_route_allowed_models(tmp_path):
+   ok=req.headers.get('cookie')=='session=qa' and (req.headers['x-original-method']=='GET' or (req.headers.get('origin')=='https://hd2lab.duckdns.org' and req.headers.get('x-csrf-token')=='qa'))
+   return httpx.Response(204 if ok else 403)
+  def provider(req):
++  seen.append((req.method,req.url.path))
+   if req.url.path=='/api/tags':
+    return httpx.Response(200,json={'models':[{'name':'qwen3:4b-instruct'},{'name':'k-exaone:latest'},{'name':'broken:model'}]})
+   if req.url.path=='/api/ps':
+    return httpx.Response(200,json={'models':[]})
++  if req.method=='GET' and req.url.path=='/v1/models':  # HF03.1 FIX-01: registration reads the listing only
++   return httpx.Response(200,json={'data':[{'id':m} for m in ['deepseek-chat']]})
+   if req.url.path=='/api/generate':
+    body=json.loads(req.content)
+    if body.get('model')=='k-exaone:latest':
+@@ -500,9 +503,10 @@ def test_dynamic_local_model_probe_required_and_route_allowed_models(tmp_path):
+  async def case():
+   admin_h={'cookie':'session=qa','origin':'https://hd2lab.duckdns.org','x-csrf-token':'qa'}
+   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test') as x:
+-   # 1. Unreachable/failing model must NOT be added
+-   bad=await x.post('/admin/ai-gateway/api/local-models',json={'model':'broken:model'},headers=admin_h)
+-   assert bad.status_code==502
++   # 1. A model the engine does not list must NOT be added (HF03.1: listing, not a generate probe)
++   bad=await x.post('/admin/ai-gateway/api/local-models',json={'model':'missing:model'},headers=admin_h)
++   assert bad.status_code==404 and bad.json()['code']=='model_missing'
++   assert 'missing:model' not in (await x.get('/admin/ai-gateway/api/settings',headers={'cookie':'session=qa'})).json()['models']
+    # 2. Reachable model is added
+    ok=await x.post('/admin/ai-gateway/api/local-models',json={'model':'k-exaone:latest'},headers=admin_h)
+    assert ok.status_code==200 and 'k-exaone:latest' in ok.json()['local_models']
+@@ -523,7 +527,9 @@ def test_dynamic_local_model_probe_required_and_route_allowed_models(tmp_path):
+    assert ce_ok.status_code==200 and any(e['id']=='ds1' for e in ce_ok.json()['custom_engines'])
+    ce_del=await x.delete('/admin/ai-gateway/api/custom-engines/ds1',headers=admin_h)
+    assert ce_del.status_code==200 and not any(e['id']=='ds1' for e in ce_del.json()['custom_engines'])
++ seen=[]
+  run(case())
++ assert seen and all(m=='GET' and path in ('/api/tags','/v1/models') for m,path in seen)  # 0 inference calls
+ 
+ 
+ def test_dynamic_custom_key_store_and_key_ref_reuse(tmp_path):
+@@ -538,6 +544,9 @@ def test_dynamic_custom_key_store_and_key_ref_reuse(tmp_path):
+  def provider(req):
+   if req.url.host=='broken.example':
+    return httpx.Response(502,json={'error':'upstream down'})
++  if req.method=='GET' and req.url.path=='/v1/models':  # HF03.1 FIX-01: registration reads the listing only
++   seen_auth.append((req.headers.get('authorization'),'GET /v1/models'))
++   return httpx.Response(200,json={'data':[{'id':m} for m in ['deepseek-chat','deepseek-reasoner']]})
+   if req.url.host=='api.deepseek.com':
+    seen_auth.append((req.headers.get('authorization'),json.loads(req.content).get('model')))
+    body=json.loads(req.content)
+@@ -549,13 +558,14 @@ def test_dynamic_custom_key_store_and_key_ref_reuse(tmp_path):
+  async def case():
+   admin_h={'cookie':'session=qa','origin':'https://hd2lab.duckdns.org','x-csrf-token':'qa'}
+   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test') as x:
+-   # 1. Failed probe must NOT persist dynamic key
++   # 1. Failed listing must NOT persist dynamic key
+    fail_add=await x.post('/admin/ai-gateway/api/custom-engines/add',json={'id':'bad1','name':'Bad','base_url':'https://broken.example/v1','model':'m1','api_key':'SECRET_SHOULD_NOT_SAVE'},headers=admin_h)
+    assert fail_add.status_code==502
+    assert not dk.exists()
+-   # 2. Successful probe persists key with 0600 and never leaks plaintext in /settings
++   # 2. Successful listing persists key with 0600 and never leaks plaintext in /settings
+    ok1=await x.post('/admin/ai-gateway/api/custom-engines/add',json={'id':'dyn1','name':'Dyn1','base_url':'https://api.deepseek.com/v1','model':'deepseek-chat','api_key':'DYN_SECRET_123'},headers=admin_h)
+    assert ok1.status_code==200
++   assert seen_auth==[('Bearer DYN_SECRET_123','GET /v1/models')]  # registration: listing only, 0 inference
+    # WO-R3.2: POSIX mode bits; Windows has none (the key file is protected by its directory ACL)
+    assert dk.exists() and (os.name=='nt' or (dk.stat().st_mode&0o777)==0o600)
+    st=await x.get('/admin/ai-gateway/api/settings',headers={'cookie':'session=qa'})
+@@ -600,6 +610,8 @@ def test_nvidia_key_ref_same_url_and_multimodal_messages(tmp_path):
+   ok=req.headers.get('cookie')=='session=qa' and (req.headers['x-original-method']=='GET' or (req.headers.get('origin')=='https://hd2lab.duckdns.org' and req.headers.get('x-csrf-token')=='qa'))
+   return httpx.Response(204 if ok else 403)
+  def provider(req):
++  if req.method=='GET' and req.url.path=='/v1/models':  # HF03.1 FIX-01: registration reads the listing only
++   return httpx.Response(200,json={'data':[{'id':m} for m in ['nvidia/llama-3.2-90b-vision-instruct']]})
+   if req.url.host in ('provider.example','api.deepseek.com'):
+    body=json.loads(req.content)
+    seen.append((str(req.url),req.headers.get('authorization'),body.get('model'),body.get('messages')))
+@@ -686,6 +698,8 @@ def test_dynamic_auto_routing_failover_and_policy(tmp_path):
+   if req.url.path=='/api/tags':return httpx.Response(200,json={'models':[{'name':'qwen3:4b-instruct'}]})
+   if req.url.path=='/api/ps':return httpx.Response(200,json={'models':[]})
+   if req.url.path=='/api/generate':return httpx.Response(200,json={'done':True})
++  if req.method=='GET' and req.url.path=='/v1/models':  # HF03.1 FIX-01: registration reads the listing only
++   return httpx.Response(200,json={'data':[{'id':m} for m in ['nvidia/nemotron-3.5-super-vl-120b-a12b','deepseek-chat','ds-429']]})
+   if req.url.path=='/api/chat':
+    calls.append(('ollama',req.url.host))
+    return httpx.Response(200,json={'message':{'content':'from-ollama'},'done_reason':'stop'})
