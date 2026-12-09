@@ -190,3 +190,33 @@ GitHub pre-release `b01-int04-win-x64-rc1` on AGPilot0017 @ `e0808b7` (private r
 - https://github.com/HyangDan2/AGPilot0017/releases/tag/b01-int04-win-x64-rc1
 - `HDAI-B0.1-win-x64.zip`: GitHub asset digest sha256 `b148a15e27a1ddd3e4f6f8a12f3652a3123cf7c200d1f67595cff802cf7fbc0b` (matches the build)
 - `HDAI-B0.1-win-x64.zip.sha256`
+
+## 9. WO-B01-INT04-CLEANUP (2026-12-09) — Distribution changed to Local Assembly
+
+PO decision: Windows UAT assembles on the target PC. §8 is superseded.
+
+Removed from HyangDan2/AGPilot0017:
+- Assets `HDAI-B0.1-win-x64.zip` and `HDAI-B0.1-win-x64.zip.sha256`. After deletion the asset count was 0, and the download URL returns 404.
+- Pre-release `b01-int04-win-x64-rc1`, which was created only for this temporary distribution. `gh release view` now returns "release not found", and the repository has no releases left.
+
+Kept:
+- Tag `b01-int04-win-x64-rc1` and branch `feat/b01-s01-windows`. Before the docs commit, both pointed at e0808b7.
+- All scripts, launchers, `setup-runtime.ps1`, locks, `README-WINDOWS.md`, provenance and QA evidence.
+- The local build output `dist/candidate/windows/` on the assembly Mac (untracked).
+
+Docs:
+- AGPilot0017 `a7e8977` (README only; no source change) documents the local assembly procedure.
+
+No rebuild, no QA run, no main merge, no S02.
+
+Local Assembly on the Windows PC needs the following:
+- CPython 3.12 x64, git, Node.js + npm.
+- The sibling repositories at their pinned commits, with AGPilot0017 on `feat/b01-s01-windows`.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\assemble_b01.ps1 -SetupRuntime -NoZip
+dist\candidate\windows\HDAI-B0.1-win-x64\runtime\Scripts\python.exe dist\candidate\windows\HDAI-B0.1-win-x64\tools\smoke_b01.py
+```
+
+Windows execution is still **NOT VERIFIED**. `assemble_b01.ps1` has never run on Windows, so the PO's run is its first execution.
+Windows assembly also needs network access (npm ci, pip download/wheel).
