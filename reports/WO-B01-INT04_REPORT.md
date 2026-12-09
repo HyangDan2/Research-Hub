@@ -182,3 +182,11 @@ Logs are opened with `HDAI-Logs.cmd`.
 4. Optional: installing PowerShell 7 (Homebrew cask) on the Mac would allow a parse-check of `.ps1`. It was not done (no software install without approval).
 
 STOP. Windows candidate ready. PO UAT next. Checkpoint 1 HOLD; S01 Closure and S02 are the PO's decision.
+
+## 8. Distribution (2026-12-09)
+
+The existing build was reused with no rebuild. ZIP sha256 re-verified before upload.
+GitHub pre-release `b01-int04-win-x64-rc1` on AGPilot0017 @ `e0808b7` (private repository, prerelease):
+- https://github.com/HyangDan2/AGPilot0017/releases/tag/b01-int04-win-x64-rc1
+- `HDAI-B0.1-win-x64.zip`: GitHub asset digest sha256 `b148a15e27a1ddd3e4f6f8a12f3652a3123cf7c200d1f67595cff802cf7fbc0b` (matches the build)
+- `HDAI-B0.1-win-x64.zip.sha256`
