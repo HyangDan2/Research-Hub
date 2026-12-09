@@ -62,7 +62,8 @@
 - [x] WO-B01-INT04 (2026-12-09): Windows x64 Desktop Candidate 조립 (`AGPilot0017 feat/b01-s01-windows` `e0808b7`, PR #2, `reports/WO-B01-INT04_REPORT.md`). macOS 50/50, **Windows 실행 NOT VERIFIED**.
 - [x] WO-B01-INT04-CLEANUP: 임시 Pre-release `b01-int04-win-x64-rc1`·Asset 삭제 (Tag 보존). 배포 방식 = 대상 PC Local Assembly (`AGPilot0017` `a7e8977` README).
 - [x] WO-B01-INT04-HF01 (2026-12-09): Windows 백지 화면 Hotfix. Shell의 명시적 MIME 지정, Desktop에서 theme-toggle.js/.css 제공, 누락 Asset 404 반환 (`AGPilot0017` `1f1a47e`). Browser Smoke(Playwright) 추가: macOS 22/22, Windows 시뮬레이션 22/22, Unit 29/29. Windows 실검증 NOT VERIFIED.
-- [ ] (PO) 기존 Windows Candidate에 HF01 반영(`reports/WO-B01-INT04_REPORT.md` §10.4, 변경 파일만 복사). 이후 Chrome에서 Ctrl+Shift+R, `tools\browser_smoke_b01.py --url http://127.0.0.1:8780` 결과 JSON·PNG 전달.
+- [x] WO-B01-INT04-HF01 FIX-04: Launcher 실행 디렉터리 격리. `-P`, `pushd app`, Strict Component 적용(Sibling Repo로의 Fallback 차단), 격리 위반 시 시작 거부 (`AGPilot0017` `e3143eb`). macOS: Unit 39/39, 외부 경로 3곳 e2e 21/21, Repo 루트 기준 Smoke 52/52, Browser 22/22. Windows `.cmd` 실행은 NOT VERIFIED.
+- [ ] (PO) 기존 Windows Candidate에 HF01+FIX-04 반영(보고서 §11.4, 변경 파일만 복사). Repo 루트와 `C:\` 두 곳에서 실행해 `services.json`의 `components` 경로 확인, Browser Smoke 결과 JSON·PNG 전달. §10.4는 §11.4로 대체.
 - [ ] (PO/AGCore) Desktop에서 `/api/v1/canvas/*` 503, `/api/v1/agent/runs/status` 404 확인 필요 여부 결정 (HF01 범위 밖, AGCore 동결).
 - [ ] (PO) Windows PC에서 `scripts\assemble_b01.ps1 -SetupRuntime -NoZip` 후 `tools\smoke_b01.py` 실행 → 결과 JSON·`runtime-provenance.json` 전달 (Windows 실검증).
 - [ ] (PO 결정) W-AG-01 AGCore `O_BINARY` 3줄 교정 승인 여부 (`evidence/b01-int04/W-AG-01_agcore_proposal.diff`). 그 전까지 Desktop shim으로 완화.

@@ -1,0 +1,260 @@
+{
+  "app": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app",
+  "python": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/HDAI.app/Contents/Resources/.venv/bin/python3",
+  "passed": 21,
+  "total": 21,
+  "results": [
+    {
+      "check": "[repo root (PO scenario)] start exit 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "[repo root (PO scenario)] hdai package + components inside candidate",
+      "pass": true,
+      "detail": {
+        "app_root": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app",
+        "hdai_package": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/hdai",
+        "python": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/HDAI.app/Contents/Resources/.venv/bin/python3",
+        "agcore": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agcore",
+        "agtools": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agtools",
+        "dta": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/dta",
+        "frontend": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/frontend"
+      }
+    },
+    {
+      "check": "[repo root (PO scenario)] all 4 service processes run with cwd inside candidate",
+      "pass": true,
+      "detail": {
+        "dta": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/dta",
+          "cmdline": [
+            "-m",
+            "provider_adapter.cli",
+            "--host"
+          ]
+        },
+        "agtools": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agtools",
+          "cmdline": [
+            "-m",
+            "uvicorn",
+            "app.main:app"
+          ]
+        },
+        "agcore": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agcore",
+          "cmdline": [
+            "-m",
+            "uvicorn",
+            "app.main:app"
+          ]
+        },
+        "shell": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app",
+          "cmdline": [
+            "-m",
+            "uvicorn",
+            "hdai.shell:app"
+          ]
+        }
+      }
+    },
+    {
+      "check": "[repo root (PO scenario)] /health shell+agcore+dta+agtools ok",
+      "pass": true,
+      "detail": {
+        "product": "HDAI",
+        "release": "B0.1",
+        "shell": "ok",
+        "dta_url": "http://127.0.0.1:18807",
+        "agcore": "ok",
+        "dta": "ok",
+        "agtools": "ok"
+      }
+    },
+    {
+      "check": "[repo root (PO scenario)] dta.log has no --gateway-root error",
+      "pass": true,
+      "detail": "INFO:     Started server process [39727]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:18807 (Press CTRL+C to quit)\n"
+    },
+    {
+      "check": "[repo root (PO scenario)] stop exit 0, 4 pids",
+      "pass": true,
+      "detail": "{\n  \"stopped_pids\": [\n    39731,\n    39729,\n    39728,\n    39727\n  ],\n  \"state_dir\": \"/private/tmp/claude-501/s/757965090765/scratchpad/fix04/work/\\uc0c1\\ud0dc state\"\n}\n"
+    },
+    {
+      "check": "[decoy dir with hdai/ + sibling repos] start exit 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "[decoy dir with hdai/ + sibling repos] hdai package + components inside candidate",
+      "pass": true,
+      "detail": {
+        "app_root": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app",
+        "hdai_package": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/hdai",
+        "python": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/HDAI.app/Contents/Resources/.venv/bin/python3",
+        "agcore": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agcore",
+        "agtools": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agtools",
+        "dta": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/dta",
+        "frontend": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/frontend"
+      }
+    },
+    {
+      "check": "[decoy dir with hdai/ + sibling repos] all 4 service processes run with cwd inside candidate",
+      "pass": true,
+      "detail": {
+        "dta": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/dta",
+          "cmdline": [
+            "-m",
+            "provider_adapter.cli",
+            "--host"
+          ]
+        },
+        "agtools": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agtools",
+          "cmdline": [
+            "-m",
+            "uvicorn",
+            "app.main:app"
+          ]
+        },
+        "agcore": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agcore",
+          "cmdline": [
+            "-m",
+            "uvicorn",
+            "app.main:app"
+          ]
+        },
+        "shell": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app",
+          "cmdline": [
+            "-m",
+            "uvicorn",
+            "hdai.shell:app"
+          ]
+        }
+      }
+    },
+    {
+      "check": "[decoy dir with hdai/ + sibling repos] /health shell+agcore+dta+agtools ok",
+      "pass": true,
+      "detail": {
+        "product": "HDAI",
+        "release": "B0.1",
+        "shell": "ok",
+        "dta_url": "http://127.0.0.1:18807",
+        "agcore": "ok",
+        "dta": "ok",
+        "agtools": "ok"
+      }
+    },
+    {
+      "check": "[decoy dir with hdai/ + sibling repos] dta.log has no --gateway-root error",
+      "pass": true,
+      "detail": "INFO:     Started server process [39734]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:18807 (Press CTRL+C to quit)\n"
+    },
+    {
+      "check": "[decoy dir with hdai/ + sibling repos] stop exit 0, 4 pids",
+      "pass": true,
+      "detail": "{\n  \"stopped_pids\": [\n    39738,\n    39737,\n    39735,\n    39734\n  ],\n  \"state_dir\": \"/private/tmp/claude-501/s/757965090765/scratchpad/fix04/work/\\uc0c1\\ud0dc state\"\n}\n"
+    },
+    {
+      "check": "[home dir] start exit 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "[home dir] hdai package + components inside candidate",
+      "pass": true,
+      "detail": {
+        "app_root": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app",
+        "hdai_package": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/hdai",
+        "python": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/HDAI.app/Contents/Resources/.venv/bin/python3",
+        "agcore": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agcore",
+        "agtools": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agtools",
+        "dta": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/dta",
+        "frontend": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/frontend"
+      }
+    },
+    {
+      "check": "[home dir] all 4 service processes run with cwd inside candidate",
+      "pass": true,
+      "detail": {
+        "dta": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/dta",
+          "cmdline": [
+            "-m",
+            "provider_adapter.cli",
+            "--host"
+          ]
+        },
+        "agtools": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agtools",
+          "cmdline": [
+            "-m",
+            "uvicorn",
+            "app.main:app"
+          ]
+        },
+        "agcore": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/agcore",
+          "cmdline": [
+            "-m",
+            "uvicorn",
+            "app.main:app"
+          ]
+        },
+        "shell": {
+          "cwd": "/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app",
+          "cmdline": [
+            "-m",
+            "uvicorn",
+            "hdai.shell:app"
+          ]
+        }
+      }
+    },
+    {
+      "check": "[home dir] /health shell+agcore+dta+agtools ok",
+      "pass": true,
+      "detail": {
+        "product": "HDAI",
+        "release": "B0.1",
+        "shell": "ok",
+        "dta_url": "http://127.0.0.1:18807",
+        "agcore": "ok",
+        "dta": "ok",
+        "agtools": "ok"
+      }
+    },
+    {
+      "check": "[home dir] dta.log has no --gateway-root error",
+      "pass": true,
+      "detail": "INFO:     Started server process [39749]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:18807 (Press CTRL+C to quit)\n"
+    },
+    {
+      "check": "[home dir] stop exit 0, 4 pids",
+      "pass": true,
+      "detail": "{\n  \"stopped_pids\": [\n    39752,\n    39751,\n    39750,\n    39749\n  ],\n  \"state_dir\": \"/private/tmp/claude-501/s/757965090765/scratchpad/fix04/work/\\uc0c1\\ud0dc state\"\n}\n"
+    },
+    {
+      "check": "[control] pre-FIX-04 command line (no -P) from decoy dir runs the decoy hdai",
+      "pass": true,
+      "detail": "DECOY\n"
+    },
+    {
+      "check": "[guard] repo hdai shadowing the candidate -> start refused (exit 3), nothing started",
+      "pass": true,
+      "detail": "{\n  \"error\": \"HDAI candidate isolation check failed; refusing to start\",\n  \"problems\": {\n    \"hdai_package\": {\n      \"loaded\": \"/private/tmp/claude-501/s/757965090765/scratchpad/fix04/work/repo-copy AGPilot0017/hdai\",\n      \"expected_under\": \"/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app\"\n    }\n  }\n}\n"
+    },
+    {
+      "check": "ports 18800-18807 released at end",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}

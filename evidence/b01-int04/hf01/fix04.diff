@@ -1,0 +1,317 @@
+diff --git a/hdai/cli.py b/hdai/cli.py
+index de3109d..8dfb0d1 100644
+--- a/hdai/cli.py
++++ b/hdai/cli.py
+@@ -3,13 +3,58 @@ from __future__ import annotations
+ 
+ import argparse
+ import json
++import os
+ import signal
+ import sys
+ import time
+ import webbrowser
+ from pathlib import Path
+ 
+-from hdai.supervisor import HDAISupervisor, default_state_dir, status_from_state, stop_from_state
++from hdai.supervisor import (
++    ComponentResolutionError,
++    HDAISupervisor,
++    default_state_dir,
++    resolve_components,
++    status_from_state,
++    stop_from_state,
++)
++
++
++def _within(path: Path, root: Path) -> bool:
++    try:
++        Path(path).resolve().relative_to(root)
++        return True
++    except ValueError:
++        return False
++
++
++def launcher_isolation_problems() -> dict:
++    """With HDAI_APP_DIR set (Windows launcher), everything must come from that candidate.
++
++    Guards against `python -m hdai.cli` picking up an `hdai` package from the current working
++    directory (e.g. the AGPilot0017 source repo), which then falls back to sibling repos.
++    """
++    app_dir = os.environ.get("HDAI_APP_DIR", "").strip()
++    if not app_dir:
++        return {}
++    app = Path(app_dir).resolve()
++    problems: dict = {}
++    pkg = Path(__file__).resolve().parent
++    if not _within(pkg, app):
++        problems["hdai_package"] = {"loaded": str(pkg), "expected_under": str(app)}
++    home = os.environ.get("HDAI_HOME", "").strip()
++    if home and not _within(Path(sys.prefix), Path(home).resolve()):
++        problems["python"] = {"prefix": sys.prefix, "expected_under": str(Path(home).resolve())}
++    try:
++        comps = resolve_components(app, strict=True)
++    except ComponentResolutionError as exc:
++        problems["components"] = str(exc)
++    else:
++        outside = {n: str(getattr(comps, n)) for n in ("agcore", "agtools", "dta", "frontend")
++                   if not _within(getattr(comps, n), app)}
++        if outside:
++            problems["components_outside_candidate"] = outside
++    return problems
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+@@ -33,6 +78,13 @@ def main(argv: list[str] | None = None) -> int:
+     args = parser.parse_args(argv)
+     state_dir = args.state_dir or default_state_dir()
+ 
++    if args.cmd == "start":
++        problems = launcher_isolation_problems()
++        if problems:
++            print(json.dumps({"error": "HDAI candidate isolation check failed; refusing to start",
++                              "problems": problems}, indent=2), file=sys.stderr)
++            return 3
++
+     if args.cmd == "status":
+         print(json.dumps(status_from_state(state_dir), indent=2))
+         return 0
+@@ -66,8 +118,14 @@ def main(argv: list[str] | None = None) -> int:
+             # start does not leave them orphaned behind a new services.json.
+             stop_from_state(state_dir)
+ 
++        try:
++            components = resolve_components()
++        except ComponentResolutionError as exc:
++            print(json.dumps({"error": str(exc)}, indent=2), file=sys.stderr)
++            return 3
+         sup = HDAISupervisor(
+             state_dir=state_dir,
++            components=components,
+             ui_port=args.ui_port,
+             dta_port=args.dta_port,
+             agtools_port=args.agtools_port,
+diff --git a/hdai/supervisor.py b/hdai/supervisor.py
+index 358c9b5..9120135 100644
+--- a/hdai/supervisor.py
++++ b/hdai/supervisor.py
+@@ -59,10 +59,44 @@ def default_state_dir() -> Path:
+     return Path.home() / ".local" / "share" / "hdai"
+ 
+ 
+-def resolve_components(root: Optional[Path] = None) -> ComponentPaths:
++# Written only by the assemblers (never tracked in the repo): marks an assembled candidate.
++CANDIDATE_MARKER = "assembly-provenance.json"
++
++
++class ComponentResolutionError(RuntimeError):
++    """An assembled candidate is missing a bundled component (no fallback to sibling repos)."""
++
++
++def is_candidate_root(base: Path) -> bool:
++    return (base / CANDIDATE_MARKER).is_file()
++
++
++def resolve_components(root: Optional[Path] = None, strict: Optional[bool] = None) -> ComponentPaths:
+     base = (root or Path(__file__).resolve().parent.parent).resolve()
+     bundled = base / "components"
+     sibling = base.parent
++    if strict is None:
++        strict = os.environ.get("HDAI_STRICT_COMPONENTS") == "1" or is_candidate_root(base)
++    if strict:
++        # Assembled candidate: bundled components only. Falling back to sibling working trees
++        # would silently run whatever commit those repos have checked out (WO-B01-INT04-HF01 FIX-04).
++        required = {
++            "agcore": bundled / "agcore" / "app",
++            "agtools": bundled / "agtools" / "app",
++            "dta": bundled / "dta" / "provider_adapter",
++            "frontend": bundled / "frontend" / "index.html",
++        }
++        missing = {name: str(path) for name, path in required.items() if not path.exists()}
++        if missing:
++            raise ComponentResolutionError(f"candidate {base} is missing bundled components: {missing}")
++        return ComponentPaths(
++            root=base,
++            agcore=(bundled / "agcore").resolve(),
++            agtools=(bundled / "agtools").resolve(),
++            dta=(bundled / "dta").resolve(),
++            frontend=(bundled / "frontend").resolve(),
++            python_bin=Path(sys.executable),
++        )
+ 
+     agcore = bundled / "agcore" if (bundled / "agcore" / "app").is_dir() else sibling / "AGPilot0005"
+     agtools = bundled / "agtools" if (bundled / "agtools" / "app").is_dir() else sibling / "AGPilot0006"
+@@ -414,6 +448,16 @@ class HDAISupervisor:
+                 "agtools": f"http://127.0.0.1:{agtools_port}",
+             },
+             "pids": {name: proc.pid for name, proc in self.procs.items()},
++            # What actually runs: the hdai package, interpreter and component dirs (FIX-04 evidence)
++            "components": {
++                "app_root": str(self.components.root),
++                "hdai_package": str(Path(__file__).resolve().parent),
++                "python": str(self.components.python_bin),
++                "agcore": str(self.components.agcore),
++                "agtools": str(self.components.agtools),
++                "dta": str(self.components.dta),
++                "frontend": str(self.components.frontend),
++            },
+             # PID + create_time: stop/status act only on these exact processes (PID reuse safe)
+             "processes": {
+                 name: {"pid": proc.pid, "create_time": _create_time(proc.pid)} for name, proc in self.procs.items()
+diff --git a/packaging/windows/HDAI.cmd b/packaging/windows/HDAI.cmd
+index 5f65cc3..d040eb9 100644
+--- a/packaging/windows/HDAI.cmd
++++ b/packaging/windows/HDAI.cmd
+@@ -10,24 +10,35 @@ if not exist "%HDAI_PY%" (
+   echo [HDAI] Run once:  powershell -NoProfile -ExecutionPolicy Bypass -File "%HDAI_HOME%setup-runtime.ps1"
+   exit /b 2
+ )
+-set "PYTHONPATH=%HDAI_HOME%app"
++set "HDAI_APP_DIR=%HDAI_HOME%app"
++rem FIX-04 (WO-B01-INT04-HF01): isolate from the caller's working directory. `python -m` puts the
++rem current directory first on sys.path, so running from the AGPilot0017 repo imported its hdai/ and
++rem fell back to sibling repos. Run inside the candidate, with -P (no cwd on sys.path), only this
++rem candidate's app dir on PYTHONPATH, and strict bundled-component resolution (no sibling-repo fallback).
++set "PYTHONPATH=%HDAI_APP_DIR%"
++set "PYTHONHOME="
++set "HDAI_STRICT_COMPONENTS=1"
+ set "PYTHONUTF8=1"
++pushd "%HDAI_APP_DIR%" || (echo [HDAI] Cannot enter "%HDAI_APP_DIR%" & exit /b 2)
+ set "HDAI_VERB=%~1"
+ if "%HDAI_VERB%"=="" set "HDAI_VERB=start"
+ if /I "%HDAI_VERB%"=="logs" goto :logs
+ if "%~1"=="" (
+-  "%HDAI_PY%" -m hdai.cli start
++  "%HDAI_PY%" -P -m hdai.cli start
+ ) else (
+-  "%HDAI_PY%" -m hdai.cli %*
++  "%HDAI_PY%" -P -m hdai.cli %*
+ )
+ set "HDAI_RC=%ERRORLEVEL%"
++popd
+ if not "%HDAI_RC%"=="0" (
+   echo.
+   echo [HDAI] "%HDAI_VERB%" failed with exit code %HDAI_RC%. Service logs:
+-  "%HDAI_PY%" "%HDAI_HOME%tools\hdai_logs.py"
++  "%HDAI_PY%" -P "%HDAI_HOME%tools\hdai_logs.py"
+ )
+ exit /b %HDAI_RC%
+ 
+ :logs
+-"%HDAI_PY%" "%HDAI_HOME%tools\hdai_logs.py" --open
+-exit /b %ERRORLEVEL%
++"%HDAI_PY%" -P "%HDAI_HOME%tools\hdai_logs.py" --open
++set "HDAI_RC=%ERRORLEVEL%"
++popd
++exit /b %HDAI_RC%
+diff --git a/packaging/windows/README-WINDOWS.md b/packaging/windows/README-WINDOWS.md
+index 4e9e3b6..4436778 100644
+--- a/packaging/windows/README-WINDOWS.md
++++ b/packaging/windows/README-WINDOWS.md
+@@ -81,6 +81,9 @@ python C:\HDAI\HDAI-B0.1-win-x64\tools\browser_smoke_b01.py --url http://127.0.0
+   API Key는 DTA 프로세스 메모리에만 보관되므로 재시작 후 다시 입력한다.
+ - 시작 실패 시 콘솔에 로그 경로가 출력된다 (`dta.log`, `agtools.log`, `agcore.log`, `shell.log`).
+ 
++- 런처(`HDAI*.cmd`)는 어느 폴더에서 실행해도 항상 자기 패키지의 `app\`, `runtime\`, `components\`만 사용한다(HF01 FIX-04).
++  패키지 밖의 `hdai` 코드나 형제 Repository를 쓰지 않는다. 그런 상태가 감지되면 시작을 거부(exit 3)하고 원인을 JSON으로 출력한다.
++
+ ## 5. 데이터 위치
+ 
+ - State / Workspace / 로그: `%LOCALAPPDATA%\HDAI`
+diff --git a/scripts/assemble_b01.sh b/scripts/assemble_b01.sh
+index e75baaa..ec2253b 100755
+--- a/scripts/assemble_b01.sh
++++ b/scripts/assemble_b01.sh
+@@ -136,8 +136,10 @@ if [[ ! -x "$PY" ]]; then
+   echo "HDAI: bundled runtime missing ($PY); refusing to fall back to system python" >&2
+   exit 1
+ fi
+-export PYTHONPATH="$RES"
+-exec "$PY" -m hdai.cli start
++# HF01 FIX-04: run inside the bundle; -P keeps the caller's cwd off sys.path; strict components.
++cd "$RES"
++export PYTHONPATH="$RES" HDAI_APP_DIR="$RES" HDAI_STRICT_COMPONENTS=1
++exec "$PY" -P -m hdai.cli start
+ LAUNCH
+ chmod +x "$MACOS_DIR/HDAI"
+ 
+diff --git a/scripts/browser_smoke_b01.py b/scripts/browser_smoke_b01.py
+index bd99e6f..6c4dcd7 100644
+--- a/scripts/browser_smoke_b01.py
++++ b/scripts/browser_smoke_b01.py
+@@ -203,10 +203,10 @@ def main() -> int:
+         app = args.app.resolve()
+         py = str(args.hdai_python or sys.executable)
+         state = work / "상태 폴더 state"
+-        env = dict(os.environ, PYTHONPATH=str(app), PYTHONUTF8="1")
+-        cli = [py, "-m", "hdai.cli", "--state-dir", str(state)]
++        env = dict(os.environ, PYTHONPATH=str(app), PYTHONUTF8="1", HDAI_APP_DIR=str(app), HDAI_STRICT_COMPONENTS="1")
++        cli = [py, "-P", "-m", "hdai.cli", "--state-dir", str(state)]
+         ports = ["--no-open"] + [x for n, p in ISOLATED_PORTS.items() for x in (f"--{n}-port", str(p))]
+-        proc = subprocess.run([*cli, "start", *ports], env=env, capture_output=True, text=True, encoding="utf-8",
++        proc = subprocess.run([*cli, "start", *ports], env=env, cwd=str(app), capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=240)
+         if not check("isolated hdai start exit 0", proc.returncode == 0, {"stdout": proc.stdout[-600:], "stderr": proc.stderr[-900:]}):
+             return 1
+@@ -217,7 +217,7 @@ def main() -> int:
+             browser_checks(base, args.channel, shot)
+     finally:
+         if cli:
+-            stop = subprocess.run([*cli, "stop"], env=env, capture_output=True, text=True, encoding="utf-8",
++            stop = subprocess.run([*cli, "stop"], env=env, cwd=str(app), capture_output=True, text=True, encoding="utf-8",
+                                   errors="replace", timeout=120)
+             check("isolated hdai stop exit 0", stop.returncode == 0, stop.stdout[-400:])
+     failed = [r for r in results if not r["pass"]]
+diff --git a/scripts/smoke_b01.py b/scripts/smoke_b01.py
+index d9b4b6c..ba8bc7a 100644
+--- a/scripts/smoke_b01.py
++++ b/scripts/smoke_b01.py
+@@ -211,8 +211,10 @@ def main() -> int:
+     work.mkdir(parents=True, exist_ok=True)
+     state = work / "상태 폴더 state"
+     out = args.out or (work.parent / f"hdai_smoke_result_{int(time.time())}.json")
+-    env = dict(os.environ, PYTHONPATH=str(app), PYTHONUTF8="1")
+-    cli = [sys.executable, "-m", "hdai.cli", "--state-dir", str(state)]
++    # -P + cwd=app: never import an hdai/ package from the caller's directory (HF01 FIX-04);
++    # HDAI_APP_DIR makes hdai.cli refuse to start unless package and components are inside app.
++    env = dict(os.environ, PYTHONPATH=str(app), PYTHONUTF8="1", HDAI_APP_DIR=str(app), HDAI_STRICT_COMPONENTS="1")
++    cli = [sys.executable, "-P", "-m", "hdai.cli", "--state-dir", str(state)]
+     port_args = ["--no-open", "--ui-port", str(PORTS["ui"]), "--dta-port", str(PORTS["dta"]),
+                  "--agtools-port", str(PORTS["agtools"]), "--agcore-port", str(PORTS["agcore"])]
+     user_state = default_state_dir()
+@@ -223,7 +225,7 @@ def main() -> int:
+     print(f"python {sys.executable}\napp {app}\nwork {work}")
+ 
+     def run_cli(*argv: str, timeout: float = 180.0):
+-        proc = subprocess.run([*cli, *argv], env=env, capture_output=True, text=True, timeout=timeout,
++        proc = subprocess.run([*cli, *argv], env=env, cwd=str(app), capture_output=True, text=True, timeout=timeout,
+                               encoding="utf-8", errors="replace")
+         try:
+             return proc.returncode, json.loads(proc.stdout)
+@@ -233,6 +235,11 @@ def main() -> int:
+     def start(label: str):
+         rc, info = run_cli("start", *port_args)
+         ok = check(f"{label}: hdai start exit 0", rc == 0 and bool(info.get("urls")), info if rc else None)
++        if ok:
++            comps = info.get("components") or {}
++            outside = {k: v for k, v in comps.items() if k != "python" and not _under(v, app)}
++            check(f"{label}: hdai package and all components loaded from --app", bool(comps) and not outside,
++                  outside or None)
+         if ok:
+             seen_pids.update(tree_pids(info))
+         return info if ok else None
+@@ -411,6 +418,14 @@ def main() -> int:
+     return 0 if not failed else 1
+ 
+ 
++def _under(path: str, root: Path) -> bool:
++    try:
++        Path(path).resolve().relative_to(root)
++        return True
++    except ValueError:
++        return False
++
++
+ def _not_zombie(pid: int) -> bool:
+     try:
+         return psutil.Process(pid).status() != psutil.STATUS_ZOMBIE

@@ -347,3 +347,143 @@ Constraints held:
 - No pre-release or asset recreated, no main merge, no S02.
 
 **Checkpoint 1 HOLD** maintained.
+
+## 11. WO-B01-INT04-HF01 FIX-04 (2026-12-09) — Windows Launcher Working-Directory Isolation
+
+**PO UAT**:
+- DTA failed at startup. `dta.log` shows `cli.py: error: the following arguments are required: --gateway-root`.
+- The traceback shows the **AGPilot0017 repo's** `hdai/cli.py` running, not the candidate's.
+
+**Commit**: `AGPilot0017 feat/b01-s01-windows e3143ebc` (on top of HF01 `1f1a47e`), pushed.
+
+### 11.1 Root cause (reproduced on macOS)
+1. `HDAI.cmd` ran `python -m hdai.cli` in the **caller's** directory. Under `-m`, Python puts the current directory at `sys.path[0]`, ahead of `PYTHONPATH`.
+2. §10.4 told the PO to `cd A:\HD2Lab\AGPilot0017` and then call `HDAI.cmd`. From there, the repo's `hdai/` shadowed the candidate's `app\hdai`.
+3. The repo-loaded `resolve_components()` found no `components\` under the repo and **fell back to the sibling working trees**.
+4. `A:\HD2Lab\CDXPilot0007` was checked out at a commit whose CLI still requires `--gateway-root`, not the pinned `d3838bb`, so DTA exited.
+
+The same happens on macOS: from the repo cwd, DTA resolves to `…/CDXPilot0007` at `bbc97e8`. With `-P` it resolves to `…/app/components/dta`.
+
+The §10.4 procedure itself caused this run. The earlier INT04 and HF01 smoke runs used a scratchpad working directory and were not affected.
+
+### 11.2 Change
+- **`HDAI.cmd`**:
+  - `pushd` into the candidate's `app\`.
+  - Runs `"%HDAI_PY%" -P -m hdai.cli …`; `-P` keeps the cwd off `sys.path`.
+  - Sets `PYTHONPATH` to this candidate's `app` only, clears `PYTHONHOME`, and sets `HDAI_APP_DIR` and `HDAI_STRICT_COMPONENTS=1`.
+  - The logs helper also runs with `-P`.
+  - The runtime is not reinstalled; only the launcher text changes.
+- **`supervisor.resolve_components`**: a strict mode applies when `HDAI_STRICT_COMPONENTS=1` is set, or when `assembly-provenance.json` exists. Only the assemblers write that file; it is never tracked in the repo.
+  - In strict mode it uses bundled components only. A missing component raises `ComponentResolutionError`; there is **no sibling-repo fallback**.
+  - The dev repo layout behaves as before.
+- **`cli start`**: when `HDAI_APP_DIR` is set, start is refused (exit 3, JSON `problems`) unless all of these are inside the candidate: the hdai package, the interpreter (`sys.prefix` under `HDAI_HOME`), and every component.
+- **Start output and `services.json`** now include `components` (app_root, hdai_package, python, agcore, agtools, dta, frontend), which shows what actually runs.
+- **`smoke_b01.py` / `browser_smoke_b01.py`**:
+  - Both run the CLI with `-P` and `cwd=app`. The previous README ran `smoke_b01` from the repo root, which had the same flaw.
+  - `smoke_b01` adds a check that "hdai package and all components loaded from --app".
+- **macOS launcher template** (`assemble_b01.sh`): the same `cd`/`-P`/strict changes. They take effect at the next assembly; no rebuild now.
+
+Diff: `evidence/b01-int04/hf01/fix04.diff`.
+
+### 11.3 QA (macOS host; Windows `.cmd` itself NOT VERIFIED; no provider call)
+
+| Check | Result |
+|---|---|
+| Unit `tests/` (adds `test_launcher_isolation.py`: 11 cases with a decoy `hdai/` in the cwd and decoy sibling repos) | **39/39 PASS** |
+| e2e: start the real candidate stack with the launcher's env and `-P` from **3 external directories**: the repo root (PO scenario), a decoy dir with `hdai/` plus fake sibling repos, and `$HOME` | **21/21 PASS** |
+| Product smoke `tools/smoke_b01.py` run **from the repo root** | **52/52 PASS** |
+| Browser smoke `tools/browser_smoke_b01.py --app` run **from the repo root** | **22/22 PASS** |
+
+The e2e covers, for each directory:
+- The resolved components are inside the candidate.
+- All 4 service processes have their cwd inside the candidate.
+- `/health` is ok for shell, agcore, dta and agtools.
+- `dta.log` contains no `--gateway-root` error.
+- Stop releases all 4 processes.
+
+It also includes two negative checks:
+- **Control**: the old command line without `-P` runs the decoy package, which proves the mechanism.
+- **Guard**: when the repo hdai shadows the candidate, start exits 3 and nothing starts.
+
+Evidence: `evidence/b01-int04/hf01/fix04_*`.
+
+Isolated ports 1879x/1880x and temporary state were used throughout. The user's HDAI (8767/8780-8782) was untouched.
+
+A test-script bug (`check()` returned None) left one isolated test stack on 18800-18807 running. Its processes were identified by their cwd inside the candidate and terminated, and the e2e was rerun clean.
+
+### 11.4 PO: apply HF01 + FIX-04 to the existing candidate (supersedes §10.4; no reassembly, no runtime reinstall)
+
+```powershell
+cd A:\HD2Lab\AGPilot0017
+$C = "A:\HD2Lab\AGPilot0017\dist\candidate\windows\HDAI-B0.1-win-x64"
+
+# 1) Stop whatever is left of the failed start (user state and workspace files are kept)
+& "$C\HDAI.cmd" stop
+
+# 2) Get the hotfix commits
+git fetch origin feat/b01-s01-windows
+git merge --ff-only origin/feat/b01-s01-windows
+git rev-parse HEAD      # expect e3143ebc... (or later)
+
+# 3) Copy only the changed files (HDAI.cmd is rewritten with CRLF line endings)
+Copy-Item hdai\cli.py, hdai\supervisor.py, hdai\shell.py "$C\app\hdai\" -Force
+New-Item -ItemType Directory -Force "$C\app\hdai\static" | Out-Null
+Copy-Item hdai\static\theme-toggle.js, hdai\static\theme-toggle.css, hdai\static\PROVENANCE.md "$C\app\hdai\static\" -Force
+Copy-Item scripts\smoke_b01.py, scripts\browser_smoke_b01.py "$C\tools\" -Force
+Get-Content packaging\windows\HDAI.cmd | Set-Content -Encoding Ascii "$C\HDAI.cmd"
+Remove-Item "$C\app\hdai\__pycache__" -Recurse -Force -ErrorAction SilentlyContinue
+
+# 4) Verify (all True)
+foreach ($f in "cli.py", "supervisor.py", "shell.py") { (Get-FileHash "$C\app\hdai\$f").Hash -eq (Get-FileHash "hdai\$f").Hash }
+(Get-FileHash "$C\app\hdai\static\theme-toggle.js").Hash -eq "74E8F1E8539D2EDF45A5DB15A9E59DFBB70DDB208B8D3846C5F1E71233D2A310"
+Select-String -Path "$C\HDAI.cmd" -Pattern '-P -m hdai.cli' -SimpleMatch -Quiet
+
+# 5) Record the hotfix
+@{ hotfix = "WO-B01-INT04-HF01 + FIX-04"; source_commit = (git rev-parse HEAD); applied = (Get-Date -Format o);
+   files = @("HDAI.cmd", "app\hdai\cli.py", "app\hdai\supervisor.py", "app\hdai\shell.py", "app\hdai\static\theme-toggle.js",
+             "app\hdai\static\theme-toggle.css", "tools\smoke_b01.py", "tools\browser_smoke_b01.py" |
+             ForEach-Object { @{ path = $_; sha256 = (Get-FileHash (Join-Path $C $_)).Hash } }) } |
+  ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 "$C\app\hotfix-HF01.json"
+
+# 6) Unit tests with the existing runtime (nothing installed)
+& "$C\runtime\Scripts\python.exe" -m pytest -q -p no:cacheprovider tests\test_launcher_isolation.py tests\test_shell_static.py
+```
+
+**FIX-04 check**: start from the repo root (the failing scenario), then stop and start again from an unrelated directory. Both runs must show the same candidate.
+
+```powershell
+# a) from the repo root (previous failure)
+cd A:\HD2Lab\AGPilot0017
+& "$C\HDAI.cmd" start
+$s = Get-Content "$env:LOCALAPPDATA\HDAI\services.json" -Raw | ConvertFrom-Json
+$s.components                                   # every path must be under $C
+$s.components.PSObject.Properties | Where-Object Name -ne "python" | ForEach-Object { $_.Value.StartsWith("$C\app") }   # all True
+$s.components.python.StartsWith("$C\runtime")   # True
+$s.processes.PSObject.Properties | ForEach-Object { (Get-CimInstance Win32_Process -Filter "ProcessId=$($_.Value.pid)").ExecutablePath }   # all $C\runtime\Scripts\python.exe
+Select-String "$env:LOCALAPPDATA\HDAI\logs\dta.log" -Pattern "gateway-root" -Quiet   # False
+& "$C\HDAI.cmd" stop
+
+# b) from an unrelated directory -> identical components
+cd C:\
+& "$C\HDAI.cmd" start
+(Get-Content "$env:LOCALAPPDATA\HDAI\services.json" -Raw | ConvertFrom-Json).components
+```
+
+Then press Ctrl+Shift+R in Chrome on `127.0.0.1:8780` and run the browser smoke (§10.4 step 8):
+
+```powershell
+python "$C\tools\browser_smoke_b01.py" --url http://127.0.0.1:8780 --channel chrome
+```
+
+Return these:
+- The pytest summary line.
+- The `$s.components` output from runs a) and b).
+- `hdai_browser_smoke_*.json` and `.png`.
+
+**Windows real-host result: NOT VERIFIED** until then.
+
+Constraints held:
+- No component SHA change, no rebuild, no runtime reinstall, no provider call.
+- No pre-release or asset recreated, no main merge, no S02.
+
+**Checkpoint 1 HOLD** maintained.
