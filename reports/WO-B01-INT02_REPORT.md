@@ -2,8 +2,8 @@
 
 - Date: 2026-12-09 · Assignee: Claude · Release Authority: PO
 - AGCore and Desktop code are **frozen** at `a362612` / `84203d5` (PO, 2026-12-09).
-- Pickle follow-up delivery: none yet. `feat/b01-net01` is still `5806381` / `d3838bb` at the 2026-12-09 fetch.
-- Shared Gateway cutover will be approved separately, after the O-2 auto-check policy fix is confirmed.
+- Pickle follow-up: superseded. On 2026-12-09 the PO allowed Claude to modify the Gateway. Claude fixed the Chat filter, the Embedding status and O-2 on `feat/b01-net01-fix` `eb65ebc`. Pickle's `feat/b01-net01` (`5806381`) is untouched. DTA unchanged (`d3838bb`). See `evidence/b01-int02/net01-fix/`.
+- O-2 fix (auto model check default OFF) is in `eb65ebc` and on the isolated Pi candidate. Shared Gateway cutover still needs separate PO approval.
 - Gate: Checkpoint 1 HOLD. Shared Gateway Cutover, S02, main merge and production deployment are **HOLD**.
 - Model and provider calls: **0**. No connection tests, capability probes, auto model checks, inference evaluations or benchmarks were run. Real LLM use is reserved for the PO UAT scenario.
 - Evidence: `evidence/b01-int02/`. Reused, not repeated: HF02 (`evidence/b01-s01/hf02/`) and Pickle's NET01 PASS evidence (`handoffs/HANDOFF_B01_NET01_TO_CLAUDE.md`, INT01–INT06).
@@ -26,12 +26,13 @@
 |---|---|---|
 | AGCore | AGPilot0005 `feat/b01-s01` | `a362612d56f0bdb3bf3351e5e1ccaf0800a9221c` (HF02 final + B1) |
 | Desktop assembly | AGPilot0017 `feat/b01-s01` | `84203d5b` (pins updated) |
-| Gateway / inference engine | AGPilot0010 `feat/b01-net01` | `5806381939592b0ec5d2ae85fb20d381d8b4dd26` (Pickle delivery) |
+| Gateway | AGPilot0010 `feat/b01-net01-fix` | `eb65ebc59b35c3364163f8e9a83e85ae4418e8f3` (PO review fix on Pickle `5806381`) |
+| Inference engine (Desktop) | AGPilot0010 `packages/hd2_inference_engine` | `5806381939592b0ec5d2ae85fb20d381d8b4dd26` (tree identical at `eb65ebc`) |
 | DTA | CDXPilot0007 `feat/b01-net01` | `d3838bbf884bda04e66be828f042a0d3f20430b6` (Pickle delivery) |
 | AGTools | AGPilot0006 `feat/r36-pre` | `a3fa49a` (frozen) |
 | Frontend | AGPilot0011 `feat/b01-s01` | `705e8aa` (frozen) |
 
-S02 is excluded (no S02 results exist). Gateway and DTA were not modified by Claude. The Service Profile Chat filter, the Embedding status display and O-2 are Pickle's; they will be taken in as new SHAs when Pickle delivers.
+S02 is excluded (no S02 results exist). DTA was not modified by Claude. The Gateway was modified only on `feat/b01-net01-fix`, with PO approval: the Chat filter, the Embedding status and O-2.
 
 ## 3. HDAI Desktop integrated candidate
 

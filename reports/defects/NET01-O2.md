@@ -56,3 +56,11 @@ PO 지시에 따라 Claude는 이 항목의 수정이나 검증 호출을 하지
   - 자동·수동 모델 테스트는 실행하지 않는다.
   - O-2 처리를 기다리지 않고 HF02를 진행했다.
 - HF02 Desktop Candidate의 DTA는 `bbc97e8` 그대로다. Smoke는 빈 provider registry(임시 state)로 실행했다. 모든 서비스 로그에서 Provider·model-check·capability 호출은 0건이었다.
+
+## 6. 교정 (2026-12-09, Claude — PO "Gateway 수정 허용")
+
+- 상태: **FIXED in candidate**, 공유 Gateway 미반영(Cutover HOLD).
+- `AGPilot0010 feat/b01-net01-fix` `eb65ebc`: 자동 Loop는 `GATEWAY_AUTO_MODEL_CHECKS=true`일 때만 기동한다(기본 OFF). 수동 Check, 기존 결과 파일, Inference 경로는 변경 없음.
+- 검증은 오프라인 테스트로만 했다(모델 검사 0회). Pi 격리 Candidate를 `eb65ebc`로 교체한 뒤 60초간 `model-checks.json`이 변하지 않았다.
+- 관찰: 구 Candidate(5806381)는 12-08 16:52·21:13에 자동 검사를 시도했으나 egress 차단으로 모두 실패(`invalid_or_unreachable`/`timeout`/`custom_key_missing`). Provider 도달·과금 없음.
+- 상세: `evidence/b01-int02/net01-fix/README.md`.

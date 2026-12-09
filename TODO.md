@@ -57,8 +57,8 @@
 - [x] 기존 사용자 Rule 호환성: Beta 저장 Tool Policy(`beta-r2` 포함) 차이 0건.
 - [x] AGCore `a362612`·Desktop `84203d5` 코드 동결.
 - [ ] PO UAT (`reports/WO-B01-INT02_REPORT.md` §5). 실제 LLM 호출은 승인된 시나리오에서만.
-- [ ] (Pickle) Service Profile Chat Filter, Embedding Unsupported/Unassigned 표시, O-2. 납품되면 SHA를 인수해 통합.
-- [ ] (PO 승인) 공유 Gateway Cutover — O-2 자동 검사 정책 교정을 확인한 뒤.
+- [x] Service Profile Chat Filter, Embedding Unsupported/Unassigned 표시, O-2 → PO 허용으로 Claude가 처리 (`AGPilot0010 feat/b01-net01-fix` `eb65ebc`, `evidence/b01-int02/net01-fix/`). Pi 격리 Candidate 반영.
+- [ ] (PO 승인) 공유 Gateway Cutover — O-2 교정은 `eb65ebc`에 있음(자동 검사 기본 OFF). PO 확인 후 별도 승인. 그 전까지 운영 Gateway는 자동 검사를 계속한다.
 - [ ] (PO 결정, UAT 후) Candidate 승격, Beta Cutover, S01 종결, S02 착수.
 - [ ] (PO 결정) Real Provider E2E·LAN 모델 검증 범위와 시점 (NV-1, NV-2). HF17 Pi Beta 인증 UI UAT.
 - [ ] (정리) 격리 Candidate 중지·삭제: Pi transient unit 3개, `/var/lib/hd2lab-int03-cand`, `/var/lib/hd2lab-gw-int03`, `/var/lib/hd2lab-int05-beta`.
