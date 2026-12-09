@@ -1,0 +1,1298 @@
+diff --git a/capabilities.py b/capabilities.py
+index c7f45f5..5386e01 100644
+--- a/capabilities.py
++++ b/capabilities.py
+@@ -116,8 +116,8 @@ def declared_state(settings: Dict[str, Any], capability: str) -> Optional[bool]:
+ def verified_state(probe: Dict[str, Any], capability: str) -> Dict[str, Any]:
+     """Probe evidence for one capability.
+ 
+-    ``state`` is ``supported`` / ``unsupported`` / ``unverified`` / ``failed`` when a probe
+-    exists, ``not_probeable`` for capabilities the Gateway cannot probe, and ``None`` when
++    ``state`` is ``supported`` / ``unsupported`` / ``unverified`` (ran, no evidence) /
++    ``failed`` (could not run) when a probe exists, ``not_probeable`` for capabilities the Gateway cannot probe, and ``None`` when
+     the capability simply has not been probed yet.  A declaration never appears here.
+     """
+     checked_at = probe.get("checked_at")
+@@ -127,7 +127,9 @@ def verified_state(probe: Dict[str, Any], capability: str) -> Dict[str, Any]:
+     evidence = (probe.get("features") or {}).get(source) or {}
+     state = evidence.get("state")
+     if state == "failed":
+-        return {"state": "unverified", "code": evidence.get("code"), "checked_at": checked_at}
++        # UAT-HF03 GW-05: a check that could not run (HTTP error, timeout, unreachable) is
++        # "검사 실패", not "판정 보류": it stays distinct from a probe that ran without evidence.
++        return {"state": "failed", "code": evidence.get("code"), "checked_at": checked_at}
+     if state in ("supported", "unsupported"):
+         return {"state": state, "code": evidence.get("code"), "checked_at": checked_at}
+     if state == "unverified":
+@@ -152,8 +154,10 @@ def capability_matrix(settings: Dict[str, Any], probe: Dict[str, Any]) -> Dict[s
+             state, source = ("supported" if declared else "unsupported"), "declared"
+         elif verified["state"] == "supported":
+             state, source = "supported", "verified"
+-        elif verified["state"] in ("unsupported", "unverified"):
+-            state, source = verified["state"], "verified"
++        elif verified["state"] in ("unsupported", "unverified", "failed"):
++            # A failed check establishes nothing: the effective state stays "unverified".
++            state = "unverified" if verified["state"] == "failed" else verified["state"]
++            source = "verified"
+         elif capability == "chat":
+             # Every chat model answers text; absence of evidence is not a missing capability.
+             state, source = "supported", "default"
+@@ -369,7 +373,7 @@ def select_model(
+             continue
+         if require_verified:
+             entry = (item.get("capabilities") or {}).get(feature) or {}
+-            if entry.get("verified") in ({"supported"} | ({"unverified"} if allow_unverified else set())):
++            if entry.get("verified") in ({"supported"} | ({"unverified", "failed"} if allow_unverified else set())):
+                 return item
+             continue
+         if feature == "vision":
+diff --git a/gateway.py b/gateway.py
+index ecf0345..fa49544 100644
+--- a/gateway.py
++++ b/gateway.py
+@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
+ import hashlib
+ import hmac
+ import json
++import logging
+ import os
+ from pathlib import Path
+ import secrets
+@@ -22,6 +23,10 @@ import embeddings as embedding_adapter
+ import service_profiles
+ from embedding_profiles import EmbeddingProfilesStore, EmbeddingProfileError
+ ROOT=Path(__file__).resolve().parent
++LOG=logging.getLogger('hd2lab.gateway')
++#: UAT-HF03: what an embedding-only model is declared as at registration (Declared, not Verified).
++EMBEDDING_ONLY_DECLARATION={'enabled':True,'chat':False,'reasoning':False,'vision':False,'tool_calling':False,
++                            'structured_output':False,'embedding':True,'reranking':False}
+ 
+ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth_transport=None,registry_path=None,registry_token=None,dynamic_keys_path=None,embedding_profiles_path=None):
+     resolved_policy_path=Path(policy_path or os.environ['GATEWAY_POLICY'])
+@@ -82,7 +87,11 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+             request._body=bytes(body)
+             if request.headers.get('content-type','').split(';')[0]!='application/json':return JSONResponse({'detail':'JSON required'},415)
+         try:response=await next_call(request)
+-        except Exception:return JSONResponse({'code':'gateway_unavailable','detail':'Gateway unavailable'},503)
++        except Exception:
++            # The envelope stays generic for callers, but the cause is never discarded again:
++            # B01 UAT-HF03 GW-01 ran undiagnosed because this branch logged nothing.
++            LOG.exception('gateway_unavailable %s %s',request.method,request.url.path)
++            return JSONResponse({'code':'gateway_unavailable','detail':'Gateway unavailable'},503)
+         response.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'self' https://launcher.hd2lab.duckdns.org; base-uri 'none'"})
+         return response
+     async def admin(request):
+@@ -169,9 +178,16 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         if not isinstance(data, dict) or set(data) != {'model'} or not isinstance(data['model'], str):
+             raise HTTPException(422, '모델을 선택하세요.')
+         ref = data['model']
+-        models = [item for item in catalog(policies.read(), credential) if ref == '*' or item['ref'] == ref]
++        current = policies.read()
++        models = [item for item in catalog(current, credential) if ref == '*' or item['ref'] == ref]
+         if not models:
+             raise HTTPException(404, '등록되지 않은 모델입니다.')
++        # UAT-HF03: the check exercises chat features only.  A model declared non-chat (an
++        # embedding model) is "not probeable" here, so it is never sent a chat probe.
++        declared = policies.execution_policy().get('model_capabilities') or {}
++        models = [item for item in models if (declared.get(item['ref']) or {}).get('chat') is not False]
++        if not models:
++            raise HTTPException(422, 'Chat 미지원으로 선언된 모델은 Chat 기반 모델 검사를 할 수 없습니다(검증 불가).')
+         if model_checks.active:
+             raise HTTPException(409, '이미 모델을 검사 중입니다.')
+         job, cancel_key = model_checks.start('all' if ref == '*' else 'single', models, spawn, owner)
+@@ -473,6 +489,66 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         except EngineError as exc:
+             raise classified(exc) from None
+         return await policies.apply({},add_local_model=model)
++    async def _listed_model_ids(url, headers=None):
++        """Model ids from a provider *listing* (Ollama /api/tags, OpenAI-style /models).
++
++        Registration only ever reads a listing: it never generates, embeds or probes (HF03).
++        """
++        try:
++            async with httpx.AsyncClient(transport=transport,timeout=8,trust_env=False,follow_redirects=False) as c:
++                async with c.stream('GET',url,headers=headers or {}) as r:
++                    r.raise_for_status();data=json.loads(await bounded(r,1048576))
++        except Exception:
++            return None
++        items=data.get('models') if isinstance(data,dict) and 'models' in data else (data.get('data') if isinstance(data,dict) else None)
++        ids=set()
++        for item in items or []:
++            if isinstance(item,dict):
++                value=item.get('name') if 'name' in item else item.get('id')
++                if isinstance(value,str):ids.add(value)
++        return ids
++    @app.post('/admin/ai-gateway/api/embedding-models')
++    async def add_embedding_model_api(request:Request):
++        """UAT-HF03 GW-03/04: register an embedding-only model and declare it (embedding, no chat).
++
++        The chat registration paths prove a model by asking it to generate, which an embedding
++        model cannot do and which registration must not do.  This path only checks that the model
++        is listed by its engine, then registers it and its declaration in one revision.
++        """
++        await admin(request);data=await request.json()
++        engine=data.get('engine') if isinstance(data,dict) else None
++        model=str(data.get('model','') or '').strip() if isinstance(data,dict) else ''
++        if engine not in ('ollama','nvidia') or not model:
++            raise HTTPException(422,'임베딩 모델의 엔진(ollama/nvidia)과 모델 ID를 입력하세요.')
++        if engine=='ollama':
++            installed=await _listed_model_ids(local_url()+'/api/tags')
++            if installed is None:
++                raise HTTPException(502,f'로컬 엔진({LOCAL})의 설치 목록을 가져올 수 없습니다.')
++            if model not in installed:
++                raise HTTPException(404,f"로컬 엔진에 설치되지 않은 모델입니다: {model}")
++            return await policies.apply({},add_local_model=model,
++                                        declare_capabilities=('ollama/'+model,EMBEDDING_ONLY_DECLARATION))
++        try:
++            configured=nvidia(credential)
++            key=resolve_custom_key(credential,'nvidia',dynamic_keys,base_url=configured['base_url'])
++        except Exception:
++            configured,key=None,None
++        if not configured or not key:
++            raise HTTPException(400,'서버에 기본 NVIDIA 제공자와 키가 설정되어 있지 않습니다.')
++        base_url=str(configured['base_url']).rstrip('/')
++        p=policies.read()
++        if any(e.get('model')==model and str(e.get('base_url','')).rstrip('/')==base_url for e in p.get('custom_engines',[])):
++            raise HTTPException(409,f'이미 등록된 NVIDIA 모델입니다: {model}')
++        listed=await _listed_model_ids(base_url+'/models',{'Authorization':'Bearer '+key})
++        if listed is None:
++            raise HTTPException(502,'NVIDIA 모델 목록을 가져올 수 없습니다.')
++        if model not in listed:
++            raise HTTPException(404,f'NVIDIA 모델 목록에 없는 모델 ID입니다: {model}')
++        engine_id='nv'+hashlib.sha256(model.encode()).hexdigest()[:12]
++        name=str(data.get('name','') or '').strip() or model[:64]
++        engine_cfg={'id':engine_id,'name':name,'base_url':base_url,'model':model,'key_ref':'nvidia'}
++        return await policies.apply({},add_custom_engine=engine_cfg,
++                                    declare_capabilities=('custom/'+engine_id,EMBEDDING_ONLY_DECLARATION))
+     @app.delete('/admin/ai-gateway/api/local-models/{model:path}')
+     async def remove_local_model_api(request:Request,model:str):
+         await admin(request)
+diff --git a/model_checks.py b/model_checks.py
+index 42f773b..f93bd77 100644
+--- a/model_checks.py
++++ b/model_checks.py
+@@ -76,6 +76,47 @@ def valid_tool_call(message):
+     return False
+ 
+ 
++GOOGLE_OPENAI_HOSTS = ('generativelanguage.googleapis.com',)
++
++
++def google_openai_endpoint(url):
++    """Google's OpenAI-compatible chat endpoint (Gemini)."""
++    return (urlsplit(url or '').hostname or '') in GOOGLE_OPENAI_HOSTS
++
++
++def reasoning_evidence(payload, message, content):
++    """True only when the response itself carries a trace of reasoning (UAT-HF03 GW-05).
++
++    Accepted, per provider format:
++
++    * a reasoning field on the message: ``thinking`` (Ollama), ``reasoning`` /
++      ``reasoning_content`` (OpenAI-compatible servers);
++    * a positive ``usage.completion_tokens_details.reasoning_tokens`` count;
++    * a non-empty ``<think>`` block (open models) or ``<thought>`` block (Gemini's
++      OpenAI-compatible endpoint returns its thought summary this way when
++      ``include_thoughts`` is requested) in ``content``;
++    * Gemini's ``extra_content.google.thought_signature`` -- the provider's encrypted
++      representation of the reasoning the model performed.
++
++    A model name, an HTTP 200, a requested ``reasoning_effort`` or a correct final answer is
++    never evidence: Gemini's compatible endpoint returns a plain answer unless thoughts are
++    requested, which is why the probe asks for them (``probe``).
++    """
++    usage = payload.get('usage') or {}
++    details = usage.get('completion_tokens_details') or {}
++    tokens = details.get('reasoning_tokens') if isinstance(details, dict) else None
++    if any(isinstance(message.get(key), str) and message[key].strip()
++           for key in ('thinking', 'reasoning', 'reasoning_content')):
++        return True
++    if type(tokens) is int and tokens > 0:
++        return True
++    if isinstance(content, str) and re.search(r'<(think|thought)>\s*(?!</)\S', content):
++        return True
++    google = (message.get('extra_content') or {}).get('google') if isinstance(message.get('extra_content'), dict) else None
++    signature = google.get('thought_signature') if isinstance(google, dict) else None
++    return isinstance(signature, str) and bool(signature.strip())
++
++
+ def evidence(feature, payload, local):
+     if not isinstance(payload, dict) or payload.get('error'):
+         return False
+@@ -88,11 +129,7 @@ def evidence(feature, payload, local):
+     if feature == 'tools':
+         return valid_tool_call(message)
+     if feature == 'reasoning':
+-        usage = payload.get('usage') or {}
+-        details = usage.get('completion_tokens_details') or {}
+-        return bool(message.get('thinking') or message.get('reasoning') or message.get('reasoning_content')
+-                    or details.get('reasoning_tokens')
+-                    or isinstance(content, str) and re.search(r'<think>\s*\S', content))
++        return reasoning_evidence(payload, message, content)
+     return isinstance(content, str) and bool(content.strip())
+ 
+ 
+@@ -262,6 +299,10 @@ class ModelChecks:
+             plan = prepare('diagnostic', data, policy, self.credential, dynamic_keys=self.dynamic_keys)
+             if feature == 'reasoning' and not any(key in plan['body'] for key in ('think', 'chat_template_kwargs', 'reasoning_effort')):
+                 return {'state': 'unverified', 'code': 'reasoning_parameter_not_configured'}
++            if feature == 'reasoning' and google_openai_endpoint(plan.get('url')):
++                # Gemini returns reasoning only as a thought summary that must be asked for;
++                # reasoning_effort (already in the body) still sets the level.
++                plan['body']['extra_body'] = {'google': {'thinking_config': {'include_thoughts': True}}}
+             if local:
+                 plan['body'].pop('keep_alive', None)
+                 # Leave residency and context selection to the already loaded model.
+diff --git a/policy.py b/policy.py
+index 990f085..5dfe6b5 100644
+--- a/policy.py
++++ b/policy.py
+@@ -375,6 +375,23 @@ def migrate(p):
+     return validate(new)
+ 
+ 
++def preserve_owner(tmp, keep):
++    """Give ``tmp`` the owner/group of the file it replaces, as far as this process may.
++
++    Root (an operator tool) can always restore the service's ownership (WO-R3.1 WO-08).  The
++    service itself runs as its own user but with a different primary group (``Group=www-data``)
++    and no supplementary groups, so it may not chown a file into the user's private group: that
++    used to raise EPERM on *every* policy save once a tool had left ``gateway.json`` group-owned
++    by that private group (B01 UAT-HF03 GW-01).  The service keeps the file it owns and its mode;
++    only the unreachable group is left as the process group.
++    """
++    try:
++        os.chown(tmp, keep.st_uid, keep.st_gid)
++    except PermissionError:
++        if os.geteuid() == 0 or keep.st_uid != os.geteuid():
++            raise
++
++
+ def atomic(path, value, like=None):
+     """Write JSON atomically. ``like``: a file whose owner/mode a *new* file should take."""
+     path = Path(path)
+@@ -399,7 +416,7 @@ def atomic(path, value, like=None):
+         if keep is not None:
+             os.chmod(tmp, keep.st_mode & 0o777)
+             if hasattr(os, 'chown') and (keep.st_uid, keep.st_gid) != (os.getuid(), os.getgid()):
+-                os.chown(tmp, keep.st_uid, keep.st_gid)
++                preserve_owner(tmp, keep)
+         os.replace(tmp, path)
+     finally:
+         if os.path.exists(tmp):
+@@ -678,6 +695,7 @@ class Policies:
+         remove_custom_engine=None,
+         add_route_allowed_model=None,
+         remove_route_allowed_model=None,
++        declare_capabilities=None,
+     ):
+         async with self.lock:
+             with file_lock(self.path):
+@@ -695,6 +713,7 @@ class Policies:
+                     remove_custom_engine,
+                     add_route_allowed_model,
+                     remove_route_allowed_model,
++                    declare_capabilities,
+                 )
+ 
+     def _apply(
+@@ -712,6 +731,7 @@ class Policies:
+         remove_custom_engine=None,
+         add_route_allowed_model=None,
+         remove_route_allowed_model=None,
++        declare_capabilities=None,
+     ):
+         old_snapshot = self.profile_state()
+         old = validate(resolve_policy(old_snapshot))
+@@ -907,6 +927,11 @@ class Policies:
+                               *('custom/' + e['id'] for e in new['custom_engines'])}
+                 snapshot['model_capabilities'] = {ref: value for ref, value in snapshot['model_capabilities'].items()
+                                                   if ref in valid_refs}
++                if declare_capabilities:
++                    # UAT-HF03 GW-03/04: an embedding model is registered together with its
++                    # declaration in ONE revision, so it never exists as an undeclared chat model.
++                    declared_ref, declaration = declare_capabilities
++                    snapshot['model_capabilities'][declared_ref] = dict(declaration)
+                 for name, entry in snapshot['routes'].items():
+                     previous_entry = old_snapshot['routes'].get(name)
+                     if previous_entry and all(new['routes'][name][key] == old['routes'][name][key]
+diff --git a/tests/test_b01_uat_hf03.py b/tests/test_b01_uat_hf03.py
+new file mode 100644
+index 0000000..01dead4
+--- /dev/null
++++ b/tests/test_b01_uat_hf03.py
+@@ -0,0 +1,329 @@
++"""B01 UAT-HF03 (offline; every provider/engine reply is a MockTransport, nothing leaves the process).
++
++* GW-01  a policy save no longer fails with ``503 gateway_unavailable`` when the service process
++         cannot chown into the policy file's group (production: ``Group=www-data``, file group
++         ``hd2lab-ai-gateway``); the catch-all now logs what it converts into a 503.
++* GW-03/04 embedding-only models register without any generate/embed/chat call, are declared
++         ``embedding`` / not ``chat``, become embedding assignment candidates (not chat), are not
++         auto-assigned, and are never sent a chat model check.
++* GW-05  reasoning evidence: only a trace in the response counts; Gemini's OpenAI-compatible
++         formats are recognised and requested; ``failed`` is kept apart from ``unverified``.
++"""
++from __future__ import annotations
++
++import copy
++import errno
++import json
++import logging
++import os
++from pathlib import Path
++
++import httpx
++import pytest
++
++import capabilities
++import model_checks
++import policy
++from tests.test_net01_net05_gateway import call, run  # noqa: F401
++
++REGISTRY = '/admin/ai-gateway/api/registry'
++TABLE = '/admin/ai-gateway/api/service-profiles'
++EMB_MODELS = '/admin/ai-gateway/api/embedding-models'
++CHECKS = '/admin/ai-gateway/api/model-checks'
++NVIDIA_BASE = 'https://provider.example/v1'
++NV_EMBED = 'nvidia/nemotron-3.5-embed-8b'
++
++
++@pytest.fixture
++def hf03(tmp_path):
++    """A Gateway whose engines answer listings only; any inference request is recorded."""
++    import gateway as gw
++
++    policy_path = tmp_path / 'gateway.json'
++    boot = copy.deepcopy(policy.DEFAULT)
++    boot['routes']['hd2ai-admin'] = policy.make_default_route('hd2ai-admin')
++    policy_path.write_text(json.dumps(boot))
++    credential = tmp_path / 'config.json'
++    credential.write_text(json.dumps({'base_url': NVIDIA_BASE, 'api_key': 'TEST_ONLY', 'model': 'PRIVATE_MODEL'}))
++    callers = tmp_path / 'callers.json'
++    callers.write_text(json.dumps({route: route + 'x' * 48 for route in [*policy.ROUTES, 'hd2ai-admin']}))
++    seen = []
++
++    def engine(request):
++        seen.append((request.method, request.url.path, request.headers.get('authorization')))
++        if request.url.path == '/api/tags':
++            return httpx.Response(200, json={'models': [{'name': 'qwen3:4b-instruct'}, {'name': 'qwen3-embedding:0.6b'}]})
++        if request.method == 'GET' and request.url.path == '/v1/models':
++            return httpx.Response(200, json={'object': 'list', 'data': [{'id': 'nvidia/cosmos-reason2-8b'}, {'id': NV_EMBED}]})
++        return httpx.Response(500, json={'error': 'inference must not be called'})
++
++    def auth(request):
++        return httpx.Response(204)
++
++    def make():
++        return gw.create_app(policy_path, credential, callers, httpx.MockTransport(engine), httpx.MockTransport(auth),
++                             embedding_profiles_path=tmp_path / 'embedding-profiles.json')
++
++    return {'make': make, 'seen': seen, 'policy_path': policy_path}
++
++
++def inference_calls(seen):
++    return [entry for entry in seen if not (entry[0] == 'GET' and entry[1] in ('/api/tags', '/v1/models'))]
++
++
++# --------------------------------------------------------------------------------- GW-01
++def _emulate_service_group(monkeypatch):
++    """Production: the process gid differs from the file's group and chown into it is EPERM."""
++    real_gid = os.getgid()
++    monkeypatch.setattr(os, 'getgid', lambda: real_gid + 1)
++
++    def chown(path, uid, gid):
++        raise PermissionError(errno.EPERM, 'Operation not permitted', str(path))
++
++    monkeypatch.setattr(os, 'chown', chown)
++
++
++def test_atomic_keeps_writing_when_the_service_cannot_chown_into_the_file_group(tmp_path, monkeypatch):
++    target = tmp_path / 'gateway.json'
++    target.write_text('{}')
++    os.chmod(target, 0o600)
++    _emulate_service_group(monkeypatch)
++    policy.atomic(target, {'ok': True})
++    assert json.loads(target.read_text()) == {'ok': True}
++    assert oct(target.stat().st_mode & 0o777) == '0o600'
++    assert not list(tmp_path.glob('.policy-*'))
++
++
++def test_atomic_still_fails_loudly_for_root_or_a_foreign_owner(tmp_path, monkeypatch):
++    target = tmp_path / 'gateway.json'
++    target.write_text('{}')
++    _emulate_service_group(monkeypatch)
++    monkeypatch.setattr(os, 'geteuid', lambda: 0)  # an operator tool must restore ownership
++    with pytest.raises(PermissionError):
++        policy.atomic(target, {'ok': True})
++    assert json.loads(target.read_text()) == {}
++    assert not list(tmp_path.glob('.policy-*'))
++
++
++def test_capability_declaration_save_no_longer_returns_gateway_unavailable(hf03, monkeypatch):
++    """The PO's UAT step: tick a capability checkbox and save (GW-01 reproduction)."""
++    app = hf03['make']()
++    _emulate_service_group(monkeypatch)
++
++    async def case():
++        registry = (await call(app, 'GET', REGISTRY)).json()
++        response = await call(app, 'PUT', f'{REGISTRY}/ollama/qwen3:4b-instruct',
++                              body={'revision': registry['revision'],
++                                    'capabilities': {'enabled': True, 'chat': True, 'reasoning': True}})
++        assert response.status_code == 200, response.text
++        saved = json.loads(hf03['policy_path'].read_text())
++        assert saved['model_capabilities']['ollama/qwen3:4b-instruct']['chat'] is True
++    run(case())
++
++
++def test_the_catch_all_logs_what_it_turns_into_a_503(hf03, monkeypatch, caplog):
++    app = hf03['make']()
++
++    def broken(*args, **kwargs):
++        raise RuntimeError('boom-for-test')
++
++    monkeypatch.setattr(capabilities, 'build_snapshot', broken)
++
++    async def case():
++        response = await call(app, 'GET', REGISTRY)
++        assert response.status_code == 503
++        assert response.json() == {'code': 'gateway_unavailable', 'detail': 'Gateway unavailable'}
++    with caplog.at_level(logging.ERROR, logger='hd2lab.gateway'):
++        run(case())
++    record = next(r for r in caplog.records if r.name == 'hd2lab.gateway')
++    assert 'gateway_unavailable GET /admin/ai-gateway/api/registry' in record.getMessage()
++    assert 'boom-for-test' in str(record.exc_info[1])
++
++
++# ------------------------------------------------------------------------------ GW-03/04
++def _model(registry, ref):
++    return next(m for m in registry['models'] if m['id'] == ref)
++
++
++def test_local_embedding_model_registers_from_the_listing_only(hf03):
++    app = hf03['make']()
++
++    async def case():
++        before = (await call(app, 'GET', TABLE)).json()
++        response = await call(app, 'POST', EMB_MODELS, body={'engine': 'ollama', 'model': 'qwen3-embedding:0.6b'})
++        assert response.status_code == 200, response.text
++        assert 'qwen3-embedding:0.6b' in response.json()['local_models']
++        registry = (await call(app, 'GET', REGISTRY)).json()
++        caps = _model(registry, 'ollama/qwen3-embedding:0.6b')['capabilities']
++        assert caps['embedding']['declared'] is True and caps['chat']['declared'] is False
++        assert caps['embedding']['verified'] == 'not_probeable'          # declared, never "verified"
++        table = (await call(app, 'GET', TABLE)).json()
++        assert 'ollama/qwen3-embedding:0.6b' not in table['models']['chat']
++        assert all('ollama/qwen3-embedding:0.6b' in row['embedding']['assignable_models'] for row in table['rows'])
++        # no automatic assignment: every service keeps its chat profile and has no embedding grant
++        assert [(r['route'], r['chat']['profile_id'], r['embedding'].get('profile_id')) for r in table['rows']] == \
++            [(r['route'], r['chat']['profile_id'], r['embedding'].get('profile_id')) for r in before['rows']]
++        again = await call(app, 'POST', EMB_MODELS, body={'engine': 'ollama', 'model': 'qwen3-embedding:0.6b'})
++        assert again.status_code == 409
++        missing = await call(app, 'POST', EMB_MODELS, body={'engine': 'ollama', 'model': 'not-installed:1b'})
++        assert missing.status_code == 404
++    run(case())
++    assert inference_calls(hf03['seen']) == []
++
++
++def test_nvidia_embedding_model_reuses_the_configured_provider_and_key(hf03):
++    app = hf03['make']()
++
++    async def case():
++        response = await call(app, 'POST', EMB_MODELS, body={'engine': 'nvidia', 'model': NV_EMBED})
++        assert response.status_code == 200, response.text
++        engine = next(e for e in response.json()['custom_engines'] if e['model'] == NV_EMBED)
++        assert engine['base_url'] == NVIDIA_BASE and engine['key_ref'] == 'nvidia'
++        ref = 'custom/' + engine['id']
++        caps = _model((await call(app, 'GET', REGISTRY)).json(), ref)['capabilities']
++        assert caps['embedding']['declared'] is True and caps['chat']['declared'] is False
++        table = (await call(app, 'GET', TABLE)).json()
++        assert ref not in table['models']['chat']
++        assert all(ref in row['embedding']['assignable_models'] for row in table['rows'])
++        # the existing NVIDIA chat model and its use are untouched
++        assert 'nvidia/configured' in table['models']['chat']
++        assert (await call(app, 'POST', EMB_MODELS, body={'engine': 'nvidia', 'model': NV_EMBED})).status_code == 409
++        unknown = await call(app, 'POST', EMB_MODELS, body={'engine': 'nvidia', 'model': 'nvidia/does-not-exist-8b'})
++        assert unknown.status_code == 404
++    run(case())
++    listing = [entry for entry in hf03['seen'] if entry[1] == '/v1/models']
++    assert listing and all(entry[2] == 'Bearer TEST_ONLY' for entry in listing)  # existing key reused
++    assert inference_calls(hf03['seen']) == []
++
++
++def test_embedding_models_are_never_sent_a_chat_model_check(hf03):
++    app = hf03['make']()
++
++    async def case():
++        assert (await call(app, 'POST', EMB_MODELS, body={'engine': 'ollama', 'model': 'qwen3-embedding:0.6b'})).status_code == 200
++        single = await call(app, 'POST', CHECKS, body={'model': 'ollama/qwen3-embedding:0.6b'})
++        assert single.status_code == 422 and '검증 불가' in single.json()['detail']
++        everything = await call(app, 'POST', CHECKS, body={'model': '*'})
++        assert everything.status_code == 202
++        assert 'ollama/qwen3-embedding:0.6b' not in [item['ref'] for item in everything.json()['job']['items']]
++        await call(app, 'POST', f"{CHECKS}/{everything.json()['job']['id']}/stop",
++                   body={'cancel_key': everything.json()['cancel_key']})
++    run(case())
++
++
++def test_embedding_registration_rejects_bad_input(hf03):
++    app = hf03['make']()
++
++    async def case():
++        for body in ({}, {'engine': 'custom', 'model': 'x'}, {'engine': 'ollama', 'model': ''}):
++            assert (await call(app, 'POST', EMB_MODELS, body=body)).status_code == 422
++    run(case())
++
++
++# --------------------------------------------------------------------------------- GW-05
++def _openai(message, usage=None):
++    return {'choices': [{'message': {'role': 'assistant', **message}}], **({'usage': usage} if usage else {})}
++
++
++@pytest.mark.parametrize('payload', [
++    _openai({'content': '<thought>18*27=486, 37*14=518, 486+518=1004</thought>1004'}),   # Gemini include_thoughts
++    _openai({'content': '1004', 'extra_content': {'google': {'thought_signature': 'CiQB0e2Kb...'}}}),
++    _openai({'content': '1004', 'reasoning_content': 'first 18*27 ...'}),
++    _openai({'content': '1004'}, usage={'completion_tokens_details': {'reasoning_tokens': 312}}),
++    _openai({'content': '<think>486 + 518</think>1004'}),
++])
++def test_reasoning_evidence_accepts_a_trace_in_the_response(payload):
++    assert model_checks.evidence('reasoning', payload, local=False) is True
++
++
++def test_reasoning_evidence_accepts_ollama_thinking():
++    assert model_checks.evidence('reasoning', {'message': {'content': '1004', 'thinking': '18*27=486'}}, local=True)
++
++
++@pytest.mark.parametrize('payload', [
++    _openai({'content': '1004'}),                                                    # right answer, no trace
++    _openai({'content': '1004'}, usage={'completion_tokens_details': {'reasoning_tokens': 0}}),
++    _openai({'content': '1004', 'reasoning_content': '   '}),
++    _openai({'content': '<thought></thought>1004'}),
++    _openai({'content': '1004', 'extra_content': {'google': {'thought_signature': ''}}}),
++    {'error': {'message': 'reasoning model'}, 'model': 'gemini-3.6-flash-reasoning'},
++])
++def test_reasoning_evidence_rejects_answers_names_and_empty_markers(payload):
++    assert model_checks.evidence('reasoning', payload, local=False) is False
++
++
++class _Runtime:
++    active = 0
++
++    def __init__(self, transport):
++        import asyncio
++        self.transport = transport
++        self.local_lock = asyncio.Lock()
++
++
++def _custom_policy(base_url):
++    p = copy.deepcopy(policy.DEFAULT)
++    p['custom_engines'] = [{'id': 'gemini36flash', 'name': 'Gemini 3.6 Flash', 'base_url': base_url,
++                            'model': 'gemini-3.6-flash', 'key_ref': 'gem'}]
++    return p
++
++
++def _probe(tmp_path, base_url, reply):
++    import asyncio
++    bodies = []
++
++    def handler(request):
++        bodies.append(json.loads(request.content))
++        return httpx.Response(200, json=reply)
++
++    credential = tmp_path / 'config.json'
++    credential.write_text(json.dumps({'base_url': NVIDIA_BASE, 'api_key': 'TEST_ONLY', 'model': 'm',
++                                      'custom_keys': {'gem': 'TEST_GEM'}}))
++    checks = model_checks.ModelChecks(tmp_path / 'model-checks.json', None, str(credential), None,
++                                      _Runtime(httpx.MockTransport(handler)))
++    model = {'ref': 'custom/gemini36flash', 'name': 'Gemini 3.6 Flash', 'style': 'reasoning_effort'}
++    outcome = asyncio.run(checks.probe(model, 'reasoning', _custom_policy(base_url)))
++    return outcome, bodies
++
++
++def test_gemini_reasoning_probe_requests_thoughts_and_verifies_from_them(tmp_path):
++    outcome, bodies = _probe(tmp_path, 'https://generativelanguage.googleapis.com/v1beta/openai',
++                             _openai({'content': '<thought>486 + 518</thought>1004'}))
++    assert outcome == {'state': 'supported'}
++    assert bodies[0]['extra_body'] == {'google': {'thinking_config': {'include_thoughts': True}}}
++    assert bodies[0]['reasoning_effort']  # the level is still set by reasoning_effort
++
++
++def test_gemini_plain_answer_stays_on_hold_and_other_providers_are_unchanged(tmp_path):
++    outcome, bodies = _probe(tmp_path, 'https://generativelanguage.googleapis.com/v1beta/openai',
++                             _openai({'content': '1004'}))
++    assert outcome == {'state': 'unverified', 'code': 'no_feature_evidence'}
++    outcome, bodies = _probe(tmp_path, 'https://api.other.example/v1', _openai({'content': '1004'}))
++    assert outcome == {'state': 'unverified', 'code': 'no_feature_evidence'}
++    assert 'extra_body' not in bodies[0]
++
++
++def test_failed_check_is_not_reported_as_on_hold():
++    snapshot = capabilities.build_snapshot(policy.DEFAULT, [{
++        'ref': 'ollama/qwen3:4b-instruct', 'network': 'local', 'style': 'auto',
++        'result': {'checked_at': 1700000000, 'features': {
++            'text': {'state': 'supported'},
++            'tools': {'state': 'failed', 'code': 'http_401'},
++            'reasoning': {'state': 'unverified', 'code': 'no_feature_evidence'},
++        }}}])
++    caps = next(m for m in snapshot['models'] if m['id'] == 'ollama/qwen3:4b-instruct')['capabilities']
++    assert caps['tool_calling']['verified'] == 'failed' and caps['tool_calling']['verified_code'] == 'http_401'
++    assert caps['reasoning']['verified'] == 'unverified'
++    assert caps['chat']['verified'] == 'supported'
++    assert caps['embedding']['verified'] == 'not_probeable'
++    assert caps['vision']['verified'] is None                       # never checked -> 미검증
++
++
++def test_ui_vocabulary_matches_the_uat_table():
++    """Check results and capability badges share one label table (GW-05 UI contract)."""
++    js = (Path(__file__).parents[1] / 'web' / 'app.js').read_text(encoding='utf-8')
++    expected = ("const verifiedLabels={supported:'검증됨',unsupported:'미지원',unverified:'판정 보류',"
++                "failed:'검사 실패',not_probeable:'검증 불가'};")
++    assert expected in js
++    assert 'const resultNames=verifiedLabels;' in js
++    assert "node('em','미검증','cap-verified none')" in js and ":'미검증';" in js
+diff --git a/tests/test_net01_net05_gateway.py b/tests/test_net01_net05_gateway.py
+index a8958d0..c825097 100644
+--- a/tests/test_net01_net05_gateway.py
++++ b/tests/test_net01_net05_gateway.py
+@@ -158,7 +158,11 @@ def test_verified_beats_nothing_and_a_failed_probe_stays_unverified(env):
+         model = next(item for item in snapshot['models'] if item['id'] == 'ollama/qwen3:4b-instruct')
+         assert model['capabilities']['vision']['verified'] == 'supported'
+         assert model['capabilities']['vision']['verified_supported'] is True
+-        assert model['capabilities']['tool_calling']['verified'] == 'unverified'
++        # UAT-HF03 GW-05: a check that could not run is 'failed' (검사 실패), kept apart from
++        # 'unverified' (판정 보류); its effective state still establishes nothing.
++        assert model['capabilities']['tool_calling']['verified'] == 'failed'
++        assert model['capabilities']['tool_calling']['verified_supported'] is False
++        assert model['capabilities']['tool_calling']['state'] == 'unverified'
+         assert model['capabilities']['tool_calling']['verified_code'] == 'timeout'
+         assert model['capabilities']['reasoning']['state'] == 'unverified'
+         # require_verified is opt-in and never satisfied by a declaration alone
+@@ -418,7 +422,12 @@ def test_admin_page_ids_and_sections_match_the_script():
+     panels = set(re.findall(r'data-panel="([a-z]+)"', html))
+     sections = set(re.findall(r'data-section="([a-z]+)"', html))
+     assert sections - panels == set()
+-    assert {'assign', 'models', 'profiles', 'embeddings'} <= panels
++    assert {'assign', 'models', 'profiles', 'presets'} <= panels
++    # UAT-HF03 GW-02: the legacy "임베딩 프로파일" menu is gone; its profile editor stays reachable
++    # from the Service Profile assignment table (grants are that table), inside a modal dialog.
++    assert 'embeddings' not in sections | panels
++    assert 'id="open-emb-dialog"' in html and 'id="emb-dialog"' in html and 'id="emb-form"' in html
++    assert html.index('id="open-emb-dialog"') > html.index('data-panel="assign"')
+ 
+ 
+ def test_admin_page_offers_the_capability_checkbox_grid_and_the_assign_table():
+diff --git a/tests/ui/panel_smoke.cjs b/tests/ui/panel_smoke.cjs
+index 7bfcd87..9da0dba 100644
+--- a/tests/ui/panel_smoke.cjs
++++ b/tests/ui/panel_smoke.cjs
+@@ -64,7 +64,7 @@ const RESPONSES = {
+   'model-checks': { models: [{ ref: MODEL.ref, name: MODEL.name, network: 'local', style: 'auto', result: {}, settings: MODEL.declaration }], job: null },
+   profiles: { revision: 7,
+              model_presets: { 'preset-1': { display_name: 'qwen3 (8K)', version: 1, engine: 'ollama', model: 'qwen3:4b-instruct', context_tokens: 8192, max_output_tokens: 2048, temperature: 0.2, reasoning_effort: 'off', thinking_param_style: 'auto' } },
+-             profiles: { 'profile-a': { display_name: '일반 HD2AI', version: 1, engine: 'ollama', model: 'qwen3:4b-instruct', context_tokens: 8192, max_output_tokens: 2048, temperature: 0.2, reasoning_effort: 'off', thinking_param_style: 'auto', persona: '', primary_preset_id: 'preset-1', fallback_preset_ids: [] } },
++             profiles: { 'profile-a': { display_name: '일반 HD2AI', version: 1, engine: 'ollama', model: 'qwen3:4b-instruct', context_tokens: 8192, max_output_tokens: 2048, temperature: 0.2, reasoning_effort: 'off', thinking_param_style: 'auto', persona: '', primary_preset_id: 'preset-1', fallback_preset_ids: [], fallback_models: [], fallback_on: [] } },
+              links: { 'hd2ai-public': 'profile-a', 'forest': 'profile-a' }, model_capabilities: {}, diagnostics: {}, usage: {}, usage_persisted: true },
+   'embedding-profiles': { schema: 1, revision: 3, profiles: { 'emb-qwen3': { display_name: 'Qwen3 임베딩', model: 'ollama/qwen3-embedding:0.6b', dimensions: 1024, enabled: true, keep_alive: '-1', max_batch: 32, version: 1 } }, grants: { 'hd2ai-public': 'emb-qwen3' }, configured: true, routes: ['forest', 'hd2ai-public'] },
+   engines: { reachable: true, installed: ['qwen3:4b-instruct'] },
+@@ -85,6 +85,9 @@ window.fetch = async (url, options) => {
+   return { ok: true, status: 200, json: async () => payload, text: async () => JSON.stringify(payload) };
+ };
+ if (window.HTMLDialogElement) window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
++if (window.HTMLDialogElement && !window.HTMLDialogElement.prototype.close) window.HTMLDialogElement.prototype.close = function () { this.open = false; };
++let confirmAnswer = true; const confirms = [];
++window.confirm = (text) => { confirms.push(text); return confirmAnswer; };
+ function fail(msg) { console.error('FAIL: ' + msg); process.exitCode = 1; }
+ function ok(msg) { console.log('ok - ' + msg); }
+ (async () => {
+@@ -146,5 +149,97 @@ function ok(msg) { console.log('ok - ' + msg); }
+   const put = calls.find((c) => c.startsWith('PUT registry/'));
+   if (!put) fail('save did not call the registry endpoint: ' + JSON.stringify(calls)); else ok('save calls PUT registry/<ref>');
+   console.log('calls:', calls.join(' | '));
++  await hf03(window);
+   window.close();
+ })().catch((e) => { console.error('ERROR', e); process.exitCode = 1; });
++
++// ------------------------------------------------------------------ B01 UAT-HF03 (GW-02/05/06/07)
++async function hf03(window) {
++  const doc = window.document;
++  const wait = (ms = 150) => new Promise((r) => setTimeout(r, ms));
++  const submit = async (form) => {
++    const ev = new window.Event('submit', { bubbles: true, cancelable: true });
++    Object.defineProperty(ev, 'submitter', { value: form.querySelector('button[type=submit]') });
++    form.dispatchEvent(ev); await wait(250);
++  };
++  const type = (el, value) => { el.value = value; el.dispatchEvent(new window.Event('input', { bubbles: true })); };
++  // GW-02: legacy embedding menu removed, editor reachable from the assignment table
++  if (doc.querySelector('[data-section="embeddings"]') || doc.querySelector('[data-panel="embeddings"]')) fail('legacy 임베딩 프로파일 menu still present'); else ok('legacy embedding menu removed');
++  RESPONSES.registry = JSON.parse(JSON.stringify(RESPONSES.registry));
++  RESPONSES.registry.models.push({ ...MODEL, id: 'ollama/qwen3-embedding:0.6b', ref: 'ollama/qwen3-embedding:0.6b', name: 'qwen3-embedding:0.6b',
++    capabilities: { ...MODEL.capabilities, chat: { declared: false, verified: null, state: 'unsupported', source: 'declared' },
++                    embedding: { declared: true, verified: 'not_probeable', state: 'supported', source: 'declared' } } });
++  window.eval("selectSection('assign')"); await wait();
++  const opener = doc.getElementById('open-emb-dialog');
++  if (!opener || !opener.closest('[data-panel="assign"]')) fail('embedding profile editor must open from the assign table'); else ok('embedding profile editor opens from the Service Profile assignment table');
++  opener.click(); await wait(250);
++  const embDialog = doc.getElementById('emb-dialog');
++  if (!embDialog.open) fail('embedding dialog did not open'); else ok('embedding profile dialog opens (modal)');
++  if (doc.querySelectorAll('#emb-profiles tr').length !== 1) fail('embedding profiles list missing'); else ok('existing embedding profiles are listed (store preserved)');
++  const embOptions = [...doc.querySelectorAll('#emb-model-options option')].map((o) => o.value);
++  if (embOptions.join() !== 'ollama/qwen3-embedding:0.6b') fail('embedding model candidates must come from Registry embedding declarations: ' + embOptions); else ok('embedding model candidates = Registry models declared Embedding');
++  if (doc.getElementById('emb-grants') || doc.getElementById('emb-save-grants')) fail('duplicate grant editor still present'); else ok('no duplicate grant editor (grants live in the assignment table)');
++  doc.querySelector('#emb-profiles button').click(); await wait();
++  if (doc.getElementById('emb-id').value !== 'emb-qwen3' || !doc.getElementById('emb-id').readOnly) fail('edit must load the profile with a fixed id'); else ok('edit loads the existing embedding profile');
++  type(doc.getElementById('emb-name'), '바뀐 이름'); confirmAnswer = false; doc.getElementById('emb-close').click(); await wait(50);
++  if (!embDialog.open) fail('unsaved embedding edit closed without confirmation'); else ok('unsaved embedding edit is guarded');
++  confirmAnswer = true; calls.length = 0; doc.getElementById('emb-cancel').click(); await wait(50);
++  if (embDialog.open || calls.some((c) => c.startsWith('PUT'))) fail('cancel must close without saving'); else ok('embedding dialog cancel closes without a write');
++  // GW-06: preset list first, modal editor
++  window.eval("selectSection('presets')"); await wait(250);
++  const presetDialog = doc.getElementById('preset-dialog');
++  if (!doc.getElementById('preset-form').closest('dialog')) fail('preset form must live in a dialog'); else ok('preset form is inside a modal (no inline editor)');
++  if (presetDialog.open) fail('preset editor must not be open by default'); else ok('presets screen is list-first');
++  const presetRow = doc.querySelector('#preset-master-list button');
++  presetRow.click(); await wait();
++  if (!presetDialog.open || !doc.getElementById('preset-dialog-title').textContent.includes('qwen3 (8K)')) fail('row click must open the preset editor'); else ok('preset row opens the edit modal');
++  if (doc.getElementById('preset-name').value !== 'qwen3 (8K)') fail('preset form not loaded'); else ok('preset form loads the stored preset');
++  type(doc.getElementById('preset-name'), 'changed'); confirmAnswer = false; confirms.length = 0;
++  presetDialog.dispatchEvent(new window.Event('cancel', { cancelable: true })); await wait(50);
++  if (!presetDialog.open || !confirms.length) fail('Esc with unsaved changes must ask'); else ok('Esc on a dirty preset asks before discarding');
++  confirmAnswer = true; doc.getElementById('preset-cancel').click(); await wait(50);
++  if (presetDialog.open || doc.getElementById('preset-name').value !== 'qwen3 (8K)') fail('cancel must discard and restore'); else ok('preset cancel discards and restores the stored values');
++  presetRow.click(); await wait(); calls.length = 0; confirms.length = 0;
++  doc.getElementById('preset-close').click(); await wait(50);
++  if (presetDialog.open || confirms.length) fail('clean close must not prompt'); else ok('clean preset close needs no confirmation');
++  presetRow.click(); await wait(); calls.length = 0;
++  await submit(doc.getElementById('preset-form'));
++  if (!calls.includes('POST profiles') || presetDialog.open) fail('preset save must POST and close: ' + calls.join('|')); else ok('preset save uses the existing API and closes the modal');
++  if (!calls.includes('GET profiles')) fail('list must refresh after save'); else ok('preset list refreshes after save');
++  doc.getElementById('preset-new-btn').click(); await wait();
++  if (!presetDialog.open || doc.getElementById('preset-id').value !== '' || doc.getElementById('preset-dialog-title').textContent !== '새 모델 프리셋') fail('new preset must open an empty editor'); else ok('new preset opens an empty modal');
++  doc.getElementById('preset-close').click(); await wait(50);
++  // embedding-only models are not chat preset targets
++  RESPONSES.settings.policy.local_models = ['qwen3:4b-instruct', 'qwen3-embedding:0.6b'];
++  RESPONSES.profiles.model_capabilities = { 'ollama/qwen3-embedding:0.6b': { enabled: true, chat: false, embedding: true } };
++  window.eval('refresh()'); await wait(); window.eval("selectSection('presets')"); await wait(250);
++  doc.getElementById('preset-new-btn').click(); await wait();
++  const presetModels = [...doc.querySelectorAll('#preset-model option')].map((o) => o.value);
++  if (presetModels.includes('ollama/qwen3-embedding:0.6b') || !presetModels.includes('ollama/qwen3:4b-instruct')) fail('preset models must exclude Chat-unsupported models: ' + presetModels); else ok('preset model list excludes models declared Chat 미지원');
++  doc.getElementById('preset-close').click(); await wait(50);
++  // GW-07: profile list first, modal editor, revision guard kept
++  window.eval("selectSection('profiles')"); await wait(250);
++  const profileDialog = doc.getElementById('profile-dialog');
++  if (!doc.getElementById('profile-form').closest('dialog') || profileDialog.open) fail('profiles must be list-first with a modal form'); else ok('profiles screen is list-first with the form in a modal');
++  doc.querySelector('#profile-master-list button').click(); await wait();
++  if (!profileDialog.open || doc.getElementById('profile-primary').value !== 'preset-1') fail('profile editor must load primary preset'); else ok('profile modal keeps Primary/Fallback preset settings');
++  type(doc.getElementById('profile-persona'), 'x'); confirmAnswer = false; doc.getElementById('profile-close').click(); await wait(50);
++  if (!profileDialog.open) fail('dirty profile closed silently'); else ok('unsaved profile edit is guarded');
++  confirmAnswer = true; calls.length = 0;
++  const bodies = []; const realFetch = window.fetch;
++  window.fetch = async (url, options) => { if (options && options.body) bodies.push(JSON.parse(options.body)); return realFetch(url, options); };
++  await submit(doc.getElementById('profile-form'));
++  window.fetch = realFetch;
++  const saved = bodies.find((b) => b.action === 'save');
++  if (!saved || saved.revision !== 7 || saved.id !== 'profile-a' || profileDialog.open) fail('profile save must send the revision guard and close: ' + JSON.stringify(bodies)); else ok('profile save sends revision guard + id and closes the modal');
++  // GW-05: badge vocabulary
++  RESPONSES.registry.models[0] = { ...RESPONSES.registry.models[0], capabilities: { ...MODEL.capabilities,
++    tool_calling: { declared: null, verified: 'failed', verified_code: 'http_401', state: 'unverified', source: 'verified' },
++    reasoning: { declared: null, verified: 'unverified', verified_code: 'no_feature_evidence', state: 'unverified', source: 'verified' } } };
++  window.eval("selectSection('models')"); await wait(250);
++  doc.querySelector('#model-catalog .model-card').click(); await wait(250);
++  const label = (name) => [...doc.querySelectorAll('#capability-checks .cap-check')].find((l) => l.querySelector('input').value === name).querySelector('.cap-verified');
++  if (label('tool_calling').textContent !== '검사 실패') fail('failed check must read 검사 실패: ' + label('tool_calling').textContent); else ok('failed check badge reads 검사 실패');
++  if (label('reasoning').textContent !== '판정 보류') fail('no-evidence check must read 판정 보류'); else ok('no-evidence badge reads 판정 보류');
++  if (label('embedding').textContent !== '검증 불가') fail('not-probeable must read 검증 불가'); else ok('not-probeable badge reads 검증 불가');
++}
+diff --git a/web/app.js b/web/app.js
+index ca053eb..24801e1 100644
+--- a/web/app.js
++++ b/web/app.js
+@@ -490,13 +490,19 @@ const capabilityFields=['image','tools','reasoning'];
+ const capabilityNames=['chat','reasoning','vision','tool_calling','structured_output','embedding','reranking'];
+ const capabilityLabels={chat:'채팅',reasoning:'추론',vision:'이미지 입력',tool_calling:'도구 호출',structured_output:'구조화 출력',embedding:'임베딩',reranking:'리랭킹'};
+ const capabilityNotProbeable=['structured_output','embedding','reranking'];
+-const verifiedLabels={supported:'검증됨',unsupported:'검증: 미지원',unverified:'검증 실패',not_probeable:'검증 불가'};
+-function modelOptions(select,emptyLabel){
++// UAT-HF03 GW-05: one vocabulary for check results and capability badges (they used to disagree:
++// a probe that ran without evidence showed "판정 보류" in the results but "검증 실패" on the badge).
++const verifiedLabels={supported:'검증됨',unsupported:'미지원',unverified:'판정 보류',failed:'검사 실패',not_probeable:'검증 불가'};
++const verifiedTone={supported:'ok',unsupported:'na',unverified:'warn',failed:'bad',not_probeable:'na'};
++function modelOptions(select,emptyLabel,keep){
+     const options=[];
+     if(emptyLabel)options.push(new Option(emptyLabel,''));
++    // UAT-HF03: a model declared "Chat 미지원" (an embedding model) is not a chat preset target;
++    // one already used by the preset being edited stays listed so the form never hides it.
++    const chatOk=ref=>ref===keep||(profileState?.model_capabilities||{})[ref]?.chat!==false;
+     options.push(new Option('NVIDIA · '+(nvidiaModel||'서버 설정'),'nvidia/configured'));
+-    for(const model of policy.local_models)options.push(new Option('Ollama · '+model,'ollama/'+model));
+-    for(const engine of policy.custom_engines)options.push(new Option(engine.display_name||engine.name||engine.id,'custom/'+engine.id));
++    for(const model of policy.local_models)if(chatOk('ollama/'+model))options.push(new Option('Ollama · '+model,'ollama/'+model));
++    for(const engine of policy.custom_engines)if(chatOk('custom/'+engine.id))options.push(new Option(engine.display_name||engine.name||engine.id,'custom/'+engine.id));
+     select.replaceChildren(...options);
+ }
+ for(const [id,values] of [
+@@ -531,11 +537,49 @@ function presetOptions(select,emptyLabel=''){
+     for(const [id,cfg] of presets)opts.push(new Option(presetLabel(id),id));
+     select.replaceChildren(...opts);
+ }
++// UAT-HF03 GW-06/07: the preset/profile screens are lists; creating and editing happen in a modal
++// <dialog> (native scrim + inert background) that guards unsaved changes on cancel, ✕ and Esc.
++function formSnapshot(form){return JSON.stringify([...form.querySelectorAll('input,select,textarea')].map(e=>e.type==='checkbox'?e.checked:e.value))}
++function editorDialog(dialog,form,onReset){
++    let baseline=null;
++    const editor={
++        get isOpen(){return dialog.open},
++        dirty(){return dialog.open&&baseline!==null&&formSnapshot(form)!==baseline},
++        mark(){baseline=formSnapshot(form)},
++        open(){if(!dialog.open)dialog.showModal();editor.mark()},
++        close(force=false){
++            if(!dialog.open)return true;
++            if(!force&&editor.dirty()&&!confirm('저장하지 않은 변경 사항이 있습니다. 변경 사항을 버리고 닫을까요?'))return false;
++            baseline=null;dialog.close();if(onReset)onReset();return true;
++        },
++    };
++    dialog.addEventListener('cancel',event=>{event.preventDefault();editor.close()});
++    return editor;
++}
++const presetEditor=editorDialog($('preset-dialog'),$('preset-form'),()=>editPreset());
++const profileEditor=editorDialog($('profile-dialog'),$('profile-form'),()=>editProfile());
++function openPresetEditor(id){
++    $('preset-select').value=id||'';
++    editPreset();
++    $('preset-dialog-title').textContent=id?'모델 프리셋 편집 · '+(profileState?.model_presets?.[id]?.display_name||id):'새 모델 프리셋';
++    presetEditor.open();
++    $('preset-name').focus();
++}
++function openProfileEditor(id){
++    $('profile-select').value=id||'';
++    editProfile();
++    $('profile-dialog-title').textContent=id?'서비스 프로파일 편집 · '+(profileState?.profiles?.[id]?.display_name||id):'새 서비스 프로파일';
++    profileEditor.open();
++    $('profile-name').focus();
++}
++$('preset-cancel').onclick=$('preset-close').onclick=()=>presetEditor.close();
++$('profile-cancel').onclick=$('profile-close').onclick=()=>profileEditor.close();
+ function editPreset(){
+     const id=$('preset-select').value;
+     const cfg=profileState?.model_presets?.[id];
+     $('preset-id').value=id;
+     $('preset-name').value=cfg?.display_name||'';
++    if(policy)modelOptions($('preset-model'),undefined,cfg?cfg.engine+'/'+cfg.model:undefined);
+     $('preset-model').value=cfg?cfg.engine+'/'+cfg.model:$('preset-model').options[0]?.value||'';
+     for(const [field,key,value] of [
+         ['context','context_tokens',8192],['output','max_output_tokens',2048],
+@@ -565,6 +609,8 @@ function editProfile(){
+ }
+ async function saveProfile(change){
+     const result=await api('profiles',{revision:profileState.revision,...change});
++    // Saved: the editor closes without a discard prompt, then the list is reloaded.
++    (change.action.startsWith('preset')?presetEditor:profileEditor).close(true);
+     await refresh();
+     await loadProfileSection(['create','save','preset_create','preset_save'].includes(change.action)?result.id:undefined);
+     toast('설정을 저장했습니다.');
+@@ -614,7 +660,9 @@ $('profile-delete').onclick=event=>{
+ };
+ if($('profile-edit-preset'))$('profile-edit-preset').onclick=()=>{
+     const pid=$('profile-primary').value;
+-    if(pid)selectSection('presets',pid);
++    if(!pid||!profileEditor.close())return;
++    gwUI.openAfterLoad=pid;
++    selectSection('presets',pid);
+ };
+ async function testCandidate(route,model,status){
+     let job=await api('test',{route,model});
+@@ -629,12 +677,12 @@ async function testCandidate(route,model,status){
+ const profileRefs=cfg=>[cfg.engine+'/'+cfg.model,...cfg.fallback_models];
+ const detailDialog=$('model-detail-dialog'), progressDialog=$('model-progress-dialog');
+ const checkNames={text:'텍스트',image:'이미지 입력',tools:'도구 호출',reasoning:'추론 모드'};
+-const resultNames={supported:'지원 확인',unsupported:'미지원',failed:'검사 실패',unverified:'판정 보류'};
++const resultNames=verifiedLabels;
+ const itemStates={queued:'대기',running:'검사 중',completed:'완료',failed:'일부 또는 전체 실패',cancelled:'중단',skipped:'설정 변경으로 건너뜀'};
+ let modelData,detailRef,detailRevision,modelSignature,control,localSingle,shownProgress,modelPollBusy,checkStarting;
+ let modelMutation=0;
+ const jobActive=job=>['running','stopping'].includes(job?.state);
+-const checkDate=result=>result.checked_at?new Date(result.checked_at*1000).toLocaleString('ko-KR'):'미검사';
++const checkDate=result=>result.checked_at?new Date(result.checked_at*1000).toLocaleString('ko-KR'):'미검증';
+ 
+ function drawCards(models){
+     const signature=JSON.stringify(models.map(({ref,name,network,result,settings})=>[ref,name,network,result.checked_at,settings.enabled]));
+@@ -680,7 +728,8 @@ async function openModel(ref){
+         label.append(input,node('span',capabilityLabels[name]));
+         const badge=entry.verified===null||entry.verified===undefined
+             ?node('em','미검증','cap-verified none')
+-            :node('em',verifiedLabels[entry.verified]||entry.verified,'cap-verified '+(entry.verified==='supported'?'ok':entry.verified==='not_probeable'?'na':'warn'));
++            :node('em',verifiedLabels[entry.verified]||entry.verified,'cap-verified '+(verifiedTone[entry.verified]||'warn'));
++        if(entry.verified_code)badge.title=entry.verified_code;
+         label.append(badge);
+         if(name==='chat'&&entry.verified===null)badge.textContent='기본 지원 · 미검증';
+         return label;
+@@ -703,9 +752,9 @@ function drawModel(model,job){
+     $('model-detail-results').replaceChildren(...Object.entries(checkNames).map(([key,label])=>{
+         const result=model.result.features?.[key];
+         const configured=model.settings[key];
+-        const description=result?.code==='timeout'?'시간 초과':result?resultNames[result.state]:'미검사';
++        const description=result?resultNames[result.state]||result.state:'미검증';
+         const hint=configured===undefined?'':configured?' · 선언 지원':' · 선언 미지원';
+-        return node('li',label+' · '+description+hint+(result?.code&&result.code!=='timeout'?' ('+result.code+')':''));
++        return node('li',label+' · '+description+hint+(result?.code?' ('+result.code+')':''));
+     }));
+     const running=jobActive(job);
+     $('model-detail-status').textContent=running?'검사 중'+(job.current_feature?' · '+checkNames[job.current_feature]:''):'';
+@@ -864,7 +913,7 @@ function renderPresetMasterList(){
+         );
+         main.append(title,node('div',`${cfg.engine}/${cfg.model} · ctx ${ctx} · out ${out} · temp ${cfg.temperature} · ${cfg.reasoning_effort}/${cfg.thinking_param_style}`,'gw-compact-meta'));
+         btn.append(main);
+-        btn.onclick=()=>{$('preset-select').value=id;editPreset()};
++        btn.onclick=()=>openPresetEditor(id);
+         list.append(btn);
+     }
+ }
+@@ -878,7 +927,7 @@ function renderPresetLinkedBar(){
+     if(!usage.profiles.length){bar.append(node('span','연결된 프로파일 없음 (삭제 가능)','gw-compact-meta'));return}
+     for(const[pid,pcfg]of usage.profiles){
+         const chip=node('button',pcfg.display_name+' ↗','secondary');chip.type='button';
+-        chip.onclick=()=>selectSection('profiles',pid);
++        chip.onclick=()=>{if(!presetEditor.close())return;gwUI.openAfterLoad=pid;selectSection('profiles',pid)};
+         bar.append(chip);
+     }
+ }
+@@ -902,7 +951,7 @@ function renderProfileMasterList(){
+         title.append(node('span',cfg.display_name),node('span',`연결 ${linkedCount}개`,'gw-pill'+(linkedCount?'':' is-muted')));
+         main.append(title,node('div',`${id} · ${profileRefs(cfg).join(' → ')}`,'gw-compact-meta'));
+         btn.append(main);
+-        btn.onclick=()=>{$('profile-select').value=id;editProfile()};
++        btn.onclick=()=>openProfileEditor(id);
+         list.append(btn);
+     }
+ }
+@@ -916,7 +965,7 @@ function renderProfileLinkedBar(){
+     if(!routes.length){bar.append(node('span','연결된 서비스 없음','gw-compact-meta'));return}
+     for(const route of routes){
+         const chip=node('button',routeName(route)+' ↗','secondary');chip.type='button';
+-        chip.onclick=()=>{gwUI.linksProfile=id;gwUI.linksQuery='';if($('links-search'))$('links-search').value='';selectSection('links')};
++        chip.onclick=()=>{if(!profileEditor.close())return;gwUI.linksProfile=id;gwUI.linksQuery='';if($('links-search'))$('links-search').value='';selectSection('links')};
+         bar.append(chip);
+     }
+ }
+@@ -1065,6 +1114,7 @@ async function loadProfileSection(selected){
+         $('preset-select').value=snapshot.model_presets?.[prior]?prior:(presets[0]?.[0]||'');
+         modelOptions($('preset-model'));
+         editPreset();
++        if(gwUI.openAfterLoad&&snapshot.model_presets?.[gwUI.openAfterLoad]){const id=gwUI.openAfterLoad;gwUI.openAfterLoad=null;openPresetEditor(id)}
+     }else if(section==='profiles'){
+         const prior=selected!==undefined?selected:$('profile-select').value;
+         $('profile-select').replaceChildren(new Option('새 프로파일',''),...profiles.map(([id,cfg])=>new Option(cfg.display_name+' · '+id,id)));
+@@ -1072,6 +1122,7 @@ async function loadProfileSection(selected){
+         presetOptions($('profile-primary'));
+         for(const field of fallbackFields)presetOptions(field,'선택 안 함');
+         editProfile();
++        if(gwUI.openAfterLoad&&snapshot.profiles[gwUI.openAfterLoad]){const id=gwUI.openAfterLoad;gwUI.openAfterLoad=null;openProfileEditor(id)}
+     }else if(section==='links'){
+         renderLinksList();
+     }else if(section==='health'){
+@@ -1086,14 +1137,14 @@ function selectSection(section,selectedProfile){
+     for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==section;
+     for(const button of $('gateway-sections').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.section===section));
+     if(policy)void loadProfileSection(selectedProfile).catch(error=>toast(error.message,true));
+-    if(section==='embeddings')void loadEmbeddingSection().catch(error=>toast(error.message,true));
+     if(section==='assign')void loadAssignSection().catch(error=>toast(error.message,true));
+ }
+ // WO-R34 D2: embedding serving profiles and per-service grants
+ let embeddingStore=null;
+ async function saveEmbeddingStore(next){
+     const routes=embeddingStore.routes;embeddingStore=await api('embedding-profiles',{revision:embeddingStore.revision,profiles:next.profiles,grants:next.grants},'PUT');embeddingStore.routes=embeddingStore.routes||routes;
+-    renderEmbeddingSection();toast('임베딩 프로파일을 저장했습니다.');
++    renderEmbeddingSection();embEditor.mark();toast('임베딩 프로파일을 저장했습니다.');
++    if(activeSection==='assign')await loadAssignSection();
+ }
+ function renderEmbeddingSection(){
+     const store=embeddingStore;if(!store)return;
+@@ -1102,23 +1153,19 @@ function renderEmbeddingSection(){
+     for(const [id,p] of Object.entries(store.profiles)){
+         const tr=node('tr');for(const v of [id,p.display_name,p.model,String(p.dimensions),(p.enabled?'허용':'중지')+' · v'+p.version])tr.append(node('td',v));
+         const cell=node('td');const edit=node('button','편집','secondary');edit.type='button';
+-        edit.onclick=()=>{$('emb-id').value=id;$('emb-name').value=p.display_name;$('emb-model').value=p.model;$('emb-dims').value=p.dimensions;$('emb-keep').value=p.keep_alive;$('emb-batch').value=p.max_batch;$('emb-enabled').value=p.enabled?'yes':'no'};
++        edit.onclick=()=>{if(embEditor.dirty()&&!confirm('저장하지 않은 변경 사항이 있습니다. 버리고 다른 프로파일을 편집할까요?'))return;$('emb-id').value=id;$('emb-id').readOnly=true;$('emb-name').value=p.display_name;$('emb-model').value=p.model;$('emb-dims').value=p.dimensions;$('emb-keep').value=p.keep_alive;$('emb-batch').value=p.max_batch;$('emb-enabled').value=p.enabled?'yes':'no';embEditor.mark();$('emb-name').focus()};
+         const test=node('button','연결 시험','secondary');test.type='button';
+         test.onclick=()=>busy(test,async()=>{const r=await api('embedding-profiles/'+encodeURIComponent(id)+'/test',{});toast(`${id}: ${r.dimensions}차원 · ${r.latency_ms} ms`)});
+         const del=node('button','삭제','danger');del.type='button';
+-        del.onclick=()=>busy(del,async()=>{const profiles={...store.profiles};delete profiles[id];const grants=Object.fromEntries(Object.entries(store.grants).filter(([,pid])=>pid!==id));await saveEmbeddingStore({profiles,grants})});
++        del.onclick=()=>{if(confirm(`임베딩 프로파일 '${id}'을(를) 삭제할까요? 이 프로파일을 할당한 서비스의 임베딩 할당도 해제됩니다.`))busy(del,async()=>{const profiles={...store.profiles};delete profiles[id];const grants=Object.fromEntries(Object.entries(store.grants).filter(([,pid])=>pid!==id));await saveEmbeddingStore({profiles,grants})})};
+         cell.append(edit,test,del);tr.append(cell);body.append(tr);
+     }
+-    const grants=$('emb-grants');grants.replaceChildren();
+-    for(const route of store.routes){
+-        const label=node('label',routeName(route)+' ');const select=node('select');select.dataset.route=route;
+-        select.append(new Option('사용 안 함',''));for(const id of Object.keys(store.profiles))select.append(new Option(id,id));
+-        select.value=store.grants[route]||'';label.append(select);grants.append(label);
+-    }
+ }
+ async function loadEmbeddingSection(){
+     embeddingStore=await api('embedding-profiles');
+-    try{const engines=await api('engines');const list=$('emb-model-options');list.replaceChildren();for(const m of engines.installed||[])list.append(new Option('ollama/'+m))}catch{}
++    // Candidates come from the Model Registry: enabled models declared Embedding-capable.
++    try{const registry=await api('registry');const list=$('emb-model-options');list.replaceChildren();
++        for(const m of registry.models||[])if(m.enabled!==false&&m.capabilities?.embedding?.declared===true)list.append(new Option(m.id,m.id))}catch{}
+     renderEmbeddingSection();
+ }
+ if($('emb-form'))$('emb-form').onsubmit=e=>{e.preventDefault();const button=e.submitter||$('emb-form').querySelector('button');void busy(button,async()=>{
+@@ -1126,10 +1173,11 @@ if($('emb-form'))$('emb-form').onsubmit=e=>{e.preventDefault();const button=e.su
+     profiles[id]={display_name:$('emb-name').value.trim(),model:$('emb-model').value.trim(),dimensions:Number($('emb-dims').value),enabled:$('emb-enabled').value==='yes',keep_alive:$('emb-keep').value.trim(),max_batch:Number($('emb-batch').value),version:before?.version||1};
+     await saveEmbeddingStore({profiles,grants:embeddingStore.grants});
+ })};
+-if($('emb-save-grants'))$('emb-save-grants').onclick=()=>busy($('emb-save-grants'),async()=>{
+-    const grants={};for(const select of $('emb-grants').querySelectorAll('select'))if(select.value)grants[select.dataset.route]=select.value;
+-    await saveEmbeddingStore({profiles:embeddingStore.profiles,grants});
+-});
++function resetEmbeddingForm(){$('emb-form').reset();$('emb-id').readOnly=false}
++const embEditor=editorDialog($('emb-dialog'),$('emb-form'),resetEmbeddingForm);
++$('emb-cancel').onclick=$('emb-close').onclick=()=>embEditor.close();
++$('emb-new').onclick=()=>{if(embEditor.dirty()&&!confirm('저장하지 않은 변경 사항이 있습니다. 버리고 새 프로파일을 만들까요?'))return;resetEmbeddingForm();embEditor.mark();$('emb-id').focus()};
++$('open-emb-dialog').onclick=event=>void busy(event.currentTarget,async()=>{resetEmbeddingForm();await loadEmbeddingSection();embEditor.open()});
+ // NET-03: Service | Chat | Embedding | Reranking
+ let assignState=null;
+ async function loadAssignSection(){
+@@ -1207,9 +1255,9 @@ for(const button of $('gateway-sections').querySelectorAll('button'))button.oncl
+ if($('svc-access-search'))$('svc-access-search').oninput=e=>{gwUI.svcQuery=e.target.value;renderServiceAccess(true)};
+ for(const chip of document.querySelectorAll('#svc-access-filters .gw-chip'))chip.onclick=()=>{gwUI.svcFilter=chip.dataset.filter;renderServiceAccess(true)};
+ if($('preset-search'))$('preset-search').oninput=e=>{gwUI.presetQuery=e.target.value;renderPresetMasterList()};
+-if($('preset-new-btn'))$('preset-new-btn').onclick=()=>{$('preset-select').value='';editPreset();$('preset-name').focus()};
++if($('preset-new-btn'))$('preset-new-btn').onclick=()=>openPresetEditor('');
+ if($('profile-search'))$('profile-search').oninput=e=>{gwUI.profileQuery=e.target.value;renderProfileMasterList()};
+-if($('profile-new-btn'))$('profile-new-btn').onclick=()=>{$('profile-select').value='';editProfile();$('profile-name').focus()};
++if($('profile-new-btn'))$('profile-new-btn').onclick=()=>openProfileEditor('');
+ if($('links-search'))$('links-search').oninput=e=>{gwUI.linksQuery=e.target.value;renderLinksList()};
+ if($('health-search'))$('health-search').oninput=e=>{gwUI.healthQuery=e.target.value;renderHealthList()};
+ for(const chip of document.querySelectorAll('#health-filters .gw-chip'))chip.onclick=()=>{gwUI.healthFilter=chip.dataset.filter;renderHealthList()};
+@@ -1278,6 +1326,22 @@ if($('add-local-model-form')){
+         });
+     };
+ }
++if($('add-embedding-model-form')){
++    const hints={ollama:'예: qwen3-embedding:0.6b',nvidia:'예: nvidia/nemotron-3.5-embed-8b'};
++    $('em-engine').onchange=()=>{$('em-model').placeholder=hints[$('em-engine').value]};
++    $('add-embedding-model-form').onsubmit=e=>{
++        e.preventDefault();
++        busy(e.submitter,async()=>{
++            const engine=$('em-engine').value,model=$('em-model').value.trim();
++            if(!model)throw Error('임베딩 모델 ID를 입력하세요.');
++            policy=await api('embedding-models',{engine,model});
++            $('em-model').value='';
++            await refresh(true);
++            await renderModelChecks();
++            toast(`임베딩 모델 '${model}' 등록 완료 · Embedding 지원 · Chat 미지원으로 선언`);
++        });
++    };
++}
+ if($('sync-local-models')){
+     $('sync-local-models').onclick=()=>busy($('sync-local-models'),async()=>{
+         const res=await api('local-models/sync',{});
+diff --git a/web/index.html b/web/index.html
+index 4e3280f..4106f5a 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -8,8 +8,8 @@
+   <title>AI Gateway 설정 · HD2Lab</title>
+   <link rel="icon" href="/favicon.ico" sizes="any">
+   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+-  <link rel="stylesheet" href="/admin/ai-gateway/style.css?v=net01-1">
+-  <script type="module" src="/admin/ai-gateway/app.js?v=net01-1"></script>
++  <link rel="stylesheet" href="/admin/ai-gateway/style.css?v=uat-hf03">
++  <script type="module" src="/admin/ai-gateway/app.js?v=uat-hf03"></script>
+ <link rel="stylesheet" href="/theme-toggle.css?v=20261117-theme-v1"><script src="/theme-toggle.js" defer></script></head>
+ <body>
+   <header class="hd2-topbar">
+@@ -39,7 +39,6 @@
+       <button type="button" class="gw-tab" data-section="profiles">서비스 프로파일</button>
+       <button type="button" class="gw-tab" data-section="links">서비스 · 프로파일 연결</button>
+       <button type="button" class="gw-tab" data-section="assign">서비스 할당 표</button>
+-      <button type="button" class="gw-tab" data-section="embeddings">임베딩 프로파일</button>
+       <button type="button" class="gw-tab" data-section="health">라우트 헬스</button>
+       <button type="button" class="gw-tab" data-section="usage">호출량 · 사용 현황</button>
+       <button type="button" class="gw-tab" data-section="limits">공통 실행 제한</button>
+@@ -57,6 +56,18 @@
+           </form>
+           <button id="sync-local-models" type="button" class="secondary">설치 모델 가져오기</button>
+         </div>
++        <div class="custom-engines-wrap">
++          <h3>임베딩 모델 등록</h3>
++          <p class="hint">임베딩 전용 모델을 등록하고 <strong>Embedding 지원 · Chat 미지원</strong>으로 선언합니다. 등록 시에는 엔진의 모델 목록만 확인하며 추론·임베딩 호출은 하지 않습니다. 서비스에는 자동으로 할당되지 않습니다.</p>
++          <form id="add-embedding-model-form" class="inline-add-form">
++            <select id="em-engine" aria-label="임베딩 모델 엔진">
++              <option value="ollama">로컬 Ollama</option>
++              <option value="nvidia">NVIDIA (기존 제공자·키)</option>
++            </select>
++            <input id="em-model" placeholder="예: qwen3-embedding:0.6b" aria-label="임베딩 모델 ID" required>
++            <button type="submit">목록 확인 후 등록</button>
++          </form>
++        </div>
+         <div class="custom-engines-wrap">
+           <h3>인터넷 모델 추가</h3>
+           <button id="open-custom-dialog" type="button">엔드포인트 등록</button>
+@@ -201,9 +212,16 @@
+         <input id="preset-search" type="search" placeholder="프리셋명·ID·모델 검색" aria-label="모델 프리셋 검색">
+       </div>
+       <div id="preset-master-list" class="gw-compact-list" aria-label="모델 프리셋 목록"></div>
+-      <div id="preset-linked-bar" class="gw-linked-bar" hidden></div>
+       <label class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">프리셋<select id="preset-select"></select></label>
+-      <form id="preset-form" class="profile-fields">
++    </section>
++
++    <dialog id="preset-dialog" class="custom-dialog editor-dialog" aria-labelledby="preset-dialog-title">
++      <div class="dialog-heading">
++        <h2 id="preset-dialog-title">모델 프리셋</h2>
++        <button type="button" id="preset-close" class="quiet-btn" aria-label="닫기">✕</button>
++      </div>
++      <div id="preset-linked-bar" class="gw-linked-bar" hidden></div>
++      <form id="preset-form" class="profile-fields editor-form">
+         <label>프리셋 ID<input id="preset-id" readonly placeholder="저장 시 자동 발급"></label>
+         <label>표시 이름<input id="preset-name" maxlength="64" required placeholder="예: NVIDIA 128K 빠른 응답"></label>
+         <label>모델<select id="preset-model" required></select></label>
+@@ -212,12 +230,14 @@
+         <label>온도<input id="preset-temperature" type="number" min="0" max="2" step="any" required></label>
+         <label>추론 수준<select id="preset-reasoning"></select></label>
+         <label>추론 파라미터<select id="preset-thinking"></select></label>
+-        <div class="actions">
++        <div class="modal-actions editor-actions">
++          <button type="button" id="preset-delete" class="danger">삭제</button>
++          <span class="editor-spacer"></span>
++          <button type="button" id="preset-cancel" class="secondary">취소</button>
+           <button type="submit">프리셋 저장</button>
+-          <button type="button" id="preset-delete" class="secondary">삭제</button>
+         </div>
+       </form>
+-    </section>
++    </dialog>
+ 
+     <section data-panel="profiles" hidden>
+       <div class="custom-header">
+@@ -229,9 +249,16 @@
+         <input id="profile-search" type="search" placeholder="프로파일명·ID·프리셋 검색" aria-label="프로파일 검색">
+       </div>
+       <div id="profile-master-list" class="gw-compact-list" aria-label="서비스 프로파일 목록"></div>
+-      <div id="profile-linked-services" class="gw-linked-bar" hidden></div>
+       <label class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">프로파일<select id="profile-select"></select></label>
+-      <form id="profile-form" class="profile-fields">
++    </section>
++
++    <dialog id="profile-dialog" class="custom-dialog editor-dialog" aria-labelledby="profile-dialog-title">
++      <div class="dialog-heading">
++        <h2 id="profile-dialog-title">서비스 프로파일</h2>
++        <button type="button" id="profile-close" class="quiet-btn" aria-label="닫기">✕</button>
++      </div>
++      <div id="profile-linked-services" class="gw-linked-bar" hidden></div>
++      <form id="profile-form" class="profile-fields editor-form">
+         <label>프로파일 ID<input id="profile-id" readonly placeholder="저장 시 자동 발급"></label>
+         <label>표시 이름<input id="profile-name" maxlength="64" required></label>
+         <label>주 프리셋 (A)<select id="profile-primary" required></select></label>
+@@ -240,13 +267,15 @@
+         <label>차선 3 프리셋<select id="profile-fallback-3"></select></label>
+         <label class="profile-persona">페르소나<textarea id="profile-persona" rows="4"></textarea></label>
+         <fieldset id="profile-triggers"><legend>차선 전환 조건</legend></fieldset>
+-        <div class="actions">
++        <div class="modal-actions editor-actions">
++          <button type="button" id="profile-delete" class="danger">삭제</button>
++          <button type="button" id="profile-edit-preset" class="secondary">주 프리셋 편집 ↗</button>
++          <span class="editor-spacer"></span>
++          <button type="button" id="profile-cancel" class="secondary">취소</button>
+           <button type="submit">프로파일 저장</button>
+-          <button type="button" id="profile-edit-preset" class="secondary">선택 주 프리셋 편집 ↗</button>
+-          <button type="button" id="profile-delete" class="secondary">삭제</button>
+         </div>
+       </form>
+-    </section>
++    </dialog>
+ 
+     <section data-panel="links">
+       <h2>서비스 · 프로파일 연결</h2>
+@@ -297,7 +326,10 @@
+     </section>
+ 
+     <section aria-labelledby="assign-title" data-panel="assign" hidden>
+-      <h2 id="assign-title">서비스 기능 할당 표</h2>
++      <div class="custom-header">
++        <h2 id="assign-title">서비스 기능 할당 표</h2>
++        <button type="button" id="open-emb-dialog" class="action-btn">임베딩 프로파일 관리</button>
++      </div>
+       <p class="hint">등록된 서비스마다 <strong>Chat · Embedding · Reranking</strong>에 어떤 모델이 할당되어 있는지 한 화면에서 확인하고 저장합니다. Chat은 기존 서비스 프로파일(프리셋 조합)을, Embedding은 기존 임베딩 프로파일을 그대로 사용합니다. Reranking은 이 Gateway에 엔진·어댑터가 없어 미지원입니다.</p>
+       <p id="assign-status" role="status"></p>
+       <div class="table-scroll" role="region" aria-label="서비스 기능 할당 표 (가로 스크롤)" tabindex="0">
+@@ -311,26 +343,33 @@
+       <p class="hint">Embedding의 <em>미할당</em>은 할당 가능하지만 아직 연결하지 않은 상태이고, <em>미지원</em>은 이 Gateway가 제공할 수 없는 기능입니다. 임베딩 프로파일을 처음 저장하면 그때부터 연결되지 않은 서비스는 임베딩을 사용할 수 없습니다.</p>
+     </section>
+ 
+-    <section aria-labelledby="embeddings-title" data-panel="embeddings" hidden>
+-      <h2 id="embeddings-title">임베딩 프로파일</h2>
+-      <p class="hint">검색·메모리용 의미 임베딩 모델을 프로파일로 등록하고, 사용할 서비스에만 연결합니다. 연결되지 않은 서비스는 임베딩을 쓸 수 없습니다. 차원은 인덱스 호환성 기준이므로 바꾸면 해당 서비스의 인덱스를 다시 만들어야 합니다.</p>
++    <dialog id="emb-dialog" class="custom-dialog editor-dialog" aria-labelledby="emb-dialog-title">
++      <div class="dialog-heading">
++        <h2 id="emb-dialog-title">임베딩 프로파일 관리</h2>
++        <button type="button" id="emb-close" class="quiet-btn" aria-label="닫기">✕</button>
++      </div>
++      <p class="hint">임베딩 모델의 등록과 기능 선언은 <strong>모델 등록</strong>에서, 서비스별 임베딩 할당은 <strong>서비스 할당 표</strong>에서 합니다. 여기서는 할당에 쓸 임베딩 프로파일(모델·차원)을 만들고 고칩니다. 차원은 인덱스 호환성 기준이므로 바꾸면 해당 서비스의 인덱스를 다시 만들어야 합니다.</p>
+       <p id="emb-status" role="status"></p>
+-      <table class="emb-table"><thead><tr><th>ID</th><th>이름</th><th>모델</th><th>차원</th><th>상태</th><th></th></tr></thead><tbody id="emb-profiles"></tbody></table>
++      <div class="table-scroll" role="region" aria-label="임베딩 프로파일 목록" tabindex="0">
++        <table class="emb-table"><thead><tr><th>ID</th><th>이름</th><th>모델</th><th>차원</th><th>상태</th><th></th></tr></thead><tbody id="emb-profiles"></tbody></table>
++      </div>
+       <form id="emb-form" class="profile-fields">
+         <label>프로파일 ID <input id="emb-id" pattern="[a-z0-9][a-z0-9-]{1,47}" placeholder="emb-qwen3-0-6b" required></label>
+         <label>표시 이름 <input id="emb-name" maxlength="64" required></label>
+-        <label>모델 <input id="emb-model" list="emb-model-options" placeholder="ollama/qwen3-embedding:0.6b" required></label>
++        <label>모델 <input id="emb-model" list="emb-model-options" placeholder="모델 등록에서 Embedding 선언된 모델" required></label>
+         <datalist id="emb-model-options"></datalist>
+         <label>차원 <input id="emb-dims" type="number" min="8" max="8192" required></label>
+         <label>유지 시간(keep_alive) <input id="emb-keep" value="-1" pattern="(?:0|-1|[0-9]{1,4}[smh])" required></label>
+         <label>최대 배치 <input id="emb-batch" type="number" min="1" max="64" value="32" required></label>
+         <label>사용 <select id="emb-enabled"><option value="yes">허용</option><option value="no">중지</option></select></label>
+-        <button type="submit">프로파일 저장</button>
++        <div class="modal-actions editor-actions">
++          <button type="button" id="emb-new" class="secondary">새 프로파일</button>
++          <span class="editor-spacer"></span>
++          <button type="button" id="emb-cancel" class="secondary">닫기</button>
++          <button type="submit">프로파일 저장</button>
++        </div>
+       </form>
+-      <h3>서비스 연결</h3>
+-      <div id="emb-grants" class="emb-grants"></div>
+-      <div class="actions"><button id="emb-save-grants" type="button">서비스 연결 저장</button></div>
+-    </section>
++    </dialog>
+ 
+     <section aria-labelledby="limits-title" data-panel="limits" hidden>
+       <h2 id="limits-title">공통 실행 제한</h2>
+diff --git a/web/style.css b/web/style.css
+index e5c062f..2fa92f6 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -534,3 +534,30 @@ section[data-panel="services"] + section[data-panel="services"],
+ .assign-meta{margin-top:4px;font-size:11.5px;color:var(--muted)}
+ .assign-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px dashed var(--border-strong);color:var(--muted)}
+ .assign-badge.na{color:#9a6b00;border-color:#e6cf8f;border-style:solid}
++
++/* UAT-HF03 GW-05: a check that could not run is its own tone ("검사 실패"). */
++.cap-verified.bad{color:#b42318;border-color:#f1a9a0}
++
++/* UAT-HF03 GW-06/07 + GW-02: create/edit editors are modal dialogs over the existing scrim. */
++:root:has(dialog[open]){overflow:hidden}
++:root:has(dialog[open]) body{overflow:hidden}
++.editor-dialog{max-width:760px;max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:0}
++.editor-dialog .dialog-heading{position:sticky;top:-22px;z-index:1;background:var(--panel);padding-block:4px}
++.editor-dialog .dialog-heading h2{margin:0;font-size:1.15rem;overflow-wrap:anywhere}
++.editor-form{margin-block:.5rem 0}
++.editor-form label,.editor-form select,.editor-form input,.editor-form textarea{min-width:0;max-width:100%}
++.editor-form .profile-persona{grid-column:1/-1}
++.editor-actions{grid-column:1/-1;position:sticky;bottom:0;z-index:1;background:var(--panel);margin:0 -22px;padding:12px 22px 18px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
++.editor-actions .editor-spacer{flex:1 1 auto}
++.editor-dialog .gw-linked-bar{margin-block:4px 8px;flex-wrap:wrap}
++.editor-dialog .table-scroll{max-width:100%;overflow-x:auto}
++@media (max-width: 640px){
++  .editor-dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0;padding:16px 16px 0}
++  .editor-dialog .dialog-heading{top:-16px}
++  .editor-actions{margin:0 -16px;padding:10px 16px 14px}
++  .editor-actions button{flex:1 1 auto}
++  .editor-actions .editor-spacer{display:none}
++}
++#emb-dialog #emb-profiles td:last-child{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
++#emb-dialog #emb-profiles td:last-child button{width:auto;margin:0}
++#emb-dialog #emb-profiles td{overflow-wrap:anywhere}
