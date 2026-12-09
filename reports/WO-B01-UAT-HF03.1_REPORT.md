@@ -164,3 +164,60 @@
    - Gemini 3.6 Flash Reasoning 재검사
    - 임베딩 프로파일 생성과 할당
    - NVIDIA embed 연결 시험
+
+## 운영 배포 (PO 승인 2026-12-09) — 완료
+- **배포:** 23:50 KST, 공유 AI Gateway(`hd2lab-ai-gateway`)를 `3537a438c530365cff1e4c9f534c2e3b7d62f553`로 교체했다.
+  - 새 release는 `releases/b01-3537a43`이며 `git archive 3537a43` 그대로다(tar sha256 `ef13f42a…`).
+  - runtime `runtimes/b01-eb65ebc/venv`와 unit/drop-in은 변경 없이 그대로 쓴다. 39a55b5 대비 `packages/`와 `requirements.lock` 변경이 0건이라서다.
+  - `current` symlink만 교체했다.
+- **Health 확인**
+  - 서비스는 active이며 시작 시각은 23:50:57이다.
+  - 프로세스 cwd는 `releases/b01-3537a43`이다.
+  - `/health`는 `{"ready":true}`를 돌려준다.
+  - 재시작 후 로그에 traceback이 0건이다.
+- **배포 내용 확인**
+  - 제공 중인 `web/app.js`와 `web/index.html`의 sha256이 커밋과 같다(cache tag `uat-hf03-1b`).
+  - `gateway.py`에 Probe 참조가 0건이다.
+  - 관리 API는 인증 없이 401을 돌려준다. 공개 관리 URL은 로그인으로 302 redirect된다.
+- **보존 확인:** 배포 전후 fingerprint가 동일하다.
+  - 범위: rev 152, routes, profiles, presets, model_capabilities, `custom-keys.json`, `model-checks.json`, `registry-requests.json`
+  - 서비스 할당 10건과 프롬프트 정책은 변경되지 않았다.
+  - 임베딩 후보는 `ollama/qwen3-embedding:0.6b`와 `custom/nv43ba082fdf81` 두 개다.
+- **자동 모델 검사:** OFF를 유지한다. 실행 중인 프로세스 환경에 `GATEWAY_AUTO_MODEL_CHECKS`가 없다(기본값 OFF).
+- **실제 Provider 호출:** 없음. 배포와 확인 과정에서 Provider를 호출하지 않았다.
+- **백업:** Pi의 root 전용 디렉터리 `b01-hf031-deploy-20261209T235049`에 state 전체를 백업했다.
+- **롤백 절차:** 아래 두 단계면 된다. runtime과 drop-in을 바꾸지 않았기 때문이다.
+  1. `current`를 `releases/b01-39a55b5`로 되돌린다. 그 이전으로 가려면 `b01-eb65ebc`로 되돌린다.
+  2. `systemctl restart hd2lab-ai-gateway`를 실행한다.
+
+## 알려진 제약 (PO UAT 참고)
+1. **Bulk Import(`local-models/sync`) 사용 보류**
+   - 서버 경로는 목록 조회만 하는 방식으로 바뀌어 추론 호출이 0건이다. 화면에는 버튼이 없다.
+   - 가져온 모든 설치 모델에 **Chat 지원을 일괄 선언**한다. 그래서 Ollama에 임베딩 전용 모델이 새로 설치되어 있으면 Chat으로 잘못 선언될 수 있다.
+   - PO 결정 전까지 사용하지 않는다. 개별 등록에는 "+ 모델 등록" Modal을 쓴다.
+2. **등록 ≠ 검증**
+   - 신규 등록 모델은 선언(Declared) · 미검증 상태로 시작한다.
+   - 실제 기능 검증은 모델 카드의 수동 모델 검사로 하며, PO가 직접 실행한다.
+3. **수동 등록(목록 조회 불가 Provider)**
+   - 수동 등록 여부는 저장하지 않는다. 등록 응답과 안내 메시지에만 표시된다.
+   - 저장 후에는 일반 미검증 모델과 같게 보인다.
+4. **모델 검사 실패 상세**
+   - 정제를 보장할 수 없으면 상세 메시지를 버리고 `http_NNN`만 표시한다. 따라서 일부 실패에는 원인 문구가 없을 수 있다.
+5. **중복 판정**
+   - 같은 Endpoint의 같은 모델이라도 다른 키로 등록하면 별도 엔진이 된다(기존 동작).
+6. **아직 실제로 확인하지 못한 항목 (PO 직접 수행)**
+   - Gemini 3.6 Reasoning 재검사: 400 원인은 수정했으나, 실제 Provider 응답은 미확인이다.
+   - NVIDIA embed(`nemotron-3.5-embed-8b`) 연결: 임베딩 차원과 `input_type` 요구 여부를 모른다.
+   - 임베딩 프로파일 생성과 할당.
+
+## PO UAT 접속 정보
+- **관리 화면:** `https://hd2lab.duckdns.org/admin/ai-gateway/`
+  - 기존 관리자 로그인을 그대로 쓴다.
+  - 브라우저 cache 때문에 이전 화면이 보이면 새로고침한다(asset tag `uat-hf03-1b`).
+- **확인 위치**
+  - 모델 탭:
+    - 모델 목록(Local/Cloud, 선언 기능)
+    - "+ 모델 등록" Modal
+    - 카드별 수동 모델 검사(Gemini 3.6 Reasoning)
+  - 서비스 탭: 각 행의 "실행 정책"(Passthrough/Merge/Override)
+  - 서비스 할당 표: "임베딩 프로파일 관리"(두 임베딩 모델 선택 가능)
