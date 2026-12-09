@@ -1,0 +1,962 @@
+diff --git a/gateway.py b/gateway.py
+index fa49544..06997e3 100644
+--- a/gateway.py
++++ b/gateway.py
+@@ -518,8 +518,8 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         await admin(request);data=await request.json()
+         engine=data.get('engine') if isinstance(data,dict) else None
+         model=str(data.get('model','') or '').strip() if isinstance(data,dict) else ''
+-        if engine not in ('ollama','nvidia') or not model:
+-            raise HTTPException(422,'임베딩 모델의 엔진(ollama/nvidia)과 모델 ID를 입력하세요.')
++        if engine not in ('ollama','nvidia','custom') or not model:
++            raise HTTPException(422,'임베딩 모델의 엔진(ollama/nvidia/custom)과 모델 ID를 입력하세요.')
+         if engine=='ollama':
+             installed=await _listed_model_ids(local_url()+'/api/tags')
+             if installed is None:
+@@ -528,27 +528,67 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+                 raise HTTPException(404,f"로컬 엔진에 설치되지 않은 모델입니다: {model}")
+             return await policies.apply({},add_local_model=model,
+                                         declare_capabilities=('ollama/'+model,EMBEDDING_ONLY_DECLARATION))
+-        try:
+-            configured=nvidia(credential)
+-            key=resolve_custom_key(credential,'nvidia',dynamic_keys,base_url=configured['base_url'])
+-        except Exception:
+-            configured,key=None,None
+-        if not configured or not key:
+-            raise HTTPException(400,'서버에 기본 NVIDIA 제공자와 키가 설정되어 있지 않습니다.')
+-        base_url=str(configured['base_url']).rstrip('/')
++        # Cloud (OpenAI-compatible) embedding model.  'nvidia' is the configured NVIDIA provider
++        # and its server key; 'custom' (HF03.1 GW-09) is any HTTPS base URL with an existing
++        # key_ref or a new key.  Only the provider's model *listing* is read.
++        key_ref=str(data.get('key_ref','') or '').strip()
++        api_key=str(data.get('api_key','') or '').strip()
++        if engine=='nvidia':
++            try:
++                configured=nvidia(credential)
++            except Exception:
++                configured=None
++            if not configured:
++                raise HTTPException(400,'서버에 기본 NVIDIA 제공자와 키가 설정되어 있지 않습니다.')
++            base_url=str(configured['base_url']).rstrip('/');key_ref='nvidia';api_key=''
++            engine_id='nv'+hashlib.sha256(model.encode()).hexdigest()[:12]
++        else:
++            base_url=str(data.get('base_url','') or '').strip().rstrip('/')
++            engine_id=str(data.get('id','') or '').strip() or 'em'+hashlib.sha256((base_url+'\n'+model).encode()).hexdigest()[:12]
++        name=str(data.get('name','') or '').strip() or model[:64]
++        engine_cfg={'id':engine_id,'name':name,'base_url':base_url,'model':model}
++        if key_ref:engine_cfg['key_ref']=key_ref
++        try:validate_custom_engines([engine_cfg])
++        except ValueError as e:raise HTTPException(422,f'모델 등록 형식 오류: {e}') from None
+         p=policies.read()
+         if any(e.get('model')==model and str(e.get('base_url','')).rstrip('/')==base_url for e in p.get('custom_engines',[])):
+-            raise HTTPException(409,f'이미 등록된 NVIDIA 모델입니다: {model}')
++            raise HTTPException(409,f'이미 등록된 모델입니다: {model}')
++        if any(e['id']==engine_id for e in p.get('custom_engines',[])):
++            raise HTTPException(409,f'이미 사용 중인 엔진 ID입니다: {engine_id}')
++        target_key=key_ref or engine_id
++        if api_key and target_key=='nvidia':
++            raise HTTPException(400,"'nvidia'는 서버 기본 NVIDIA 키 전용 참조 이름입니다. 새 API 키에는 다른 key_ref를 사용하세요.")
++        key=api_key or resolve_custom_key(credential,target_key,dynamic_keys,base_url=base_url)
++        if not key:
++            raise HTTPException(400,'이 엔드포인트에 쓸 API 키가 없습니다. 기존 키를 선택하거나 새 API 키를 입력하세요.')
+         listed=await _listed_model_ids(base_url+'/models',{'Authorization':'Bearer '+key})
+         if listed is None:
+-            raise HTTPException(502,'NVIDIA 모델 목록을 가져올 수 없습니다.')
++            raise HTTPException(502,'제공자의 모델 목록을 가져올 수 없습니다. Base URL과 키를 확인하세요.')
+         if model not in listed:
+-            raise HTTPException(404,f'NVIDIA 모델 목록에 없는 모델 ID입니다: {model}')
+-        engine_id='nv'+hashlib.sha256(model.encode()).hexdigest()[:12]
+-        name=str(data.get('name','') or '').strip() or model[:64]
+-        engine_cfg={'id':engine_id,'name':name,'base_url':base_url,'model':model,'key_ref':'nvidia'}
++            raise HTTPException(404,f'제공자 모델 목록에 없는 모델 ID입니다: {model}')
++        if api_key:
++            await dynamic_keys.set(target_key,api_key)
+         return await policies.apply({},add_custom_engine=engine_cfg,
+                                     declare_capabilities=('custom/'+engine_id,EMBEDDING_ONLY_DECLARATION))
++    @app.post('/admin/ai-gateway/api/provider-models')
++    async def provider_models_api(request:Request):
++        """HF03.1 GW-09: the model ids an engine *lists*, for the registration picker (read-only)."""
++        await admin(request);data=await request.json()
++        if not isinstance(data,dict):raise HTTPException(422,'요청 형식을 확인하세요.')
++        if data.get('network')=='local':
++            listed=await _listed_model_ids(local_url()+'/api/tags')
++            if listed is None:raise HTTPException(502,f'로컬 엔진({LOCAL})의 설치 목록을 가져올 수 없습니다.')
++            return {'models':sorted(listed)}
++        base_url=str(data.get('base_url','') or '').strip().rstrip('/')
++        key_ref=str(data.get('key_ref','') or '').strip()
++        api_key=str(data.get('api_key','') or '').strip()
++        try:validate_custom_engines([{'id':'listing','name':'listing','base_url':base_url,'model':'listing'}])
++        except ValueError as e:raise HTTPException(422,f'Base URL 형식 오류: {e}') from None
++        key=api_key or (resolve_custom_key(credential,key_ref,dynamic_keys,base_url=base_url) if key_ref else None)
++        if not key:raise HTTPException(400,'모델 목록을 조회할 API 키가 없습니다. 기존 키를 선택하거나 새 API 키를 입력하세요.')
++        listed=await _listed_model_ids(base_url+'/models',{'Authorization':'Bearer '+key})
++        if listed is None:raise HTTPException(502,'제공자의 모델 목록을 가져올 수 없습니다. Base URL과 키를 확인하세요.')
++        return {'models':sorted(listed)}
+     @app.delete('/admin/ai-gateway/api/local-models/{model:path}')
+     async def remove_local_model_api(request:Request,model:str):
+         await admin(request)
+diff --git a/model_checks.py b/model_checks.py
+index f93bd77..2d85434 100644
+--- a/model_checks.py
++++ b/model_checks.py
+@@ -52,6 +52,31 @@ def catalog(policy, credential):
+                'fingerprint': hashlib.sha256(json.dumps(identity).encode()).hexdigest()}
+ 
+ 
++async def provider_error_detail(response):
++    """The provider's own error message, short and on one line (HF03.1).
++
++    Only ``error.message`` / ``message`` / ``detail`` text is kept, capped at 200 characters,
++    so a stored result never carries a request echo, a header or a key.
++    """
++    try:
++        data = json.loads(await bounded(response, 16384))
++    except Exception:
++        return None
++    if isinstance(data, list) and data:          # Gemini's OpenAI layer wraps errors in a list
++        data = data[0]
++    error = data.get('error') if isinstance(data, dict) else None
++    if isinstance(error, list) and error:
++        error = error[0]
++    candidates = [error.get('message') if isinstance(error, dict) else error,
++                  data.get('message') if isinstance(data, dict) else None,
++                  data.get('detail') if isinstance(data, dict) else None]
++    for text in candidates:
++        if isinstance(text, str) and text.strip():
++            text = re.sub(r'(?i)(bearer\s+|key[=:]\s*)\S+', r'\1***', ' '.join(text.split()))
++            return text[:200]
++    return None
++
++
+ def red_image():
+     def chunk(kind, value):
+         return struct.pack('>I', len(value)) + kind + value + struct.pack('>I', zlib.crc32(kind + value))
+@@ -300,8 +325,11 @@ class ModelChecks:
+             if feature == 'reasoning' and not any(key in plan['body'] for key in ('think', 'chat_template_kwargs', 'reasoning_effort')):
+                 return {'state': 'unverified', 'code': 'reasoning_parameter_not_configured'}
+             if feature == 'reasoning' and google_openai_endpoint(plan.get('url')):
+-                # Gemini returns reasoning only as a thought summary that must be asked for;
+-                # reasoning_effort (already in the body) still sets the level.
++                # Gemini returns reasoning only as a thought summary that must be asked for.
++                # HF03.1: Gemini rejects a request that sets both reasoning_effort and a
++                # thinking_config (HTTP 400 seen on the PO re-check), so the probe drops
++                # reasoning_effort and leaves the level to the model's default thinking.
++                plan['body'].pop('reasoning_effort', None)
+                 plan['body']['extra_body'] = {'google': {'thinking_config': {'include_thoughts': True}}}
+             if local:
+                 plan['body'].pop('keep_alive', None)
+@@ -317,7 +345,11 @@ class ModelChecks:
+                         trust_env=False, follow_redirects=False))
+                     async with client.stream('POST', plan['url'], json=plan['body'], headers=plan['headers']) as response:
+                         if response.status_code != 200:
+-                            return {'state': 'failed', 'code': 'http_' + str(response.status_code)}
++                            failure = {'state': 'failed', 'code': 'http_' + str(response.status_code)}
++                            reason = await provider_error_detail(response)
++                            if reason:
++                                failure['detail'] = reason
++                            return failure
+                         payload = json.loads(await bounded(response, 262144))
+             return {'state': 'supported'} if evidence(feature, payload, local) else {'state': 'unverified', 'code': 'no_feature_evidence'}
+         except EngineError as exc:
+diff --git a/tests/test_b01_uat_hf03.py b/tests/test_b01_uat_hf03.py
+index 01dead4..8c1bb14 100644
+--- a/tests/test_b01_uat_hf03.py
++++ b/tests/test_b01_uat_hf03.py
+@@ -291,7 +291,8 @@ def test_gemini_reasoning_probe_requests_thoughts_and_verifies_from_them(tmp_pat
+                              _openai({'content': '<thought>486 + 518</thought>1004'}))
+     assert outcome == {'state': 'supported'}
+     assert bodies[0]['extra_body'] == {'google': {'thinking_config': {'include_thoughts': True}}}
+-    assert bodies[0]['reasoning_effort']  # the level is still set by reasoning_effort
++    # HF03.1: Gemini answers 400 when reasoning_effort and thinking_config are both set
++    assert 'reasoning_effort' not in bodies[0]
+ 
+ 
+ def test_gemini_plain_answer_stays_on_hold_and_other_providers_are_unchanged(tmp_path):
+diff --git a/tests/test_b01_uat_hf03_1.py b/tests/test_b01_uat_hf03_1.py
+new file mode 100644
+index 0000000..3865c75
+--- /dev/null
++++ b/tests/test_b01_uat_hf03_1.py
+@@ -0,0 +1,152 @@
++"""B01 UAT-HF03.1 (offline; every engine/provider reply is a MockTransport).
++
++* GW-08/09 one registration surface: Local or Cloud, existing key reuse or a new key, embedding
++           models registered from a listing only, a read-only model listing for the picker.
++* GW-10    service system prompt policy saves through the existing per-service API and keeps
++           the Passthrough -> history_overflow=reject rule.
++* PO re-check: Gemini reasoning probe no longer sends reasoning_effort with thinking_config, and
++           a failed check keeps the provider's (sanitised) reason.
++"""
++from __future__ import annotations
++
++import asyncio
++import json
++
++import httpx
++import pytest
++
++import model_checks
++from tests.test_b01_uat_hf03 import (EMB_MODELS, REGISTRY, TABLE, _custom_policy, _model, _openai,  # noqa: F401
++                                     _Runtime, hf03, inference_calls)
++from tests.test_net01_net05_gateway import call, run
++
++LISTING = '/admin/ai-gateway/api/provider-models'
++OTHER = 'https://other.example/v1'
++
++
++def test_cloud_embedding_model_with_a_new_key_registers_from_the_listing(hf03):
++    app = hf03['make']()
++
++    async def case():
++        body = {'engine': 'custom', 'base_url': OTHER, 'model': 'nvidia/nemotron-3.5-embed-8b',
++                'name': 'Other embed', 'api_key': 'NEW_TEST_KEY'}
++        response = await call(app, 'POST', EMB_MODELS, body=body)
++        assert response.status_code == 200, response.text
++        engine = next(e for e in response.json()['custom_engines'] if e['base_url'] == OTHER)
++        assert engine['name'] == 'Other embed' and engine['id'].startswith('em')
++        caps = _model((await call(app, 'GET', REGISTRY)).json(), 'custom/' + engine['id'])['capabilities']
++        assert caps['embedding']['declared'] is True and caps['chat']['declared'] is False
++        table = (await call(app, 'GET', TABLE)).json()
++        assert all('custom/' + engine['id'] in row['embedding']['assignable_models'] for row in table['rows'])
++        assert (await call(app, 'POST', EMB_MODELS, body=body)).status_code == 409
++    run(case())
++    assert ('GET', '/v1/models', 'Bearer NEW_TEST_KEY') in hf03['seen']
++    assert inference_calls(hf03['seen']) == []
++
++
++def test_cloud_embedding_registration_guards_keys(hf03):
++    app = hf03['make']()
++
++    async def case():
++        no_key = await call(app, 'POST', EMB_MODELS, body={'engine': 'custom', 'base_url': OTHER, 'model': 'x-embed'})
++        assert no_key.status_code == 400
++        server_key = await call(app, 'POST', EMB_MODELS, body={'engine': 'custom', 'base_url': OTHER, 'model': 'x-embed',
++                                                              'key_ref': 'nvidia', 'api_key': 'NEW'})
++        assert server_key.status_code == 400
++        # the server NVIDIA key is only lent to its own base URL
++        foreign = await call(app, 'POST', EMB_MODELS, body={'engine': 'custom', 'base_url': OTHER, 'model': 'x-embed',
++                                                           'key_ref': 'nvidia'})
++        assert foreign.status_code == 400
++        plain_http = await call(app, 'POST', EMB_MODELS, body={'engine': 'custom', 'base_url': 'http://other.example/v1',
++                                                              'model': 'x-embed', 'api_key': 'NEW'})
++        assert plain_http.status_code == 422
++    run(case())
++    assert inference_calls(hf03['seen']) == []
++
++
++def test_model_listing_for_the_picker_is_read_only(hf03):
++    app = hf03['make']()
++
++    async def case():
++        local = await call(app, 'POST', LISTING, body={'network': 'local'})
++        assert local.json() == {'models': ['qwen3-embedding:0.6b', 'qwen3:4b-instruct']}
++        cloud = await call(app, 'POST', LISTING, body={'base_url': 'https://provider.example/v1', 'key_ref': 'nvidia'})
++        assert cloud.status_code == 200 and 'nvidia/nemotron-3.5-embed-8b' in cloud.json()['models']
++        assert (await call(app, 'POST', LISTING, body={'base_url': OTHER})).status_code == 400
++    run(case())
++    assert inference_calls(hf03['seen']) == []
++    assert all(method == 'GET' for method, _, _ in hf03['seen'])
++
++
++# ---------------------------------------------------------------------------------- GW-10
++async def _routes(app):
++    return (await call(app, 'GET', '/admin/ai-gateway/api/settings')).json()['policy']['routes']
++
++
++def test_system_prompt_policy_saves_per_service_and_keeps_the_passthrough_rule(hf03):
++    app = hf03['make']()
++    route = 'hd2ai-admin'
++    before_all = run(_routes(app))
++    before = before_all[route]
++
++    async def save(settings, version):
++        return await call(app, 'POST', f'/admin/ai-gateway/api/routes/{route}', body={'version': version, 'settings': settings})
++
++    async def case():
++        version = before['version']
++        for mode in ('override', 'merge'):
++            response = await save({'system_prompt_mode': mode, 'history_overflow': 'trim'}, version)
++            assert response.status_code == 200, response.text
++            version += 1
++            assert (await _routes(app))[route]['system_prompt_mode'] == mode
++        rejected = await save({'system_prompt_mode': 'passthrough', 'history_overflow': 'trim'}, version)
++        assert rejected.status_code in (400, 422) and (await _routes(app))[route]['system_prompt_mode'] == 'merge'
++        ok = await save({'system_prompt_mode': 'passthrough', 'history_overflow': 'reject'}, version)
++        assert ok.status_code == 200, ok.text
++        stale = await save({'system_prompt_mode': 'merge', 'history_overflow': 'reject'}, version)
++        assert stale.status_code == 409
++    run(case())
++    after_all = run(_routes(app))
++    after = after_all[route]
++    assert after['system_prompt_mode'] == 'passthrough' and after['history_overflow'] == 'reject'
++    unchanged = {k: v for k, v in before.items() if k not in ('system_prompt_mode', 'history_overflow', 'version')}
++    assert {k: v for k, v in after.items() if k in unchanged} == unchanged     # nothing else moved
++    assert {r: v for r, v in after_all.items() if r != route} == {r: v for r, v in before_all.items() if r != route}
++
++
++# ------------------------------------------------------------------- Gemini re-check (PO)
++def _failing_probe(tmp_path, base_url, status, reply):
++    bodies = []
++
++    def handler(request):
++        bodies.append(json.loads(request.content))
++        return httpx.Response(status, json=reply)
++
++    credential = tmp_path / 'config.json'
++    credential.write_text(json.dumps({'base_url': 'https://provider.example/v1', 'api_key': 'TEST_ONLY', 'model': 'm',
++                                      'custom_keys': {'gem': 'TEST_GEM'}}))
++    checks = model_checks.ModelChecks(tmp_path / 'model-checks.json', None, str(credential), None,
++                                      _Runtime(httpx.MockTransport(handler)))
++    model = {'ref': 'custom/gemini36flash', 'name': 'Gemini 3.6 Flash', 'style': 'reasoning_effort'}
++    return asyncio.run(checks.probe(model, 'reasoning', _custom_policy(base_url))), bodies
++
++
++def test_gemini_reasoning_probe_does_not_combine_reasoning_effort_with_thinking_config(tmp_path):
++    outcome, bodies = _failing_probe(tmp_path, 'https://generativelanguage.googleapis.com/v1beta/openai', 200,
++                                     _openai({'content': '<thought>486 + 518</thought>1004'}))
++    assert outcome == {'state': 'supported'}
++    assert 'reasoning_effort' not in bodies[0]
++    assert bodies[0]['extra_body'] == {'google': {'thinking_config': {'include_thoughts': True}}}
++    _, other = _failing_probe(tmp_path, 'https://api.other.example/v1', 200, _openai({'content': '1004'}))
++    assert other[0]['reasoning_effort'] and 'extra_body' not in other[0]     # other providers unchanged
++
++
++def test_failed_check_keeps_the_provider_reason_without_secrets(tmp_path):
++    reply = [{'error': {'code': 400, 'message': 'Invalid JSON payload. Bearer sk-SECRET-123 key=AIzaSECRET ' + 'x' * 400,
++                        'status': 'INVALID_ARGUMENT'}}]
++    outcome, _ = _failing_probe(tmp_path, 'https://generativelanguage.googleapis.com/v1beta/openai', 400, reply)
++    assert outcome['state'] == 'failed' and outcome['code'] == 'http_400'
++    assert outcome['detail'].startswith('Invalid JSON payload.') and len(outcome['detail']) <= 200
++    assert 'SECRET' not in outcome['detail']
++    plain, _ = _failing_probe(tmp_path, 'https://api.other.example/v1', 503, {'unexpected': True})
++    assert plain == {'state': 'failed', 'code': 'http_503'}
+diff --git a/tests/ui/panel_smoke.cjs b/tests/ui/panel_smoke.cjs
+index 9da0dba..5eee216 100644
+--- a/tests/ui/panel_smoke.cjs
++++ b/tests/ui/panel_smoke.cjs
+@@ -69,7 +69,7 @@ const RESPONSES = {
+   'embedding-profiles': { schema: 1, revision: 3, profiles: { 'emb-qwen3': { display_name: 'Qwen3 임베딩', model: 'ollama/qwen3-embedding:0.6b', dimensions: 1024, enabled: true, keep_alive: '-1', max_batch: 32, version: 1 } }, grants: { 'hd2ai-public': 'emb-qwen3' }, configured: true, routes: ['forest', 'hd2ai-public'] },
+   engines: { reachable: true, installed: ['qwen3:4b-instruct'] },
+ };
+-const calls = [];
++const calls = []; const bodies = [];
+ const dom = new JSDOM(html, { url: 'http://127.0.0.1:8791/admin/ai-gateway/', runScripts: 'dangerously', pretendToBeVisual: true });
+ const { window } = dom;
+ window.fetch = async (url, options) => {
+@@ -80,6 +80,7 @@ window.fetch = async (url, options) => {
+   }
+   const path = String(url).replace('/admin/ai-gateway/api/', '');
+   calls.push((options && options.method ? options.method : 'GET') + ' ' + path);
++  if (options && options.body) bodies.push({ path, method: options.method, body: JSON.parse(options.body) });
+   const key = Object.keys(RESPONSES).find((k) => path === k || path.startsWith(k + '/'));
+   const payload = key ? RESPONSES[key] : {};
+   return { ok: true, status: 200, json: async () => payload, text: async () => JSON.stringify(payload) };
+@@ -150,6 +151,7 @@ function ok(msg) { console.log('ok - ' + msg); }
+   if (!put) fail('save did not call the registry endpoint: ' + JSON.stringify(calls)); else ok('save calls PUT registry/<ref>');
+   console.log('calls:', calls.join(' | '));
+   await hf03(window);
++  await hf031(window);
+   window.close();
+ })().catch((e) => { console.error('ERROR', e); process.exitCode = 1; });
+ 
+@@ -243,3 +245,85 @@ async function hf03(window) {
+   if (label('reasoning').textContent !== '판정 보류') fail('no-evidence check must read 판정 보류'); else ok('no-evidence badge reads 판정 보류');
+   if (label('embedding').textContent !== '검증 불가') fail('not-probeable must read 검증 불가'); else ok('not-probeable badge reads 검증 불가');
+ }
++
++// ------------------------------------------------------------------ B01 UAT-HF03.1 (GW-09/10)
++async function hf031(window) {
++  const doc = window.document;
++  const wait = (ms = 150) => new Promise((r) => setTimeout(r, ms));
++  const submit = async (form) => {
++    const ev = new window.Event('submit', { bubbles: true, cancelable: true });
++    Object.defineProperty(ev, 'submitter', { value: form.querySelector('button[type=submit]') });
++    form.dispatchEvent(ev); await wait(300);
++  };
++  const pol = RESPONSES.settings.policy;
++  const withEngine = (engine) => ({ ...pol, custom_engines: [...pol.custom_engines, engine] });
++  RESPONSES.settings.available_key_refs = ['nvidia', 'gem'];
++  RESPONSES['provider-models'] = { models: ['qwen3:4b-instruct', 'qwen3-embedding:0.6b', 'qwen3:8b'] };
++  RESPONSES['local-models'] = pol; RESPONSES['embedding-models'] = pol;
++  RESPONSES['custom-engines'] = withEngine({ id: 'ceX', name: 'DeepSeek', base_url: 'https://api.deepseek.example/v1', model: 'deepseek-chat', key_ref: 'gem' });
++  window.eval('refresh()'); await wait();
++  doc.querySelector('[data-section="models"]').click(); await wait(300);
++  // GW-09: list first, one modal, old forms gone
++  for (const id of ['add-local-model-form', 'add-embedding-model-form', 'custom-engine-dialog', 'open-custom-dialog']) {
++    if (doc.getElementById(id)) fail('legacy registration UI still present: ' + id);
++  }
++  ok('legacy local / embedding / internet forms are removed');
++  const panel = doc.querySelector('[data-panel="models"]');
++  if (panel.querySelector('form')) fail('model screen must be list-first (no inline form)'); else ok('model screen is list-first');
++  const card = doc.querySelector('#model-catalog .model-card');
++  if (!card || !card.querySelector('.net-local') || !card.textContent.includes('Local')) fail('card must show Local/Cloud'); else ok('model card shows Local / Cloud');
++  if (!card.querySelector('.cap-chips') || !card.querySelector('.cap-chips').textContent.includes('이미지 입력')) fail('card must show declared capabilities: ' + card.textContent); else ok('model card shows declared capabilities');
++  doc.getElementById('open-model-register').click(); await wait();
++  const dialog = doc.getElementById('model-register-dialog');
++  if (!dialog.open) fail('registration modal did not open'); else ok('+ 모델 등록 opens one registration modal');
++  const caps = [...doc.querySelectorAll('#mr-caps input')];
++  if (caps.length !== 7 || !caps.find((b) => b.value === 'chat').checked || !caps.find((b) => b.value === 'reranking').disabled) fail('7 capability boxes expected (chat on, reranking disabled)'); else ok('registration declares the 7 capabilities');
++  if (!doc.getElementById('mr-base-url').readOnly || !doc.querySelector('#model-register-form .mr-cloud').hidden) fail('local mode must lock Base URL and hide credentials'); else ok('Local mode: engine Base URL fixed, no credential needed');
++  bodies.length = 0; doc.getElementById('mr-list-models').click(); await wait();
++  const listed = [...doc.querySelectorAll('#mr-model-options option')].map((o) => o.textContent);
++  if (!bodies.find((b) => b.path === 'provider-models' && b.body.network === 'local') || !listed.includes('qwen3:4b-instruct (등록됨)')) fail('listing must fill the picker and mark registered: ' + listed); else ok('existing model listing fills the picker and marks registered ones');
++  // embedding-only local -> embedding-models, no extra PUT
++  doc.getElementById('mr-model').value = 'qwen3-embedding:0.6b';
++  const box = (n) => caps.find((b) => b.value === n);
++  box('chat').checked = false; box('embedding').checked = true; box('chat').dispatchEvent(new window.Event('change'));
++  if (!doc.getElementById('mr-route').textContent.includes('임베딩 모델 등록 경로')) fail('route hint must say embedding path'); else ok('capability choice selects the embedding registration path');
++  bodies.length = 0; calls.length = 0;
++  await submit(doc.getElementById('model-register-form'));
++  const emb = bodies.find((b) => b.path === 'embedding-models');
++  if (!emb || emb.body.engine !== 'ollama' || emb.body.model !== 'qwen3-embedding:0.6b') fail('embedding-only local must use POST embedding-models: ' + JSON.stringify(bodies)); else ok('Local + Embedding only → existing embedding-models API');
++  if (calls.some((c) => c.startsWith('PUT registry')) || calls.some((c) => c.startsWith('POST model-checks'))) fail('embedding-only must not PUT a declaration again nor run a model check'); else ok('registration runs no model check');
++  if (dialog.open) fail('modal must close after registering'); else ok('modal closes after registering');
++  // cloud chat model with existing key -> custom-engines/add then PUT registry with the declaration
++  doc.getElementById('open-model-register').click(); await wait();
++  const cloud = doc.querySelector('input[name="mr-network"][value="cloud"]'); cloud.checked = true; cloud.dispatchEvent(new window.Event('change'));
++  if (doc.getElementById('mr-base-url').readOnly || doc.querySelector('#model-register-form .mr-cloud').hidden) fail('cloud mode must show Base URL + credential'); else ok('Cloud mode: Base URL + credential (existing key reuse)');
++  doc.getElementById('mr-base-url').value = 'https://api.deepseek.example/v1';
++  doc.getElementById('mr-key-ref').value = 'gem'; doc.getElementById('mr-key-ref').dispatchEvent(new window.Event('change'));
++  if (!doc.querySelector('#model-register-form .mr-new-key').hidden) fail('new key input must hide when reusing a key'); else ok('existing key reuse hides the new-key field');
++  doc.getElementById('mr-model').value = 'deepseek-chat';
++  [...doc.querySelectorAll('#mr-caps input')].find((b) => b.value === 'tool_calling').checked = true;
++  bodies.length = 0; calls.length = 0;
++  await submit(doc.getElementById('model-register-form'));
++  const add = bodies.find((b) => b.path === 'custom-engines/add');
++  const put = bodies.find((b) => b.method === 'PUT' && b.path === 'registry/custom/ceX');
++  if (!add || add.body.key_ref !== 'gem' || add.body.api_key) fail('cloud chat must use custom-engines/add with key_ref: ' + JSON.stringify(bodies)); else ok('Cloud + Chat → existing custom-engines/add with the reused key');
++  if (!put || put.body.capabilities.tool_calling !== true || put.body.capabilities.chat !== true || put.body.capabilities.embedding !== false) fail('declaration must be stored via PUT registry: ' + JSON.stringify(bodies)); else ok('declared capabilities stored through the existing Registry API');
++  // GW-10: system prompt policy per service
++  doc.querySelector('[data-section="services"]').click(); await wait(300);
++  const rows = [...doc.querySelectorAll('#service-access .gw-compact-row')];
++  if (!rows.length || !rows[0].querySelector('.rp-applied') || !rows[0].textContent.includes('프롬프트 Override')) fail('service rows must show the applied prompt policy: ' + (rows[0] && rows[0].textContent)); else ok('service list shows each service\'s applied prompt policy');
++  const policyBtn = [...rows[0].querySelectorAll('button')].find((b) => b.textContent === '실행 정책');
++  policyBtn.click(); await wait();
++  const rp = doc.getElementById('route-policy-dialog');
++  const modes = [...doc.querySelectorAll('input[name="rp-mode"]')];
++  if (!rp.open || modes.map((m) => m.value).join() !== 'passthrough,merge,override') fail('policy modal must offer Passthrough/Merge/Override'); else ok('Passthrough / Merge / Override are reachable');
++  if (modes.find((m) => m.checked).value !== 'override') fail('modal must load the applied value'); else ok('policy modal loads the applied value');
++  doc.getElementById('rp-overflow').value = 'trim';
++  const pass = modes.find((m) => m.value === 'passthrough'); pass.checked = true; pass.dispatchEvent(new window.Event('change'));
++  if (doc.getElementById('rp-overflow').value !== 'reject' || !doc.querySelector('#rp-overflow option[value="trim"]').disabled) fail('passthrough must force history_overflow=reject'); else ok('Passthrough keeps the history_overflow=reject rule');
++  bodies.length = 0;
++  await submit(doc.getElementById('route-policy-form'));
++  const save = bodies.find((b) => b.path.startsWith('routes/'));
++  if (!save || save.body.version !== 1 || save.body.settings.system_prompt_mode !== 'passthrough' || save.body.settings.history_overflow !== 'reject' || Object.keys(save.body.settings).length !== 2) fail('policy save must use routes/<id> with the version guard: ' + JSON.stringify(save)); else ok('policy saves through the existing per-service API with the version guard (only the two fields)');
++  if (rp.open) fail('policy modal must close after saving'); else ok('policy modal closes after saving');
++}
+diff --git a/web/app.js b/web/app.js
+index 24801e1..314e516 100644
+--- a/web/app.js
++++ b/web/app.js
+@@ -1,6 +1,6 @@
+ const $=id=>document.getElementById(id),base='/admin/ai-gateway/api/';
+ const states={queued:'대기 중',loading:'모델 로딩 중',generating:'답변 생성 중',done:'완료',failed:'실패',cancelled:'취소됨'};
+-let csrf,policy,customKeyStatus={},nvidiaReady=false,availableKeyRefs=[],nvidiaModel='',limitBaseline,stopped=false,polling=false,enginesLoaded=false,lastPollAt=0,lastRegistrySig='';
++let localEndpoint='',csrf,policy,customKeyStatus={},nvidiaReady=false,availableKeyRefs=[],nvidiaModel='',limitBaseline,stopped=false,polling=false,enginesLoaded=false,lastPollAt=0,lastRegistrySig='';
+ const cards=new Map();const jobs=new Map();const announced=new Set();
+ try{for(const [route,id]of JSON.parse(sessionStorage.getItem('gateway-jobs-v2')||'[]'))jobs.set(route,id)}catch{}
+ function remember(){sessionStorage.setItem('gateway-jobs-v2',JSON.stringify([...jobs]))}
+@@ -685,19 +685,21 @@ const jobActive=job=>['running','stopping'].includes(job?.state);
+ const checkDate=result=>result.checked_at?new Date(result.checked_at*1000).toLocaleString('ko-KR'):'미검증';
+ 
+ function drawCards(models){
+-    const signature=JSON.stringify(models.map(({ref,name,network,result,settings})=>[ref,name,network,result.checked_at,settings.enabled]));
++    const signature=JSON.stringify(models.map(({ref,name,network,result,settings})=>[ref,name,network,result.checked_at,settings]));
+     if(modelSignature===signature)return;
+     modelSignature=signature;
+     const root=$('model-catalog');
+     root.replaceChildren();
+-    for(const [network,title] of [['local','로컬'],['internet','인터넷']]){
++    for(const [network,title] of [['local','Local · 로컬'],['internet','Cloud · 인터넷']]){
+         root.append(node('h3',title));
+         const grid=node('div',undefined,'model-card-grid');
+         for(const model of models.filter(item=>item.network===network)){
+             const card=node('button',undefined,'model-card');
+             card.type='button';
+-            card.append(node('strong',model.name),node('span',model.settings.enabled===false?'사용 중지':'사용 허용'),
+-                        node('small',checkDate(model.result)));
++            const head=node('span',undefined,'model-card-head');
++            head.append(node('strong',model.name),node('span',network==='local'?'Local':'Cloud','gw-pill net-'+(network==='local'?'local':'cloud')));
++            card.append(head,capabilityChips(model.settings),node('span',model.settings.enabled===false?'사용 중지':'사용 허용'),
++                        node('small','최근 검사 · '+checkDate(model.result)));
+             card.onclick=()=>void openModel(model.ref).catch(error=>toast(error.message,true));
+             grid.append(card);
+         }
+@@ -706,6 +708,17 @@ function drawCards(models){
+     }
+ }
+ 
++// HF03.1 GW-09: what a card declares. Chat is implied unless it is declared unsupported.
++function capabilityChips(settings){
++    const chips=node('span',undefined,'cap-chips');
++    const declared=name=>{const alias={vision:'image',tool_calling:'tools',chat:'text'}[name];return settings?.[name]??(alias?settings?.[alias]:undefined)};
++    for(const name of capabilityNames){
++        const value=declared(name);
++        if(name==='chat'&&value===false){chips.append(node('span','Chat 미지원','cap-chip off'));continue}
++        if(value===true||(name==='chat'&&value===undefined))chips.append(node('span',capabilityLabels[name],'cap-chip'));
++    }
++    return chips;
++}
+ async function openModel(ref){
+     const snapshot=await api('registry');
+     if(activeSection!=='models'||jobActive(modelData?.job))return;
+@@ -744,7 +757,7 @@ function drawModel(model,job){
+     $('model-detail-title').textContent=model.name;
+     const [engine,...identifier]=model.ref.split('/');
+     const config=engine==='custom'?policy.custom_engines.find(item=>item.id===identifier.join('/')):undefined;
+-    const info=[['구분',model.network==='local'?'로컬':'인터넷'],['모델',config?.model||model.name],
++    const info=[['구분',model.network==='local'?'Local · 로컬':'Cloud · 인터넷'],['모델',config?.model||model.name],
+                 ['모델 참조',model.ref],['추론 설정',model.style],['최근 검사',checkDate(model.result)]];
+     if(config)info.push(['엔드포인트',config.base_url],['인증',customKeyStatus[config.id]?'키 등록됨':'키 미등록']);
+     if(engine==='nvidia')info.push(['인증',nvidiaReady?'키 등록됨':'키 미등록']);
+@@ -754,11 +767,13 @@ function drawModel(model,job){
+         const configured=model.settings[key];
+         const description=result?resultNames[result.state]||result.state:'미검증';
+         const hint=configured===undefined?'':configured?' · 선언 지원':' · 선언 미지원';
+-        return node('li',label+' · '+description+hint+(result?.code?' ('+result.code+')':''));
++        return node('li',label+' · '+description+hint+(result?.code?' ('+result.code+')':'')+(result?.detail?' — '+result.detail:''));
+     }));
+     const running=jobActive(job);
+     $('model-detail-status').textContent=running?'검사 중'+(job.current_feature?' · '+checkNames[job.current_feature]:''):'';
+-    $('check-model-again').disabled=running||Boolean(checkStarting);
++    const chatless=model.settings?.chat===false;
++    $('check-model-again').disabled=running||Boolean(checkStarting)||chatless;
++    $('check-model-again').title=chatless?'Chat 미지원으로 선언된 모델은 Chat 기반 모델 검사를 할 수 없습니다(검증 불가).':'';
+     $('remove-model').hidden=engine==='nvidia';
+     $('remove-model').disabled=running;
+ }
+@@ -779,7 +794,7 @@ function drawProgress(job){
+     }
+     if(active&&(!detailDialog.open||job.mode!=='single'||job.id!==localSingle)){
+         if(detailDialog.open)detailDialog.close();
+-        if($('custom-engine-dialog').open)$('custom-engine-dialog').close();
++        if($('model-register-dialog').open)modelRegister.close(true);
+         shownProgress=job.id;
+         if(!progressDialog.open)progressDialog.showModal();
+     }
+@@ -1062,7 +1077,7 @@ function renderServiceAccess(force=false){
+     for(const chip of document.querySelectorAll('#svc-access-filters .gw-chip'))chip.setAttribute('aria-pressed',String(chip.dataset.filter===gwUI.svcFilter));
+     const entries=Object.entries(policy.routes||{});
+     const linksMap=profileState?.links||{};
+-    const signature=JSON.stringify([gwUI.svcQuery,gwUI.svcFilter,entries.map(([id,cfg])=>[id,cfg.version,cfg.display_name,cfg.enabled,linksMap[id]||''])]);
++    const signature=JSON.stringify([gwUI.svcQuery,gwUI.svcFilter,entries.map(([id,cfg])=>[id,cfg.version,cfg.display_name,cfg.enabled,cfg.system_prompt_mode,cfg.history_overflow,linksMap[id]||''])]);
+     if(!force&&signature===serviceAccessSignature)return;
+     serviceAccessSignature=signature;
+     const q=gwUI.svcQuery.trim().toLowerCase();
+@@ -1084,8 +1099,14 @@ function renderServiceAccess(force=false){
+         const pid=linksMap[id];
+         title.append(node('span',cfg.display_name),node('span',cfg.enabled?'허용됨':'중지됨','gw-pill'+(cfg.enabled?'':' is-muted')));
+         if(pid)title.append(node('span',profileDisplayName(pid),'gw-pill'));
+-        main.append(title,node('div',id,'gw-compact-meta'));
++        const policyLine=node('div',undefined,'gw-compact-meta rp-applied');
++        policyLine.append(node('span','프롬프트 '+(PROMPT_MODES[cfg.system_prompt_mode]||cfg.system_prompt_mode),'gw-pill rp-'+cfg.system_prompt_mode),
++                          node('span','히스토리 초과 '+(cfg.history_overflow==='reject'?'거부':'자동 축약'),'gw-pill is-muted'));
++        main.append(title,node('div',id,'gw-compact-meta'),policyLine);
+         const actions=node('div',undefined,'gw-compact-actions');
++        const policyBtn=node('button','실행 정책','secondary');policyBtn.type='button';
++        policyBtn.onclick=()=>openRoutePolicy(id);
++        actions.append(policyBtn);
+         const toggle=node('button',cfg.enabled?'사용 중지':'사용 허용','secondary');
+         toggle.type='button';
+         toggle.onclick=()=>void busy(toggle,async()=>{
+@@ -1098,6 +1119,44 @@ function renderServiceAccess(force=false){
+     }
+     root.append(list);
+ }
++// HF03.1 GW-10: each service's system prompt policy is visible in the service list and editable in
++// a modal. It saves through the existing per-service API (version guard); the backend keeps the
++// rule that Passthrough requires history_overflow=reject.
++const PROMPT_MODES={passthrough:'Passthrough',merge:'Merge',override:'Override'};
++const routePolicy=editorDialog($('route-policy-dialog'),$('route-policy-form'));
++let routePolicyTarget=null;
++function drawRoutePolicy(){
++    const mode=document.querySelector('input[name="rp-mode"]:checked')?.value;
++    const trim=$('rp-overflow').querySelector('option[value="trim"]');
++    trim.disabled=mode==='passthrough';
++    if(mode==='passthrough')$('rp-overflow').value='reject';
++    $('rp-constraint').textContent=mode==='passthrough'
++        ?'Passthrough는 Caller 프롬프트를 변형하지 않으므로 히스토리 초과 시 거부(reject)만 허용됩니다.'
++        :'Merge·Override는 거부(reject)와 자동 축약(trim)을 모두 쓸 수 있습니다.';
++}
++function openRoutePolicy(id){
++    const cfg=policy.routes[id];if(!cfg)return;
++    routePolicyTarget={id,version:cfg.version};
++    $('route-policy-title').textContent='서비스 실행 정책 · '+(cfg.display_name||id);
++    for(const radio of document.querySelectorAll('input[name="rp-mode"]'))radio.checked=radio.value===cfg.system_prompt_mode;
++    $('rp-overflow').value=cfg.history_overflow;
++    drawRoutePolicy();
++    routePolicy.open();
++}
++for(const radio of document.querySelectorAll('input[name="rp-mode"]'))radio.onchange=drawRoutePolicy;
++$('route-policy-cancel').onclick=$('route-policy-close').onclick=()=>routePolicy.close();
++$('route-policy-form').onsubmit=e=>{
++    e.preventDefault();
++    void busy(e.submitter,async()=>{
++        const {id,version}=routePolicyTarget;
++        const settings={system_prompt_mode:document.querySelector('input[name="rp-mode"]:checked').value,history_overflow:$('rp-overflow').value};
++        policy=await api('routes/'+id,{version,settings});
++        routePolicy.close(true);
++        await refresh();
++        renderServiceAccess(true);
++        toast(`${routeName(id)} 실행 정책 저장 · 프롬프트 ${PROMPT_MODES[settings.system_prompt_mode]}`);
++    });
++};
+ async function loadProfileSection(selected){
+     const section=activeSection;
+     if(section==='models'){await renderModelChecks();return}
+@@ -1264,7 +1323,7 @@ for(const chip of document.querySelectorAll('#health-filters .gw-chip'))chip.onc
+ selectSection('links');
+ async function refresh(initial=false){
+     const v=await api('settings');
+-    policy=v.policy;customKeyStatus=v.custom_key_status||{};nvidiaReady=v.nvidia_key_registered;availableKeyRefs=v.available_key_refs||[];nvidiaModel=v.nvidia_model||'';
++    policy=v.policy;customKeyStatus=v.custom_key_status||{};nvidiaReady=v.nvidia_key_registered;availableKeyRefs=v.available_key_refs||[];nvidiaModel=v.nvidia_model||'';localEndpoint=v.local_endpoint||'';
+     dashboard(v);
+     renderServiceAccess();
+     const nextRegistrySig=JSON.stringify(v.registry_requests||[]);
+@@ -1313,35 +1372,6 @@ async function poll(){
+     finally{polling=false}
+ }
+ 
+-if($('add-local-model-form')){
+-    $('add-local-model-form').onsubmit=e=>{
+-        e.preventDefault();
+-        busy(e.submitter,async()=>{
+-            const model=$('lm-name').value.trim();
+-            if(!model)throw Error('로컬 모델명을 입력하세요.');
+-            policy=await api('local-models',{model});
+-            $('lm-name').value='';
+-            await refresh(true);
+-            toast(`로컬 모델 '${model}' 연결 확인 및 추가 완료`);
+-        });
+-    };
+-}
+-if($('add-embedding-model-form')){
+-    const hints={ollama:'예: qwen3-embedding:0.6b',nvidia:'예: nvidia/nemotron-3.5-embed-8b'};
+-    $('em-engine').onchange=()=>{$('em-model').placeholder=hints[$('em-engine').value]};
+-    $('add-embedding-model-form').onsubmit=e=>{
+-        e.preventDefault();
+-        busy(e.submitter,async()=>{
+-            const engine=$('em-engine').value,model=$('em-model').value.trim();
+-            if(!model)throw Error('임베딩 모델 ID를 입력하세요.');
+-            policy=await api('embedding-models',{engine,model});
+-            $('em-model').value='';
+-            await refresh(true);
+-            await renderModelChecks();
+-            toast(`임베딩 모델 '${model}' 등록 완료 · Embedding 지원 · Chat 미지원으로 선언`);
+-        });
+-    };
+-}
+ if($('sync-local-models')){
+     $('sync-local-models').onclick=()=>busy($('sync-local-models'),async()=>{
+         const res=await api('local-models/sync',{});
+@@ -1352,39 +1382,102 @@ if($('sync-local-models')){
+     });
+ }
+ 
+-const customDialog=$('custom-engine-dialog');
+-function fillKeyRefSelect(){
+-    const sel=$('ce-key-ref');
+-    if(!sel)return;
+-    sel.replaceChildren(new Option('새 API 키 직접 입력',''));
+-    for(const ref of availableKeyRefs)sel.append(new Option(ref==='nvidia'?'기본 NVIDIA 키 재사용: nvidia (동일 URL 전용)':`기존 키 재사용: ${ref}`,ref));
++// HF03.1 GW-09: one registration modal for Local (Ollama) and Cloud (OpenAI-compatible) models.
++// It only routes to the existing registration APIs and then stores the declared capabilities;
++// it never runs a model check.
++const modelRegister=editorDialog($('model-register-dialog'),$('model-register-form'));
++const NVIDIA_BASE='https://integrate.api.nvidia.com/v1';
++function registerNetwork(){return document.querySelector('input[name="mr-network"]:checked').value}
++function registerCaps(){const caps={};for(const box of $('mr-caps').querySelectorAll('input'))caps[box.value]=box.checked;return caps}
++function registerPlan(){
++    const network=registerNetwork(),caps=registerCaps();
++    if(!caps.chat&&!caps.embedding)return {error:'Chat 또는 Embedding 중 하나는 지원으로 선언해야 등록할 수 있습니다.'};
++    if(!caps.chat)return {path:'embedding-models',text:'임베딩 모델 등록 경로 · 모델 목록만 확인(추론·임베딩 호출 없음) · Chat 미지원으로 선언'};
++    return network==='local'?{path:'local-models',text:'로컬 모델 등록 경로 · 기존 연결 확인 1회'}
++        :{path:'custom-engines/add',text:'클라우드 모델 등록 경로 · 기존 연결 확인 1회'};
++}
++function drawRegisterForm(){
++    const local=registerNetwork()==='local';
++    for(const el of document.querySelectorAll('#model-register-form .mr-cloud'))el.hidden=local;
++    for(const el of document.querySelectorAll('#model-register-form .mr-local-only'))el.hidden=!local;
++    const url=$('mr-base-url');
++    url.readOnly=local;url.required=!local;
++    if(local)url.value=localEndpoint||'Gateway 로컬 엔진 (서버 설정)';
++    else if(url.value===(localEndpoint||'Gateway 로컬 엔진 (서버 설정)'))url.value=$('mr-key-ref').value==='nvidia'?NVIDIA_BASE:'';
++    $('mr-model').placeholder=local?'예: qwen3:8b':'예: nvidia/nemotron-3.5-embed-8b';
++    document.querySelector('#model-register-form .mr-new-key').hidden=local||$('mr-key-ref').value!=='';
++    const plan=registerPlan();
++    $('mr-route').textContent=plan.error||('등록 경로: '+plan.text);
++    $('mr-route').classList.toggle('error-text',Boolean(plan.error));
+ }
+-if($('ce-key-ref'))$('ce-key-ref').onchange=()=>{if($('ce-key-ref').value==='nvidia'&&!$('ce-url').value.trim())$('ce-url').value='https://integrate.api.nvidia.com/v1'};
+-if($('open-custom-dialog'))$('open-custom-dialog').onclick=()=>{$('ce-id').value='';$('ce-name').value='';$('ce-url').value='';$('ce-model').value='';fillKeyRefSelect();$('ce-key-ref').value='';$('ce-api-key').value='';customDialog.showModal()};
+-if($('close-custom-dialog'))$('close-custom-dialog').onclick=()=>customDialog.close();
+-if($('cancel-custom-dialog'))$('cancel-custom-dialog').onclick=()=>customDialog.close();
+-customDialog.onclick=e=>{if(e.target===customDialog)customDialog.close()};
+-$('custom-engine-form').onsubmit=e=>{
++function openModelRegister(){
++    $('model-register-form').reset();
++    const keys=$('mr-key-ref');keys.replaceChildren();
++    for(const ref of availableKeyRefs)keys.append(new Option(ref==='nvidia'?'기존 NVIDIA 키 재사용 (nvidia · 같은 Base URL 전용)':'기존 키 재사용: '+ref,ref));
++    keys.append(new Option('새 API 키 입력',''));
++    keys.value=availableKeyRefs.includes('nvidia')?'nvidia':(availableKeyRefs[0]||'');
++    $('mr-caps').replaceChildren(...capabilityNames.map(name=>{
++        const label=node('label','','cap-check');const box=document.createElement('input');
++        box.type='checkbox';box.value=name;box.checked=name==='chat';
++        if(name==='reranking'){box.disabled=true;label.title='Gateway에 리랭킹 엔진·어댑터가 없어 지원하지 않습니다.'}
++        box.onchange=drawRegisterForm;
++        label.append(box,node('span',capabilityLabels[name]));return label;
++    }));
++    $('mr-model-options').replaceChildren();$('mr-list-status').textContent='';
++    drawRegisterForm();
++    modelRegister.open();
++    $('mr-model').focus();
++}
++$('open-model-register').onclick=()=>openModelRegister();
++$('model-register-cancel').onclick=$('model-register-close').onclick=()=>modelRegister.close();
++for(const radio of document.querySelectorAll('input[name="mr-network"]'))radio.onchange=()=>{$('mr-model-options').replaceChildren();$('mr-list-status').textContent='';drawRegisterForm()};
++$('mr-key-ref').onchange=()=>{if($('mr-key-ref').value==='nvidia'&&!$('mr-base-url').value.trim())$('mr-base-url').value=NVIDIA_BASE;drawRegisterForm()};
++$('mr-list-models').onclick=()=>void busy($('mr-list-models'),async()=>{
++    const local=registerNetwork()==='local';
++    const request=local?{network:'local'}:{base_url:$('mr-base-url').value.trim(),key_ref:$('mr-key-ref').value,api_key:$('mr-api-key').value.trim()};
++    if(!local&&!request.base_url)throw Error('Base URL을 입력하세요.');
++    const {models}=await api('provider-models',request);
++    const registered=new Set([...(policy.local_models||[]).map(m=>local?m:null),...(policy.custom_engines||[]).filter(e=>!local&&e.base_url.replace(/\/$/,'')===request.base_url?.replace(/\/$/,'')).map(e=>e.model)]);
++    $('mr-model-options').replaceChildren(...models.map(id=>new Option(registered.has(id)?id+' (등록됨)':id,id)));
++    $('mr-list-status').textContent=`모델 ${models.length}개 조회됨 · 등록됨 ${models.filter(id=>registered.has(id)).length}개 · 모델 ID 칸에서 선택하세요.`;
++});
++$('model-register-form').onsubmit=e=>{
+     e.preventDefault();
+-    busy(e.submitter,async()=>{
+-        const id=($('ce-id').value.trim())||('ce'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+-        const name=$('ce-name').value.trim(),base_url=$('ce-url').value.trim(),model=$('ce-model').value.trim();
+-        const key_ref=$('ce-key-ref').value.trim(),api_key=$('ce-api-key').value.trim();
+-        if(!name||!base_url||!model)throw Error('모든 필드를 입력하세요.');
+-        const payload={id,name,base_url,model};
+-        if(key_ref)payload.key_ref=key_ref;
+-        if(api_key)payload.api_key=api_key;
+-        policy=await api('custom-engines/add',payload);
+-        $('ce-api-key').value='';
+-        customDialog.close();
++    void busy(e.submitter,async()=>{
++        const plan=registerPlan();if(plan.error)throw Error(plan.error);
++        const local=registerNetwork()==='local',caps=registerCaps();
++        const model=$('mr-model').value.trim();if(!model)throw Error('모델 ID를 입력하세요.');
++        const base_url=$('mr-base-url').value.trim().replace(/\/$/,''),key_ref=$('mr-key-ref').value,api_key=$('mr-api-key').value.trim();
++        const name=$('mr-name').value.trim()||model.slice(0,64);
++        if(!local&&!key_ref&&!api_key)throw Error('기존 키를 선택하거나 새 API 키를 입력하세요.');
++        let body;
++        if(plan.path==='local-models')body={model};
++        else if(plan.path==='custom-engines/add')body={id:'ce'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,base_url,model,...(key_ref?{key_ref}:{}),...(api_key?{api_key}:{})};
++        else body=local?{engine:'ollama',model}:{engine:'custom',name,base_url,model,...(key_ref?{key_ref}:{}),...(api_key?{api_key}:{})};
++        const updated=await api(plan.path,body);
++        policy=updated;
++        const engine=local?null:[...updated.custom_engines].reverse().find(item=>item.model===model&&item.base_url.replace(/\/$/,'')===base_url);
++        const ref=local?'ollama/'+model:'custom/'+engine?.id;
++        // Store the declaration through the existing Registry API (embedding-only is already declared).
++        const embeddingOnly=capabilityNames.every(n=>Boolean(caps[n])===(n==='embedding'));
++        let declared=true;
++        if(!embeddingOnly&&engine!==undefined){
++            try{const registry=await api('registry');await api('registry/'+ref,{revision:registry.revision,capabilities:{enabled:true,...caps}},'PUT')}
++            catch(error){declared=false;toast(`'${model}' 등록은 완료됐지만 기능 선언 저장에 실패했습니다: ${error.message} · 모델 카드에서 다시 저장하세요.`,true)}
++        }
++        $('mr-api-key').value='';
++        modelRegister.close(true);
+         await refresh(true);
+-        toast(`'${name}' 연결 확인 및 추가 완료`);
++        await renderModelChecks();
++        if(declared)toast(`'${model}' 등록 완료 · 기능 선언 저장 · 모델 검사는 카드에서 별도로 실행하세요.`);
+     });
+ };
+ 
+ const addRouteDialog=$('add-route-dialog');
+ if($('open-route-dialog'))$('open-route-dialog').onclick=()=>{$('nr-id').value='';$('nr-name').value='';$('nr-allowed').value='local';$('nr-overflow').value='reject';$('nr-sysmode').value='merge';$('nr-inst').checked=false;addRouteDialog.showModal()};
+ if($('close-route-dialog'))$('close-route-dialog').onclick=()=>addRouteDialog.close();
++function drawNewRouteConstraint(){const pass=$('nr-sysmode').value==='passthrough';$('nr-overflow').querySelector('option[value="trim"]').disabled=pass;if(pass)$('nr-overflow').value='reject'}
++$('nr-sysmode').onchange=drawNewRouteConstraint;
+ if($('cancel-route-dialog'))$('cancel-route-dialog').onclick=()=>addRouteDialog.close();
+ addRouteDialog.onclick=e=>{if(e.target===addRouteDialog)addRouteDialog.close()};
+ $('add-route-form').onsubmit=e=>{
+diff --git a/web/index.html b/web/index.html
+index 4106f5a..f331319 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -8,8 +8,8 @@
+   <title>AI Gateway 설정 · HD2Lab</title>
+   <link rel="icon" href="/favicon.ico" sizes="any">
+   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+-  <link rel="stylesheet" href="/admin/ai-gateway/style.css?v=uat-hf03">
+-  <script type="module" src="/admin/ai-gateway/app.js?v=uat-hf03"></script>
++  <link rel="stylesheet" href="/admin/ai-gateway/style.css?v=uat-hf03-1">
++  <script type="module" src="/admin/ai-gateway/app.js?v=uat-hf03-1"></script>
+ <link rel="stylesheet" href="/theme-toggle.css?v=20261117-theme-v1"><script src="/theme-toggle.js" defer></script></head>
+ <body>
+   <header class="hd2-topbar">
+@@ -45,37 +45,14 @@
+     </nav>
+ 
+     <section aria-labelledby="engines-title" data-panel="models" hidden>
+-      <h2 id="engines-title">모델 등록</h2>
+-      <details>
+-        <summary>모델 추가 · 연결 설정</summary>
+-        <div class="custom-engines-wrap">
+-          <h3>로컬 모델 추가</h3>
+-          <form id="add-local-model-form" class="inline-add-form">
+-            <input id="lm-name" placeholder="예: qwen3:8b" aria-label="추가할 로컬 모델명" required>
+-            <button type="submit">연결 확인 후 추가</button>
+-          </form>
+-          <button id="sync-local-models" type="button" class="secondary">설치 모델 가져오기</button>
+-        </div>
+-        <div class="custom-engines-wrap">
+-          <h3>임베딩 모델 등록</h3>
+-          <p class="hint">임베딩 전용 모델을 등록하고 <strong>Embedding 지원 · Chat 미지원</strong>으로 선언합니다. 등록 시에는 엔진의 모델 목록만 확인하며 추론·임베딩 호출은 하지 않습니다. 서비스에는 자동으로 할당되지 않습니다.</p>
+-          <form id="add-embedding-model-form" class="inline-add-form">
+-            <select id="em-engine" aria-label="임베딩 모델 엔진">
+-              <option value="ollama">로컬 Ollama</option>
+-              <option value="nvidia">NVIDIA (기존 제공자·키)</option>
+-            </select>
+-            <input id="em-model" placeholder="예: qwen3-embedding:0.6b" aria-label="임베딩 모델 ID" required>
+-            <button type="submit">목록 확인 후 등록</button>
+-          </form>
+-        </div>
+-        <div class="custom-engines-wrap">
+-          <h3>인터넷 모델 추가</h3>
+-          <button id="open-custom-dialog" type="button">엔드포인트 등록</button>
++      <div class="custom-header">
++        <h2 id="engines-title">모델 등록</h2>
++        <div class="header-actions">
++          <button id="check-all-models" type="button" class="secondary" disabled>전체 모델 검사</button>
++          <button id="open-model-register" type="button" class="action-btn">+ 모델 등록</button>
+         </div>
+-      </details>
+-      <div class="actions model-catalog-actions">
+-        <button id="check-all-models" type="button" disabled>전체 모델 검사</button>
+       </div>
++      <p class="hint">로컬(Ollama)과 클라우드(OpenAI 호환) 모델을 하나의 Registry에서 관리합니다. 카드에는 위치와 선언한 기능이 표시되며, 실제 동작 여부는 모델 검사 결과(배지)로 확인합니다.</p>
+       <div id="model-catalog"></div>
+     </section>
+ 
+@@ -115,28 +92,63 @@
+       </div>
+     </dialog>
+ 
+-    <dialog id="custom-engine-dialog" class="custom-dialog" aria-labelledby="custom-dialog-title">
+-      <form id="custom-engine-form" method="dialog">
+-        <div class="dialog-heading">
+-          <h3 id="custom-dialog-title">새 커스텀 엔진 등록</h3>
+-          <button type="button" id="close-custom-dialog" class="quiet-btn" aria-label="창 닫기">✕</button>
+-        </div>
+-        <p class="hint">추가할 모델의 Base-URL과 모델명을 입력하세요. 새 API 키를 입력하면 연결 확인 후 동적 키 저장소(0600)에 암호처럼 쓰기 전용으로 저장되며, 기존 <code>key_ref</code>를 선택해 키를 재사용할 수도 있습니다.</p>
+-        <div class="custom-fields">
+-          <label>엔진 ID (영문·숫자, 비우면 자동 생성)<input id="ce-id" pattern="[a-zA-Z0-9]{1,32}" placeholder="예: deepseekv3 (비우면 자동 생성)"></label>
+-          <label>엔진 표시명<input id="ce-name" placeholder="예: DeepSeek-V3" required></label>
+-          <label>Base-URL (HTTPS)<input id="ce-url" type="url" placeholder="https://api.deepseek.com/v1" required></label>
+-          <label>모델명<input id="ce-model" placeholder="deepseek-chat" required></label>
+-          <label>기존 키 참조 (key_ref, 선택)
+-            <select id="ce-key-ref">
+-              <option value="">새 API 키 직접 입력</option>
+-            </select>
+-          </label>
+-          <label>API 키 (새로 등록·갱신 시 입력, 조회 불가)<input id="ce-api-key" type="password" autocomplete="new-password" placeholder="기존 key_ref 재사용 시 비워 두세요"></label>
++    <dialog id="model-register-dialog" class="custom-dialog editor-dialog" aria-labelledby="model-register-title">
++      <div class="dialog-heading">
++        <h2 id="model-register-title">모델 등록</h2>
++        <button type="button" id="model-register-close" class="quiet-btn" aria-label="닫기">✕</button>
++      </div>
++      <p class="hint">등록은 엔진의 모델 목록·연결만 확인하고 선택한 기능을 <strong>선언</strong>합니다. 기능 검증(모델 검사)은 등록 후 모델 카드에서 따로 실행합니다. 서비스에는 자동으로 할당되지 않습니다.</p>
++      <form id="model-register-form" class="profile-fields editor-form">
++        <fieldset class="mr-network">
++          <legend>위치</legend>
++          <label class="check"><input type="radio" name="mr-network" value="local" checked> Local · 로컬 Ollama</label>
++          <label class="check"><input type="radio" name="mr-network" value="cloud"> Cloud · OpenAI 호환 API</label>
++        </fieldset>
++        <label>Base URL<input id="mr-base-url" type="url" placeholder="https://integrate.api.nvidia.com/v1" required></label>
++        <label class="mr-cloud">인증 (Credential)<select id="mr-key-ref"></select></label>
++        <label class="mr-cloud mr-new-key">새 API 키 (쓰기 전용, 조회 불가)<input id="mr-api-key" type="password" autocomplete="new-password" placeholder="기존 키 재사용 시 비워 두세요"></label>
++        <label class="mr-model">모델 ID
++          <span class="mr-model-row">
++            <input id="mr-model" list="mr-model-options" required placeholder="예: qwen3:8b">
++            <button type="button" id="mr-list-models" class="secondary">목록 조회</button>
++          </span>
++          <datalist id="mr-model-options"></datalist>
++        </label>
++        <label class="mr-cloud">표시 이름 (선택)<input id="mr-name" maxlength="64" placeholder="비우면 모델 ID"></label>
++        <p id="mr-list-status" class="hint mr-wide" role="status"></p>
++        <fieldset class="cap-registry mr-wide">
++          <legend>기능 선언 (7종, 복수 선택)</legend>
++          <p class="hint">Chat 미지원 · Embedding 지원으로 선언하면 임베딩 모델로 등록되어 추론 호출 없이 목록만 확인합니다. Chat 지원 모델은 기존 등록 경로의 짧은 연결 확인을 1회 거칩니다.</p>
++          <div id="mr-caps" class="cap-checks" role="group" aria-label="등록할 모델의 기능"></div>
++        </fieldset>
++        <p id="mr-route" class="hint mr-wide" role="status"></p>
++        <div class="modal-actions editor-actions">
++          <button id="sync-local-models" type="button" class="secondary mr-local-only">설치 모델 일괄 가져오기</button>
++          <span class="editor-spacer"></span>
++          <button type="button" id="model-register-cancel" class="secondary">취소</button>
++          <button type="submit">등록</button>
+         </div>
+-        <div class="modal-actions">
+-          <button type="submit">엔진 추가</button>
+-          <button type="button" id="cancel-custom-dialog" class="secondary">취소</button>
++      </form>
++    </dialog>
++
++    <dialog id="route-policy-dialog" class="custom-dialog editor-dialog" aria-labelledby="route-policy-title">
++      <div class="dialog-heading">
++        <h2 id="route-policy-title">서비스 실행 정책</h2>
++        <button type="button" id="route-policy-close" class="quiet-btn" aria-label="닫기">✕</button>
++      </div>
++      <form id="route-policy-form" class="profile-fields editor-form">
++        <fieldset id="rp-modes" class="rp-modes mr-wide">
++          <legend>시스템 프롬프트 정책</legend>
++          <label class="rp-mode"><input type="radio" name="rp-mode" value="passthrough"><span><strong>Passthrough</strong> · 호출 서비스(Caller)의 시스템 프롬프트를 그대로 사용합니다. Gateway 페르소나는 붙이지 않습니다.</span></label>
++          <label class="rp-mode"><input type="radio" name="rp-mode" value="merge"><span><strong>Merge</strong> · Gateway 페르소나와 Caller 프롬프트를 결합합니다.</span></label>
++          <label class="rp-mode"><input type="radio" name="rp-mode" value="override"><span><strong>Override</strong> · Caller 프롬프트 대신 Gateway 페르소나(프로파일)를 사용합니다.</span></label>
++        </fieldset>
++        <label>히스토리 초과 처리<select id="rp-overflow"><option value="reject">거부 (reject)</option><option value="trim">자동 축약 (trim)</option></select></label>
++        <p id="rp-constraint" class="hint mr-wide" role="status"></p>
++        <div class="modal-actions editor-actions">
++          <span class="editor-spacer"></span>
++          <button type="button" id="route-policy-cancel" class="secondary">취소</button>
++          <button type="submit">정책 저장</button>
+         </div>
+       </form>
+     </dialog>
+diff --git a/web/style.css b/web/style.css
+index 2fa92f6..25f0e86 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -561,3 +561,34 @@ section[data-panel="services"] + section[data-panel="services"],
+ #emb-dialog #emb-profiles td:last-child{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+ #emb-dialog #emb-profiles td:last-child button{width:auto;margin:0}
+ #emb-dialog #emb-profiles td{overflow-wrap:anywhere}
++
++/* UAT-HF03.1 GW-09: model list first; one registration modal; cards show location + capabilities */
++.header-actions{display:flex;gap:8px;flex-wrap:wrap}
++.header-actions button{width:auto}
++.model-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
++.model-card-head strong{overflow-wrap:anywhere;min-width:0}
++.gw-pill.net-local{color:#1c7d4d;border-color:#9bd7b6}
++.gw-pill.net-cloud{color:#3256b8;border-color:#a9bdf0}
++.cap-chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
++.cap-chip{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--text)}
++.cap-chip.off{color:var(--muted);border-style:dashed}
++.editor-form .mr-wide,.editor-form fieldset.mr-network,.editor-form .mr-model{grid-column:1/-1}
++.mr-network{display:flex;gap:16px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
++.mr-network label.check{display:flex;align-items:center;gap:6px;font-weight:500}
++.mr-network input{width:auto}
++.mr-model-row{display:flex;gap:8px;min-width:0}
++.mr-model-row input{flex:1 1 auto;min-width:0}
++.mr-model-row button{width:auto;flex:0 0 auto}
++.editor-form [hidden]{display:none!important}
++.error-text{color:var(--danger)}
++/* UAT-HF03.1 GW-10: service system prompt policy */
++.rp-applied{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
++.gw-pill.rp-passthrough{color:#3256b8;border-color:#a9bdf0}
++.gw-pill.rp-merge{color:#1c7d4d;border-color:#9bd7b6}
++.gw-pill.rp-override{color:#9a6b00;border-color:#e6cf8f}
++.rp-modes{display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
++.rp-mode{display:flex;gap:10px;align-items:flex-start;font-weight:400;line-height:1.45}
++.rp-mode input{width:auto;margin-top:4px;flex:0 0 auto}
++.editor-form fieldset{min-width:0;width:100%;box-sizing:border-box}
++#mr-caps{display:grid;width:100%;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
++#mr-caps .cap-check{margin:0}

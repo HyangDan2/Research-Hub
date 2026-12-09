@@ -77,6 +77,9 @@
 - [x] GW-05 Reasoning 증거 판정과 상태 표 통일 (검증됨/미지원/판정 보류/검사 실패/검증 불가/미검증). 테스트: pytest 164/2 skip, UI smoke 47/0 (`reports/WO-B01-UAT-HF03_REPORT.md`).
 - [x] Gateway `39a55b5` 운영 배포 (PO 승인, 2026-12-09 21:20). release `b01-39a55b5`, runtime은 기존 것을 유지. 서비스 계정 조건에서 저장 성공을 확인했다. 롤백은 `current` → `b01-eb65ebc` 후 restart.
 - [ ] (PO 승인, 배포 후) 운영에 두 임베딩 모델 등록, 임베딩 프로파일·할당 결정, Gemini 3.6 Flash Reasoning 수동 재검사, NVIDIA embed 차원·`input_type` 연결 시험.
+- [x] WO-B01-UAT-HF03.1 (2026-12-09): GW-08 운영 임베딩 모델 2건 등록 (rev 152 · `ollama/qwen3-embedding:0.6b`, `custom/nv43ba082fdf81`), GW-09 통합 모델 등록 Modal, GW-10 프롬프트 정책 표시·편집, Gemini Reasoning 400 원인 교정 (`5a85c99`, PR #11 Draft, `reports/WO-B01-UAT-HF03.1_REPORT.md`).
+- [ ] (PO 승인) HF03.1 `5a85c99` 운영 배포 → Gemini 3.6 Flash Reasoning 재검사.
+- [ ] (PO) 임베딩 프로파일 생성·할당, NVIDIA embed 연결 시험.
 - [ ] (PO) HF03 재검증 UAT → 승인 후 PR #10 병합 판단.
 
 ## 원칙
