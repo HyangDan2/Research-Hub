@@ -1,0 +1,66 @@
+diff --git a/hdai/shell.py b/hdai/shell.py
+index 667fa86..8f11302 100644
+--- a/hdai/shell.py
++++ b/hdai/shell.py
+@@ -16,6 +16,40 @@ import httpx
+ from fastapi import FastAPI, Request, Response
+ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+ 
++# Explicit Content-Types for script/style/module assets. Starlette's FileResponse falls back to
++# mimetypes.guess_type, which on Windows is seeded from the registry (HKCR\.js "Content Type"),
++# where .js is frequently text/plain -> browsers refuse <script type="module"> and the page stays
++# blank. These never depend on the host OS; every other suffix keeps the default guessing.
++STATIC_MEDIA_TYPES = {
++    ".js": "application/javascript",
++    ".mjs": "application/javascript",
++    ".css": "text/css",
++    ".wasm": "application/wasm",
++    ".json": "application/json",
++}
++
++# Desktop-owned static assets (hdai/static). In the hosted product these are domain-root HD2Lab
++# assets served by Server-HQ nginx (/theme-toggle.js, /theme-toggle.css); the frontend's
++# index.html references them by absolute path, so the Desktop Shell must serve them itself.
++SHELL_STATIC_DIR = Path(__file__).resolve().parent / "static"
++SHELL_STATIC_FILES = ("theme-toggle.js", "theme-toggle.css")
++
++# Top-level frontend directories that only ever hold files (never SPA routes).
++_ASSET_DIRS = ("assets/", "brand/")
++
++
++def static_file_response(path: Path) -> FileResponse:
++    media_type = STATIC_MEDIA_TYPES.get(path.suffix.lower())
++    return FileResponse(path, media_type=media_type) if media_type else FileResponse(path)
++
++
++def is_asset_request(asset_path: str) -> bool:
++    """A request for a file (asset dir or a dotted last segment) must 404, never get index.html."""
++    if asset_path.startswith(_ASSET_DIRS):
++        return True
++    last = asset_path.rsplit("/", 1)[-1]
++    return "." in last.strip(".")
++
+ 
+ def _inject_desktop_head(html: str, dta_url: str) -> str:
+     """Inject /profile.js and a lightweight floating Model Settings pill pointing to DTA."""
+@@ -180,13 +214,19 @@ def create_shell_app() -> FastAPI:
+ 
+     @app.get("/{asset_path:path}")
+     async def static_files(asset_path: str) -> Response:
++        if asset_path in SHELL_STATIC_FILES and (SHELL_STATIC_DIR / asset_path).is_file():
++            return static_file_response(SHELL_STATIC_DIR / asset_path)
+         candidate = (frontend_dir / asset_path).resolve()
+         try:
+             candidate.relative_to(frontend_dir)
+         except ValueError:
+             return Response(status_code=404)
+         if candidate.is_file():
+-            return FileResponse(candidate)
++            return static_file_response(candidate)
++        if is_asset_request(asset_path):
++            # A missing script/style must surface as 404, not as HTML parsed as JavaScript.
++            return Response(status_code=404)
++        # SPA navigation fallback: extensionless client-side routes get index.html.
+         idx = frontend_dir / "index.html"
+         if idx.is_file():
+             return HTMLResponse(_inject_desktop_head(idx.read_text(encoding="utf-8"), dta_url))

@@ -61,6 +61,9 @@
 - [x] WO-B01-INT03 (2026-12-09): 공유 Gateway `eb65ebc` Cutover, Beta AGCore `a362612` 적용, 자동 Model Check OFF 확인 (`reports/WO-B01-INT03_REPORT.md`).
 - [x] WO-B01-INT04 (2026-12-09): Windows x64 Desktop Candidate 조립 (`AGPilot0017 feat/b01-s01-windows` `e0808b7`, PR #2, `reports/WO-B01-INT04_REPORT.md`). macOS 50/50, **Windows 실행 NOT VERIFIED**.
 - [x] WO-B01-INT04-CLEANUP: 임시 Pre-release `b01-int04-win-x64-rc1`·Asset 삭제 (Tag 보존). 배포 방식 = 대상 PC Local Assembly (`AGPilot0017` `a7e8977` README).
+- [x] WO-B01-INT04-HF01 (2026-12-09): Windows 백지 화면 Hotfix. Shell의 명시적 MIME 지정, Desktop에서 theme-toggle.js/.css 제공, 누락 Asset 404 반환 (`AGPilot0017` `1f1a47e`). Browser Smoke(Playwright) 추가: macOS 22/22, Windows 시뮬레이션 22/22, Unit 29/29. Windows 실검증 NOT VERIFIED.
+- [ ] (PO) 기존 Windows Candidate에 HF01 반영(`reports/WO-B01-INT04_REPORT.md` §10.4, 변경 파일만 복사). 이후 Chrome에서 Ctrl+Shift+R, `tools\browser_smoke_b01.py --url http://127.0.0.1:8780` 결과 JSON·PNG 전달.
+- [ ] (PO/AGCore) Desktop에서 `/api/v1/canvas/*` 503, `/api/v1/agent/runs/status` 404 확인 필요 여부 결정 (HF01 범위 밖, AGCore 동결).
 - [ ] (PO) Windows PC에서 `scripts\assemble_b01.ps1 -SetupRuntime -NoZip` 후 `tools\smoke_b01.py` 실행 → 결과 JSON·`runtime-provenance.json` 전달 (Windows 실검증).
 - [ ] (PO 결정) W-AG-01 AGCore `O_BINARY` 3줄 교정 승인 여부 (`evidence/b01-int04/W-AG-01_agcore_proposal.diff`). 그 전까지 Desktop shim으로 완화.
 - [ ] (Backlog) W-AG-02 rootfs 대소문자 경로 비교, W-AG-03 NTFS Junction 미검출.

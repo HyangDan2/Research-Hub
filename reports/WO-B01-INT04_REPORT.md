@@ -220,3 +220,130 @@ dist\candidate\windows\HDAI-B0.1-win-x64\runtime\Scripts\python.exe dist\candida
 
 Windows execution is still **NOT VERIFIED**. `assemble_b01.ps1` has never run on Windows, so the PO's run is its first execution.
 Windows assembly also needs network access (npm ci, pip download/wheel).
+
+## 10. WO-B01-INT04-HF01 (2026-12-09) — Windows Frontend Rendering Hotfix
+
+**PO UAT result**:
+- Local Assembly and runtime start succeeded on Windows.
+- `127.0.0.1:8780` showed a blank page with only the *Model Settings (DTA)* pill.
+- Console error 1: `Failed to load module script … MIME type of "text/plain"`.
+- Console error 2: `theme-toggle.js:1 Uncaught SyntaxError: Unexpected token '<'`.
+
+**Fix commit**: `AGPilot0017 feat/b01-s01-windows 1f1a47e08904a74c9d3552f00b138fa9cd5a50f7`, pushed (PR #2).
+
+### 10.1 Root cause
+
+1. **MIME type (blank page)**:
+   - `hdai/shell.py` served files with a bare `FileResponse`, which takes its Content-Type from `mimetypes.guess_type`.
+   - On Windows, `mimetypes` is seeded from the registry (`HKCR\.js` → `Content Type`). That value is often `text/plain`, for example after an editor or tool installation.
+   - Chrome enforces strict MIME checking for `<script type="module">`, so it refused the entry `/assets/index-CqfZmfAa.js`, and React never mounted (`#root` stayed empty).
+   - The DTA pill still appeared because the shell injects it as plain HTML.
+   - On macOS the registry is not involved, so this never showed up.
+2. **theme-toggle.js returning HTML**:
+   - The pinned Frontend `index.html` (AGPilot0011 `705e8aa`) references `/theme-toggle.css` and `/theme-toggle.js` at the domain root.
+   - In the hosted product, Server-HQ nginx serves them (`Server-HQ/shared/theme-toggle.*`).
+   - The assembly never contained them, and that is correct, because they are not Frontend assets.
+   - The SPA fallback answered every missing path with `index.html`, so the browser parsed HTML as JS and threw `Unexpected token '<'`.
+   - As a result `window.hd2labTheme` was absent, and the header theme button (`hd2labTheme?.toggle()`) silently did nothing on Desktop. This also applies to the macOS candidate; earlier HTTP-only smokes could not see it.
+
+### 10.2 Change (Desktop Shell / Assembly scope only; component SHAs unchanged)
+
+| File | Change |
+|---|---|
+| `hdai/shell.py` | Adds `STATIC_MEDIA_TYPES`: `.js`/`.mjs` → `application/javascript`, `.css` → `text/css`, `.wasm` → `application/wasm`, `.json` → `application/json`. Other suffixes keep the default. Serves `hdai/static/theme-toggle.{js,css}` at `/`. A missing file under `assets/` or `brand/`, or any missing path whose last segment has a suffix, now returns **404**. Extensionless navigation paths still fall back to `index.html` as before. |
+| `hdai/static/theme-toggle.{js,css}` + `PROVENANCE.md` | Byte-identical to `Server-HQ@bf2d9e6 shared/` **and** to production `hd2lab.duckdns.org/theme-toggle.*` (sha256 `74e8f1e8…` and `2df581aa…`). |
+| `.gitattributes` | Sets `-text` on those two files so a Windows checkout with autocrlf keeps the bytes unchanged. |
+| `scripts/browser_smoke_b01.py` | New Playwright browser smoke (FIX-03). The assembler copies it into the package `tools/`. |
+| `tests/test_shell_static.py` | 19 cases with a simulated Windows registry. |
+| `scripts/assemble_b01_windows.py`, `README.md`, `packaging/windows/README-WINDOWS.md` | Add the tools copy and docs. |
+
+Shell diff: `evidence/b01-int04/hf01/shell_py.diff`. Theme behaviour is kept and now actually works on Desktop. No error handling was removed.
+
+### 10.3 QA (change scope only; macOS host, Windows simulated; no LLM or provider call)
+
+| Check | Result |
+|---|---|
+| Unit tests `tests/` (supervisor, shim, shell static) | **29/29 PASS** |
+| `test_shell_static.py` against the pre-fix shell | 13 of 19 FAIL, which reproduces the bug |
+| Browser smoke, **pre-fix** shell with the Windows registry simulated (`winsim_sitecustomize.py` sets `.js/.css` → `text/plain`) | 12/22. Reproduces both PO console errors: an empty `#root` with only the DTA pill visible |
+| Browser smoke, **post-fix**, Windows registry simulated | **22/22 PASS** |
+| Browser smoke, **post-fix**, native macOS (macOS compatibility) | **22/22 PASS** |
+
+What the browser smoke checks:
+- Root mount, chat input visible, Workspace UI visible, DTA button visible.
+- JS/CSS status 200 with the correct Content-Type, the module entry loaded as JS, and theme-toggle.js/.css loaded.
+- MIME errors = 0 and uncaught exceptions = 0.
+- `hd2labTheme.toggle()` flips the theme and restores it.
+- No API POST, and no non-loopback request.
+- A missing asset returns 404, and an SPA route returns `index.html`.
+
+Each run uses an isolated temporary state dir (Korean path with spaces) and ports 1879x, and stops cleanly. The user's HDAI on 8767/8780-8782 was not touched.
+
+Evidence: `evidence/b01-int04/hf01/` (3 smoke JSONs with screenshots, `unit_tests_hf01.txt`).
+
+Observation, outside the HF01 scope and unchanged:
+- After the fix, the console keeps three AGCore API responses through the unchanged `/api` proxy: `GET /api/v1/agent/runs/status` 404, and `GET /api/v1/canvas/{capabilities,types}` 503.
+- The UI renders and they are not static-asset errors.
+- Canvas availability on Desktop is a PO/AGCore question, since AGCore is frozen.
+
+**Windows real-host result: NOT VERIFIED** until the PO runs §10.4.
+
+### 10.4 PO: apply the hotfix to the existing Windows candidate (no reassembly, no runtime reinstall)
+
+```powershell
+cd A:\HD2Lab\AGPilot0017
+$C = "A:\HD2Lab\AGPilot0017\dist\candidate\windows\HDAI-B0.1-win-x64"
+
+# 1) Stop HDAI (user state in %LOCALAPPDATA%\HDAI and workspace files are kept)
+& "$C\HDAI.cmd" stop
+
+# 2) Get the hotfix commit
+git fetch origin feat/b01-s01-windows
+git merge --ff-only origin/feat/b01-s01-windows
+git rev-parse HEAD      # expect 1f1a47e08904a74c9d3552f00b138fa9cd5a50f7
+
+# 3) Copy only the changed files into the candidate
+Copy-Item hdai\shell.py "$C\app\hdai\shell.py" -Force
+New-Item -ItemType Directory -Force "$C\app\hdai\static" | Out-Null
+Copy-Item hdai\static\theme-toggle.js, hdai\static\theme-toggle.css, hdai\static\PROVENANCE.md "$C\app\hdai\static\" -Force
+Copy-Item scripts\browser_smoke_b01.py "$C\tools\browser_smoke_b01.py" -Force
+Remove-Item "$C\app\hdai\__pycache__" -Recurse -Force -ErrorAction SilentlyContinue
+
+# 4) Verify (all four lines must print True)
+(Get-FileHash "$C\app\hdai\static\theme-toggle.js").Hash -eq "74E8F1E8539D2EDF45A5DB15A9E59DFBB70DDB208B8D3846C5F1E71233D2A310"
+(Get-FileHash "$C\app\hdai\static\theme-toggle.css").Hash -eq "2DF581AAF25CAD30AFBCCFA2BF1D6A87A15F8C416FB4FD3BE5E872BBD1254577"
+(Get-FileHash "$C\app\hdai\shell.py").Hash -eq (Get-FileHash hdai\shell.py).Hash
+Select-String -Path "$C\app\hdai\shell.py" -Pattern "STATIC_MEDIA_TYPES" -Quiet
+
+# 5) Record the hotfix next to the original assembly provenance (whose hdai_tree_sha256 stays pre-HF01)
+@{ hotfix = "WO-B01-INT04-HF01"; source_commit = (git rev-parse HEAD); applied = (Get-Date -Format o);
+   files = @("app\hdai\shell.py", "app\hdai\static\theme-toggle.js", "app\hdai\static\theme-toggle.css", "tools\browser_smoke_b01.py" |
+             ForEach-Object { @{ path = $_; sha256 = (Get-FileHash (Join-Path $C $_)).Hash } }) } |
+  ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 "$C\app\hotfix-HF01.json"
+
+# 6) Unit tests with the existing runtime (nothing installed into it)
+& "$C\runtime\Scripts\python.exe" -m pytest -q -p no:cacheprovider tests\test_shell_static.py
+
+# 7) Start HDAI
+& "$C\HDAI.cmd" start
+```
+
+**Chrome cache**:
+- Chrome may still hold the old `index-*.js` with `text/plain`.
+- The file and its ETag are unchanged, so a normal reload can be answered with 304 and keep the stale header.
+- Press **Ctrl+Shift+R** on the `127.0.0.1:8780` tab, or open it once in a new incognito window.
+
+```powershell
+# 8) Browser rendering smoke in myenv312 (uses the installed Chrome; no browser download, no LLM call)
+conda activate myenv312          # or: <path>\myenv312\Scripts\Activate.ps1 if it is a venv
+python -m pip install playwright
+python "$C\tools\browser_smoke_b01.py" --url http://127.0.0.1:8780 --channel chrome
+```
+
+Return the `hdai_browser_smoke_*.json` and `.png` that the last line names (under `%TEMP%`), plus the pytest summary line. Those files are the Windows real-host evidence for HF01.
+
+Constraints held:
+- No component SHA change, no runtime reinstall, no full rebuild, no full regression, no provider call.
+- No pre-release or asset recreated, no main merge, no S02.
+
+**Checkpoint 1 HOLD** maintained.

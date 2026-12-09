@@ -1,0 +1,183 @@
+{
+  "suite": "HDAI B0.1 browser rendering smoke (WO-B01-INT04-HF01)",
+  "base": "http://127.0.0.1:18790",
+  "passed": 12,
+  "failed": 10,
+  "total": 22,
+  "screenshot": "/private/tmp/claude-501/s/757965090765/scratchpad/hf01/browser_smoke_before_fix_winsim.png",
+  "results": [
+    {
+      "check": "platform recorded",
+      "pass": true,
+      "detail": {
+        "system": "Darwin",
+        "release": "24.6.0",
+        "machine": "arm64",
+        "python": "3.13.2"
+      }
+    },
+    {
+      "check": "isolated hdai start exit 0",
+      "pass": true,
+      "detail": {
+        "stdout": "  \"ui\": \"http://127.0.0.1:18790\",\n    \"dta\": \"http://127.0.0.1:18797\",\n    \"agcore\": \"http://127.0.0.1:18792\",\n    \"agtools\": \"http://127.0.0.1:18791\"\n  },\n  \"pids\": {\n    \"dta\": 38494,\n    \"agtools\": 38495,\n    \"agcore\": 38498,\n    \"shell\": 38501\n  },\n  \"processes\": {\n    \"dta\": {\n      \"pid\": 38494,\n      \"create_time\": 1796825308.645758\n    },\n    \"agtools\": {\n      \"pid\": 38495,\n      \"create_time\": 1796825309.454111\n    },\n    \"agcore\": {\n      \"pid\": 38498,\n      \"create_time\": 1796825312.144679\n    },\n    \"shell\": {\n      \"pid\": 38501,\n      \"create_time\": 1796825313.942183\n    }\n  }\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "check": "UI /health ready",
+      "pass": true,
+      "detail": "http://127.0.0.1:18790"
+    },
+    {
+      "check": "missing static asset -> 404 (not HTML)",
+      "pass": false,
+      "detail": {
+        "status": 200,
+        "type": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "check": "SPA navigation fallback -> index.html",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "type": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "check": "browser launched",
+      "pass": true,
+      "detail": {
+        "tried": [
+          null
+        ],
+        "errors": {}
+      }
+    },
+    {
+      "check": "browser engine",
+      "pass": true,
+      "detail": {
+        "channel": "playwright-chromium",
+        "version": "145.0.7632.6"
+      }
+    },
+    {
+      "check": "frontend root component mounted (#root has children)",
+      "pass": false,
+      "detail": {
+        "root_html": ""
+      }
+    },
+    {
+      "check": "chat input visible",
+      "pass": false
+    },
+    {
+      "check": "workspace UI visible",
+      "pass": false
+    },
+    {
+      "check": "DTA Model Settings button visible",
+      "pass": true,
+      "detail": {
+        "href": "http://127.0.0.1:18797"
+      }
+    },
+    {
+      "check": "JS/CSS assets loaded with correct Content-Type",
+      "pass": false,
+      "detail": {
+        "assets": [
+          {
+            "url": "/profile.js",
+            "type": "script",
+            "status": 200,
+            "content_type": "application/javascript"
+          },
+          {
+            "url": "/theme-toggle.css?v=20261117-theme-v1",
+            "type": "stylesheet",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8"
+          },
+          {
+            "url": "/theme-toggle.js",
+            "type": "script",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8"
+          },
+          {
+            "url": "/assets/index-CqfZmfAa.js",
+            "type": "script",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8"
+          },
+          {
+            "url": "/assets/index-D0MVnT8-.css",
+            "type": "stylesheet",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8"
+          }
+        ]
+      }
+    },
+    {
+      "check": "JS module entry loaded as JavaScript",
+      "pass": false
+    },
+    {
+      "check": "theme-toggle.js and .css loaded",
+      "pass": false
+    },
+    {
+      "check": "MIME type errors = 0",
+      "pass": false,
+      "detail": [
+        "Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of \"text/plain\". Strict MIME type checking is enforced for module scripts per HTML spec."
+      ]
+    },
+    {
+      "check": "uncaught JavaScript exceptions = 0",
+      "pass": false,
+      "detail": [
+        "Unexpected token '<'"
+      ]
+    },
+    {
+      "check": "failed requests = 0",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "theme controller present and toggles",
+      "pass": false,
+      "detail": {
+        "api": false
+      }
+    },
+    {
+      "check": "no chat/API POST issued (no model or provider call)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "non-loopback requests = 0 (aborted if any)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "console errors (informational)",
+      "pass": true,
+      "detail": [
+        "Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of \"text/plain\". Strict MIME type checking is enforced for module scripts per HTML spec."
+      ]
+    },
+    {
+      "check": "isolated hdai stop exit 0",
+      "pass": true,
+      "detail": "{\n  \"stopped_pids\": [\n    38501,\n    38498,\n    38495,\n    38494\n  ],\n  \"state_dir\": \"/private/var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/hdai browser smoke \\ud55c\\uae00 l2jhtb4l/\\uc0c1\\ud0dc \\ud3f4\\ub354 state\"\n}\n"
+    }
+  ]
+}
