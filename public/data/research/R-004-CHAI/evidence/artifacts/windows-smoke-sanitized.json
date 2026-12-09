@@ -1,0 +1,107 @@
+{
+ "suite": "phase4-windows-smoke",
+ "title": "CHAI B0.1 — Windows x64 스모크 W01–W11 (실제 windows-latest 러너)",
+ "generated_at": "2026-12-09T17:02:08Z",
+ "repo": {
+  "branch": "beta",
+  "build_commit": "b1e89e0e4e6ed6ddf1ff5dba33f9a1ccd40c2327",
+  "run_id": "48354659236",
+  "run_attempt": "1",
+  "workflow": ".github/workflows/windows-x64.yml"
+ },
+ "runner": {
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "build": "26100",
+  "arch": "AMD64",
+  "hosted": "GitHub-hosted windows-latest (Windows Server 계열, amd64)"
+ },
+ "verdict": "PASS",
+ "counts": {
+  "PASS": 12
+ },
+ "results": [
+  {
+   "id": "W01",
+   "label": "Desktop 설치·실행(NSIS)",
+   "status": "PASS",
+   "detail": "NSIS /S 설치 후 chai-desktop.exe 기동, /healthz 200"
+  },
+  {
+   "id": "W02",
+   "label": "사이드카 자동 기동·health",
+   "status": "PASS",
+   "detail": "status=ok runtime=create_deep_agent frozen_sidecar=True"
+  },
+  {
+   "id": "W03",
+   "label": "Production Frontend 렌더링",
+   "status": "PASS",
+   "detail": "Chromium 렌더: productText=CH2AI, status-panel/settings 확인 (WebView2 픽셀은 NOT-RUN)"
+  },
+  {
+   "id": "W04",
+   "label": "Provider·Model 설정 저장",
+   "status": "PASS",
+   "detail": "stored_keys=NVIDIA_API_KEY,NVIDIA_BASE_URL,NVIDIA_MODEL, settings.json=True"
+  },
+  {
+   "id": "W06",
+   "label": "앱 종료·사이드카 종료",
+   "status": "PASS",
+   "detail": "graceful=True forced=False sidecar_gone=True port_released=True elapsed_ms=1153"
+  },
+  {
+   "id": "W07",
+   "label": "재실행 후 설정·세션 유지",
+   "status": "PASS",
+   "detail": "settings_persisted=True sessions_http=True sessions=0 db_files=checkpoints.sqlite3,recall.sqlite3,sessions.sqlite3,store.sqlite3 (실제 채팅 세션 내용은 NOT-RUN)"
+  },
+  {
+   "id": "W05",
+   "label": "한글·공백 경로 처리",
+   "status": "PASS",
+   "detail": "sidecar_health=ok; front_http=200; settings_saved=True; portable_health=ok"
+  },
+  {
+   "id": "W01B",
+   "label": "MSI 설치 패키지 검증",
+   "status": "PASS",
+   "detail": "msiexec /qn 설치 후 <ci-profile>\\AppData\\Local\\CHAI\\chai-desktop.exe 존재"
+  },
+  {
+   "id": "W08",
+   "label": "Server Bundle 압축 해제·실행",
+   "status": "PASS",
+   "detail": "start=0 health=True front=200 sessions=200 frozen_in_bundle=True"
+  },
+  {
+   "id": "W09",
+   "label": "Server restart·stop",
+   "status": "PASS",
+   "detail": "pid 1200 -> 7968 health=True stop=0 port_released=True"
+  },
+  {
+   "id": "W10",
+   "label": "Backup·Restore",
+   "status": "PASS",
+   "detail": "backup_zip=True restore=0 restored_model=before-backup stop=0"
+  },
+  {
+   "id": "W11",
+   "label": "Secret 및 개발자 절대경로 스캔",
+   "status": "PASS",
+   "detail": "blocking=0 informational=22"
+  }
+ ],
+ "not_run": [
+  "WebView2 데스크톱 창 픽셀 증거 — Runner 세션에서 화면 캡처를 수행하지 않음(PO UAT)",
+  "실제 LLM Live Chat — Runner에 provider 자격증명 없음(WO §6 조건 미충족)",
+  "세션 대화 내용 복원 — Live run 없이 세션을 생성할 수 없음(설정·SQLite 파일 지속만 확인)"
+ ],
+ "not_intelligence": "이 집계에 점수는 없다. 스모크는 기능·제품 검증이고, Intelligence Score는 승인된 채점 기준이 없어 계속 미평가다.",
+ "sources": {
+  "runner": "apps/desktop/build/smoke-windows.ps1",
+  "render": "benchmarks/b01/windows-render-check.mjs",
+  "raw": "benchmarks/b01/evidence/windows-smoke.json"
+ }
+}

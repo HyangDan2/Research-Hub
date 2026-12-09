@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "researchId": "R-004",
-  "updatedAt": "2026-12-09T05:01:18Z",
+  "updatedAt": "2026-12-09T17:08:53Z",
   "experiments": [
     {
       "id": "E-001",
@@ -88,6 +88,23 @@
       "configHash": null,
       "evaluatorVersion": "b01-phase4.spec.ts (Playwright, packaged same-origin build)",
       "executionEnvironment": "macOS 15 arm64 1대 · CHAI.app(내장 PyInstaller 사이드카 :8787) + CH2AI 단일 오리진(:8790) · Windows/Linux 미빌드",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-006",
+      "title": "Phase 4-WIN Windows x64 빌드·스모크 W01–W11 (기능·제품 검증, 지능 점수 아님)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": null,
+      "modelId": null,
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": null,
+      "evaluatorVersion": "smoke-windows.ps1 (PowerShell 7) · windows-render-check.mjs (Chromium headless)",
+      "executionEnvironment": "GitHub-hosted windows-latest (Windows Server 계열, amd64) · NSIS/MSI 설치 + 서버 번들 실행",
       "result": {
         "status": "not-measured",
         "metrics": {}
@@ -193,6 +210,28 @@
       "verification": "verified",
       "reviewedAt": "2026-12-09T04:34:31Z",
       "reviewNote": "이 환경에 Screen Recording 권한이 없어 앱 창 픽처가 아니라 같은 백엔드·같은 번들의 브라우저 렌더다. 셸 IPC가 없어 제품명 라벨은 CH2AI로 보인다(실제 셸에서는 isDesktop() 참 → 'CHAI Desktop'). 창 목록 증거는 저장소 evidence/phase4-desktop-window-list.txt."
+    },
+    {
+      "id": "EV-010",
+      "experimentId": "E-006",
+      "label": "Windows x64 스모크 W01–W11 결과(sanitized)",
+      "path": "artifacts/windows-smoke-sanitized.json",
+      "sha256": "c7809be2422c75dc1e503c1122dd7b91c08186f5aa3f5deec5bdece73f1e92df",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-09T17:08:53Z",
+      "reviewNote": "실제 windows-latest 러너의 설치·기동·설정·종료·재실행·서버 번들·백업/복원 실행 결과. WebView2 창 픽셀·실 LLM Live Chat은 NOT-RUN."
+    },
+    {
+      "id": "EV-011",
+      "experimentId": "E-006",
+      "label": "Windows x64 릴리스 자산 매니페스트(sanitized)",
+      "path": "artifacts/windows-release-manifest-sanitized.json",
+      "sha256": "80c4841b380bb99591b5329c338f40749fb40ac22f54eef033972f5184c67d69",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-09T17:08:53Z",
+      "reviewNote": "빌드 커밋·runner·자산 sha256·시크릿/LAN/경로 스캔 요약. 설치 파일·압축 본문은 공개 허브에 넣지 않는다."
     }
   ]
 }

@@ -11,7 +11,7 @@
   "startedAt": "2026-12-08",
   "updatedAt": "2026-12-09",
   "lead": "HD2Lab Research",
-  "summary": "CHAI B0.1은 Sole Repository·Sole Runtime·Sole Frontend·Zero HDAI 제약 위에서 만든 에이전트 호스트다. Phase 3 §5의 단일 운영 구성 순차 기능 E2E는 15 PASS / 0 FAIL / 0 NOT-RUN으로 끝났고(기능 검증), 같은 구성으로 gold가 있는 프롭만 따로 채점한 지능 벤치가 CHAI Core Suite다. 카테고리 값은 evidence의 checks와 provider usage에서만 계산했으며, 기능 E2E PASS 비율을 지능 점수로 환산하지 않는다. 비교군(pure-llm·basic-agent)과 ablation은 실행하지 않아 미측정이고, 카테고리 점수를 하나로 묶는 Intelligence Score 정의는 승인되지 않아 공개하지 않는다. Phase 4에서는 같은 구현을 두 제품으로 패키징했다: CHAI(Tauri 2 셸이 동결 사이드카를 기동·종료, macOS arm64 DMG)와 CH2AI(프런트 dist + /v1 + /healthz 단일 오리진, ch2ai.sh/launchd). 패키징된 제품 대상 UAT-01..12는 12 PASS / 0 FAIL / 0 NOT-RUN이고 신규 계층·mock 대체는 없다. 검증은 macOS 15 arm64 1대뿐이며 Windows·Linux는 빌드하지 않았다. 인증은 단일 공유 토큰이라 세션 격리 검증 전 외부 공개를 미뤘고, PO 실사용 검수가 남았다.",
+  "summary": "CHAI B0.1은 Sole Repository·Sole Runtime·Sole Frontend·Zero HDAI 제약 위에서 만든 에이전트 호스트다. Phase 3 §5의 단일 운영 구성 순차 기능 E2E는 15 PASS / 0 FAIL / 0 NOT-RUN으로 끝났고(기능 검증), 같은 구성으로 gold가 있는 프롭만 따로 채점한 지능 벤치가 CHAI Core Suite다. 카테고리 값은 evidence의 checks와 provider usage에서만 계산했으며, 기능 E2E PASS 비율을 지능 점수로 환산하지 않는다. 비교군(pure-llm·basic-agent)과 ablation은 실행하지 않아 미측정이고, 카테고리 점수를 하나로 묶는 Intelligence Score 정의는 승인되지 않아 공개하지 않는다. Phase 4에서는 같은 구현을 두 제품으로 패키징했다: CHAI(Tauri 2 셸이 동결 사이드카를 기동·종료, macOS arm64 DMG)와 CH2AI(프런트 dist + /v1 + /healthz 단일 오리진, ch2ai.sh/launchd). 패키징된 제품 대상 UAT-01..12는 12 PASS / 0 FAIL / 0 NOT-RUN이고 신규 계층·mock 대체는 없다. 검증은 macOS 15 arm64 1대와 GitHub-hosted windows-latest(Windows Server 계열, amd64) 1대로 했고, Linux는 빌드하지 않았다. Windows x64는 NSIS/MSI·서버 번들을 네이티브 빌드해 실제 러너에서 W01–W11 스모크를 실행했다(PASS 12). 이 빌드는 미서명이며 WebView2 Runtime이 필요하고, 실제 Windows 10/11 실기 UX·GUI 픽셀은 PO UAT 범위다. 인증은 단일 공유 토큰이라 세션 격리 검증 전 외부 공개를 미뤘고, PO 실사용 검수가 남았다.",
   "hypothesis": {
     "statement": "동일한 공식 provider 구성에서 네이티브 Deep Agents 런타임(도구·압축·영구 메모리·스킬·승인 게이트)을 사용하면, 정답이 gold로 고정된 프롭 세트에서 지시 준수·추론·계획·도구·문맥·기억·스킬·그라운딩 카테고리의 정답률이 높게 유지되고, 그 대가로 들어가는 토큰·지연은 첫 턴 바닥 점유값으로 예측 가능한 범위 안에 있어야 한다. 실패가 관찰되면 그것은 모델이 아니라 런타임·채점기 결함 중 하나여야 하며, 어느 쪽인지 증거로 분리해야 한다.",
     "markdown": "hypothesis.md"
@@ -391,7 +391,7 @@
     "첫 스위트 5/10 → 교정 후 재검증 — 최초 실패(압축 판정·승인 게이트 오판·healthz 오진)는 채점기·제품 결함 교정 후 개별 재검증한 것이며 최초 기록을 삭제하지 않는다.",
     "스킬 자동 발견은 네이티브 목록화(DISCOVERY_OK)로 확인됐으나, 모델이 read_file로 본문을 읽지 않은 시점이 있어 자동 발견과 수동 고정(pinned)을 별도 프롭으로 계산한다.",
     "MCP 도구 스키마가 압축 임계를 초과할 수 있다 — 14종 스키마가 첫 턴 점유 토큰의 상당 부분을 차지해 8192 창 구성에서는 압축 임계 동작이 달라진다. 해당 구성은 [NOT-RUN]으로 남긴다.",
-    "데스크톱 패키징은 macOS 15 arm64 1대에서만 검증했다 — 셸 기동·정상/강제 종료(1초 회수 실측)·DMG 설치 산출물까지 확인했고, Windows·Linux는 빌드조차 하지 않아 지원 완료로 표기하지 않는다. 이 환경에 Screen Recording 권한이 없어 앱 창 픽셀 증거는 없고(창 목록 + 같은 백엔드의 브라우저 렌더로 대체), 코드 서명·notarization도 미수행이다.",
+    "데스크톱 패키징은 macOS 15 arm64와 Windows x64(windows-latest)에서 검증했다 — macOS는 셸 기동·정상/강제 종료(1초 회수)·DMG, Windows는 NSIS/MSI 설치·사이드카 자동 기동·창 종료 시 사이드카 회수·한글 경로·서버 번들 start/stop/backup/restore를 실측했다. Windows 빌드는 미서명이고 WebView2 Runtime이 필요하며, Windows 10/11 실기 UX·GUI 창 픽셀 증거는 아직 없다(PO UAT 범위). Linux는 빌드하지 않아 지원 완료로 표기하지 않는다.",
     "로컬 ollama chat는 공식 평가·실행 경로에서 정책상 제외했다(PO 결정 2026-12-08). 연결 코드는 남았지만 가용성으로 release를 막지 않는다.",
     "provider 리비전·시드 미보고 — model revision과 seed를 provider가 반환하지 않아 비교군 간 동등성 검증이 부분적이다.",
     "서버 인증은 단일 공유 시크릿(CHAI_ACCESS_TOKEN) — 사용자별 세션 격리·계정 모델이 없어 다중 사용자 서버 배포와 외부 네트워크 공개는 미지원으로 남긴다(WO §4 게이트)."
@@ -459,7 +459,7 @@
       "title": "Phase 4 제품화 패키징·PO 실사용 검수",
       "development": "complete",
       "research": "pending",
-      "note": "CHAI Desktop(macOS arm64: 사이드카 동봉·자동 기동·1초 종료 회수·DMG)과 CH2AI(단일 오리진·launchd·backup/restore) 패키징 완료, 제품 E2E 12/12 PASS. PO 실사용 검수·main 병합·정식 release는 미 통과라 research는 pending. Windows/Linux 빌드·서명·세션 격리는 이 단계 범위 밖으로 남은 한계다."
+      "note": "CHAI Desktop(macOS arm64·Windows x64: 사이드카 동봉·자동 기동·정상 종료 회수)과 CH2AI(단일 오리진·ch2ai.sh/ch2ai.ps1·backup/restore) 패키징 완료. macOS 제품 E2E 12/12 PASS, Windows는 실제 windows-latest 러너에서 W01–W11 스모크 실행. PO 실사용 검수·main 병합·정식 release는 미 통과라 research는 pending. Windows/Linux 세션 격리·서명은 이 단계 범위 밖으로 남은 한계다."
     }
   ],
   "benchmarkPath": "benchmarks/benchmark.json",

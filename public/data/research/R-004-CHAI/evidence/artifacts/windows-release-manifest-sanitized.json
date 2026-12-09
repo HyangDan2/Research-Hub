@@ -1,0 +1,107 @@
+{
+ "suite": "phase4-windows-release",
+ "title": "CHAI B0.1 — Windows x64 릴리스 자산·플랫폼 커버리지",
+ "generated_at": "2026-12-09T17:03:14Z",
+ "repo": {
+  "branch": "beta",
+  "build_commit": "b1e89e0e4e6ed6ddf1ff5dba33f9a1ccd40c2327",
+  "tag": "v0.1.0-rc.1"
+ },
+ "draft": true,
+ "published": false,
+ "release_id": "474698578",
+ "platform": "windows-x64",
+ "runner": {
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "build": "26100",
+  "arch": "AMD64",
+  "korean_root": "D:\\a\\_temp\\CHAI 한글 경로 테스트"
+ },
+ "signing": "none (unsigned; Windows code signing out of scope)",
+ "webview2": "WebView2 Runtime required; downloadBootstrapper on install when missing",
+ "smoke_verdict": "PASS",
+ "smoke_results": {
+  "W01": "PASS",
+  "W02": "PASS",
+  "W03": "PASS",
+  "W04": "PASS",
+  "W06": "PASS",
+  "W07": "PASS",
+  "W05": "PASS",
+  "W01B": "PASS",
+  "W08": "PASS",
+  "W09": "PASS",
+  "W10": "PASS",
+  "W11": "PASS"
+ },
+ "portable_zip": true,
+ "assets": [
+  {
+   "name": "CH2AI-server-bundle-0.1.0-windows-x64.zip",
+   "size_mb": 40.57,
+   "sha256": "8a8cc170c0bbbfedc6ef318940267bed91b66b1f9ee727dcc681facf3a660740"
+  },
+  {
+   "name": "ch2ai.ps1",
+   "size_mb": 0.01,
+   "sha256": "6aca108bb30be88af28bd4db0b0a1298733589e5375d563b072c6d3027f8e0a1"
+  },
+  {
+   "name": "CHAI-0.1.0-windows-x64-portable.zip",
+   "size_mb": 42.38,
+   "sha256": "84d9e729d198d9b2858c06b7f934c62f1ccbd0638a990b420d7d23f83bb7d4ae"
+  },
+  {
+   "name": "chai-host-sidecar-0.1.0-windows-x64.zip",
+   "size_mb": 39.67,
+   "sha256": "ec391205f772b545c9caaaa7054053c610a58b861e469abfe957413e97efdfdc"
+  },
+  {
+   "name": "CHAI_0.1.0_x64-setup.exe",
+   "size_mb": 36.57,
+   "sha256": "6612a52f37100afa2bb724dbacd907df8295aa6fcf5b18e2a5d757de6441cb1b"
+  },
+  {
+   "name": "CHAI_0.1.0_x64_en-US.msi",
+   "size_mb": 42.56,
+   "sha256": "4c006076ef339186b6c18b968efaee354b7aefa3cb07994fc37abebbbeff9c8f"
+  },
+  {
+   "name": "KNOWN-ISSUES-WINDOWS.md",
+   "size_mb": 0.0,
+   "sha256": "1d34478c97ec13b887bd658c25159a138685254585e6ccf1745732f36370e562"
+  },
+  {
+   "name": "RELEASE-PHASE4-WINDOWS.md",
+   "size_mb": 0.01,
+   "sha256": "22a4012b27f79a984a4a5a6dd8cfff7a723e00b09a334472a2543be205591cd5"
+  },
+  {
+   "name": "windows-smoke.json",
+   "size_mb": 0.01,
+   "sha256": "82fa18a61c9be155e2123472f59a3e1fbe441adfa99e6f00b237d6b122475e43"
+  },
+  {
+   "name": "windows-smoke.log",
+   "size_mb": 0.0,
+   "sha256": "a5e8063d494df40db4faa6963b3a23ca5759bcfb901f20c52f3e12a6f2ce6727"
+  }
+ ],
+ "scan": {
+  "blocking": 0,
+  "informational_total": 22,
+  "policy": "secrets/LAN IPs/operator home paths block; CI runner profile paths (runneradmin) are informational"
+ },
+ "known_limits": [
+  "미서명(Windows 코드 서명·SmartScreen 평판 없음)",
+  "WebView2 Runtime 필요 — 없으면 NSIS가 부트스트래퍼로 내려받는다(인터넷 필요)",
+  "Windows Service 미지원 — CH2AI는 ch2ai.ps1 수동 start/stop",
+  "CH2AI stop은 강제 종료 — WAL 커밋·settings.json 원자적 교체로 재시작 후 데이터 유지(W09/W10 실측)",
+  "GUI 창 픽셀·실제 Windows 10/11 실기 UX·실 LLM Live Chat은 [NOT-RUN]"
+ ],
+ "sources": {
+  "builder": "benchmarks/b01/build_windows_release_assets.py",
+  "uploader": "benchmarks/b01/upload_windows_release_assets.py",
+  "raw": "benchmarks/b01/evidence/windows-release.json"
+ }
+}
