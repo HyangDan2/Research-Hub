@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "researchId": "R-004",
-  "updatedAt": "2026-12-08T09:36:17Z",
+  "updatedAt": "2026-12-09T04:34:31Z",
   "experiments": [
     {
       "id": "E-001",
@@ -75,6 +75,23 @@
       "evaluatorVersion": null,
       "executionEnvironment": null,
       "result": null
+    },
+    {
+      "id": "E-005",
+      "title": "Phase 4 제품화 E2E — 패키징된 CHAI(Desktop)·CH2AI(Server)에서 UAT-01..12 (기능·제품 검증, 지능 점수 아님)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": null,
+      "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": null,
+      "evaluatorVersion": "b01-phase4.spec.ts (Playwright, packaged same-origin build)",
+      "executionEnvironment": "macOS 15 arm64 1대 · CHAI.app(내장 PyInstaller 사이드카 :8787) + CH2AI 단일 오리진(:8790) · Windows/Linux 미빌드",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
     }
   ],
   "artifacts": [
@@ -121,6 +138,61 @@
       "verification": "pending",
       "reviewedAt": null,
       "reviewNote": "렌더된 표 이미지는 사람이 읽는 용도 — 수치 출처는 EV-001 JSON이며, 여기 값에서 계산하지 않았다."
+    },
+    {
+      "id": "EV-005",
+      "experimentId": "E-005",
+      "label": "Phase 4 제품 E2E 12항목 집계 (패키징된 제품, 항목별 근거·마커)",
+      "path": "artifacts/phase4-product-e2e-sanitized.json",
+      "sha256": "a9550033c173a97a425fce49dbe467eb872549245bbb81fecf4aef81fbaf3267",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-09T04:34:31Z",
+      "reviewNote": "evidence 원문(phase4-uat.json·phase4-release.json)을 생성 스크립트가 그대로 변환했고, Research-Hub 공개 감사 규칙(loopback·private-network·local-path·credential)을 산출물 자체에 통과시켰다. 화면 캡처는 응답 본문 단계에서 사설 IP·홈 경로를 치환해 다시 캡처한 것이다."
+    },
+    {
+      "id": "EV-006",
+      "experimentId": "E-005",
+      "label": "Phase 4 릴리스 아티팩트·플랫폼 커버리지 (DMG sha256, 미검증 플랫폼, [NOT-RUN] 목록)",
+      "path": "artifacts/phase4-release-manifest-sanitized.json",
+      "sha256": "7686283fe06b97354c7d0fdbdb22f999ac854e8ac4d54f1fd1914975f3c43fbc",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-09T04:34:31Z",
+      "reviewNote": "evidence 원문(phase4-uat.json·phase4-release.json)을 생성 스크립트가 그대로 변환했고, Research-Hub 공개 감사 규칙(loopback·private-network·local-path·credential)을 산출물 자체에 통과시켰다. 화면 캡처는 응답 본문 단계에서 사설 IP·홈 경로를 치환해 다시 캡처한 것이다. 빌드 입력 커밋과 산출물 대응은 문서 §7에 기록했고, 프런트 재빌드 해시 동일함을 실측으로 확인했다."
+    },
+    {
+      "id": "EV-007",
+      "experimentId": "E-005",
+      "label": "CH2AI 설정 화면 — provider CRUD 후 (실제 제품 렌더, 홈 경로·LAN IP 치환)",
+      "path": "artifacts/phase4-uat02-settings.png",
+      "sha256": "f88a90eff31878cd5c2a958c739d362513fc7da5ec91cb1cea05fbcb26cf748e",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-09T04:34:31Z",
+      "reviewNote": "픽셀을 사람이 확인해 치환 문자(<lan-host>·<home>)와 마스킹된 키 입력만 남았음을 검증했다."
+    },
+    {
+      "id": "EV-008",
+      "experimentId": "E-005",
+      "label": "모바일(390x844) 채팅 화면 — 패널 전환 전 (실제 제품 렌더)",
+      "path": "artifacts/phase4-uat10-mobile-chat.png",
+      "sha256": "b55e52b4acd1485914594ad19f264270f7cab5f077481e199aab42bd0cc36fb9",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-09T04:34:31Z",
+      "reviewNote": "서버 단일 오리진에서 서빙하는 production 프런트 번들 화면이다."
+    },
+    {
+      "id": "EV-009",
+      "experimentId": "E-005",
+      "label": "CHAI Desktop 사이드카 오리진(:8787) 설정 화면 — 브라우저 렌더 대체 증거",
+      "path": "artifacts/chai-desktop-03-settings.png",
+      "sha256": "99afd34d6766abb5438939950e464247775bf1d75d700c9872ee8fbda1217dac",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-09T04:34:31Z",
+      "reviewNote": "이 환경에 Screen Recording 권한이 없어 앱 창 픽처가 아니라 같은 백엔드·같은 번들의 브라우저 렌더다. 셸 IPC가 없어 제품명 라벨은 CH2AI로 보인다(실제 셸에서는 isDesktop() 참 → 'CHAI Desktop'). 창 목록 증거는 저장소 evidence/phase4-desktop-window-list.txt."
     }
   ]
 }

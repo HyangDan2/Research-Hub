@@ -1,0 +1,171 @@
+{
+ "suite": "phase4-product",
+ "title": "CHAI B0.1 — Phase 4 제품화 E2E (UAT-01..12, 패키징된 제품 대상)",
+ "show_attempts": true,
+ "foot": "mock 없음. 대상은 패키징된 CH2AI 단일 오리진(프런트 dist + /v1 + /healthz을 한 포트에서 서빙하는 production 빌드)이고, 실행 명령은 <code>npx playwright test --config benchmarks/b01/product.config.ts</code>다. 러너가 화면 DOM이 아니라 HTTP 응답 본문에서 사설 주소를 치환한 뒤 캡처하므로, 캡처 PNG에도 LAN 주소가 남지 않는다. live LLM 호출은 패키징이 바꾼 경로(chat·승인·중단·첨부·MCP·재시작·Ollama 폴백)에만 발생했다. 상태는 이 JSON에서 생성되고, 기능 E2E PASS 비율을 지능 점수로 환산하지 않는다(Phase 3 지능 결과는 그대로 둔다).",
+ "generated_at": "2026-12-09T04:34:23Z",
+ "repo": {
+  "branch": "beta",
+  "commit": "2e13b3f42e4361a311bfb912a839a2502e4c95ae",
+  "build_input_commit": "6611e23",
+  "note": "collect 시점에 기록된 커밋은 릴리스 절차가 코드 커밋보다 먼저 돌아간 값이다. 빌드에 들어간 코드 트리는 build_input_commit이고, 이후 커밋은 문서·증거뿐이다 (프런트 재빌드 해시 동일·host .py가 사이드카보다 최신이 아님으로 확인)."
+ },
+ "marker": "P4-1796790740205",
+ "origin": "http://<loopback>:8790",
+ "counts": {
+  "PASS": 12
+ },
+ "products": {
+  "CHAI": {
+   "shell": "Tauri 2 셸 + 내장 PyInstaller 사이드카",
+   "origin": "http://<loopback>:8787",
+   "reachable": true,
+   "version": "0.1.0",
+   "runtime": "create_deep_agent",
+   "active_provider": "nvidia",
+   "providers": [
+    "nvidia (openai, model=nvidia/nemotron-3.5-super-vl-120b-a12b, api_key=set)",
+    "ollama (ollama, model=qwen3:4b-instruct, api_key=not set)"
+   ],
+   "data_dir": "<home>/Library/Application Support/lab.hd2.chai/checkpoints.sqlite3"
+  },
+  "CH2AI": {
+   "shell": "ch2ai.sh / launchd 단일 오리진",
+   "origin": "http://<loopback>:8790",
+   "reachable": true,
+   "version": "0.1.0",
+   "runtime": "create_deep_agent",
+   "active_provider": "nvidia",
+   "providers": [
+    "nvidia (openai, model=nvidia/nemotron-3.5-super-vl-120b-a12b, api_key=set)",
+    "ollama (ollama, model=qwen3:4b-instruct, api_key=not set)"
+   ],
+   "data_dir": "<home>/Library/Application Support/CH2AI/checkpoints.sqlite3"
+  }
+ },
+ "groups": [
+  {
+   "group": "§7 제품 E2E — 패키징된 제품에서 실제 실행",
+   "items": [
+    {
+     "id": "UAT-01",
+     "label": "제품 시작·백엔드 연결",
+     "status": "PASS",
+     "why": "http://<loopback>:8790/ → /assets/index-BcGPKekc.js, healthz=200 runtime=create_deep_agent, 연결=\"서버 연결됨\"",
+     "shots": [
+      "phase4-uat01-desktop.png"
+     ]
+    },
+    {
+     "id": "UAT-02",
+     "label": "provider CRUD·모델 선택",
+     "status": "PASS",
+     "why": "추가(chai_uat, ctx 32768, 키 set)→선택→삭제, 잔존 키 0개 · 시작 provider nvidia,ollama → 종료 nvidia,ollama",
+     "shots": [
+      "phase4-uat02-settings.png"
+     ]
+    },
+    {
+     "id": "UAT-03",
+     "label": "실제 chat·스트리밍",
+     "status": "PASS",
+     "why": "deltas=1 elapsed=1762ms finish=stop tokens=9678 in / 129 out 답=\"도구\ncalc\n{\n  \"expression\": \"31+41\"\n}\n→ 31+41 = 72\n\n72\"",
+     "shots": [
+      "phase4-uat03-chat.png"
+     ]
+    },
+    {
+     "id": "UAT-04",
+     "label": "세션 생성·복원",
+     "status": "PASS",
+     "why": "세션 30개 중 첫 항목 \"P4-1796789865768: 31+41의 결과를 숫자 하나로만 답해.\" → 본문 2개 복원, 최근 thread가 아닌 세션 열림 확인",
+     "shots": [
+      "phase4-uat04-restore.png"
+     ]
+    },
+    {
+     "id": "UAT-05",
+     "label": "도구 실행·승인",
+     "status": "PASS",
+     "why": "approval→approve→run.end(completed, deltas=13) · /notes/p4-ui-approve.txt 25자 · 다운로드 본문에 marker 포함",
+     "shots": [
+      "phase4-uat05-approval.png"
+     ]
+    },
+    {
+     "id": "UAT-06",
+     "label": "중단·복구",
+     "status": "PASS",
+     "why": "cancel → status=cancelled deltas=0 → 재실행 completed, 144 응답",
+     "shots": [
+      "phase4-uat06-cancel.png"
+     ]
+    },
+    {
+     "id": "UAT-07",
+     "label": "첨부·산출물 다운로드",
+     "status": "PASS",
+     "why": "attach-input → /uploads/chai-p4-note.txt → tool 실행(status=completed) → file-list 노출 → GET 200, marker 일치",
+     "shots": [
+      "phase4-uat07-attach.png"
+     ]
+    },
+    {
+     "id": "UAT-08",
+     "label": "MCP 설정·실호출",
+     "status": "PASS",
+     "why": "설정 화면 저장 → 재기동 없이 조립 → fs_read_text_file 실제 호출 → 'MCP-OK-2026' 회신 (run completed, 3612ms) → 키 삭제",
+     "shots": [
+      "phase4-uat08-mcp.png"
+     ]
+    },
+    {
+     "id": "UAT-09",
+     "label": "재시작 후 데이터 유지",
+     "status": "PASS",
+     "why": "SIGTERM 정상 종료 → healthz OK 재기동 → thread c575e008 turns=1 유지, UI 복원됨",
+     "shots": [
+      "phase4-uat09-restart.png"
+     ]
+    },
+    {
+     "id": "UAT-10",
+     "label": "데스크톱·모바일 UI",
+     "status": "PASS",
+     "why": "1280x900 채팅/패널 동시 · 390x844 전환 버튼으로 패널 표시/숨김 · 테마 light<->dark (dark)",
+     "shots": [
+      "phase4-uat10-desktop.png",
+      "phase4-uat10-mobile-chat.png",
+      "phase4-uat10-mobile-panel.png",
+      "phase4-uat10-dark.png"
+     ]
+    },
+    {
+     "id": "UAT-11",
+     "label": "시크릿·접근 경계",
+     "status": "PASS",
+     "why": "번들/HTML/설정에 키·LAN 주소 0건, 경로 탈출 4종 거부(4xx), 외부 origin CORS 미허용, Bearer 게이트 401/200/삭제복구",
+     "shots": [
+      "phase4-uat11-boundary.png"
+     ]
+    },
+    {
+     "id": "UAT-12",
+     "label": "Ollama chat 중단 내성",
+     "status": "PASS",
+     "why": "OLLAMA_BASE_URL=http://<loopback>:1 상태에서도 nvidia chat completed(1 deltas) · ollama 선택 시 status=error (자동 fallback 없음)",
+     "shots": [
+      "phase4-uat12-noollama.png"
+     ]
+    }
+   ]
+  }
+ ],
+ "not_intelligence": "이 집계에 점수는 없다. UAT는 기능·제품 검증이고, Intelligence Score는 승인된 채점 기준이 없어 계속 미평가다.",
+ "sources": {
+  "runner": "benchmarks/b01/b01-phase4.spec.ts",
+  "raw": "benchmarks/b01/evidence/phase4-uat.json",
+  "release": "benchmarks/b01/evidence/phase4-release.json",
+  "notes": "benchmarks/b01/evidence/phase4-notes.json"
+ }
+}
