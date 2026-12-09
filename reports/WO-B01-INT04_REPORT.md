@@ -1,0 +1,184 @@
+# WO-B01-INT04 — Windows Desktop Assembly (HDAI Desktop B0.1)
+
+Date: 2026-12-09 · Engineer: Claude · Gate: **Checkpoint 1 HOLD (unchanged)** · S01 Closure / S02: not started.
+
+## 0. Verdict
+
+The Windows x64 UAT candidate package is assembled from the frozen B0.1 S01 component pins.
+No component repository was changed.
+
+**Real Windows execution is NOT VERIFIED.** No Windows host was reachable from this session.
+pwsh was not installed, there was no VM, and the SSH hosts are the Pi and Linux machines.
+macOS and Linux results below are reported as macOS results, not as Windows PASS.
+The PO's first Windows run of `setup-runtime.ps1` and `tools\smoke_b01.py` is the Windows verification.
+
+## 1. Deliverables
+
+| Item | Value |
+|---|---|
+| Desktop repo / branch | HyangDan2/AGPilot0017 `feat/b01-s01-windows` (base `feat/b01-s01` @84203d5) |
+| Desktop SHA | `e0808b74077bc93d072de2c603b9a0442b7b4b9a` (ab47c35 WIN-03, d5bc0b2 WIN-02 lock+shim, e0808b7 assembly/launcher/smoke) |
+| Draft PR | https://github.com/HyangDan2/AGPilot0017/pull/2 (base `feat/b01-s01`; no main merge) |
+| Candidate dir | `AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/` |
+| Candidate ZIP | `dist/candidate/windows/HDAI-B0.1-win-x64.zip` (129 MB), sha256 `b148a15e27a1ddd3e4f6f8a12f3652a3123cf7c200d1f67595cff802cf7fbc0b` |
+| Existing candidates | `dist/HDAI.app` and `dist/candidate/HDAI.app` (INT02 macOS) untouched |
+
+Component pins (SSoT `scripts/assemble_b01.sh`, parsed rather than copied):
+
+| Component | SHA | tree_sha256 == macOS INT02 candidate |
+|---|---|---|
+| AGCore AGPilot0005 | a362612d56f0bdb3bf3351e5e1ccaf0800a9221c | yes |
+| AGTools AGPilot0006 | a3fa49a599d915537d034466668e16b3a4ea2f0f | yes |
+| DTA CDXPilot0007 | d3838bbf884bda04e66be828f042a0d3f20430b6 | yes |
+| Engine AGPilot0010 | 5806381939592b0ec5d2ae85fb20d381d8b4dd26 | (wheel, same SHA) |
+| Frontend AGPilot0011 | 705e8aa66d4d5052dfac041b6ba0dbb50c19b6a6 | dist tree **bit-identical** (same lock, same 4 VITE flags) |
+
+## 2. WIN-01 Windows Compatibility Audit
+
+### 2.1 Desktop Shell / Supervisor (AGPilot0017) — fixed in this WO
+
+| ID | Finding | Severity | Resolution |
+|---|---|---|---|
+| W-DS-01 | `status_from_state` probes liveness with `os.kill(pid, 0)`. On Windows this is `TerminateProcess(pid, 0)`, so `hdai status` would kill every service. `hdai start` calls status first. | **Blocker** | psutil liveness with PID + create_time identity. Windows never calls `os.kill` for probing. |
+| W-DS-02 | `_terminate_pid` uses `signal.SIGKILL`, which does not exist on Windows (AttributeError). | **Blocker** | OS branch: POSIX keeps SIGTERM then SIGKILL. Windows uses TerminateProcess through psutil. |
+| W-DS-03 | The Windows venv `python.exe` is a launcher whose real interpreter is a child process. A single-PID stop leaves orphans. | **Blocker** | Descendants are collected before stopping. The whole tree is stopped and waited for. |
+| W-DS-04 | PIDs in services.json can be reused (crash or reboot), so stop could hit a user's process. | High | `processes{pid, create_time}` is recorded. Mismatch means the process is never signalled. Windows refuses bare PIDs. |
+| W-DS-05 | State dir falls back to `~/.local/share/hdai` on Windows. | Medium | `%LOCALAPPDATA%\HDAI` |
+| W-DS-06 | Children share the launcher console, so closing it or pressing Ctrl+C would kill the services. | Medium | `CREATE_NEW_PROCESS_GROUP \| CREATE_NO_WINDOW` (Windows only) |
+| W-DS-07 | cp949 locale encoding on Korean Windows for redirected stdio and locale I/O. | Medium | `PYTHONUTF8=1` for children (Windows only). Static count of default-encoding I/O sites in runtime code: AGCore 0, AGTools 0, DTA 0 (7 in dev scripts only). |
+| W-DS-08 | Port pick uses connect() only. Windows excluded port ranges and listeners without SO_REUSEADDR still fail bind, so uvicorn would exit. | Low | Windows also bind-checks. |
+| W-DS-09 | A partly-alive previous run is overwritten by a new start, leaving orphans. | Low | CLI start stops verified remnants first. |
+| W-DS-10 | Parent keeps log handles open; own children are not reaped in `--foreground`. | Low | Close after spawn; `wait()` in stop_owned. |
+
+macOS behaviour preserved: SIGTERM then SIGKILL, legacy bare-PID services.json still stoppable, same ports and env.
+One visible change: `stop` lists only PIDs it actually stopped (not dead or foreign ones).
+
+### 2.2 Dependencies (WIN-02)
+
+- The Desktop lock does not install on Windows: `uvloop==0.23.0` has no Windows distribution.
+  All 71 other pins have win_amd64/cp312 (or pure) wheels.
+- Windows Requires-Dist marker evaluation: the only extra Windows requirement is `colorama>=0.4` (from pytest).
+- `runtime/python-runtime.windows.lock` = Desktop lock − uvloop + colorama==0.4.6. Every other pin is identical.
+  This set equals DTA's **measured** Windows lock (`CDXPilot0007@d3838bb requirements-desktop-windows.lock`),
+  which independently confirms it. AGCore/AGTools locks were not merged (unchanged policy).
+- uvicorn falls back to the asyncio loop without uvloop. No code change is needed.
+
+### 2.3 Frozen components — findings (not modified; PO approval required)
+
+| ID | Component | Finding | Risk | Action |
+|---|---|---|---|---|
+| **W-AG-01** | AGCore `app/workspace/storage.py:140,204`, `folder.py:298` | Workspace blobs and folder writes use `os.open()` + `os.fdopen(fd,"wb"/"rb")` **without `O_BINARY`**. The MSVC CRT opens such descriptors in text mode: LF becomes CRLF on write, CRLF becomes LF on read, and reads stop at 0x1A. Stored bytes would then differ from the recorded content_hash, and binary files (docx/xlsx/pdf/png) would corrupt. Python `open()` is unaffected. | **High (suspected Windows blocker for AC-06)**, static analysis only | Mitigated in the Desktop runtime by `hdai_wincompat` (.pth, runtime-only): `os.open` gets `O_BINARY` unless `O_TEXT` is requested. Disable with `HDAI_WINCOMPAT_OS_OPEN_BINARY=0`. The smoke records raw CRT behaviour with the shim off (diagnostic) and byte-exactness with it on. Minimal proper fix (3 lines, AGCore): `evidence/b01-int04/W-AG-01_agcore_proposal.diff`, **not applied**. |
+| W-AG-02 | AGCore `workspace/rootfs.py _is_inside` | Textual, case-sensitive prefix comparison. On Windows, a path typed with different case (`c:\users` vs `C:\Users`) is rejected as `path_outside_allowed_root`. The UI passes server-provided paths, so normal use is unaffected. | Low (usability) | Backlog |
+| W-AG-03 | AGCore workspace symlink checks | `stat.S_ISLNK` does not detect NTFS junctions. The root-escape guard is weaker on Windows. | Low/Medium (security hardening) | Backlog (S02+) |
+| W-AG-04 | AGCore `workflow/transport.py`, `isolation.py` | MCP child limits (`preexec_fn` rlimits, own process group, `killpg`) are POSIX-only and correctly guarded. On Windows the MCP children run without those limits. HDAI stop still ends them (tree stop). | Info | Record only |
+| W-AG-05 | AGCore storage `_fsync_dir` | Directory fsync is impossible on Windows. The error is caught and ignored. | Info | none |
+| W-AT-01 | AGTools `knowledge/store.py` | fcntl has a msvcrt fallback, so it is Windows-aware. | none | none |
+| W-DT-01 | DTA | Already Windows-first (`CREATE_NO_WINDOW`, measured Windows lock). Runtime path clean. | none | none |
+
+Not found in runtime code: `fork`, `pwd`/`grp`/`termios`, unguarded `resource`/`fcntl`, hard POSIX paths in effect.
+`/var/lib/hd2lab-agcore` defaults are overridden by `AGCORE_STATE_DIR`. Repos contain 0 symlinks.
+The longest path under the package root is about 128 characters, so a short root such as `C:\HDAI` is recommended (MAX_PATH 260).
+
+### 2.4 Windows-only behavioural differences (documented, accepted)
+
+- Stop on Windows is TerminateProcess of the verified HDAI tree. Windows has no graceful signal to another console's process.
+  AGCore lifespan shutdown hooks do not run. SQLite stores and fsynced atomic writes are crash-safe.
+- The runtime is not portable between PCs (venv bound to its base CPython). It is created on the target PC from the offline wheelhouse.
+
+## 3. WIN-02/04/07 Assembly, Launcher, Package
+
+Assembly (any host):
+
+```bash
+python3.12 scripts/assemble_b01_windows.py            # macOS / Linux / Windows
+```
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\assemble_b01.ps1 -SetupRuntime   # Windows PC (git, node, npm, Py3.12 x64)
+```
+
+- git archive with `core.autocrlf=false core.eol=lf`, so the export is byte-identical on Windows.
+- npm ci + vite build (same 4 VITE flags).
+- `pip download --only-binary=:all: --platform win_amd64 --python-version 3.12 --abi cp312 --no-deps`,
+  plus `pip wheel --no-deps` of the pinned engine and DTA archives. 74 wheels, `wheelhouse/SHA256SUMS`.
+- No editable install and no shared venv. `.cmd`/`.ps1` are enforced ASCII and written with CRLF.
+  Windows PowerShell 5.1 reads BOM-less scripts in the ANSI code page, so ASCII avoids parse errors.
+
+Package layout `HDAI-B0.1-win-x64/`:
+`HDAI.cmd` (start|status|stop|open|models|logs over the existing `hdai.cli` contract), `HDAI-Start/Stop/Status/Models/Logs.cmd`,
+`setup-runtime.ps1`, `README-WINDOWS.md`, `app/` (hdai, components, frontend, release-manifest, assembly-provenance.json),
+`wheelhouse/`, `runtime-lock/`, `compat/` (W-AG-01 shim), `tools/` (smoke_b01.py, hdai_logs.py).
+
+`setup-runtime.ps1` does the following:
+- Finds CPython 3.12 x64 (py launcher, PATH, or `-Python`).
+- Verifies every wheel hash and refuses extra wheels.
+- Creates a fresh `runtime\` venv and installs with `--no-index --no-deps --only-binary=:all:`.
+- Runs `pip check`, the editable guard and key-module imports.
+- Installs the shim and checks it is ACTIVE, then writes `runtime-provenance.json`.
+- Refuses to replace the runtime while HDAI is running. Modifies nothing outside the package folder and needs no network.
+
+## 4. WIN-05/06 Smoke and verification
+
+`scripts/smoke_b01.py` (shipped as `tools/smoke_b01.py`) extends HF02 QA-09.
+- Runs the real `hdai.cli` start/status/stop on ports 18767/18780-18782 with a temporary state dir whose path contains Korean and spaces.
+- Covers health ×4, frontend + desktop profile, DTA console page, Workspace CRUD, identity/revision, rename and overwrite.
+- Checks storage byte-exactness with LF/CRLF/CR/0x1A/NUL plus all 256 byte values, on both the managed blob and the folder paths.
+- Covers session binding, restart persistence (ports re-bound), refused source-delete, disconnect with originals preserved, process-tree exit, port release, orphan scan, no non-loopback connections, and an unchanged user state dir.
+
+| Run | Host | Result | Evidence |
+|---|---|---|---|
+| New supervisor over the pinned INT02 macOS candidate components + bundle venv | macOS arm64 | **50/50 PASS** | `evidence/b01-int04/smoke_macos_new_supervisor_int02_candidate.json` |
+| Windows package `app/` tree (components+frontend+hdai) with macOS bundle runtime | macOS arm64 | **50/50 PASS** | `smoke_macos_windows_package_app_tree.json` |
+| Supervisor lifecycle + shim logic tests (POSIX and forced-Windows logic) | macOS | **10/10 PASS** | `unit_tests_supervisor_shim.txt` |
+| Offline install dry-run of the wheelhouse for win_amd64/cp312 | macOS (target emulation) | 74/74 resolve | `windows_offline_dryrun.json` |
+| Windows marker completeness | static | 0 missing | `windows_marker_check.py` |
+| Windows real runtime: setup-runtime.ps1, start/stop, smoke | Windows x64 | **NOT VERIFIED** | PO PC |
+
+- Real model inference, provider calls, model checks and capability probes: **0**.
+  The DTA registry was empty, and no non-loopback connection came from any service process.
+- The user's running HDAI instance (ports 8767/8780-8782, PIDs 56447/56449/56452/56463) was untouched before and after every run.
+- AGCore full regression was not re-run: no AGCore change; the WO forbids repeated full regression.
+
+## 5. Acceptance Criteria
+
+| AC | Status |
+|---|---|
+| AC-01 Windows x64 Assembly | Package assembled (cross-host) **PASS**. Windows-host `assemble_b01.ps1` and runtime creation: **NOT VERIFIED** |
+| AC-02 SHA Freeze | **PASS** (component tree hashes and frontend dist identical to the INT02 candidate) |
+| AC-03 4 services start | macOS PASS · Windows **NOT VERIFIED** |
+| AC-04 Frontend | macOS PASS · Windows **NOT VERIFIED** |
+| AC-05 DTA console | macOS PASS · Windows **NOT VERIFIED** |
+| AC-06 Windows Local Workspace | macOS PASS · Windows **NOT VERIFIED**. Depends on W-AG-01 shim; the smoke proves or refutes it on the PO PC |
+| AC-07 Restart persistence | macOS PASS · Windows **NOT VERIFIED** |
+| AC-08 Clean shutdown / orphan 0 | macOS PASS · Windows **NOT VERIFIED** |
+| AC-09 macOS behaviour preserved | **PASS** (50/50 + unit tests; POSIX signal path unchanged) |
+| AC-10 User data unchanged | **PASS** |
+| AC-11 Provider calls 0 | **PASS** |
+| AC-12 Assembly provenance | **PASS** (`app/assembly-provenance.json`; `runtime-provenance.json` written on the target PC) |
+| AC-13 PO procedure | **PASS** (`README-WINDOWS.md`, §6) |
+| AC-14 Commit / Push | **PASS** (AGPilot0017 e0808b7 pushed, draft PR #2; Research-Hub this commit) |
+
+## 6. PO procedure on the Windows PC
+
+Prerequisite: CPython 3.12 x64 from python.org. Node and git are not needed.
+Copy `HDAI-B0.1-win-x64.zip` and `.zip.sha256` to the PC.
+
+```powershell
+Get-FileHash .\HDAI-B0.1-win-x64.zip -Algorithm SHA256        # expect b148a15e27a1ddd3e4f6f8a12f3652a3123cf7c200d1f67595cff802cf7fbc0b
+Expand-Archive .\HDAI-B0.1-win-x64.zip -DestinationPath C:\HDAI
+Get-ChildItem -Recurse C:\HDAI\HDAI-B0.1-win-x64 | Unblock-File
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\HDAI\HDAI-B0.1-win-x64\setup-runtime.ps1
+C:\HDAI\HDAI-B0.1-win-x64\runtime\Scripts\python.exe C:\HDAI\HDAI-B0.1-win-x64\tools\smoke_b01.py
+```
+
+Send back the `hdai_smoke_result_*.json` path printed at the end, and `C:\HDAI\HDAI-B0.1-win-x64\runtime-provenance.json`.
+Then run UAT with `HDAI-Start.cmd`, set the model in `HDAI-Models.cmd`, and finish with `HDAI-Stop.cmd`.
+Logs are opened with `HDAI-Logs.cmd`.
+
+## 7. Open items / Blockers
+
+1. **Windows real execution NOT VERIFIED.** This is a blocker only for claiming Windows PASS; the PO run closes it.
+2. **W-AG-01**: AGCore `O_BINARY` fix (proposal diff, 3 lines). It needs PO approval to change frozen AGCore. Until then the shim is the mitigation.
+3. W-AG-02, W-AG-03: backlog.
+4. Optional: installing PowerShell 7 (Homebrew cask) on the Mac would allow a parse-check of `.ps1`. It was not done (no software install without approval).
+
+STOP. Windows candidate ready. PO UAT next. Checkpoint 1 HOLD; S01 Closure and S02 are the PO's decision.

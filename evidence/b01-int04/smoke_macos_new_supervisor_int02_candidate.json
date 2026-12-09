@@ -1,0 +1,540 @@
+{
+ "tool": "smoke_b01.py (WO-B01-INT04)",
+ "platform": "macOS-15.7.9-arm64-arm-64bit",
+ "machine": "arm64",
+ "python": "3.12.15",
+ "app": "/private/tmp/claude-501/s/757965090765/scratchpad/macapp",
+ "ports": {
+  "ui": 18780,
+  "dta": 18767,
+  "agtools": 18781,
+  "agcore": 18782
+ },
+ "summary": "50/50 PASS",
+ "results": [
+  {
+   "check": "pre: smoke ports free",
+   "result": "PASS",
+   "detail": []
+  },
+  {
+   "check": "platform recorded",
+   "result": "PASS",
+   "detail": {
+    "system": "Darwin",
+    "release": "24.6.0",
+    "machine": "arm64",
+    "python": "3.12.15",
+    "is_windows": false
+   }
+  },
+  {
+   "check": "W-AG-01 os.open byte-exact (non-Windows, shim inactive)",
+   "result": "PASS",
+   "detail": {
+    "raw": {
+     "write_exact": true,
+     "read_exact": true,
+     "shim_installed": false,
+     "shim_active": false
+    },
+    "shim": {
+     "write_exact": true,
+     "read_exact": true,
+     "shim_installed": false,
+     "shim_active": false
+    }
+   }
+  },
+  {
+   "check": "run 1: hdai start exit 0",
+   "result": "PASS",
+   "detail": null
+  },
+  {
+   "check": "services.json records pid + create_time for 4 services",
+   "result": "PASS",
+   "detail": {
+    "dta": {
+     "pid": 33042,
+     "create_time": 1796817760.579873
+    },
+    "agtools": {
+     "pid": 33043,
+     "create_time": 1796817761.124088
+    },
+    "agcore": {
+     "pid": 33045,
+     "create_time": 1796817761.957939
+    },
+    "shell": {
+     "pid": 33046,
+     "create_time": 1796817762.984343
+    }
+   }
+  },
+  {
+   "check": "status: running, 4/4 alive (no process killed by status)",
+   "result": "PASS",
+   "detail": {
+    "dta": true,
+    "agtools": true,
+    "agcore": true,
+    "shell": true
+   }
+  },
+  {
+   "check": "duplicate start reuses the running stack (same PIDs)",
+   "result": "PASS",
+   "detail": {
+    "first": {
+     "dta": 33042,
+     "agtools": 33043,
+     "agcore": 33045,
+     "shell": 33046
+    },
+    "second": {
+     "dta": 33042,
+     "agtools": 33043,
+     "agcore": 33045,
+     "shell": 33046
+    }
+   }
+  },
+  {
+   "check": "DTA health 200",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "DTA operator console (Model Settings) page served",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "AGTools manifest reachable (200/401/403)",
+   "result": "PASS",
+   "detail": 401
+  },
+  {
+   "check": "AGCore health 200",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "Shell health: shell/agcore/agtools/dta ok",
+   "result": "PASS",
+   "detail": {
+    "product": "HDAI",
+    "release": "B0.1",
+    "shell": "ok",
+    "dta_url": "http://127.0.0.1:18767",
+    "agcore": "ok",
+    "dta": "ok",
+    "agtools": "ok"
+   }
+  },
+  {
+   "check": "frontend index served with desktop profile",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "desktop session authenticated (hdai-desktop)",
+   "result": "PASS",
+   "detail": {
+    "authenticated": true,
+    "user": "local-user",
+    "tenant": "default",
+    "service": "hdai-desktop",
+    "csrf": "e3dcdd704fd8e4a54cf394d210b8dda5"
+   }
+  },
+  {
+   "check": "allowed root lives under the smoke state dir (Korean + space path)",
+   "result": "PASS",
+   "detail": "/private/var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/hdai smoke 한글 5qzj12p_/상태 폴더 state/agcore-state/default/local-user"
+  },
+  {
+   "check": "managed workspace created (Korean name)",
+   "result": "PASS",
+   "detail": {
+    "workspace_id": "ws_3f06d10119ea",
+    "tenant_id": "default",
+    "owner_id": "local-user",
+    "service_id": "hdai-desktop",
+    "name": "한글 워크스페이스 A",
+    "description": "",
+    "status": "active",
+    "revision": 1,
+    "created_at": "2026-12-09T12:02:43.784Z",
+    "updated_at": "2026-12-09T12:02:43.784Z",
+    "lifecycle_state": "open",
+    "root": {
+     "storage_provider": "server_managed",
+     "root_id": null,
+     "display_path": "",
+     "allowed_root_id": null,
+     "read_only": false,
+     "zero_copy": false,
+     "server_side_path_access": true,
+     "client_handle_id": null,
+     "opened_at": "2026-12-09T12:02:43.784Z",
+     "status": "available"
+    },
+    "closed_at": null
+   }
+  },
+  {
+   "check": "upload binary file (Korean name) -> revision 1",
+   "result": "PASS",
+   "detail": {
+    "file_id": "wf_d4213543eb9a",
+    "workspace_id": "ws_3f06d10119ea",
+    "parent_id": null,
+    "kind": "file",
+    "name": "보고서 초안 v1.bin",
+    "path": "/보고서 초안 v1.bin",
+    "mime_type": "application/octet-stream",
+    "size_bytes": 298,
+    "content_hash": "sha256:02f01ec75f05aab39b3af4ddce18664221f2f2047b20d81eb2f76845f72e3cf0",
+    "revision": 1,
+    "index_status": "PENDING",
+    "created_at": "2026-12-09T12:02:43.797Z",
+    "updated_at": "2026-12-09T12:02:43.797Z",
+    "storage_provider": "server_managed",
+    "content_origin": "blob",
+    "relative_path": null,
+    "synced_at": null,
+    "capabilities": {
+     "direct_read": "unsupported",
+     "text_index": "pending",
+     "vector_index": "pending",
+     "vision": "not_applicable",
+     "ocr": "not_applicable"
+    }
+   }
+  },
+  {
+   "check": "stored content_hash == sha256 of sent bytes",
+   "result": "PASS",
+   "detail": "sha256:02f01ec75f05aab39b3af4ddce18664221f2f2047b20d81eb2f76845f72e3cf0"
+  },
+  {
+   "check": "W-AG-01 managed blob read back byte-exact (LF/CRLF/CR/0x1A/NUL)",
+   "result": "PASS",
+   "detail": {
+    "status": 200,
+    "len": 298,
+    "expected": 298
+   }
+  },
+  {
+   "check": "overwrite keeps file_id, revision 1 -> 2",
+   "result": "PASS",
+   "detail": {
+    "file_id": "wf_d4213543eb9a",
+    "workspace_id": "ws_3f06d10119ea",
+    "parent_id": null,
+    "kind": "file",
+    "name": "보고서 초안 v1.bin",
+    "path": "/보고서 초안 v1.bin",
+    "mime_type": "application/octet-stream",
+    "size_bytes": 309,
+    "content_hash": "sha256:2f93b519fdb7b4dd27f66a2a33c5a321a644762bd9678187cd79a5ea849c3bf5",
+    "revision": 2,
+    "index_status": "PENDING",
+    "created_at": "2026-12-09T12:02:43.797Z",
+    "updated_at": "2026-12-09T12:02:43.820Z",
+    "storage_provider": "server_managed",
+    "content_origin": "blob",
+    "relative_path": null,
+    "synced_at": null,
+    "capabilities": {
+     "direct_read": "unsupported",
+     "text_index": "pending",
+     "vector_index": "pending",
+     "vision": "not_applicable",
+     "ocr": "not_applicable"
+    }
+   }
+  },
+  {
+   "check": "rename keeps file_id (identity)",
+   "result": "PASS",
+   "detail": {
+    "file_id": "wf_d4213543eb9a",
+    "workspace_id": "ws_3f06d10119ea",
+    "parent_id": null,
+    "kind": "file",
+    "name": "보고서 최종 v2.bin",
+    "path": "/보고서 최종 v2.bin",
+    "mime_type": "application/octet-stream",
+    "size_bytes": 309,
+    "content_hash": "sha256:2f93b519fdb7b4dd27f66a2a33c5a321a644762bd9678187cd79a5ea849c3bf5",
+    "revision": 2,
+    "index_status": "PENDING",
+    "created_at": "2026-12-09T12:02:43.797Z",
+    "updated_at": "2026-12-09T12:02:43.837Z",
+    "storage_provider": "server_managed",
+    "content_origin": "blob",
+    "relative_path": null,
+    "synced_at": null,
+    "capabilities": {
+     "direct_read": "unsupported",
+     "text_index": "pending",
+     "vector_index": "pending",
+     "vision": "not_applicable",
+     "ocr": "not_applicable"
+    }
+   }
+  },
+  {
+   "check": "session binding recorded (managed)",
+   "result": "PASS",
+   "detail": {
+    "workspace_id": "ws_3f06d10119ea",
+    "conversation_id": "conv-int04-smoke"
+   }
+  },
+  {
+   "check": "open-folder binds a Korean + space folder",
+   "result": "PASS",
+   "detail": {
+    "workspace_id": "ws_a27fc9a935a2",
+    "tenant_id": "default",
+    "owner_id": "local-user",
+    "service_id": "hdai-desktop",
+    "name": "한글 프로젝트 폴더",
+    "description": "",
+    "status": "active",
+    "revision": 1,
+    "created_at": "2026-12-09T12:02:43.852Z",
+    "updated_at": "2026-12-09T12:02:43.852Z",
+    "lifecycle_state": "open",
+    "root": {
+     "storage_provider": "server_mounted_folder",
+     "root_id": "default",
+     "display_path": "/private/var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/hdai smoke 한글 5qzj12p_/상태 폴더 state/agcore-state/default/local-user/한글 프로젝트 폴더",
+     "allowed_root_id": "default",
+     "read_only": false,
+     "zero_copy": true,
+     "server_side_path_access": true,
+     "client_handle_id": null,
+     "opened_at": "2026-12-09T12:02:43.852Z",
+     "status": "available"
+    },
+    "closed_at": null
+   }
+  },
+  {
+   "check": "folder listing sees the Korean file",
+   "result": "PASS",
+   "detail": [
+    "문서 docs",
+    "알파 메모.md"
+   ]
+  },
+  {
+   "check": "folder file read back byte-exact (CRLF kept)",
+   "result": "PASS",
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "check": "W-AG-01 folder write (base64) lands byte-exact on disk",
+   "result": "PASS",
+   "detail": {
+    "status": 200,
+    "body": null
+   }
+  },
+  {
+   "check": "folder text write keeps LF (no CRLF translation)",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "session binding recorded (folder)",
+   "result": "PASS",
+   "detail": {
+    "workspace_id": "ws_a27fc9a935a2",
+    "conversation_id": "conv-int04-folder"
+   }
+  },
+  {
+   "check": "agent catalogue reachable (no run started)",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "no non-loopback connections from services (no provider calls)",
+   "result": "PASS",
+   "detail": []
+  },
+  {
+   "check": "run 1: hdai stop exit 0",
+   "result": "PASS",
+   "detail": {
+    "stopped_pids": [
+     33046,
+     33045,
+     33043,
+     33042
+    ],
+    "state_dir": "/private/var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/hdai smoke 한글 5qzj12p_/상태 폴더 state"
+   }
+  },
+  {
+   "check": "run 1: every service process and descendant gone",
+   "result": "PASS",
+   "detail": []
+  },
+  {
+   "check": "run 1: all 4 ports released",
+   "result": "PASS",
+   "detail": []
+  },
+  {
+   "check": "run 1: orphan processes referencing app/state = 0",
+   "result": "PASS",
+   "detail": []
+  },
+  {
+   "check": "run 1: status reports not running",
+   "result": "PASS",
+   "detail": {
+    "running": false,
+    "state_dir": "/private/var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/hdai smoke 한글 5qzj12p_/상태 폴더 state"
+   }
+  },
+  {
+   "check": "run 2: hdai start exit 0",
+   "result": "PASS",
+   "detail": null
+  },
+  {
+   "check": "restart: released ports re-bound by the new run (no fallback port)",
+   "result": "PASS",
+   "detail": {
+    "ui": 18780,
+    "dta": 18767,
+    "agcore": 18782,
+    "agtools": 18781
+   }
+  },
+  {
+   "check": "restart: both workspaces persisted",
+   "result": "PASS",
+   "detail": [
+    "ws_3f06d10119ea",
+    "ws_a27fc9a935a2"
+   ]
+  },
+  {
+   "check": "restart: file identity/name/revision persisted",
+   "result": "PASS",
+   "detail": {
+    "file_id": "wf_d4213543eb9a",
+    "workspace_id": "ws_3f06d10119ea",
+    "parent_id": null,
+    "kind": "file",
+    "name": "보고서 최종 v2.bin",
+    "path": "/보고서 최종 v2.bin",
+    "mime_type": "application/octet-stream",
+    "size_bytes": 309,
+    "content_hash": "sha256:2f93b519fdb7b4dd27f66a2a33c5a321a644762bd9678187cd79a5ea849c3bf5",
+    "revision": 2,
+    "index_status": "SKIPPED",
+    "created_at": "2026-12-09T12:02:43.797Z",
+    "updated_at": "2026-12-09T12:02:43.837Z",
+    "storage_provider": "server_managed",
+    "content_origin": "blob",
+    "relative_path": null,
+    "synced_at": null,
+    "capabilities": {
+     "direct_read": "unsupported",
+     "text_index": "not_applicable",
+     "vector_index": "not_applicable",
+     "vision": "not_applicable",
+     "ocr": "not_applicable",
+     "text_index_reason": "unsupported_media_type"
+    }
+   }
+  },
+  {
+   "check": "restart: revision-2 content byte-exact",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "restart: session binding persisted",
+   "result": "PASS",
+   "detail": 200
+  },
+  {
+   "check": "disconnect with source delete refused",
+   "result": "PASS",
+   "detail": 403
+  },
+  {
+   "check": "normal disconnect deletes no source file",
+   "result": "PASS",
+   "detail": {
+    "workspace_id": "ws_a27fc9a935a2",
+    "status": "deleted",
+    "lifecycle_state": "deleted",
+    "purged_files": 5,
+    "removed_blobs": 0,
+    "source_files_deleted": 0
+   }
+  },
+  {
+   "check": "originals preserved byte-exact after disconnect",
+   "result": "PASS",
+   "detail": null
+  },
+  {
+   "check": "run 2: hdai stop exit 0",
+   "result": "PASS",
+   "detail": {
+    "stopped_pids": [
+     33057,
+     33056,
+     33054,
+     33053
+    ],
+    "state_dir": "/private/var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/hdai smoke 한글 5qzj12p_/상태 폴더 state"
+   }
+  },
+  {
+   "check": "run 2: every service process and descendant gone",
+   "result": "PASS",
+   "detail": []
+  },
+  {
+   "check": "run 2: all 4 ports released",
+   "result": "PASS",
+   "detail": []
+  },
+  {
+   "check": "run 2: orphan processes referencing app/state = 0",
+   "result": "PASS",
+   "detail": []
+  },
+  {
+   "check": "run 2: status reports not running",
+   "result": "PASS",
+   "detail": {
+    "running": false,
+    "state_dir": "/private/var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/hdai smoke 한글 5qzj12p_/상태 폴더 state"
+   }
+  },
+  {
+   "check": "user's own HDAI state dir untouched",
+   "result": "PASS",
+   "detail": "/Users/jaehyukshim/Library/Application Support/HDAI"
+  }
+ ]
+}

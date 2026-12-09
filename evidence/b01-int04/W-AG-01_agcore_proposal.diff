@@ -1,0 +1,33 @@
+diff -ru a/app/workspace/folder.py b/app/workspace/folder.py
+--- a/app/workspace/folder.py	2026-12-09 21:06:14
++++ b/app/workspace/folder.py	2026-12-09 21:06:14
+@@ -295,7 +295,7 @@
+             ensure_directory(root, parent_rel)
+     directory = target.parent
+     tmp = directory / f"{AGCORE_FOLDER_TEMP_PREFIX}{target.name}.{secrets.token_hex(6)}{AGCORE_FOLDER_TEMP_SUFFIX}"
+-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
++    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+     digest = hashlib.sha256(data)
+     fd = os.open(tmp, flags, mode)
+     try:
+diff -ru a/app/workspace/storage.py b/app/workspace/storage.py
+--- a/app/workspace/storage.py	2026-12-09 21:06:14
++++ b/app/workspace/storage.py	2026-12-09 21:06:14
+@@ -137,7 +137,7 @@
+         tmp_path = tmp_dir / f"{file_id}.{secrets.token_hex(8)}.part"
+         digest = hashlib.sha256()
+         size = 0
+-        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
++        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+         fd = os.open(tmp_path, flags, 0o600)
+         try:
+             with os.fdopen(fd, "wb") as handle:
+@@ -201,7 +201,7 @@
+         path = self.blob_path(tenant_id, workspace_id, file_id, revision)
+         self._assert_inside(path)
+         self._assert_no_symlink_components(path)
+-        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
++        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+         try:
+             fd = os.open(path, flags)
+         except FileNotFoundError as exc:

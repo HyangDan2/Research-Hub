@@ -59,6 +59,10 @@
 - [ ] PO UAT (`reports/WO-B01-INT02_REPORT.md` §5). 실제 LLM 호출은 승인된 시나리오에서만.
 - [x] Service Profile Chat Filter, Embedding Unsupported/Unassigned 표시, O-2 → PO 허용으로 Claude가 처리 (`AGPilot0010 feat/b01-net01-fix` `eb65ebc`, `evidence/b01-int02/net01-fix/`). Pi 격리 Candidate 반영.
 - [x] WO-B01-INT03 (2026-12-09): 공유 Gateway `eb65ebc` Cutover, Beta AGCore `a362612` 적용, 자동 Model Check OFF 확인 (`reports/WO-B01-INT03_REPORT.md`).
+- [x] WO-B01-INT04 (2026-12-09): Windows x64 Desktop Candidate 조립 (`AGPilot0017 feat/b01-s01-windows` `e0808b7`, PR #2, `reports/WO-B01-INT04_REPORT.md`). macOS 50/50, **Windows 실행 NOT VERIFIED**.
+- [ ] (PO) Windows PC에서 `setup-runtime.ps1` + `tools\smoke_b01.py` 실행 → 결과 JSON·`runtime-provenance.json` 전달 (Windows 실검증).
+- [ ] (PO 결정) W-AG-01 AGCore `O_BINARY` 3줄 교정 승인 여부 (`evidence/b01-int04/W-AG-01_agcore_proposal.diff`). 그 전까지 Desktop shim으로 완화.
+- [ ] (Backlog) W-AG-02 rootfs 대소문자 경로 비교, W-AG-03 NTFS Junction 미검출.
 - [ ] (PO) HDAI Desktop / HD2AI Beta UAT.
 - [ ] (PO 결정, UAT 후) S01 종결, S02 착수, main 병합. Production(Public) 배포 HOLD.
 - [ ] (PO, UAT 후) 격리 Candidate unit 정리: `hd2lab-gw-int03-cand`, `hd2lab-int05-agcore`, `hd2lab-int05-agtools`.
