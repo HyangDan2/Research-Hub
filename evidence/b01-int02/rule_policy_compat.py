@@ -4,7 +4,7 @@ Offline (no gateway, no model). Run from an AGCore checkout:
   AGCORE_CANVAS_TOOLS_ENABLED=true AGCORE_WORKSPACE_ENABLED=true python rule_policy_compat.py
 Old = pre-HF02 ``builtin.workspace_<op>`` (single rule candidate); new = ``workspace.<op>`` with
 ``_rule_names`` (qualified + capability). Tool policy follows OmniToolRuntime._policy_allows
-(qualified name, then the builtin capability)."""
+(qualified name, then the builtin capability). Set COMPAT_POLICY_FILE to check a stored tool_policy.json."""
 import json
 
 from app.tools import policy as P
@@ -13,7 +13,9 @@ from app.workflow.omni import _SharedComponentHolder
 from app.workflow.omni_tools import _rule_names
 
 reg = _SharedComponentHolder().registry
-pol = P.DEFAULT_POLICY
+import os
+
+pol = json.load(open(os.environ["COMPAT_POLICY_FILE"])) if os.environ.get("COMPAT_POLICY_FILE") else P.DEFAULT_POLICY
 store_cls = [getattr(P, n) for n in dir(P) if isinstance(getattr(P, n), type) and hasattr(getattr(P, n), "is_tool_allowed")][0]
 store = store_cls.__new__(store_cls)
 store.load = lambda: pol

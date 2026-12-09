@@ -17,7 +17,7 @@
     "net01_integration": "PRE-CUTOVER QUALIFIED (isolated, no provider calls) — CUTOVER NOT EXECUTED",
     "s01_closure_c01_c04": "REPORTED (HF14 PASS, HF17 UAT REQUIRED) — CLOSURE NOT APPROVED",
     "hf02_final_baseline_alignment": "IMPLEMENTED_AND_VERIFIED 2026-12-09 (FIX-01..05; regression 114 baseline / 0 new; QA-09 20/20) — Checkpoint 1 HOLD maintained",
-    "int02_final_assembly": "DESKTOP CANDIDATE READY; BETA CANDIDATE PENDING PI ACCESS — PO UAT requested; cutover/S02/main/prod HOLD"
+    "int02_final_assembly": "DESKTOP + BETA CANDIDATES READY — PO UAT requested; shared Gateway cutover after O-2 fix; S01 closure / S02 after UAT; main/prod HOLD"
   },
   "feature_flags": {
     "VITE_ENABLE_WORKSPACE": true,
@@ -206,7 +206,13 @@
     },
     "inference_engine": "5806381939592b0ec5d2ae85fb20d381d8b4dd26",
     "hdai_desktop_candidate": "READY (dist/candidate/HDAI.app; smoke 20/20; runtime SHAs verified)",
-    "hd2ai_beta_candidate": "PENDING Pi access (payload prepared: AGCore a362612)",
-    "model_calls": 0
+    "hd2ai_beta_candidate": "READY (isolated Pi: AGCore a362612 :18200 via candidate Gateway 5806381; AGTools a3fa49a; frontend 705e8aa; runtime file hashes verified)",
+    "model_calls": 0,
+    "code_freeze": {
+      "agcore": "a362612d56f0bdb3bf3351e5e1ccaf0800a9221c",
+      "desktop": "84203d5badc8d865a350ad22da5191dd6614f6d4"
+    },
+    "pickle_followup": "none delivered as of 2026-12-09 (Service Profile chat filter, embedding status display, O-2)",
+    "user_rule_namespace_compat": "Beta stored tool_policy (incl. beta-r2): 154 policy + 98 rule checks, 0 differences; no stored tool rules"
   }
 }

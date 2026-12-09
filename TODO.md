@@ -53,10 +53,13 @@
 
 ## WO-B01-INT02 (2026-12-09) — HF02 + NET01 통합 Candidate
 - [x] Desktop 통합 Candidate (`AGPilot0017 84203d5`; Gateway·Engine `5806381`, DTA `d3838bb`). Smoke 20/20, Runtime SHA 확인, 모델 호출 0.
-- [ ] HD2AI Beta 통합 Candidate: Pi 격리 AGCore를 `a362612`로 교체 — **Pi 접속(SSH socket) 대기**.
+- [x] HD2AI Beta 통합 Candidate (Pi 격리): AGCore `a362612` + 후보 Gateway `5806381`. Runtime SHA를 파일 해시로 확인.
+- [x] 기존 사용자 Rule 호환성: Beta 저장 Tool Policy(`beta-r2` 포함) 차이 0건.
+- [x] AGCore `a362612`·Desktop `84203d5` 코드 동결.
 - [ ] PO UAT (`reports/WO-B01-INT02_REPORT.md` §5). 실제 LLM 호출은 승인된 시나리오에서만.
 - [ ] (Pickle) Service Profile Chat Filter, Embedding Unsupported/Unassigned 표시, O-2. 납품되면 SHA를 인수해 통합.
-- [ ] (PO 승인) Candidate 승격, Beta·공유 Gateway Cutover, Stage 01 종결.
+- [ ] (PO 승인) 공유 Gateway Cutover — O-2 자동 검사 정책 교정을 확인한 뒤.
+- [ ] (PO 결정, UAT 후) Candidate 승격, Beta Cutover, S01 종결, S02 착수.
 - [ ] (PO 결정) Real Provider E2E·LAN 모델 검증 범위와 시점 (NV-1, NV-2). HF17 Pi Beta 인증 UI UAT.
 - [ ] (정리) 격리 Candidate 중지·삭제: Pi transient unit 3개, `/var/lib/hd2lab-int03-cand`, `/var/lib/hd2lab-gw-int03`, `/var/lib/hd2lab-int05-beta`.
 

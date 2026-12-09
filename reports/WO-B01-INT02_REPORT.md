@@ -1,6 +1,9 @@
 # WO-B01-INT02 — Final Assembly & UAT Preparation
 
 - Date: 2026-12-09 · Assignee: Claude · Release Authority: PO
+- AGCore and Desktop code are **frozen** at `a362612` / `84203d5` (PO, 2026-12-09).
+- Pickle follow-up delivery: none yet. `feat/b01-net01` is still `5806381` / `d3838bb` at the 2026-12-09 fetch.
+- Shared Gateway cutover will be approved separately, after the O-2 auto-check policy fix is confirmed.
 - Gate: Checkpoint 1 HOLD. Shared Gateway Cutover, S02, main merge and production deployment are **HOLD**.
 - Model and provider calls: **0**. No connection tests, capability probes, auto model checks, inference evaluations or benchmarks were run. Real LLM use is reserved for the PO UAT scenario.
 - Evidence: `evidence/b01-int02/`. Reused, not repeated: HF02 (`evidence/b01-s01/hf02/`) and Pickle's NET01 PASS evidence (`handoffs/HANDOFF_B01_NET01_TO_CLAUDE.md`, INT01–INT06).
@@ -43,16 +46,31 @@ S02 is excluded (no S02 results exist). Gateway and DTA were not modified by Cla
   - Provider, embedding, rerank, probe and model-check calls in all service logs: 0.
   - The LAN boundary, diagnostics classification and console UI rely on Pickle's NET-04/05 PASS evidence and were not repeated.
 
-## 4. HD2AI Beta integrated candidate (Pi, isolated)
+## 4. HD2AI Beta integrated candidate (Pi, isolated) — READY
 
-- Plan, reusing the INT05 isolated units:
-  - The Gateway candidate `hd2lab-gw-int03-cand` already runs NET01 `5806381`.
-  - Only the AGCore candidate `hd2lab-int05-agcore` (:18200) moves from `71b737a` to `a362612`.
-  - AGTools `a3fa49a` and the frontend bytes `705e8aa` stay the same.
-  - The Pi's existing AGCore venv is reused (no dependency change since `71b737a`).
-  - The production Beta, shared Gateway and nginx are not touched.
-- The payload is ready: `git archive` of `a362612`, 582 files, manifest `beta_agcore_a362612.sha256`.
-- **Status: PENDING Pi access.** The SSH control socket is closed. This section is updated after the candidate is applied and its runtime SHA is verified.
+The candidate was applied after Pi access was restored (2026-12-09). Only the isolated AGCore candidate changed. The production Beta, `hd2lab-agcore-public`, the shared Gateway and nginx were not touched: all four were `active` before and after.
+
+| Component | Unit / location | Runtime SHA verification |
+|---|---|---|
+| AGCore | `hd2lab-int05-agcore` :18200, cwd `/var/lib/hd2lab-int05-beta/agcore-a362612` | `a362612`. `git archive` payload, sha256 582/582 OK. Process cwd and PYTHONPATH point to `agcore-a362612`. Health 200, `runtime_engine: langgraph_r1`, `gateway_connected: true` |
+| Gateway | `hd2lab-gw-int03-cand`, UDS `/run/hd2lab-gw-int03/api.sock` | `5806381`. 53/53 files hash-identical. The AGCore candidate's `AI_GATEWAY_SOCKET` points to this candidate socket |
+| AGTools | `hd2lab-int05-agtools` :18006 | `a3fa49a`. 144/144 files hash-identical |
+| Frontend | `/var/lib/hd2lab-int05-beta/frontend` | `705e8aa` deployed bytes (INT05 verification reused, unchanged) |
+
+- Isolation is the same as INT05:
+  - egress allowed to localhost only, `NoNewPrivileges`, `PrivateTmp`
+  - candidate-only state, Gateway token read-only via `LoadCredential`
+  - candidate env `agcore-a362612.env`: the same keys as the INT05 env, with only the code path changed
+  - Runtime venv is the existing `/opt/hd2lab-r32/agcore-venv` (no dependency change since `71b737a`).
+- Tool names in the Pi runtime: an offline registry dump of `agcore-a362612` in the same venv shows 25 tools. The 14 workspace tools are all `workspace.<op>` with wire `workspace_<op>` and source `builtin`. No `builtin.*` names remain and there are no wire collisions.
+- Rollback: `agcore-71b737a` and `agcore.env` were kept unchanged. To roll back, restart the transient unit with those.
+
+## 4a. Existing user rules — namespace compatibility (Pi Beta stored data, read-only)
+
+- `/var/lib/hd2lab-agcore/tool_policy.json` has profiles `admin-full`, `beta-r2` (custom, bound to `hd2ai-beta`), `chat-only` and `public-safe`. The `beta-r2` profile lists the 13 bare `workspace_*` names.
+- `rule_policy_compat.py` with `COMPAT_POLICY_FILE` set to that stored policy: 14 tools × 11 services = **154 policy checks with 0 differences**, and 98 rule checks with 0 differences (`rule_policy_compat_beta_stored.json`). The bare-name profile still applies through the capability.
+- No stored rule (`tools.deny`, `tools.allow`, `tools.approval_required`) exists in Beta state or Desktop user data.
+- Old names appear only in history: `trajectory.db` (display history) and `workflow_ledger.db` (2 rows, both `succeeded`, not resumable). These are records and were **not altered**.
 
 ## 5. PO UAT request
 
@@ -63,7 +81,8 @@ Desktop candidate (ready):
 - [ ] **PO-approved LLM scenario:** ask the agent to save a short note into the workspace. Check that the tool trace shows `workspace.create_file`/`workspace.create_document`, the file exists, and **no "unverified save" warning** appears (HF02-B1).
 - [ ] Quit the app and check that no HDAI processes remain.
 
-Beta candidate: same scenario after §4 is completed (isolated ports; production Beta unchanged).
+Beta candidate (ready, isolated):
+- [ ] The same Workspace and save scenario against the isolated candidate (AGCore :18200 via the candidate Gateway). It is not connected to nginx; exposing it for browser UAT is a configuration change that needs PO approval.
 
 Decisions requested from the PO:
 - Promote the Desktop candidate to `dist/HDAI.app`.
