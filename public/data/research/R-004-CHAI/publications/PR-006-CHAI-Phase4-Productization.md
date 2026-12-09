@@ -88,8 +88,8 @@ EV-007(EV-008·EV-009 포함)은 제품 백엔드가 서빙하는 production 번
 
 WO §8의 '검증된 빌드 산출물만 Draft 또는 Pre-release로 준비한다'를 실행한 결과다. **publish하지 않았고, latest가 아니며, `main` 병합도 없다**(draft 기간에는 tag ref도 생성되지 않는다). 정식 발행은 PO 실사용 검수 통과 후의 일이다.
 
-- 릴리스 id `474698578` · tag `v0.1.0-rc.1` · `isDraft=true` · `isPrerelease=true` · `publishedAt=null` · target `beta`
-- 링크: https://github.com/HyangDan2/QBPilot0001/releases (Drafts) · 임시 화면 주소 https://github.com/HyangDan2/QBPilot0001/releases/tag/untagged-68f40f0fb88a56aea000 (draft는 수정하면 slug가 바뀐다; 발행 후 `/releases/tag/v0.1.0-rc.1`로 고정)
+- 릴리스 id `474698578` · tag `v0.1.0-rc.1` · `isDraft=true` · `isPrerelease=true` · `publishedAt=null` · target `beta` · 자산 표 시점의 `beta` tip `da23d79`
+- 링크: **https://github.com/HyangDan2/QBPilot0001/releases** (Drafts 탭, 릴리스 id `474698578`으로 특정). 미발행 draft의 화면 주소는 `/releases/tag/untagged-<임시 slug>`이고 **draft를 수정하면 slug가 바뀐다**(실측: 생성·편집 사이에 세 번 달라졌다). 발행 후 고정 주소는 `/releases/tag/v0.1.0-rc.1`이다.
 
 | 자산 | MB | sha256 |
 |---|---|---|
@@ -97,7 +97,7 @@ WO §8의 '검증된 빌드 산출물만 Draft 또는 Pre-release로 준비한�
 | `CHAI-0.1.0-arm64.app.zip` | 45.54 | `d6a2e069475e92f90242a6aa4becffedc641ffebf022d4d5d32834a34dfae0fe` |
 | `CHAI_0.1.0_arm64.dmg` | 51.42 | `22c7c993adcb762c7ed1f2017ce8f35c58e939405b3bc530d58072238d3bbaa7` |
 | `KNOWN-ISSUES.md` | 0.0 | `1e4932363e257974f68721f34b024f35306848f4c541e1f5d800a19b88365f7c` |
-| `RELEASE-PHASE4.md` | 0.02 | `043e61e6318dca05168016ca3fb0d2b7d390449eb8878aa3bcb119aacc7f1a83` |
+| `RELEASE-PHASE4.md` | 0.02 | `522cd457f3c91dea3f3270fc30f1439234163005e7042361379f11ec437af859` |
 | `THIRD-PARTY-NOTICES.md` | 0.01 | `4057c522b242ed11d421fd158f1ee1b7f018e0046a660838d8248af52f1fd57b` |
 | `chai-host-sidecar-0.1.0-macos-arm64.zip` | 41.44 | `5f9612057518bc830c1c2441291f2eaeeadce8e23c0f9dfab8c54c6cc997de93` |
 | `dependency-locks.tar.gz` | 0.06 | `6a0456b23705520feb880a8b266956ebbaa3c541ce0aa5884c7dd3fc43204f00` |
@@ -105,10 +105,10 @@ WO §8의 '검증된 빌드 산출물만 Draft 또는 Pre-release로 준비한�
 | `phase4-release-sanitized.json` | 0.0 | `5d8e4010fa39ccc44793156a497e2dd90a44332ba297c4af3c41bafe0262f709` |
 | `phase4-report.html` | 4.64 | `532a38c584ae8052d84aaa824b2728718e958b9fc4a997ac21cd350794573bd1` |
 | `phase4-uat-sanitized.json` | 0.0 | `64fff51d5b644c445e23ca9bf7739b2528b3a148b32bb0adba01794150e880c6` |
-| `server-bundle-extract-test.txt` | 0.0 | `99b07e7c4c42f7e17bd7c3401a187cfea2f8910661c4682e07de36c77e48fd92` |
-| `release-manifest.json` | 0.01 | (자기 항목이라 매니페스트 표에 없음) |
+| `server-bundle-extract-test.txt` | 0.0 | `991ad1b8b8d3a7db155d14b0b4ca940df557a479d25b93dc50a3c02d798cef96` |
+| `release-manifest.json` | 0.01 | 자기 항목이라 매니페스트 표에 없음 — GitHub digest로 대조 |
 
-GitHub가 계산한 asset digest(sha256) 14종 전부를 로컬 `shasum -a 256`과 대조해 **일치**를 확인했다. 업로드 전 시크릿·LAN 주소·홈 경로 스캔은 차단 0건, 보고 9건(모두 wheel 동봉 SBOM의 업스트림 CI 경로)이었다. 서버 번들은 추출 → 기동 → healthz/프런트/`/v1/sessions` → 정상 종료·포트 해제 검증을 자산 생성 시점에 매번 다시 돈다.
+GitHub가 계산한 asset digest(sha256) 14종 전부를 로컬 `shasum -a 256`과 대조해 **일치**를 확인했다(총 186.5 MB, 단일 파일 최대 51.42 MB). 본문 표는 `benchmarks/b01/build_release_notes.py`가 매니페스트에서 렌더링한다. 업로드 전 시크릿·LAN 주소·홈 경로 스캔은 차단 0건, 보고 9건(모두 wheel 동봉 SBOM의 업스트림 CI 경로)이었다. 서버 번들은 추출 → 기동 → healthz/프런트/`/v1/sessions` → 정상 종료·포트 해제 검증을 자산 생성 시점에 매번 다시 돈다.
 
 ## 6. 남은 한계 (삭제하지 않고 남긴다)
 
