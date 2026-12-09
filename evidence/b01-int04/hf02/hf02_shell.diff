@@ -1,0 +1,153 @@
+diff --git a/hdai/shell.py b/hdai/shell.py
+index 8f11302..5efa801 100644
+--- a/hdai/shell.py
++++ b/hdai/shell.py
+@@ -56,11 +56,13 @@ def _inject_desktop_head(html: str, dta_url: str) -> str:
+     profile_tag = '<script src="/profile.js"></script>'
+     if profile_tag not in html:
+         html = html.replace("<head>", "<head>" + profile_tag, 1)
+-    # Floating non-intrusive DTA Model Settings button (bottom-left) so PO can open DTA BYOK console in 1 click
++    # Floating non-intrusive DTA Model Settings button (bottom-left, above the sidebar footer) so PO can
++    # open the DTA BYOK console in 1 click. HF02: it used to sit bottom-right, on top of the composer's
++    # send button at common window widths (1366/1024 px), and swallowed the click.
+     pill = (
+         f'<a href="{dta_url}" target="_blank" rel="noopener noreferrer" '
+         'id="hdai-dta-settings-pill" '
+-        'style="position:fixed;right:16px;bottom:14px;z-index:9999;'
++        'style="position:fixed;left:14px;bottom:64px;z-index:9999;'
+         'padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;'
+         'background:#111;color:#fff;border:1px solid rgba(255,255,255,0.22);text-decoration:none;'
+         'box-shadow:0 2px 8px rgba(0,0,0,0.18);font-family:-apple-system,BlinkMacSystemFont,sans-serif;">'
+@@ -71,7 +73,65 @@ def _inject_desktop_head(html: str, dta_url: str) -> str:
+     return html
+ 
+ 
+-def create_shell_app() -> FastAPI:
++DESKTOP_STATUS_PATH = "/api/v1/desktop/status"
++
++
++async def desktop_chat_readiness(client: httpx.AsyncClient, agcore_url: str, dta_url: str) -> dict:
++    """Live chat readiness of the Desktop stack, in the shape the Frontend reads from `${chatApi}/status`.
++
++    Chat runs Frontend -> AGCore (sole runtime) -> DTA chat route, so chat is ready only when
++    AGCore is healthy and wired to a real model gateway (not mock), and DTA reports its **chat**
++    route ready (assigned, enabled, credential/boundary OK). DTA's aggregate `ready` means "any
++    route ready" and is not used; unassigned embedding/rerank routes do not block chat.
++    Nothing is cached: every call reflects the current DTA model settings. No provider is called.
++    """
++    checks: dict = {}
++    reason = None
++    try:
++        r = await client.get(f"{agcore_url}/api/v1/health", timeout=3.0)
++        data = r.json() if r.status_code == 200 else {}
++        agcore_ok = r.status_code == 200 and data.get("status") == "healthy"
++        gateway_ok = agcore_ok and data.get("gateway_connected") is True
++        checks["agcore"] = {"ok": agcore_ok, "http": r.status_code, "gateway_connected": data.get("gateway_connected")}
++        if not agcore_ok:
++            reason = "agcore_unhealthy"
++        elif not gateway_ok:
++            reason = "agcore_gateway_not_connected"
++    except Exception as exc:  # noqa: BLE001
++        checks["agcore"] = {"ok": False, "error": type(exc).__name__}
++        reason = "agcore_unreachable"
++
++    chat: dict = {}
++    try:
++        # /ready answers 200 (some route ready) or 503 (none) with the same per-route body
++        r = await client.get(f"{dta_url}/ready", timeout=3.0)
++        data = r.json() if r.status_code in (200, 503) else {}
++        routes = data.get("routes") if isinstance(data, dict) else None
++        chat = (routes or {}).get("chat") or {}
++        checks["dta"] = {"ok": isinstance(routes, dict), "http": r.status_code, "status": data.get("status") if isinstance(data, dict) else None}
++        if not isinstance(routes, dict):
++            reason = reason or "dta_readiness_unavailable"
++        elif not chat.get("ready"):
++            reason = reason or f"chat_route_{chat.get('reason') or 'not_ready'}"
++    except Exception as exc:  # noqa: BLE001
++        checks["dta"] = {"ok": False, "error": type(exc).__name__}
++        reason = reason or "dta_unreachable"
++    checks["chat_route"] = {k: chat.get(k) for k in ("assigned", "ready", "reason", "model_config_id", "name")} if chat else None
++
++    ready = reason is None
++    capabilities = chat.get("capabilities") if ready and isinstance(chat.get("capabilities"), list) else []
++    return {
++        "ready": ready,
++        "reason": reason,
++        "model_label": (chat.get("name") or chat.get("model_id")) if ready else None,
++        "reasoning_available": "reasoning" in capabilities,
++        "reasoning_effort": "off",
++        "route": "provider-adapter",
++        "checks": checks,
++    }
++
++
++def create_shell_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+     agcore_url = os.environ.get("HDAI_AGCORE_URL", "http://127.0.0.1:8782").rstrip("/")
+     agtools_url = os.environ.get("HDAI_AGTOOLS_URL", "http://127.0.0.1:8781").rstrip("/")
+     dta_url = os.environ.get("HDAI_DTA_URL", "http://127.0.0.1:8767").rstrip("/")
+@@ -82,7 +142,7 @@ def create_shell_app() -> FastAPI:
+     local_csrf = secrets.token_hex(16)
+ 
+     app = FastAPI(title="HDAI Desktop Shell", docs_url=None, redoc_url=None, openapi_url=None)
+-    client = httpx.AsyncClient(timeout=httpx.Timeout(300.0, connect=10.0), trust_env=False)
++    client = httpx.AsyncClient(timeout=httpx.Timeout(300.0, connect=10.0), trust_env=False, transport=transport)
+ 
+     @app.on_event("shutdown")
+     async def _close_client() -> None:
+@@ -143,7 +203,10 @@ def create_shell_app() -> FastAPI:
+                 },
+                 "canvas": "/api/v1/canvas",
+                 "workspace": "/api/v1/workspaces",
+-                "gateway": {"chatApi": "/api/v1/agent/runs", "route": "provider-adapter"},
++                # `${chatApi}/status` is the Frontend's chat readiness probe. AGCore has no such route
++                # (/api/v1/agent/runs/status -> 404 kept the UI "준비 중"), so it points at the shell's
++                # Desktop readiness, which composes AGCore health + the DTA chat route (HF02).
++                "gateway": {"chatApi": DESKTOP_STATUS_PATH.rsplit("/", 1)[0], "route": "provider-adapter"},
+             },
+             "features": {
+                 "workspace": True,
+@@ -156,6 +219,16 @@ def create_shell_app() -> FastAPI:
+         body = f"window.__HD2AI_PROFILE__ = {json.dumps(profile, ensure_ascii=False)};\n"
+         return Response(content=body, media_type="application/javascript")
+ 
++    @app.get(DESKTOP_STATUS_PATH)
++    async def desktop_status() -> JSONResponse:
++        payload = await desktop_chat_readiness(client, agcore_url, dta_url)
++        return JSONResponse(payload, headers={"Cache-Control": "no-store"})
++
++    @app.api_route("/api/v1/desktop/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
++    async def desktop_namespace(rest: str) -> Response:
++        # Shell-owned namespace; anything else (e.g. legacy `${chatApi}/contract/{id}`) is not here.
++        return JSONResponse({"detail": "not_found"}, status_code=404)
++
+     @app.api_route("/api/v1/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+     async def proxy_agcore(path: str, request: Request) -> Response:
+         qs = request.url.query
+diff --git a/scripts/browser_smoke_b01.py b/scripts/browser_smoke_b01.py
+index 6c4dcd7..8c0f9e0 100644
+--- a/scripts/browser_smoke_b01.py
++++ b/scripts/browser_smoke_b01.py
+@@ -141,6 +141,23 @@ def browser_checks(base: str, channel: str | None, shot: Path) -> None:
+         pill = page.locator(DTA_PILL)
+         check("DTA Model Settings button visible", pill.is_visible(), {"href": pill.get_attribute("href") if pill.count() else None})
+         page.wait_for_load_state("networkidle", timeout=20_000)
++        send_hit = page.evaluate("""() => {
++            const b = document.querySelector('.send-button'); if (!b) return null;
++            const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++            return !!(e && e.closest('.send-button'));
++        }""")
++        check("send button not covered by an overlay (HF02)", send_hit is True, send_hit)
++        status_code, _, body = http_get(base + "/api/v1/desktop/status")
++        try:
++            ready = json.loads(body)
++        except ValueError:
++            ready = {}
++        label = page.locator(".connection-label").inner_text() if page.locator(".connection-label").count() else None
++        check("Desktop chat readiness endpoint answers (HF02)", status_code == 200 and isinstance(ready.get("ready"), bool),
++              {"status": status_code, "body": ready})
++        check("UI connection label matches Desktop readiness (HF02)",
++              label == ("에이전트 게이트웨이 연결됨" if ready.get("ready") else "준비 중"),
++              {"label": label, "ready": ready.get("ready"), "reason": ready.get("reason")})
+ 
+         bad = [a for a in assets if a["status"] != 200
+                or not any(t in a["content_type"].lower() for t in EXPECTED_TYPES[a["type"]])]

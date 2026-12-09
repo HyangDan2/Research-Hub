@@ -1,0 +1,22 @@
+# PROPOSAL (not applied) - option A, recommended. Repo: HyangDan2/CDXPilot0007, base d3838bbf884bda04e66be828f042a0d3f20430b6
+# Pinned AGCore a362612 (app/gateway/client.py:153) sends {"model": self.route} = "provider-adapter" to
+# POST /internal/provider-adapter/chat/completions. DTA treats any model value outside
+# ASSIGNED_SENTINELS as an explicit model id -> find_model("provider-adapter") -> 404 model_not_found.
+# Treating the adapter's own route id as "use the assigned route" keeps AGCore (shared with the Server)
+# untouched; DTA is Desktop-only. Verified on a throwaway candidate copy: e2e_with_dta_sentinel_probe.json 19/19.
+--- a/provider_adapter/routing.py
++++ b/provider_adapter/routing.py
+@@ -22,7 +22,9 @@
+-ASSIGNED_SENTINELS = frozenset({'', 'configured-in-adapter', 'default'})
++# 'provider-adapter': AGCore's Desktop binding sends its route id as `model` (AGPilot0005
++# app/gateway/client.py); it means "the model assigned to this function's route".
++ASSIGNED_SENTINELS = frozenset({'', 'configured-in-adapter', 'default', 'provider-adapter'})
+--- a/tests/test_routing_sentinels.py
++++ b/tests/test_routing_sentinels.py
+@@ -0,0 +1,6 @@
++from provider_adapter.routing import ASSIGNED_SENTINELS
++
++
++def test_agcore_route_id_resolves_to_assigned_route():
++    # AGCore (Desktop binding) sends model="provider-adapter"; must not be looked up as a model id.
++    assert 'provider-adapter' in ASSIGNED_SENTINELS

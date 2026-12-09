@@ -1,0 +1,200 @@
+{
+  "suite": "HDAI B0.1 browser rendering smoke (WO-B01-INT04-HF01)",
+  "base": "http://127.0.0.1:18790",
+  "passed": 25,
+  "failed": 0,
+  "total": 25,
+  "screenshot": "/private/tmp/claude-501/s/757965090765/scratchpad/hf02/browser_smoke_hf02.png",
+  "results": [
+    {
+      "check": "platform recorded",
+      "pass": true,
+      "detail": {
+        "system": "Darwin",
+        "release": "24.6.0",
+        "machine": "arm64",
+        "python": "3.13.2"
+      }
+    },
+    {
+      "check": "isolated hdai start exit 0",
+      "pass": true,
+      "detail": {
+        "stdout": "a\": \"/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/dta\",\n    \"frontend\": \"/Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate/windows/HDAI-B0.1-win-x64/app/components/frontend\"\n  },\n  \"processes\": {\n    \"dta\": {\n      \"pid\": 42692,\n      \"create_time\": 1796828764.723582\n    },\n    \"agtools\": {\n      \"pid\": 42693,\n      \"create_time\": 1796828765.277855\n    },\n    \"agcore\": {\n      \"pid\": 42694,\n      \"create_time\": 1796828766.108967\n    },\n    \"shell\": {\n      \"pid\": 42696,\n      \"create_time\": 1796828767.139953\n    }\n  }\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "check": "UI /health ready",
+      "pass": true,
+      "detail": "http://127.0.0.1:18790"
+    },
+    {
+      "check": "missing static asset -> 404 (not HTML)",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "type": ""
+      }
+    },
+    {
+      "check": "SPA navigation fallback -> index.html",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "type": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "check": "browser launched",
+      "pass": true,
+      "detail": {
+        "tried": [
+          null
+        ],
+        "errors": {}
+      }
+    },
+    {
+      "check": "browser engine",
+      "pass": true,
+      "detail": {
+        "channel": "playwright-chromium",
+        "version": "145.0.7632.6"
+      }
+    },
+    {
+      "check": "frontend root component mounted (#root has children)",
+      "pass": true,
+      "detail": {
+        "root_html": "<div class=\"app-shell \"><aside class=\"sidebar \"><div class=\"sidebar-top\"><a class=\"brand\" href=\"/\" aria-label=\"HD2 AI Agent Console - HDAI · Standalone Desktop Agent (B0.1)\"><svg width=\"24\" height=\"24"
+      }
+    },
+    {
+      "check": "chat input visible",
+      "pass": true
+    },
+    {
+      "check": "workspace UI visible",
+      "pass": true
+    },
+    {
+      "check": "DTA Model Settings button visible",
+      "pass": true,
+      "detail": {
+        "href": "http://127.0.0.1:18797"
+      }
+    },
+    {
+      "check": "send button not covered by an overlay (HF02)",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "check": "Desktop chat readiness endpoint answers (HF02)",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "ready": false,
+          "reason": "chat_route_model_not_assigned",
+          "model_label": null,
+          "reasoning_available": false,
+          "reasoning_effort": "off",
+          "route": "provider-adapter",
+          "checks": {
+            "agcore": {
+              "ok": true,
+              "http": 200,
+              "gateway_connected": true
+            },
+            "dta": {
+              "ok": true,
+              "http": 503,
+              "status": "running"
+            },
+            "chat_route": {
+              "assigned": false,
+              "ready": false,
+              "reason": "model_not_assigned",
+              "model_config_id": null,
+              "name": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "check": "UI connection label matches Desktop readiness (HF02)",
+      "pass": true,
+      "detail": {
+        "label": "준비 중",
+        "ready": false,
+        "reason": "chat_route_model_not_assigned"
+      }
+    },
+    {
+      "check": "JS/CSS assets loaded with correct Content-Type",
+      "pass": true,
+      "detail": {
+        "count": 5
+      }
+    },
+    {
+      "check": "JS module entry loaded as JavaScript",
+      "pass": true
+    },
+    {
+      "check": "theme-toggle.js and .css loaded",
+      "pass": true
+    },
+    {
+      "check": "MIME type errors = 0",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "uncaught JavaScript exceptions = 0",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "failed requests = 0",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "theme controller present and toggles",
+      "pass": true,
+      "detail": {
+        "api": true,
+        "before": "light",
+        "after": "dark",
+        "restored": true
+      }
+    },
+    {
+      "check": "no chat/API POST issued (no model or provider call)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "non-loopback requests = 0 (aborted if any)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "console errors (informational)",
+      "pass": true,
+      "detail": [
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      ]
+    },
+    {
+      "check": "isolated hdai stop exit 0",
+      "pass": true,
+      "detail": "{\n  \"stopped_pids\": [\n    42696,\n    42694,\n    42693,\n    42692\n  ],\n  \"state_dir\": \"/private/var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/hdai browser smoke \\ud55c\\uae00 sd15_7kf/\\uc0c1\\ud0dc \\ud3f4\\ub354 state\"\n}\n"
+    }
+  ]
+}

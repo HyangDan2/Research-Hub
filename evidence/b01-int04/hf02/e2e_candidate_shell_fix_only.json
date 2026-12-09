@@ -1,0 +1,206 @@
+{
+  "passed": 17,
+  "total": 19,
+  "mock_provider_requests": [],
+  "results": [
+    {
+      "check": "isolated stack start",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no chat model: ready=false, reason chat_route_model_not_assigned",
+      "pass": true,
+      "detail": {
+        "ready": false,
+        "reason": "chat_route_model_not_assigned",
+        "model_label": null,
+        "reasoning_available": false,
+        "reasoning_effort": "off",
+        "route": "provider-adapter",
+        "checks": {
+          "agcore": {
+            "ok": true,
+            "http": 200,
+            "gateway_connected": true
+          },
+          "dta": {
+            "ok": true,
+            "http": 503,
+            "status": "running"
+          },
+          "chat_route": {
+            "assigned": false,
+            "ready": false,
+            "reason": "model_not_assigned",
+            "model_config_id": null,
+            "name": null
+          }
+        }
+      }
+    },
+    {
+      "check": "legacy probe /api/v1/agent/runs/status is AGCore 404 (pre-HF02 path)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "UI (no model): label '준비 중'",
+      "pass": true,
+      "detail": "준비 중"
+    },
+    {
+      "check": "UI (no model): send blocked (button disabled)",
+      "pass": true,
+      "detail": "<button type=\"submit\" class=\"send-button\" disabled=\"\" aria-label=\"보내기\" title=\"보내기\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" "
+    },
+    {
+      "check": "DTA: mock model registered (loopback)",
+      "pass": true,
+      "detail": "{\"id\":\"mock-chat\",\"name\":\"Mock Chat (HF02)\",\"type\":\"local\",\"base_url\":\"http://127.0.0.1:18899/v1\",\"model_id\":\"mock-model\",\"capabilities\":[\"chat\",\"tool_calling\"],\"enabled\":true,\"data_boundary\":\"loopback\",\"external_transfer_authorized\":false,\"private_network_authorized\":false,\"credential_configured\":f"
+    },
+    {
+      "check": "DTA: chat route assigned",
+      "pass": true,
+      "detail": "{\"function\":\"chat\",\"assigned\":\"mock-chat\",\"model\":{\"id\":\"mock-chat\",\"name\":\"Mock Chat (HF02)\",\"type\":\"local\",\"base_url\":\"http://127.0.0.1:18899/v1\",\"model_id\":\"mock-model\",\"capabilities\":[\"chat\",\"tool_calling\"],\"enabled\":true,\"data_boundary\":\"loopback\",\"external_transfer_authorized\":false,\"private_n"
+    },
+    {
+      "check": "DTA /ready: chat ready, embedding+reranking unassigned",
+      "pass": true,
+      "detail": {
+        "chat": {
+          "assigned": true,
+          "ready": true,
+          "reason": null,
+          "model_config_id": "mock-chat",
+          "model_id": "mock-model",
+          "name": "Mock Chat (HF02)",
+          "type": "local",
+          "capabilities": [
+            "chat",
+            "tool_calling"
+          ]
+        },
+        "embedding": {
+          "assigned": false,
+          "ready": false,
+          "reason": "model_not_assigned"
+        },
+        "reranking": {
+          "assigned": false,
+          "ready": false,
+          "reason": "model_not_assigned"
+        }
+      }
+    },
+    {
+      "check": "desktop status: ready=true, model_label from DTA chat route",
+      "pass": true,
+      "detail": {
+        "ready": true,
+        "reason": null,
+        "model_label": "Mock Chat (HF02)",
+        "reasoning_available": false,
+        "reasoning_effort": "off",
+        "route": "provider-adapter",
+        "checks": {
+          "agcore": {
+            "ok": true,
+            "http": 200,
+            "gateway_connected": true
+          },
+          "dta": {
+            "ok": true,
+            "http": 200,
+            "status": "running"
+          },
+          "chat_route": {
+            "assigned": true,
+            "ready": true,
+            "reason": null,
+            "model_config_id": "mock-chat",
+            "name": "Mock Chat (HF02)"
+          }
+        }
+      }
+    },
+    {
+      "check": "UI after refresh: label '에이전트 게이트웨이 연결됨'",
+      "pass": true,
+      "detail": "에이전트 게이트웨이 연결됨"
+    },
+    {
+      "check": "UI after refresh: send enabled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "send: AGCore run created (POST /api/v1/agent/runs)",
+      "pass": true,
+      "detail": [
+        "http://127.0.0.1:18810/api/v1/agent/runs"
+      ]
+    },
+    {
+      "check": "send: request reached the mock provider via AGCore -> DTA",
+      "pass": false,
+      "detail": []
+    },
+    {
+      "check": "send: mock reply rendered in the chat",
+      "pass": false,
+      "detail": "HDAI · Standalone Desktop Agent (B0.1)\n기본 모델 · Mock Chat (HF02)\n에이전트 게이트웨이 연결됨\n무엇을 도와드릴까요?\nmodel_not_found"
+    },
+    {
+      "check": "model disabled: desktop status ready=false (route disabled or released by DTA)",
+      "pass": true,
+      "detail": {
+        "ready": false,
+        "reason": "chat_route_model_not_assigned",
+        "model_label": null,
+        "reasoning_available": false,
+        "reasoning_effort": "off",
+        "route": "provider-adapter",
+        "checks": {
+          "agcore": {
+            "ok": true,
+            "http": 200,
+            "gateway_connected": true
+          },
+          "dta": {
+            "ok": true,
+            "http": 503,
+            "status": "running"
+          },
+          "chat_route": {
+            "assigned": false,
+            "ready": false,
+            "reason": "model_not_assigned",
+            "model_config_id": null,
+            "name": null
+          }
+        }
+      }
+    },
+    {
+      "check": "UI after refresh: label '준비 중' and send blocked",
+      "pass": true,
+      "detail": "준비 중"
+    },
+    {
+      "check": "uncaught JS exceptions = 0",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "isolated stack stop",
+      "pass": true,
+      "detail": "{\n  \"stopped_pids\": [\n    42580,\n    42579,\n    42578,\n    42577\n  ],\n  \"state_dir\": \"/private/tmp/claude-501/s/757965090765/scratchpad/hf02/work/\\uc0c1\\ud0dc state\"\n}\n"
+    },
+    {
+      "check": "mock provider saw only loopback chat calls",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}

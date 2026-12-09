@@ -1,0 +1,13 @@
+# PROPOSAL (not applied) - option B, alternative. Repo: HyangDan2/AGPilot0005, base a362612d56f0bdb3bf3351e5e1ccaf0800a9221c
+# AGCore is the sole runtime shared with Server HD2AI; the change is limited to the Desktop route so the
+# Server Gateway keeps receiving model=<route> as today.
+--- a/app/gateway/client.py
++++ b/app/gateway/client.py
+@@ -150,7 +150,9 @@
+         codec = ToolNameCodec(tools)
+         req_body = {
+-            "model": self.route,
++            # Desktop Provider Adapter (CDXPilot0007) resolves its assigned chat model from this
++            # sentinel; the Server AI Gateway keeps receiving the route name.
++            "model": "configured-in-adapter" if self.route == "provider-adapter" else self.route,
+             "messages": codec.messages(messages),

@@ -487,3 +487,140 @@ Constraints held:
 - No pre-release or asset recreated, no main merge, no S02.
 
 **Checkpoint 1 HOLD** maintained.
+
+## 12. WO-B01-INT04-HF02 (2026-12-10) — Desktop Readiness Integration
+
+**PO UAT**:
+- Frontend renders on Windows.
+- DTA is healthy and ready; the NVIDIA chat route is ready; two real chat completions returned HTTP 200.
+- The HDAI UI stays at "준비 중" and cannot send.
+
+**Commit**: `AGPilot0017 feat/b01-s01-windows 951e3c3`, pushed. It touches the Desktop Shell only; no component SHA changed.
+
+### 12.1 Investigation
+
+1. **DTA readiness API**:
+   - `GET /ready` returns `routes.{chat,embedding,reranking}` and answers 200 or 503.
+   - Its aggregate `ready` means *any* route is ready. `routes.chat.ready` is the chat verdict: assigned, enabled, and boundary/credential OK.
+   - The DTA side was correct for the PO.
+2. **AGCore provider readiness**:
+   - `/api/v1/health` reports `gateway_connected` (not mock).
+   - `get_route_status()` has a Desktop branch that uses `/health` plus `/internal/provider-adapter/limits`.
+   - AGCore exposes it only through `/api/v1/demo/*`, which also requires the Server Gateway socket (`/run/hd2lab-ai-gateway/api.sock`). That is not usable on Desktop.
+3. **Desktop Shell proxy and profile** — **root cause**:
+   - `/profile.js` set `endpoints.gateway.chatApi = "/api/v1/agent/runs"`.
+   - The Frontend probes `${chatApi}/status`, which became `GET /api/v1/agent/runs/status`.
+   - AGCore has no such route and returns **404** (also seen in the HF01 console list).
+4. **Shared Frontend readiness path** (`hd2ai-beta/src/App.tsx`, frozen `705e8aa`):
+   - `checkServer()` sets `serverReady = data.ready === true` only on a 2xx JSON response from `${chatApi}/status`.
+   - It runs at load and from the header 🔄 button ("연결 상태 확인").
+   - `serverReady=false` disables the send button and shows "준비 중". `createReadinessGate` applies only to the public profile.
+5. **Server-Gateway-only logic on Desktop**:
+   - The `/status` contract is the Server AI Gateway's: the Server profile's `chatApi` points to the Gateway, which serves `/status`.
+   - The Desktop profile reused that contract without a provider for it.
+   - AGCore's `/demo/*` route checks are Server-socket bound. Nothing else from the Gateway is used.
+
+**Additional finding in the shell**:
+- The injected *Model Settings (DTA)* pill was `position:fixed; right:16px; bottom:14px`.
+- It covered the composer's **send button** at 1366/1280/1024/800/390 px widths, and the click went to the pill. Only 1920 px was clear.
+- The code comment already said "bottom-left".
+
+### 12.2 Change (Desktop Shell)
+
+- **`GET /api/v1/desktop/status`** is shell-owned and computed live on every call (`Cache-Control: no-store`):
+  - `ready` = AGCore `/api/v1/health` is `healthy` with `gateway_connected=true` **and** the DTA `/ready` `routes.chat.ready`.
+  - Unassigned embedding and reranking routes do not affect it.
+  - It returns the Frontend contract `{ready, model_label, reasoning_available, reasoning_effort}` plus `reason` (e.g. `chat_route_model_not_assigned`, `chat_route_model_disabled`, `chat_route_credential_not_configured`, `dta_unreachable`, `agcore_unreachable`, `agcore_gateway_not_connected`) and `checks`.
+  - It calls no provider or chat endpoint.
+- **Profile**:
+  - `gateway.chatApi = "/api/v1/desktop"`, so `${chatApi}/status` reaches the endpoint above.
+  - Chat itself still runs through AGCore (`orchestrator.runs=/api/v1/agent/runs`), so AGCore stays the sole runtime.
+  - `/api/v1/desktop/*` is shell-owned: the legacy `${chatApi}/contract/{id}` gets 404, as before.
+  - All other `/api/v1/*` paths are proxied unchanged.
+- **DTA pill** moved to `left:14px; bottom:64px`, above the sidebar footer. Nothing interactive is covered at 800–1920 px. At a 390 px phone width it overlaps the composer's top-left edge; the send button stays clickable.
+- **`browser_smoke_b01.py`** adds three checks: the send button is not covered, `/api/v1/desktop/status` answers, and the UI label matches the readiness result.
+- **Server HD2AI**: unaffected. The Server profile, Server-HQ, the Gateway and the frontend build are unchanged.
+- Readiness is not forced and nothing is hardcoded: the verdict always comes from the live AGCore and DTA responses.
+
+Diff: `evidence/b01-int04/hf02/hf02_shell.diff`.
+
+### 12.3 QA (mocked; macOS host; Windows NOT VERIFIED; no real provider call)
+
+| Check | Result |
+|---|---|
+| Unit `tests/` (adds `test_desktop_readiness.py`, 13 cases with mocked AGCore/DTA) | **52/52 PASS** |
+| Browser smoke on the candidate (isolated) | **25/25 PASS** |
+| e2e on the real stack with a **loopback mock OpenAI-compatible provider** registered in an isolated DTA (`readiness_e2e.py`) | see below |
+
+The 13 unit cases cover:
+- Chat ready while embedding and rerank are unassigned.
+- Only a non-chat route ready, which must not count.
+- Chat not assigned, disabled, missing a credential, or with external transfer not authorized.
+- DTA down; AGCore down or on a mock gateway.
+- A live model change.
+- That no provider call is made.
+- That the namespace is shell-owned and the proxy is kept.
+- The pill position.
+
+e2e flow:
+1. No model configured: `ready=false` (`chat_route_model_not_assigned`), UI "준비 중", send disabled.
+2. Assign the chat route in DTA: DTA `/ready` reports chat ready while embedding and reranking stay unassigned, and the desktop status turns `ready=true`.
+3. Press 🔄: the UI shows "에이전트 게이트웨이 연결됨" and send is enabled.
+4. Send.
+5. Disable the model: `ready=false`, and after 🔄 the UI is "준비 중" again.
+
+| e2e variant | Result |
+|---|---|
+| Candidate with HF02 only | 17/19. Readiness and UI are all correct. **Send fails: `gateway request failed: 404 model_not_found`**, and the provider is never reached. |
+| Throwaway copy plus a one-line DTA patch (12.4 option A, *not committed*) | **19/19**. The run flows AGCore → DTA → mock provider and the reply renders (`e2e_with_dta_sentinel_probe_chat_sent.png`). |
+
+Evidence: `evidence/b01-int04/hf02/`.
+
+### 12.4 Open item — blocking, PO decision needed (component contract; frozen SHAs)
+
+- Pinned **AGCore `a362612`** (`app/gateway/client.py:153`) always sends `"model": self.route`, which is `"provider-adapter"`.
+- Pinned **DTA `d3838bb`** (`provider_adapter/routing.py:25`) only treats `{'', 'configured-in-adapter', 'default'}` as "use the assigned route". Any other value is looked up as a model id, so `find_model("provider-adapter")` fails with **404 `model_not_found`**.
+- With HF02, the UI correctly reports ready, but **every Desktop chat run fails at this point** until the contract is aligned.
+- This cannot be fixed in the Desktop Shell without rewriting AGCore↔DTA traffic, which is the restored-gateway pattern this WO forbids.
+
+| Option | Change | Server impact | Proposal |
+|---|---|---|---|
+| **A (recommended)** | CDXPilot0007: add `'provider-adapter'` to `ASSIGNED_SENTINELS`, plus one test | None (DTA is Desktop-only) | `PROPOSAL_dta_provider_adapter_sentinel.diff`. Verified 19/19 on a copy. |
+| B | AGPilot0005: send `"configured-in-adapter"` when `route == "provider-adapter"` | Server keeps `model=<route>`, but AGCore is shared | `PROPOSAL_agcore_desktop_model_sentinel.diff` |
+
+Either option needs a new pinned SHA in `assemble_b01.sh`. Option A can then be applied to the existing candidate by copying `components\dta\provider_adapter\routing.py`; no rebuild is needed.
+
+**Model registration for UAT**:
+- AGCore sends tool definitions on every run, so the DTA chat model must declare `tool_calling`. Without it, DTA returns `unsupported_capability`.
+- The model needs a realistic `context_window`; 8K was rejected with `gateway_context_exceeded` for AGCore's prompt.
+- Check the NVIDIA model entry in the DTA console against both.
+
+### 12.5 PO: apply HF02 to the existing candidate (after §11.4; no reassembly, no runtime reinstall)
+
+```powershell
+cd A:\HD2Lab\AGPilot0017
+$C = "A:\HD2Lab\AGPilot0017\dist\candidate\windows\HDAI-B0.1-win-x64"
+& "$C\HDAI.cmd" stop
+git fetch origin feat/b01-s01-windows
+git merge --ff-only origin/feat/b01-s01-windows
+git rev-parse HEAD     # 951e3c3... (or later)
+Copy-Item hdai\shell.py "$C\app\hdai\shell.py" -Force
+Copy-Item scripts\browser_smoke_b01.py "$C\tools\browser_smoke_b01.py" -Force
+Remove-Item "$C\app\hdai\__pycache__" -Recurse -Force -ErrorAction SilentlyContinue
+(Get-FileHash "$C\app\hdai\shell.py").Hash -eq (Get-FileHash hdai\shell.py).Hash      # True
+& "$C\runtime\Scripts\python.exe" -m pytest -q -p no:cacheprovider tests\test_desktop_readiness.py tests\test_shell_static.py
+& "$C\HDAI.cmd" start
+Invoke-RestMethod http://127.0.0.1:8780/api/v1/desktop/status | ConvertTo-Json -Depth 5
+```
+
+Expected results:
+- With the NVIDIA chat route ready: `ready: True`, `model_label` = the NVIDIA model name, `reason: null`.
+- In Chrome, Ctrl+Shift+R shows "에이전트 게이트웨이 연결됨" in the header, the send button is enabled, and the Model Settings pill sits bottom-left.
+- **Sending will still end with `model_not_found` until §12.4 is decided.** That is the known component contract issue, not an HF02 regression.
+- `python "$C\tools\browser_smoke_b01.py" --url http://127.0.0.1:8780 --channel chrome` should give 25/25.
+
+Constraints held:
+- No component SHA change, no forced readiness, no hardcoding, no legacy gateway, no real provider call.
+- No rebuild, no main merge, no S02.
+
+**Checkpoint 1 HOLD** maintained.
