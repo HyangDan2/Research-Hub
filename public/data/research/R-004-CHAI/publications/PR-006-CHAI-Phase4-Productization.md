@@ -70,14 +70,45 @@ EV-007(EV-008·EV-009 포함)은 제품 백엔드가 서빙하는 production 번
 
 ## 5. 릴리스 아티팩트
 
-- CHAI: `CHAI.app`(89.7 MB) · `CHAI_0.1.0_arm64.dmg`(51.4 MB, sha256 `cfe70a6d…141eab`, hdiutil UDZO) ·
+- CHAI: `CHAI.app`(89.7 MB) · `CHAI_0.1.0_arm64.dmg`(51.4 MB, sha256 `22c7c993…8d3bbaa7`, hdiutil UDZO) ·
   동결 사이드카 `chai-host`(22.6 MB, sha256 `020c1706…6249e`)
+- DMG 해시가 `cfe70a6d…`에서 이동한 이유는 **셸만 재빌드**했기 때문이다: Rust가 panic location으로 실행 파일에
+  박아 두는 crate 소스 경로(운영자 홈 경로 342건)가 릴리스 자산 스캔에 걸렸고, `strip -S`로는 지워지지 않는다(실측).
+  `--remap-path-prefix`로 셸을 다시 만들고 DMG를 재생성했으며, 그 사이 **프런트·사이드카 바이트는 그대로다**
+  — 번들 내 사이드카 `020c1706…` = 검증된 빌드, 번들 내 `web/index.html` = dist 해시 동일(EV-006 `binary_hygiene`).
+  코드는 그대로이므로 빌드 입력 커밋도 `6611e23`에서 바뀌지 않았다.
 - CH2AI: `ch2ai.sh`(build/start/status/restart/stop/backup/restore) · `install-service.sh`(launchd) ·
   `ch2ai.env.example`
 - manifest·잠금: 버전 0.1.0 4곳, `requirements.lock`(deepagents 0.7.46 · langgraph 1.2.25 · fastapi 0.165.2 ·
   Python 3.13.7 arm64), `package-lock.json` 3곳, `Cargo.lock`, `THIRD-PARTY-NOTICES.md`(python 32 · web 4 ·
   rust 471 crates; 미해결 항목은 '확인 필요'로 남김)
 - 런북: `docs/RELEASE-PHASE4.md` (설치·실행·설정·제거·백업/복원·접근 경계)
+
+### 사전 릴리스 (GitHub Release **draft**)
+
+WO §8의 '검증된 빌드 산출물만 Draft 또는 Pre-release로 준비한다'를 실행한 결과다. **publish하지 않았고, latest가 아니며, `main` 병합도 없다**(draft 기간에는 tag ref도 생성되지 않는다). 정식 발행은 PO 실사용 검수 통과 후의 일이다.
+
+- 릴리스 id `474698578` · tag `v0.1.0-rc.1` · `isDraft=true` · `isPrerelease=true` · `publishedAt=null` · target `beta`
+- 링크: https://github.com/HyangDan2/QBPilot0001/releases (Drafts) · 임시 화면 주소 https://github.com/HyangDan2/QBPilot0001/releases/tag/untagged-68f40f0fb88a56aea000 (draft는 수정하면 slug가 바뀐다; 발행 후 `/releases/tag/v0.1.0-rc.1`로 고정)
+
+| 자산 | MB | sha256 |
+|---|---|---|
+| `CH2AI-server-bundle-0.1.0-macos-arm64.tar.gz` | 43.33 | `33e6c3e99e85e4e97ae82ce0756b604e8714e67c422515df43bd7f93a508be35` |
+| `CHAI-0.1.0-arm64.app.zip` | 45.54 | `d6a2e069475e92f90242a6aa4becffedc641ffebf022d4d5d32834a34dfae0fe` |
+| `CHAI_0.1.0_arm64.dmg` | 51.42 | `22c7c993adcb762c7ed1f2017ce8f35c58e939405b3bc530d58072238d3bbaa7` |
+| `KNOWN-ISSUES.md` | 0.0 | `1e4932363e257974f68721f34b024f35306848f4c541e1f5d800a19b88365f7c` |
+| `RELEASE-PHASE4.md` | 0.02 | `043e61e6318dca05168016ca3fb0d2b7d390449eb8878aa3bcb119aacc7f1a83` |
+| `THIRD-PARTY-NOTICES.md` | 0.01 | `4057c522b242ed11d421fd158f1ee1b7f018e0046a660838d8248af52f1fd57b` |
+| `chai-host-sidecar-0.1.0-macos-arm64.zip` | 41.44 | `5f9612057518bc830c1c2441291f2eaeeadce8e23c0f9dfab8c54c6cc997de93` |
+| `dependency-locks.tar.gz` | 0.06 | `6a0456b23705520feb880a8b266956ebbaa3c541ce0aa5884c7dd3fc43204f00` |
+| `phase4-notes-sanitized.json` | 0.01 | `7be36df35c822b5e348becc79f72d43fce98468a00db6f85624cf28821d5b868` |
+| `phase4-release-sanitized.json` | 0.0 | `5d8e4010fa39ccc44793156a497e2dd90a44332ba297c4af3c41bafe0262f709` |
+| `phase4-report.html` | 4.64 | `532a38c584ae8052d84aaa824b2728718e958b9fc4a997ac21cd350794573bd1` |
+| `phase4-uat-sanitized.json` | 0.0 | `64fff51d5b644c445e23ca9bf7739b2528b3a148b32bb0adba01794150e880c6` |
+| `server-bundle-extract-test.txt` | 0.0 | `99b07e7c4c42f7e17bd7c3401a187cfea2f8910661c4682e07de36c77e48fd92` |
+| `release-manifest.json` | 0.01 | (자기 항목이라 매니페스트 표에 없음) |
+
+GitHub가 계산한 asset digest(sha256) 14종 전부를 로컬 `shasum -a 256`과 대조해 **일치**를 확인했다. 업로드 전 시크릿·LAN 주소·홈 경로 스캔은 차단 0건, 보고 9건(모두 wheel 동봉 SBOM의 업스트림 CI 경로)이었다. 서버 번들은 추출 → 기동 → healthz/프런트/`/v1/sessions` → 정상 종료·포트 해제 검증을 자산 생성 시점에 매번 다시 돈다.
 
 ## 6. 남은 한계 (삭제하지 않고 남긴다)
 
