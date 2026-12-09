@@ -2,7 +2,7 @@
 
 - 일자: 2026-12-09
 - 단계: Phase B0.1 S01 Final PO UAT. **Checkpoint 1 HOLD 유지.**
-- Gateway: `HyangDan2/AGPilot0010` 브랜치 `fix/b01-uat-hf03.1`, 커밋 **`5a85c9966ceff37d6202c852cc6339b15c89102c`**
+- Gateway: `HyangDan2/AGPilot0010` 브랜치 `fix/b01-uat-hf03.1`, 커밋 **`70c4d9d8343a988b71c3273c71bc0655364e3835`** (추가 Acceptance Criteria 반영. 이전 커밋 `5a85c99`)
   - 기준: 운영에 배포된 `39a55b5`
   - PR #11 (Draft, base `fix/b01-uat-hf03`)
 - **HF03.1 코드는 운영에 배포하지 않았다.**
@@ -83,8 +83,29 @@
 - jsdom UI smoke: **69 ok / 0 FAIL** (HF03 47 + 신규 22).
 - Playwright 데스크톱(1366)·모바일(390) 스크린샷: 문서와 모달 모두 가로 넘침 없음.
 
+## 추가 Acceptance Criteria 반영 (커밋 `70c4d9d`)
+증적은 `evidence/b01-uat-hf03-1/criteria/`에 있다: `criteria.diff`, `pytest_*.txt`, `ui_smoke.txt`, `screens/`.
+
+| 기준 | 반영 내용 | 검증 |
+|---|---|---|
+| Declared / 미검증 초기화는 신규 모델에만 적용 | 이미 등록된 모델을 다시 등록하면 409를 돌려준다. revision, 선언, 검증 이력 모두 그대로다. 신규 모델은 선언 상태와 미검증으로 시작한다. 같은 식별자로 삭제된 과거 등록의 검사 결과가 남아 있으면 그 1건만 지운다. | `test_existing_models_keep_their_declaration_and_check_history` |
+| `/models`가 없는 Provider | 세 상태를 구분한다. 목록 조회 불가 → 502, 키 거부 → 400(수동 우회 불가), 목록에는 있으나 해당 모델 없음 → 404(미지원). 수동 등록은 목록 조회 불가일 때만 허용하며 결과를 `verification: unverified`로 보고한다. 실제 추론으로 대신 검증하지 않는다. | `test_a_provider_without_a_listing_is_told_apart_and_registers_only_manually`, UI smoke |
+| 등록과 선언의 정합성 | 통합 Modal은 `POST models/register` 1회로 등록한다. 모델과 선언을 기존 `Policies.apply` Transaction(`declare_capabilities`)으로 같은 revision에 저장한다. 별도 registry PUT은 없앴다. 저장에 실패하면 등록 성공으로 보고하지 않고, 이번 시도에서 저장한 새 키를 회수한다. | `test_unified_registration_declares_in_one_revision_without_inference`, `test_a_failed_declaration_store_leaves_no_partial_registration`, `test_registration_rejects_a_declaration_it_cannot_store_whole` |
+| Mock Test 추론 호출 0건 | Mock Transport가 모든 엔진 요청을 기록한다. 추론 Endpoint 호출이 0건이고 전체 요청이 목록 GET뿐임을 assert한다. 검사한 Endpoint: `/api/generate`, `/api/chat`, `/api/embed(dings)`, `/v1/chat/completions`, `/v1/completions`, `/v1/embeddings`, `/v1/responses`, `/v1/rerank`. | 위 테스트 전부, UI smoke(Probe·레거시 API 미호출) |
+
+- 기존 경로 변경
+  - 5a85c99에서는 Chat 모델 등록이 `local-models`와 `custom-engines/add`를 거쳤다. 이 경로의 기존 Probe는 `/api/generate`와 chat "ping"으로 실제 추론을 한다. 이것이 새 기준에 맞지 않아 Modal에서 이 경로를 쓰지 않게 했다. 두 API는 삭제하지 않았다.
+  - "설치 모델 일괄 가져오기"도 모델마다 같은 Probe를 돌리므로 Modal에서 버튼을 뺐다. Endpoint는 유지했다.
+  - `embedding-models`는 같은 공용 등록 함수를 쓰도록 바꿨다. HF03 테스트는 모두 통과한다.
+- 저장 구조
+  - 신규 저장 필드는 없다. 수동 등록 여부는 응답에서만 보고하고 저장하지 않는다.
+  - 화면에서는 검사 이력이 없으므로 미검증으로 표시된다.
+- 테스트
+  - Gateway pytest: 175 passed, 2 skipped. 신규 5건이 추가됐고, 기존 listing 응답 기대값에 `listing` 필드가 추가됐다.
+  - UI smoke: 75 ok, 0 FAIL. jsdom에 `structuredClone` polyfill을 추가했다.
+
 ## 운영 반영 대기 (PO 승인 필요 · 미수행)
-1. HF03.1 `5a85c99` 배포. 배포 방법은 HF03과 같다: release 디렉터리를 교체하고 runtime은 그대로 쓴다. HF03.1은 `packages/`와 `requirements.lock`을 바꾸지 않았다.
+1. HF03.1 `70c4d9d` 배포. 배포 방법은 HF03과 같다: release 디렉터리를 교체하고 runtime은 그대로 쓴다. HF03.1은 `packages/`와 `requirements.lock`을 바꾸지 않았다.
 2. 배포 후 PO 작업
    - Gemini 3.6 Flash Reasoning 재검사
    - 임베딩 프로파일 생성과 할당

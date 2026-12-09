@@ -1,0 +1,696 @@
+diff --git a/gateway.py b/gateway.py
+index 06997e3..0b9d164 100644
+--- a/gateway.py
++++ b/gateway.py
+@@ -1,5 +1,6 @@
+ """Private AI Gateway: card policy, scoped jobs and bounded SSE progress."""
+ import asyncio
++import copy
+ from contextlib import asynccontextmanager
+ import hashlib
+ import hmac
+@@ -489,31 +490,135 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         except EngineError as exc:
+             raise classified(exc) from None
+         return await policies.apply({},add_local_model=model)
+-    async def _listed_model_ids(url, headers=None):
+-        """Model ids from a provider *listing* (Ollama /api/tags, OpenAI-style /models).
++    async def _listing(url, headers=None):
++        """Read a provider model *listing* (Ollama /api/tags, OpenAI-style /models).
+ 
+         Registration only ever reads a listing: it never generates, embeds or probes (HF03).
++        Returns ``(ids, None)`` or ``(None, reason)`` so a provider that has no listing
++        ('unavailable') is told apart from a refused key ('auth') and from a model the listing
++        does not contain (HF03.1 additional criteria).
+         """
+         try:
+             async with httpx.AsyncClient(transport=transport,timeout=8,trust_env=False,follow_redirects=False) as c:
+                 async with c.stream('GET',url,headers=headers or {}) as r:
++                    if r.status_code in (401,403):return None,'auth'
+                     r.raise_for_status();data=json.loads(await bounded(r,1048576))
+         except Exception:
+-            return None
++            return None,'unavailable'
+         items=data.get('models') if isinstance(data,dict) and 'models' in data else (data.get('data') if isinstance(data,dict) else None)
++        if not isinstance(items,list):return None,'unavailable'
+         ids=set()
+-        for item in items or []:
++        for item in items:
+             if isinstance(item,dict):
+                 value=item.get('name') if 'name' in item else item.get('id')
+                 if isinstance(value,str):ids.add(value)
+-        return ids
++        return ids,None
++    LISTING_AUTH='제공자가 API 키를 거부했습니다(401/403). 키를 확인하세요. 수동 등록으로 우회할 수 없습니다.'
++    def _declaration(value):
++        """The capabilities declared at registration, checked like the Registry PUT (NET-02)."""
++        if not isinstance(value,dict):raise HTTPException(422,'등록할 모델의 기능 선언을 확인하세요.')
++        unknown=set(value)-MODEL_CAPABILITY_KEYS
++        if unknown:raise HTTPException(422,'알 수 없는 기능 항목입니다: '+', '.join(sorted(unknown)))
++        for key,item in value.items():
++            if key in MODEL_CAPABILITY_LIMITS:
++                if type(item) is not int or item<=0:raise HTTPException(422,f'{key}는 1 이상의 정수여야 합니다.')
++            elif type(item) is not bool:raise HTTPException(422,'기능 항목은 지원/미지원 값만 저장할 수 있습니다.')
++        declaration={**value,'enabled':True}
++        if not declaration.get('chat') and not declaration.get('embedding'):
++            raise HTTPException(422,'Chat 또는 Embedding 중 하나는 지원으로 선언해야 등록할 수 있습니다.')
++        return declaration
++    def _forget_checks(ref,draft):
++        """A newly registered model starts 미검증: drop a stale check result left under the same
++        identity by an earlier, deleted registration.  Only that one fingerprint is touched, so the
++        check history of every existing model is preserved."""
++        fingerprint=next((item['fingerprint'] for item in catalog(draft,credential) if item['ref']==ref),None)
++        if fingerprint and fingerprint in model_checks.results:
++            kept={key:value for key,value in model_checks.results.items() if key!=fingerprint}
++            atomic(model_checks.path,kept);model_checks.results=kept
++    async def _register(network,model,declaration,*,base_url='',key_ref='',api_key='',name='',engine_id='',manual=False):
++        """HF03.1: register a model and its declaration in ONE policy revision.
++
++        Only the engine's model listing is read: no generation, embedding or model check.
++        ``manual`` registers a model whose provider offers no listing; it is reported 미검증.
++        Existing models are never re-declared (409), so their declaration and history are kept.
++        """
++        if not model or len(model)>200 or any(ord(ch)<32 for ch in model):
++            raise HTTPException(422,'모델 ID를 입력하세요.')
++        policy=policies.execution_policy()
++        draft=copy.deepcopy(policy)
++        if network=='local':
++            ref='ollama/'+model
++            if model in policy.get('local_models',[]):
++                raise HTTPException(409,f'이미 등록된 모델입니다: {model} · 기존 기능 선언과 검증 이력은 변경하지 않습니다.')
++            listed,reason=await _listing(local_url()+'/api/tags')
++            key=None;draft['local_models']=[*draft['local_models'],model]
++            changes={'add_local_model':model}
++        else:
++            name=name or model[:64]
++            engine_cfg={'id':engine_id or 'em'+hashlib.sha256((base_url+'\n'+model).encode()).hexdigest()[:12],
++                        'name':name,'base_url':base_url,'model':model}
++            if key_ref:engine_cfg['key_ref']=key_ref
++            try:validate_custom_engines([engine_cfg])
++            except ValueError as e:raise HTTPException(422,f'모델 등록 형식 오류: {e}') from None
++            if any(e.get('model')==model and str(e.get('base_url','')).rstrip('/')==base_url for e in policy.get('custom_engines',[])):
++                raise HTTPException(409,f'이미 등록된 모델입니다: {model} · 기존 기능 선언과 검증 이력은 변경하지 않습니다.')
++            if any(e['id']==engine_cfg['id'] for e in policy.get('custom_engines',[])):
++                raise HTTPException(409,f"이미 사용 중인 엔진 ID입니다: {engine_cfg['id']}")
++            target_key=key_ref or engine_cfg['id']
++            if target_key=='nvidia':
++                if api_key:
++                    raise HTTPException(400,"'nvidia'는 서버 기본 NVIDIA 키 전용 참조 이름입니다. 새 API 키에는 다른 key_ref를 사용하세요.")
++                try:configured=nvidia(credential)
++                except Exception:configured=None
++                if not configured:raise HTTPException(400,'서버에 기본 NVIDIA 제공자와 키가 설정되어 있지 않습니다.')
++                if base_url!=str(configured['base_url']).rstrip('/'):
++                    raise HTTPException(400,f"기본 NVIDIA 키('nvidia')는 동일한 Base-URL({configured['base_url']})인 경우에만 재사용할 수 있습니다.")
++            key=api_key or resolve_custom_key(credential,target_key,dynamic_keys,base_url=base_url)
++            if not key:
++                raise HTTPException(400,'이 엔드포인트에 쓸 API 키가 없습니다. 기존 키를 선택하거나 새 API 키를 입력하세요.')
++            listed,reason=await _listing(base_url+'/models',{'Authorization':'Bearer '+key})
++            ref='custom/'+engine_cfg['id'];draft['custom_engines']=[*draft['custom_engines'],engine_cfg]
++            changes={'add_custom_engine':engine_cfg}
++        if reason=='auth':raise HTTPException(400,LISTING_AUTH)
++        if listed is None and not manual:
++            raise HTTPException(502,('로컬 엔진' if network=='local' else '제공자')+'의 모델 목록을 조회할 수 없습니다(목록 조회 불가). '
++                                    '모델 미지원과는 다른 상태입니다. 목록 API가 없는 제공자라면 수동 등록(미검증)을 선택하세요.')
++        if listed is not None and model not in listed:
++            raise HTTPException(404,f'모델 목록에 없는 모델 ID입니다(미지원): {model}')
++        new_key=bool(network!='local' and api_key)
++        previous_key=dynamic_keys.get(target_key) if new_key else None
++        try:
++            _forget_checks(ref,draft)
++            if new_key:await dynamic_keys.set(target_key,api_key)
++            updated=await policies.apply({},declare_capabilities=(ref,declaration),**changes)
++        except BaseException:
++            # Registration and declaration are one revision; on any failure nothing is reported
++            # as registered and a key stored only for this attempt is withdrawn again.
++            if new_key:
++                if previous_key:await dynamic_keys.set(target_key,previous_key)
++                else:await dynamic_keys.delete_if_unused(target_key,policies.read().get('custom_engines',[]))
++            raise
++        if policies.profile_state()['model_capabilities'].get(ref)!=declaration:
++            raise HTTPException(500,'모델 기능 선언이 저장되지 않았습니다. 등록 결과를 새로고침해 확인하세요.')
++        return {**updated,'registration':{'ref':ref,'listing':'confirmed' if listed is not None else 'unavailable',
++                                          'verification':'unverified','manual':listed is None}}
++    @app.post('/admin/ai-gateway/api/models/register')
++    async def register_model_api(request:Request):
++        """HF03.1 GW-09: the unified registration modal's single, listing-only path."""
++        await admin(request);data=await request.json()
++        if not isinstance(data,dict) or data.get('network') not in ('local','cloud'):
++            raise HTTPException(422,'등록 위치(local/cloud)를 선택하세요.')
++        declaration=_declaration(data.get('capabilities'))
++        text=lambda key:str(data.get(key,'') or '').strip()
++        return await _register(data['network'],text('model'),declaration,base_url=text('base_url').rstrip('/'),
++                               key_ref=text('key_ref'),api_key=text('api_key'),name=text('name'),
++                               engine_id=text('id'),manual=data.get('manual') is True)
+     @app.post('/admin/ai-gateway/api/embedding-models')
+     async def add_embedding_model_api(request:Request):
+         """UAT-HF03 GW-03/04: register an embedding-only model and declare it (embedding, no chat).
+ 
+-        The chat registration paths prove a model by asking it to generate, which an embedding
+-        model cannot do and which registration must not do.  This path only checks that the model
+-        is listed by its engine, then registers it and its declaration in one revision.
++        Kept for compatibility; it is the shared listing-only registration with the
++        embedding-only declaration ('nvidia' = the configured NVIDIA provider and server key).
+         """
+         await admin(request);data=await request.json()
+         engine=data.get('engine') if isinstance(data,dict) else None
+@@ -521,64 +626,26 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         if engine not in ('ollama','nvidia','custom') or not model:
+             raise HTTPException(422,'임베딩 모델의 엔진(ollama/nvidia/custom)과 모델 ID를 입력하세요.')
+         if engine=='ollama':
+-            installed=await _listed_model_ids(local_url()+'/api/tags')
+-            if installed is None:
+-                raise HTTPException(502,f'로컬 엔진({LOCAL})의 설치 목록을 가져올 수 없습니다.')
+-            if model not in installed:
+-                raise HTTPException(404,f"로컬 엔진에 설치되지 않은 모델입니다: {model}")
+-            return await policies.apply({},add_local_model=model,
+-                                        declare_capabilities=('ollama/'+model,EMBEDDING_ONLY_DECLARATION))
+-        # Cloud (OpenAI-compatible) embedding model.  'nvidia' is the configured NVIDIA provider
+-        # and its server key; 'custom' (HF03.1 GW-09) is any HTTPS base URL with an existing
+-        # key_ref or a new key.  Only the provider's model *listing* is read.
+-        key_ref=str(data.get('key_ref','') or '').strip()
+-        api_key=str(data.get('api_key','') or '').strip()
++            return await _register('local',model,dict(EMBEDDING_ONLY_DECLARATION))
++        text=lambda key:str(data.get(key,'') or '').strip()
+         if engine=='nvidia':
+-            try:
+-                configured=nvidia(credential)
+-            except Exception:
+-                configured=None
+-            if not configured:
+-                raise HTTPException(400,'서버에 기본 NVIDIA 제공자와 키가 설정되어 있지 않습니다.')
+-            base_url=str(configured['base_url']).rstrip('/');key_ref='nvidia';api_key=''
+-            engine_id='nv'+hashlib.sha256(model.encode()).hexdigest()[:12]
+-        else:
+-            base_url=str(data.get('base_url','') or '').strip().rstrip('/')
+-            engine_id=str(data.get('id','') or '').strip() or 'em'+hashlib.sha256((base_url+'\n'+model).encode()).hexdigest()[:12]
+-        name=str(data.get('name','') or '').strip() or model[:64]
+-        engine_cfg={'id':engine_id,'name':name,'base_url':base_url,'model':model}
+-        if key_ref:engine_cfg['key_ref']=key_ref
+-        try:validate_custom_engines([engine_cfg])
+-        except ValueError as e:raise HTTPException(422,f'모델 등록 형식 오류: {e}') from None
+-        p=policies.read()
+-        if any(e.get('model')==model and str(e.get('base_url','')).rstrip('/')==base_url for e in p.get('custom_engines',[])):
+-            raise HTTPException(409,f'이미 등록된 모델입니다: {model}')
+-        if any(e['id']==engine_id for e in p.get('custom_engines',[])):
+-            raise HTTPException(409,f'이미 사용 중인 엔진 ID입니다: {engine_id}')
+-        target_key=key_ref or engine_id
+-        if api_key and target_key=='nvidia':
+-            raise HTTPException(400,"'nvidia'는 서버 기본 NVIDIA 키 전용 참조 이름입니다. 새 API 키에는 다른 key_ref를 사용하세요.")
+-        key=api_key or resolve_custom_key(credential,target_key,dynamic_keys,base_url=base_url)
+-        if not key:
+-            raise HTTPException(400,'이 엔드포인트에 쓸 API 키가 없습니다. 기존 키를 선택하거나 새 API 키를 입력하세요.')
+-        listed=await _listed_model_ids(base_url+'/models',{'Authorization':'Bearer '+key})
+-        if listed is None:
+-            raise HTTPException(502,'제공자의 모델 목록을 가져올 수 없습니다. Base URL과 키를 확인하세요.')
+-        if model not in listed:
+-            raise HTTPException(404,f'제공자 모델 목록에 없는 모델 ID입니다: {model}')
+-        if api_key:
+-            await dynamic_keys.set(target_key,api_key)
+-        return await policies.apply({},add_custom_engine=engine_cfg,
+-                                    declare_capabilities=('custom/'+engine_id,EMBEDDING_ONLY_DECLARATION))
++            try:configured=nvidia(credential)
++            except Exception:configured=None
++            if not configured:raise HTTPException(400,'서버에 기본 NVIDIA 제공자와 키가 설정되어 있지 않습니다.')
++            return await _register('cloud',model,dict(EMBEDDING_ONLY_DECLARATION),
++                                   base_url=str(configured['base_url']).rstrip('/'),key_ref='nvidia',
++                                   name=text('name'),engine_id='nv'+hashlib.sha256(model.encode()).hexdigest()[:12])
++        return await _register('cloud',model,dict(EMBEDDING_ONLY_DECLARATION),base_url=text('base_url').rstrip('/'),
++                               key_ref=text('key_ref'),api_key=text('api_key'),name=text('name'),engine_id=text('id'))
+     @app.post('/admin/ai-gateway/api/provider-models')
+     async def provider_models_api(request:Request):
+         """HF03.1 GW-09: the model ids an engine *lists*, for the registration picker (read-only)."""
+         await admin(request);data=await request.json()
+         if not isinstance(data,dict):raise HTTPException(422,'요청 형식을 확인하세요.')
+         if data.get('network')=='local':
+-            listed=await _listed_model_ids(local_url()+'/api/tags')
+-            if listed is None:raise HTTPException(502,f'로컬 엔진({LOCAL})의 설치 목록을 가져올 수 없습니다.')
+-            return {'models':sorted(listed)}
++            listed,reason=await _listing(local_url()+'/api/tags')
++            if listed is None:raise HTTPException(502,f'로컬 엔진({LOCAL})의 설치 목록을 조회할 수 없습니다(목록 조회 불가).')
++            return {'models':sorted(listed),'listing':'confirmed'}
+         base_url=str(data.get('base_url','') or '').strip().rstrip('/')
+         key_ref=str(data.get('key_ref','') or '').strip()
+         api_key=str(data.get('api_key','') or '').strip()
+@@ -586,9 +653,10 @@ def create_app(policy_path=None,credential=None,callers=None,transport=None,auth
+         except ValueError as e:raise HTTPException(422,f'Base URL 형식 오류: {e}') from None
+         key=api_key or (resolve_custom_key(credential,key_ref,dynamic_keys,base_url=base_url) if key_ref else None)
+         if not key:raise HTTPException(400,'모델 목록을 조회할 API 키가 없습니다. 기존 키를 선택하거나 새 API 키를 입력하세요.')
+-        listed=await _listed_model_ids(base_url+'/models',{'Authorization':'Bearer '+key})
+-        if listed is None:raise HTTPException(502,'제공자의 모델 목록을 가져올 수 없습니다. Base URL과 키를 확인하세요.')
+-        return {'models':sorted(listed)}
++        listed,reason=await _listing(base_url+'/models',{'Authorization':'Bearer '+key})
++        if reason=='auth':raise HTTPException(400,LISTING_AUTH)
++        if listed is None:raise HTTPException(502,'제공자의 모델 목록을 조회할 수 없습니다(목록 조회 불가). 모델 미지원과는 다른 상태이며, 목록 API가 없는 제공자는 수동 등록(미검증)할 수 있습니다.')
++        return {'models':sorted(listed),'listing':'confirmed'}
+     @app.delete('/admin/ai-gateway/api/local-models/{model:path}')
+     async def remove_local_model_api(request:Request,model:str):
+         await admin(request)
+diff --git a/tests/test_b01_uat_hf03.py b/tests/test_b01_uat_hf03.py
+index 8c1bb14..bde91e8 100644
+--- a/tests/test_b01_uat_hf03.py
++++ b/tests/test_b01_uat_hf03.py
+@@ -51,6 +51,10 @@ def hf03(tmp_path):
+ 
+     def engine(request):
+         seen.append((request.method, request.url.path, request.headers.get('authorization')))
++        if request.url.host == 'nolist.example':        # HF03.1: a provider without a listing API
++            return httpx.Response(404, json={'error': 'not found'})
++        if request.url.host == 'denied.example':        # HF03.1: a listing that refuses the key
++            return httpx.Response(401, json={'error': 'unauthorized'})
+         if request.url.path == '/api/tags':
+             return httpx.Response(200, json={'models': [{'name': 'qwen3:4b-instruct'}, {'name': 'qwen3-embedding:0.6b'}]})
+         if request.method == 'GET' and request.url.path == '/v1/models':
+diff --git a/tests/test_b01_uat_hf03_1.py b/tests/test_b01_uat_hf03_1.py
+index 3865c75..b81d6d5 100644
+--- a/tests/test_b01_uat_hf03_1.py
++++ b/tests/test_b01_uat_hf03_1.py
+@@ -16,7 +16,8 @@ import httpx
+ import pytest
+ 
+ import model_checks
+-from tests.test_b01_uat_hf03 import (EMB_MODELS, REGISTRY, TABLE, _custom_policy, _model, _openai,  # noqa: F401
++import policy
++from tests.test_b01_uat_hf03 import (EMB_MODELS, NVIDIA_BASE, REGISTRY, TABLE, _custom_policy, _model, _openai,  # noqa: F401
+                                      _Runtime, hf03, inference_calls)
+ from tests.test_net01_net05_gateway import call, run
+ 
+@@ -69,7 +70,7 @@ def test_model_listing_for_the_picker_is_read_only(hf03):
+ 
+     async def case():
+         local = await call(app, 'POST', LISTING, body={'network': 'local'})
+-        assert local.json() == {'models': ['qwen3-embedding:0.6b', 'qwen3:4b-instruct']}
++        assert local.json() == {'models': ['qwen3-embedding:0.6b', 'qwen3:4b-instruct'], 'listing': 'confirmed'}
+         cloud = await call(app, 'POST', LISTING, body={'base_url': 'https://provider.example/v1', 'key_ref': 'nvidia'})
+         assert cloud.status_code == 200 and 'nvidia/nemotron-3.5-embed-8b' in cloud.json()['models']
+         assert (await call(app, 'POST', LISTING, body={'base_url': OTHER})).status_code == 400
+@@ -78,6 +79,161 @@ def test_model_listing_for_the_picker_is_read_only(hf03):
+     assert all(method == 'GET' for method, _, _ in hf03['seen'])
+ 
+ 
++# ------------------------------------------------- HF03.1 additional acceptance criteria
++REGISTER = '/admin/ai-gateway/api/models/register'
++#: Every endpoint that makes a model generate, embed or answer.  Registration must hit none.
++INFERENCE_PATHS = {'/api/generate', '/api/chat', '/api/embed', '/api/embeddings', '/v1/chat/completions',
++                   '/v1/completions', '/v1/embeddings', '/v1/responses', '/v1/rerank'}
++CHAT_DECL = {'chat': True, 'reasoning': True, 'vision': False, 'tool_calling': True,
++             'structured_output': False, 'embedding': False, 'reranking': False}
++
++
++def _assert_no_inference(seen):
++    """Criterion: the mock records every engine request; registration made 0 inference calls."""
++    assert [entry for entry in seen if entry[1] in INFERENCE_PATHS] == []
++    assert inference_calls(seen) == []                   # only GET listings were sent at all
++    assert all(method == 'GET' for method, _, _ in seen)
++
++
++async def _revision(app):
++    return (await call(app, 'GET', REGISTRY)).json()['revision']
++
++
++def test_unified_registration_declares_in_one_revision_without_inference(hf03):
++    app = hf03['make']()
++
++    async def case():
++        start = await _revision(app)
++        local = await call(app, 'POST', REGISTER, body={'network': 'local', 'model': 'qwen3-embedding:0.6b',
++                                                         'capabilities': {**CHAT_DECL, 'embedding': True}})
++        assert local.status_code == 200, local.text
++        assert local.json()['registration'] == {'ref': 'ollama/qwen3-embedding:0.6b', 'listing': 'confirmed',
++                                                'verification': 'unverified', 'manual': False}
++        assert await _revision(app) == start + 1         # model + declaration: ONE revision
++        cloud = await call(app, 'POST', REGISTER, body={'network': 'cloud', 'base_url': NVIDIA_BASE, 'key_ref': 'nvidia',
++                                                         'model': 'nvidia/cosmos-reason2-8b', 'capabilities': CHAT_DECL})
++        assert cloud.status_code == 200, cloud.text
++        assert await _revision(app) == start + 2
++        registry = (await call(app, 'GET', REGISTRY)).json()
++        for ref in ('ollama/qwen3-embedding:0.6b', cloud.json()['registration']['ref']):
++            caps = _model(registry, ref)['capabilities']
++            assert caps['chat']['declared'] is True and caps['tool_calling']['declared'] is True
++            assert all(item['verified'] in (None, 'not_probeable') and item['verified_at'] is None
++                       for item in caps.values())    # Declared / 미검증
++        assert _model(registry, 'ollama/qwen3-embedding:0.6b')['capabilities']['embedding']['declared'] is True
++    run(case())
++    _assert_no_inference(hf03['seen'])
++
++
++def test_registration_rejects_a_declaration_it_cannot_store_whole(hf03):
++    app = hf03['make']()
++
++    async def case():
++        start = await _revision(app)
++        for caps in ({'chat': False, 'embedding': False}, {'chat': True, 'telepathy': True}, {'chat': 'yes'}, None):
++            response = await call(app, 'POST', REGISTER, body={'network': 'local', 'model': 'qwen3-embedding:0.6b',
++                                                                'capabilities': caps})
++            assert response.status_code == 422
++        assert await _revision(app) == start
++        assert 'qwen3-embedding:0.6b' not in (await call(app, 'GET', '/admin/ai-gateway/api/settings')).json()['models']
++    run(case())
++    assert hf03['seen'] == []                            # rejected before any engine request
++
++
++def test_a_failed_declaration_store_leaves_no_partial_registration(hf03, monkeypatch):
++    app = hf03['make']()
++    keys = hf03['policy_path'].with_name('custom-keys.json')
++
++    def refuse(self, *args, **kwargs):
++        raise policy.HTTPException(409, 'concurrent change')
++
++    async def case():
++        start = await _revision(app)
++        before = (await call(app, 'GET', '/admin/ai-gateway/api/settings')).json()['policy']['custom_engines']
++        monkeypatch.setattr(policy.Policies, '_apply', refuse)
++        response = await call(app, 'POST', REGISTER, body={'network': 'cloud', 'base_url': OTHER, 'api_key': 'NEW_TEST_KEY',
++                                                            'model': 'nvidia/cosmos-reason2-8b', 'capabilities': CHAT_DECL})
++        monkeypatch.undo()
++        assert response.status_code == 409 and 'registration' not in response.json()
++        assert await _revision(app) == start
++        assert (await call(app, 'GET', '/admin/ai-gateway/api/settings')).json()['policy']['custom_engines'] == before
++        assert not keys.exists() or 'NEW_TEST_KEY' not in keys.read_text()   # the new key is withdrawn
++    run(case())
++    _assert_no_inference(hf03['seen'])
++
++
++def test_existing_models_keep_their_declaration_and_check_history(hf03):
++    path = hf03['policy_path']
++    credential = str(path.with_name('config.json'))
++    current = policy.Policies(path).execution_policy()
++    draft = {**current, 'local_models': [*current['local_models'], 'qwen3-embedding:0.6b']}
++    prints = {item['ref']: item['fingerprint'] for item in model_checks.catalog(draft, credential)}
++    history = {'checked_at': 1765000000, 'features': {'text': {'state': 'supported'}, 'tools': {'state': 'supported'}}}
++    checks = path.with_name('model-checks.json')
++    checks.write_text(json.dumps({prints['ollama/qwen3:4b-instruct']: history,
++                                  # left behind by an earlier, deleted registration of the same model
++                                  prints['ollama/qwen3-embedding:0.6b']: history}))
++    app = hf03['make']()
++
++    async def case():
++        registry = (await call(app, 'GET', REGISTRY)).json()
++        saved = await call(app, 'PUT', REGISTRY + '/ollama/qwen3:4b-instruct',
++                           body={'revision': registry['revision'], 'capabilities': {'enabled': True, 'vision': True}})
++        assert saved.status_code == 200, saved.text
++        before = _model((await call(app, 'GET', REGISTRY)).json(), 'ollama/qwen3:4b-instruct')
++        start = await _revision(app)
++        # re-registering an existing model never re-declares or resets it
++        again = await call(app, 'POST', REGISTER, body={'network': 'local', 'model': 'qwen3:4b-instruct',
++                                                         'capabilities': CHAT_DECL})
++        assert again.status_code == 409 and await _revision(app) == start
++        new = await call(app, 'POST', REGISTER, body={'network': 'local', 'model': 'qwen3-embedding:0.6b',
++                                                       'capabilities': CHAT_DECL})
++        assert new.status_code == 200, new.text
++        registry = (await call(app, 'GET', REGISTRY)).json()
++        after = _model(registry, 'ollama/qwen3:4b-instruct')
++        assert after['declaration'] == before['declaration'] and after['declaration']['vision'] is True
++        assert after['capabilities'] == before['capabilities'] and after['features'] == before['features']
++        assert after['capabilities']['tool_calling']['verified'] == 'supported'      # history kept
++        fresh = _model(registry, 'ollama/qwen3-embedding:0.6b')['capabilities']
++        assert all(item['verified_at'] is None for item in fresh.values())         # new model: 미검증
++    run(case())
++    stored = json.loads(checks.read_text())
++    assert stored == {prints['ollama/qwen3:4b-instruct']: history}
++    _assert_no_inference(hf03['seen'])
++
++
++def test_a_provider_without_a_listing_is_told_apart_and_registers_only_manually(hf03):
++    app = hf03['make']()
++    nolist, denied = 'https://nolist.example/v1', 'https://denied.example/v1'
++
++    def body(base_url, model='vendor/chat-1', **extra):
++        return {'network': 'cloud', 'base_url': base_url, 'api_key': 'NEW_TEST_KEY', 'model': model,
++                'capabilities': CHAT_DECL, **extra}
++
++    async def case():
++        start = await _revision(app)
++        # listing unavailable (no /models) vs a key the provider refuses
++        assert (await call(app, 'POST', LISTING, body={'base_url': nolist, 'api_key': 'K'})).status_code == 502
++        assert (await call(app, 'POST', LISTING, body={'base_url': denied, 'api_key': 'K'})).status_code == 400
++        unavailable = await call(app, 'POST', REGISTER, body=body(nolist))
++        assert unavailable.status_code == 502 and '목록 조회 불가' in unavailable.json()['detail']
++        assert (await call(app, 'POST', REGISTER, body=body(denied, manual=True))).status_code == 400
++        # a listing that works but lacks the model: unsupported, and manual cannot override it
++        missing = await call(app, 'POST', REGISTER, body=body(OTHER, model='vendor/absent', manual=True))
++        assert missing.status_code == 404 and '미지원' in missing.json()['detail']
++        assert await _revision(app) == start
++        manual = await call(app, 'POST', REGISTER, body=body(nolist, manual=True))
++        assert manual.status_code == 200, manual.text
++        registration = manual.json()['registration']
++        assert registration['manual'] is True and registration['listing'] == 'unavailable'
++        assert registration['verification'] == 'unverified'
++        caps = _model((await call(app, 'GET', REGISTRY)).json(), registration['ref'])['capabilities']
++        assert caps['chat']['declared'] is True and all(item['verified_at'] is None for item in caps.values())
++    run(case())
++    assert hf03['seen'] and {path for _, path, _ in hf03['seen']} == {'/v1/models'}   # listings only
++    _assert_no_inference(hf03['seen'])
++
++
+ # ---------------------------------------------------------------------------------- GW-10
+ async def _routes(app):
+     return (await call(app, 'GET', '/admin/ai-gateway/api/settings')).json()['policy']['routes']
+diff --git a/tests/ui/panel_smoke.cjs b/tests/ui/panel_smoke.cjs
+index 5eee216..8f4c08c 100644
+--- a/tests/ui/panel_smoke.cjs
++++ b/tests/ui/panel_smoke.cjs
+@@ -69,9 +69,10 @@ const RESPONSES = {
+   'embedding-profiles': { schema: 1, revision: 3, profiles: { 'emb-qwen3': { display_name: 'Qwen3 임베딩', model: 'ollama/qwen3-embedding:0.6b', dimensions: 1024, enabled: true, keep_alive: '-1', max_batch: 32, version: 1 } }, grants: { 'hd2ai-public': 'emb-qwen3' }, configured: true, routes: ['forest', 'hd2ai-public'] },
+   engines: { reachable: true, installed: ['qwen3:4b-instruct'] },
+ };
+-const calls = []; const bodies = [];
++const calls = []; const bodies = []; const ERRORS = {};
+ const dom = new JSDOM(html, { url: 'http://127.0.0.1:8791/admin/ai-gateway/', runScripts: 'dangerously', pretendToBeVisual: true });
+ const { window } = dom;
++if (!window.structuredClone) window.structuredClone = (value) => JSON.parse(JSON.stringify(value));  // jsdom lacks it; browsers have it
+ window.fetch = async (url, options) => {
+   if (String(url) === '/auth/session') {
+     calls.push('GET /auth/session');
+@@ -81,6 +82,7 @@ window.fetch = async (url, options) => {
+   const path = String(url).replace('/admin/ai-gateway/api/', '');
+   calls.push((options && options.method ? options.method : 'GET') + ' ' + path);
+   if (options && options.body) bodies.push({ path, method: options.method, body: JSON.parse(options.body) });
++  if (ERRORS[path]) { const err = ERRORS[path]; return { ok: false, status: err.status, json: async () => ({ detail: err.detail }), text: async () => err.detail }; }
+   const key = Object.keys(RESPONSES).find((k) => path === k || path.startsWith(k + '/'));
+   const payload = key ? RESPONSES[key] : {};
+   return { ok: true, status: 200, json: async () => payload, text: async () => JSON.stringify(payload) };
+@@ -282,32 +284,57 @@ async function hf031(window) {
+   bodies.length = 0; doc.getElementById('mr-list-models').click(); await wait();
+   const listed = [...doc.querySelectorAll('#mr-model-options option')].map((o) => o.textContent);
+   if (!bodies.find((b) => b.path === 'provider-models' && b.body.network === 'local') || !listed.includes('qwen3:4b-instruct (등록됨)')) fail('listing must fill the picker and mark registered: ' + listed); else ok('existing model listing fills the picker and marks registered ones');
+-  // embedding-only local -> embedding-models, no extra PUT
++  // embedding-only local -> ONE models/register call carrying the declaration (no PUT, no probe)
++  const REGISTRATION_ONLY = (c) => !/^(POST|PUT) /.test(c) || c === 'POST models/register' || c === 'POST provider-models';
++  const LEGACY_OR_INFERENCE = /^(POST|PUT) (local-models|custom-engines|embedding-models|registry\/|model-checks|test\/|engines\/)/;
+   doc.getElementById('mr-model').value = 'qwen3-embedding:0.6b';
+   const box = (n) => caps.find((b) => b.value === n);
+   box('chat').checked = false; box('embedding').checked = true; box('chat').dispatchEvent(new window.Event('change'));
+-  if (!doc.getElementById('mr-route').textContent.includes('임베딩 모델 등록 경로')) fail('route hint must say embedding path'); else ok('capability choice selects the embedding registration path');
++  if (!doc.getElementById('mr-route').textContent.includes('추론·임베딩 호출 없음')) fail('route hint must say no inference: ' + doc.getElementById('mr-route').textContent); else ok('registration hint: listing only, no inference, declaration in one save');
+   bodies.length = 0; calls.length = 0;
+   await submit(doc.getElementById('model-register-form'));
+-  const emb = bodies.find((b) => b.path === 'embedding-models');
+-  if (!emb || emb.body.engine !== 'ollama' || emb.body.model !== 'qwen3-embedding:0.6b') fail('embedding-only local must use POST embedding-models: ' + JSON.stringify(bodies)); else ok('Local + Embedding only → existing embedding-models API');
+-  if (calls.some((c) => c.startsWith('PUT registry')) || calls.some((c) => c.startsWith('POST model-checks'))) fail('embedding-only must not PUT a declaration again nor run a model check'); else ok('registration runs no model check');
++  const emb = bodies.filter((b) => b.path === 'models/register');
++  if (emb.length !== 1 || emb[0].body.network !== 'local' || emb[0].body.model !== 'qwen3-embedding:0.6b' || emb[0].body.capabilities.embedding !== true || emb[0].body.capabilities.chat !== false) fail('local registration must be one models/register call with the declaration: ' + JSON.stringify(bodies)); else ok('Local + Embedding only → one models/register call with the declaration');
++  if (!calls.every(REGISTRATION_ONLY) || calls.some((c) => LEGACY_OR_INFERENCE.test(c))) fail('registration must not call probe/legacy/declaration APIs: ' + calls.join(', ')); else ok('registration sends no second declaration write, no probe and no model check');
+   if (dialog.open) fail('modal must close after registering'); else ok('modal closes after registering');
+-  // cloud chat model with existing key -> custom-engines/add then PUT registry with the declaration
++  // cloud chat model with existing key -> the same single call
+   doc.getElementById('open-model-register').click(); await wait();
+   const cloud = doc.querySelector('input[name="mr-network"][value="cloud"]'); cloud.checked = true; cloud.dispatchEvent(new window.Event('change'));
+   if (doc.getElementById('mr-base-url').readOnly || doc.querySelector('#model-register-form .mr-cloud').hidden) fail('cloud mode must show Base URL + credential'); else ok('Cloud mode: Base URL + credential (existing key reuse)');
+   doc.getElementById('mr-base-url').value = 'https://api.deepseek.example/v1';
+   doc.getElementById('mr-key-ref').value = 'gem'; doc.getElementById('mr-key-ref').dispatchEvent(new window.Event('change'));
+   if (!doc.querySelector('#model-register-form .mr-new-key').hidden) fail('new key input must hide when reusing a key'); else ok('existing key reuse hides the new-key field');
++  if (!doc.getElementById('mr-manual-row').hidden) fail('manual registration must stay hidden until a listing is unavailable'); else ok('manual registration is offered only when a listing is unavailable');
+   doc.getElementById('mr-model').value = 'deepseek-chat';
+   [...doc.querySelectorAll('#mr-caps input')].find((b) => b.value === 'tool_calling').checked = true;
+   bodies.length = 0; calls.length = 0;
+   await submit(doc.getElementById('model-register-form'));
+-  const add = bodies.find((b) => b.path === 'custom-engines/add');
+-  const put = bodies.find((b) => b.method === 'PUT' && b.path === 'registry/custom/ceX');
+-  if (!add || add.body.key_ref !== 'gem' || add.body.api_key) fail('cloud chat must use custom-engines/add with key_ref: ' + JSON.stringify(bodies)); else ok('Cloud + Chat → existing custom-engines/add with the reused key');
+-  if (!put || put.body.capabilities.tool_calling !== true || put.body.capabilities.chat !== true || put.body.capabilities.embedding !== false) fail('declaration must be stored via PUT registry: ' + JSON.stringify(bodies)); else ok('declared capabilities stored through the existing Registry API');
++  const add = bodies.filter((b) => b.path === 'models/register');
++  if (add.length !== 1 || add[0].body.network !== 'cloud' || add[0].body.key_ref !== 'gem' || add[0].body.api_key || add[0].body.manual !== false) fail('cloud registration must be one models/register call with key_ref: ' + JSON.stringify(bodies)); else ok('Cloud + Chat → one models/register call reusing the key');
++  const decl = add[0] && add[0].body.capabilities;
++  if (!decl || decl.tool_calling !== true || decl.chat !== true || decl.embedding !== false) fail('declaration must travel with the registration: ' + JSON.stringify(decl)); else ok('declared capabilities are stored in the same registration request');
++  if (!calls.every(REGISTRATION_ONLY) || calls.some((c) => LEGACY_OR_INFERENCE.test(c))) fail('cloud registration must not call probe/legacy/declaration APIs: ' + calls.join(', ')); else ok('cloud registration: no PUT registry, no custom-engines/add probe');
++  // a provider without a listing API: 목록 조회 불가 (not 미지원), then manual = 미검증
++  doc.getElementById('open-model-register').click(); await wait();
++  cloud.checked = true; cloud.dispatchEvent(new window.Event('change'));
++  doc.getElementById('mr-base-url').value = 'https://nolist.example/v1';
++  doc.getElementById('mr-key-ref').value = 'gem'; doc.getElementById('mr-key-ref').dispatchEvent(new window.Event('change'));
++  ERRORS['provider-models'] = { status: 502, detail: '제공자의 모델 목록을 조회할 수 없습니다(목록 조회 불가).' };
++  doc.getElementById('mr-list-models').click(); await wait();
++  delete ERRORS['provider-models'];
++  if (doc.getElementById('mr-manual-row').hidden || !doc.getElementById('mr-list-status').textContent.includes('모델 미지원과는 다른')) fail('listing unavailable must be told apart and offer manual registration'); else ok('listing unavailable is shown apart from 미지원 and offers manual registration');
++  doc.getElementById('mr-manual').checked = true; doc.getElementById('mr-manual').dispatchEvent(new window.Event('change'));
++  if (!doc.getElementById('mr-route').textContent.includes('수동 등록')) fail('route hint must show manual registration'); else ok('manual registration is stated before submit');
++  doc.getElementById('mr-model').value = 'vendor/chat-1';
++  RESPONSES['models/register'] = { ...pol, registration: { ref: 'custom/emX', listing: 'unavailable', verification: 'unverified', manual: true } };
++  doc.getElementById('toasts').replaceChildren();
++  bodies.length = 0; calls.length = 0;
++  await submit(doc.getElementById('model-register-form'));
++  const manual = bodies.find((b) => b.path === 'models/register');
++  if (!manual || manual.body.manual !== true) fail('manual registration must send manual=true: ' + JSON.stringify(bodies)); else ok('manual registration sends manual=true');
++  const note = doc.getElementById('toasts').textContent;
++  if (!note.includes('수동 등록') || !note.includes('미검증')) fail('manual registration must be reported 미검증: ' + note); else ok('manual registration is reported 수동 등록 · 미검증');
++  delete RESPONSES['models/register'];
+   // GW-10: system prompt policy per service
+   doc.querySelector('[data-section="services"]').click(); await wait(300);
+   const rows = [...doc.querySelectorAll('#service-access .gw-compact-row')];
+diff --git a/web/app.js b/web/app.js
+index 314e516..64d612d 100644
+--- a/web/app.js
++++ b/web/app.js
+@@ -7,7 +7,7 @@ function remember(){sessionStorage.setItem('gateway-jobs-v2',JSON.stringify([...
+ function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+ function routeName(id){return policy?.routes?.[id]?.display_name||id}
+ function toast(text,error=false){const e=node('div',undefined,'toast'+(error?' error':''));e.setAttribute('role',error?'alert':'status');e.append(node('span',text));const close=node('button','×');close.setAttribute('aria-label','알림 닫기');close.onclick=()=>e.remove();e.append(close);$('toasts').append(e);while($('toasts').children.length>3)$('toasts').firstElementChild.remove();let timer;const dismiss=()=>{clearTimeout(timer);timer=setTimeout(()=>e.remove(),error?8000:4500)};e.onmouseenter=()=>clearTimeout(timer);e.onmouseleave=dismiss;e.onfocusin=()=>clearTimeout(timer);e.onfocusout=dismiss;dismiss()}
+-async function api(path,data,method){const m=method||(data!==undefined?'POST':'GET');const r=await fetch(base+path,{method:m,credentials:'same-origin',headers:m!=='GET'?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{},body:data!==undefined?JSON.stringify(data):undefined,cache:'no-store'});let v;try{v=await r.json()}catch{throw Error('서버 응답을 확인하세요.')}if(!r.ok){if(r.status===401||r.status===403){stopped=true;for(const c of cards.values())c.state.textContent='세션을 확인하고 다시 로그인하세요.'}throw Error(v.detail||v.error||'요청 실패')}return v}
++async function api(path,data,method){const m=method||(data!==undefined?'POST':'GET');const r=await fetch(base+path,{method:m,credentials:'same-origin',headers:m!=='GET'?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{},body:data!==undefined?JSON.stringify(data):undefined,cache:'no-store'});let v;try{v=await r.json()}catch{throw Error('서버 응답을 확인하세요.')}if(!r.ok){if(r.status===401||r.status===403){stopped=true;for(const c of cards.values())c.state.textContent='세션을 확인하고 다시 로그인하세요.'}const error=Error(v.detail||v.error||'요청 실패');error.status=r.status;throw error}return v}
+ async function busy(button,fn){button.disabled=true;try{await fn()}catch(e){toast(e.message,true)}finally{button.disabled=false}}
+ const FALLBACK_TRIGGER_LABELS=[['503','503 오류'],['connect_error','연결 실패'],['timeout','타임아웃'],['429','429 과부하'],['502','502 게이트웨이']];
+ function read(c){
+@@ -1372,34 +1372,26 @@ async function poll(){
+     finally{polling=false}
+ }
+ 
+-if($('sync-local-models')){
+-    $('sync-local-models').onclick=()=>busy($('sync-local-models'),async()=>{
+-        const res=await api('local-models/sync',{});
+-        policy=res.policy;
+-        await refresh(true);
+-        const msg=`동기화 완료 · 추가 ${res.added.length}개`+(res.failed.length?` · 연결 실패 ${res.failed.length}개`:'');
+-        toast(msg,res.failed.length>0&&res.added.length===0);
+-    });
+-}
+-
+ // HF03.1 GW-09: one registration modal for Local (Ollama) and Cloud (OpenAI-compatible) models.
+-// It only routes to the existing registration APIs and then stores the declared capabilities;
+-// it never runs a model check.
++// It registers the model and its declared capabilities in ONE policy revision through
++// models/register, which only reads the engine's model listing: no inference, no model check.
+ const modelRegister=editorDialog($('model-register-dialog'),$('model-register-form'));
+ const NVIDIA_BASE='https://integrate.api.nvidia.com/v1';
+ function registerNetwork(){return document.querySelector('input[name="mr-network"]:checked').value}
+ function registerCaps(){const caps={};for(const box of $('mr-caps').querySelectorAll('input'))caps[box.value]=box.checked;return caps}
+ function registerPlan(){
+-    const network=registerNetwork(),caps=registerCaps();
++    const caps=registerCaps();
+     if(!caps.chat&&!caps.embedding)return {error:'Chat 또는 Embedding 중 하나는 지원으로 선언해야 등록할 수 있습니다.'};
+-    if(!caps.chat)return {path:'embedding-models',text:'임베딩 모델 등록 경로 · 모델 목록만 확인(추론·임베딩 호출 없음) · Chat 미지원으로 선언'};
+-    return network==='local'?{path:'local-models',text:'로컬 모델 등록 경로 · 기존 연결 확인 1회'}
+-        :{path:'custom-engines/add',text:'클라우드 모델 등록 경로 · 기존 연결 확인 1회'};
++    const manual=!$('mr-manual-row').hidden&&$('mr-manual').checked;
++    return {text:(manual?'수동 등록 · 목록 확인 없음':'모델 목록 확인')+' · 추론·임베딩 호출 없음 · 기능 선언과 함께 한 번에 저장 · 미검증으로 시작'};
++}
++function showManualOption(error){
++    if(error.status!==502||registerNetwork()==='local')return;
++    $('mr-manual-row').hidden=false;drawRegisterForm();
+ }
+ function drawRegisterForm(){
+     const local=registerNetwork()==='local';
+     for(const el of document.querySelectorAll('#model-register-form .mr-cloud'))el.hidden=local;
+-    for(const el of document.querySelectorAll('#model-register-form .mr-local-only'))el.hidden=!local;
+     const url=$('mr-base-url');
+     url.readOnly=local;url.required=!local;
+     if(local)url.value=localEndpoint||'Gateway 로컬 엔진 (서버 설정)';
+@@ -1424,19 +1416,26 @@ function openModelRegister(){
+         label.append(box,node('span',capabilityLabels[name]));return label;
+     }));
+     $('mr-model-options').replaceChildren();$('mr-list-status').textContent='';
++    $('mr-manual-row').hidden=true;
+     drawRegisterForm();
+     modelRegister.open();
+     $('mr-model').focus();
+ }
+ $('open-model-register').onclick=()=>openModelRegister();
+ $('model-register-cancel').onclick=$('model-register-close').onclick=()=>modelRegister.close();
+-for(const radio of document.querySelectorAll('input[name="mr-network"]'))radio.onchange=()=>{$('mr-model-options').replaceChildren();$('mr-list-status').textContent='';drawRegisterForm()};
++for(const radio of document.querySelectorAll('input[name="mr-network"]'))radio.onchange=()=>{$('mr-model-options').replaceChildren();$('mr-list-status').textContent='';$('mr-manual-row').hidden=true;$('mr-manual').checked=false;drawRegisterForm()};
++$('mr-manual').onchange=drawRegisterForm;
+ $('mr-key-ref').onchange=()=>{if($('mr-key-ref').value==='nvidia'&&!$('mr-base-url').value.trim())$('mr-base-url').value=NVIDIA_BASE;drawRegisterForm()};
+ $('mr-list-models').onclick=()=>void busy($('mr-list-models'),async()=>{
+     const local=registerNetwork()==='local';
+     const request=local?{network:'local'}:{base_url:$('mr-base-url').value.trim(),key_ref:$('mr-key-ref').value,api_key:$('mr-api-key').value.trim()};
+     if(!local&&!request.base_url)throw Error('Base URL을 입력하세요.');
+-    const {models}=await api('provider-models',request);
++    let models;
++    try{({models}=await api('provider-models',request))}
++    catch(error){
++        $('mr-list-status').textContent=error.status===502?'목록 조회 불가 · 모델 미지원과는 다른 상태입니다. 목록 API가 없는 제공자라면 아래 수동 등록(미검증)을 선택하세요.':error.message;
++        showManualOption(error);throw error;
++    }
+     const registered=new Set([...(policy.local_models||[]).map(m=>local?m:null),...(policy.custom_engines||[]).filter(e=>!local&&e.base_url.replace(/\/$/,'')===request.base_url?.replace(/\/$/,'')).map(e=>e.model)]);
+     $('mr-model-options').replaceChildren(...models.map(id=>new Option(registered.has(id)?id+' (등록됨)':id,id)));
+     $('mr-list-status').textContent=`모델 ${models.length}개 조회됨 · 등록됨 ${models.filter(id=>registered.has(id)).length}개 · 모델 ID 칸에서 선택하세요.`;
+@@ -1445,31 +1444,24 @@ $('model-register-form').onsubmit=e=>{
+     e.preventDefault();
+     void busy(e.submitter,async()=>{
+         const plan=registerPlan();if(plan.error)throw Error(plan.error);
+-        const local=registerNetwork()==='local',caps=registerCaps();
++        const local=registerNetwork()==='local',capabilities=registerCaps();
+         const model=$('mr-model').value.trim();if(!model)throw Error('모델 ID를 입력하세요.');
+         const base_url=$('mr-base-url').value.trim().replace(/\/$/,''),key_ref=$('mr-key-ref').value,api_key=$('mr-api-key').value.trim();
+         const name=$('mr-name').value.trim()||model.slice(0,64);
+         if(!local&&!key_ref&&!api_key)throw Error('기존 키를 선택하거나 새 API 키를 입력하세요.');
+-        let body;
+-        if(plan.path==='local-models')body={model};
+-        else if(plan.path==='custom-engines/add')body={id:'ce'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,base_url,model,...(key_ref?{key_ref}:{}),...(api_key?{api_key}:{})};
+-        else body=local?{engine:'ollama',model}:{engine:'custom',name,base_url,model,...(key_ref?{key_ref}:{}),...(api_key?{api_key}:{})};
+-        const updated=await api(plan.path,body);
++        const manual=!local&&!$('mr-manual-row').hidden&&$('mr-manual').checked;
++        const body=local?{network:'local',model,capabilities}
++            :{network:'cloud',name,base_url,model,capabilities,manual,...(key_ref?{key_ref}:{}),...(api_key?{api_key}:{})};
++        let updated;
++        try{updated=await api('models/register',body)}
++        catch(error){showManualOption(error);throw error}
+         policy=updated;
+-        const engine=local?null:[...updated.custom_engines].reverse().find(item=>item.model===model&&item.base_url.replace(/\/$/,'')===base_url);
+-        const ref=local?'ollama/'+model:'custom/'+engine?.id;
+-        // Store the declaration through the existing Registry API (embedding-only is already declared).
+-        const embeddingOnly=capabilityNames.every(n=>Boolean(caps[n])===(n==='embedding'));
+-        let declared=true;
+-        if(!embeddingOnly&&engine!==undefined){
+-            try{const registry=await api('registry');await api('registry/'+ref,{revision:registry.revision,capabilities:{enabled:true,...caps}},'PUT')}
+-            catch(error){declared=false;toast(`'${model}' 등록은 완료됐지만 기능 선언 저장에 실패했습니다: ${error.message} · 모델 카드에서 다시 저장하세요.`,true)}
+-        }
+         $('mr-api-key').value='';
+         modelRegister.close(true);
+         await refresh(true);
+         await renderModelChecks();
+-        if(declared)toast(`'${model}' 등록 완료 · 기능 선언 저장 · 모델 검사는 카드에서 별도로 실행하세요.`);
++        const reg=updated.registration||{};
++        toast(`'${model}' 등록 완료 · 기능 선언 저장 · ${reg.manual?'목록 조회 불가로 수동 등록 · ':''}미검증 · 모델 검사는 카드에서 별도로 실행하세요.`);
+     });
+ };
+ 
+diff --git a/web/index.html b/web/index.html
+index f331319..3748260 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -8,8 +8,8 @@
+   <title>AI Gateway 설정 · HD2Lab</title>
+   <link rel="icon" href="/favicon.ico" sizes="any">
+   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+-  <link rel="stylesheet" href="/admin/ai-gateway/style.css?v=uat-hf03-1">
+-  <script type="module" src="/admin/ai-gateway/app.js?v=uat-hf03-1"></script>
++  <link rel="stylesheet" href="/admin/ai-gateway/style.css?v=uat-hf03-1b">
++  <script type="module" src="/admin/ai-gateway/app.js?v=uat-hf03-1b"></script>
+ <link rel="stylesheet" href="/theme-toggle.css?v=20261117-theme-v1"><script src="/theme-toggle.js" defer></script></head>
+ <body>
+   <header class="hd2-topbar">
+@@ -118,12 +118,12 @@
+         <p id="mr-list-status" class="hint mr-wide" role="status"></p>
+         <fieldset class="cap-registry mr-wide">
+           <legend>기능 선언 (7종, 복수 선택)</legend>
+-          <p class="hint">Chat 미지원 · Embedding 지원으로 선언하면 임베딩 모델로 등록되어 추론 호출 없이 목록만 확인합니다. Chat 지원 모델은 기존 등록 경로의 짧은 연결 확인을 1회 거칩니다.</p>
++          <p class="hint">어떤 기능을 선언해도 등록은 엔진의 모델 목록만 확인하며 추론·임베딩 호출을 하지 않습니다. 신규 모델은 선언(Declared) · 미검증 상태로 시작하고, 이미 등록된 모델의 선언과 검증 이력은 바꾸지 않습니다.</p>
+           <div id="mr-caps" class="cap-checks" role="group" aria-label="등록할 모델의 기능"></div>
+         </fieldset>
++        <label id="mr-manual-row" class="check mr-wide" hidden><input id="mr-manual" type="checkbox"> 목록 조회 불가 제공자 · 목록 확인 없이 수동 등록 (미검증으로 등록되며 실제 추론으로 대신 확인하지 않습니다)</label>
+         <p id="mr-route" class="hint mr-wide" role="status"></p>
+         <div class="modal-actions editor-actions">
+-          <button id="sync-local-models" type="button" class="secondary mr-local-only">설치 모델 일괄 가져오기</button>
+           <span class="editor-spacer"></span>
+           <button type="button" id="model-register-cancel" class="secondary">취소</button>
+           <button type="submit">등록</button>

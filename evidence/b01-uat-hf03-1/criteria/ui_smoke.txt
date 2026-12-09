@@ -1,0 +1,76 @@
+ok - assign table renders one row per service
+ok - assign table has Service | Chat | Embedding | Reranking columns
+ok - reranking shows unsupported
+ok - reranking shows the reason
+ok - embedding assignment keeps the embedding profile contract
+ok - assigned embedding profile is selected
+ok - 미할당 is distinct from 미지원
+ok - Chat choices exclude profiles whose model cannot chat
+ok - unsupported embedding renders 미지원
+ok - missing profile renders 미할당 with a hint, not 미지원
+ok - service column shows the registered service
+ok - model catalog renders
+ok - seven capabilities as checkboxes
+ok - declared capability is checked
+ok - declared-unsupported is unchecked
+ok - reranking is disabled with its reason
+ok - declared capability is labelled 미검증
+ok - no unverified claim of 검증됨
+ok - chat shows the implicit default honestly
+ok - save calls PUT registry/<ref>
+calls: PUT registry/ollama/qwen3:4b-instruct | GET settings | GET model-checks
+ok - legacy embedding menu removed
+ok - embedding profile editor opens from the Service Profile assignment table
+ok - embedding profile dialog opens (modal)
+ok - existing embedding profiles are listed (store preserved)
+ok - embedding model candidates = Registry models declared Embedding
+ok - no duplicate grant editor (grants live in the assignment table)
+ok - edit loads the existing embedding profile
+ok - unsaved embedding edit is guarded
+ok - embedding dialog cancel closes without a write
+ok - preset form is inside a modal (no inline editor)
+ok - presets screen is list-first
+ok - preset row opens the edit modal
+ok - preset form loads the stored preset
+ok - Esc on a dirty preset asks before discarding
+ok - preset cancel discards and restores the stored values
+ok - clean preset close needs no confirmation
+ok - preset save uses the existing API and closes the modal
+ok - preset list refreshes after save
+ok - new preset opens an empty modal
+ok - preset model list excludes models declared Chat 미지원
+ok - profiles screen is list-first with the form in a modal
+ok - profile modal keeps Primary/Fallback preset settings
+ok - unsaved profile edit is guarded
+ok - profile save sends revision guard + id and closes the modal
+ok - failed check badge reads 검사 실패
+ok - no-evidence badge reads 판정 보류
+ok - not-probeable badge reads 검증 불가
+ok - legacy local / embedding / internet forms are removed
+ok - model screen is list-first
+ok - model card shows Local / Cloud
+ok - model card shows declared capabilities
+ok - + 모델 등록 opens one registration modal
+ok - registration declares the 7 capabilities
+ok - Local mode: engine Base URL fixed, no credential needed
+ok - existing model listing fills the picker and marks registered ones
+ok - registration hint: listing only, no inference, declaration in one save
+ok - Local + Embedding only → one models/register call with the declaration
+ok - registration sends no second declaration write, no probe and no model check
+ok - modal closes after registering
+ok - Cloud mode: Base URL + credential (existing key reuse)
+ok - existing key reuse hides the new-key field
+ok - manual registration is offered only when a listing is unavailable
+ok - Cloud + Chat → one models/register call reusing the key
+ok - declared capabilities are stored in the same registration request
+ok - cloud registration: no PUT registry, no custom-engines/add probe
+ok - listing unavailable is shown apart from 미지원 and offers manual registration
+ok - manual registration is stated before submit
+ok - manual registration sends manual=true
+ok - manual registration is reported 수동 등록 · 미검증
+ok - service list shows each service's applied prompt policy
+ok - Passthrough / Merge / Override are reachable
+ok - policy modal loads the applied value
+ok - Passthrough keeps the history_overflow=reject rule
+ok - policy saves through the existing per-service API with the version guard (only the two fields)
+ok - policy modal closes after saving
