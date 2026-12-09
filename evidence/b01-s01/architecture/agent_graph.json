@@ -1,0 +1,187 @@
+{
+  "wo": "WO-B01-ARCH-VIZ01",
+  "source": {
+    "repository": "HyangDan2/AGPilot0005",
+    "branch": "feat/b01-s01",
+    "commit": "a362612d56f0bdb3bf3351e5e1ccaf0800a9221c",
+    "worktree_clean": true,
+    "module": "app.runtime.langgraph_r1",
+    "module_sha256": "27c513c6211f18071b6fe79168d00f936b103a9fcb58aa64b7b295cb2f11fb75",
+    "compiled_object": "app.runtime.langgraph_r1._get_compiled_graph()",
+    "compiled_type": "langgraph.graph.state.CompiledStateGraph",
+    "graph_compile_count": 1,
+    "invoked_by": "app.runtime.langgraph_r1.LangGraphR1Runtime.execute -> compiled.ainvoke"
+  },
+  "tooling": {
+    "python": "3.13.2",
+    "langgraph": "1.2.20",
+    "langchain_core": "1.7.6",
+    "methods": [
+      "CompiledStateGraph.get_graph(xray=True)",
+      "Graph.draw_mermaid()",
+      "Graph.to_json()",
+      "CompiledStateGraph.builder.nodes/branches"
+    ]
+  },
+  "counts": {
+    "nodes_total": 5,
+    "nodes_user": 3,
+    "edges_total": 5,
+    "edges_conditional": 2,
+    "edges_static": 3,
+    "conditional_branch_functions": 1,
+    "subgraphs": 0
+  },
+  "nodes": [
+    "__end__",
+    "__start__",
+    "execute",
+    "propose",
+    "validate"
+  ],
+  "node_impl": {
+    "propose": {
+      "callable": "app.runtime.langgraph_r1._propose_node",
+      "source_line": 238,
+      "metadata": null
+    },
+    "validate": {
+      "callable": "app.runtime.langgraph_r1._validate_node",
+      "source_line": 251,
+      "metadata": null
+    },
+    "execute": {
+      "callable": "app.runtime.langgraph_r1._execute_node",
+      "source_line": 356,
+      "metadata": null
+    }
+  },
+  "edges": [
+    {
+      "source": "__start__",
+      "target": "propose",
+      "conditional": false,
+      "data": null
+    },
+    {
+      "source": "execute",
+      "target": "__end__",
+      "conditional": true,
+      "data": "end"
+    },
+    {
+      "source": "execute",
+      "target": "propose",
+      "conditional": true,
+      "data": null
+    },
+    {
+      "source": "propose",
+      "target": "validate",
+      "conditional": false,
+      "data": null
+    },
+    {
+      "source": "validate",
+      "target": "execute",
+      "conditional": false,
+      "data": null
+    }
+  ],
+  "conditional_branches": {
+    "execute:_should_continue": {
+      "source": "execute",
+      "path_callable": "app.runtime.langgraph_r1._should_continue",
+      "path_source_line": 951,
+      "ends": {
+        "propose": "propose",
+        "end": "__end__"
+      }
+    }
+  },
+  "langgraph_to_json": {
+    "nodes": [
+      {
+        "id": "__start__",
+        "type": "runnable",
+        "data": {
+          "id": [
+            "langgraph",
+            "_internal",
+            "_runnable",
+            "RunnableCallable"
+          ],
+          "name": "__start__"
+        }
+      },
+      {
+        "id": "propose",
+        "type": "runnable",
+        "data": {
+          "id": [
+            "langgraph",
+            "_internal",
+            "_runnable",
+            "RunnableCallable"
+          ],
+          "name": "propose"
+        }
+      },
+      {
+        "id": "validate",
+        "type": "runnable",
+        "data": {
+          "id": [
+            "langgraph",
+            "_internal",
+            "_runnable",
+            "RunnableCallable"
+          ],
+          "name": "validate"
+        }
+      },
+      {
+        "id": "execute",
+        "type": "runnable",
+        "data": {
+          "id": [
+            "langgraph",
+            "_internal",
+            "_runnable",
+            "RunnableCallable"
+          ],
+          "name": "execute"
+        }
+      },
+      {
+        "id": "__end__"
+      }
+    ],
+    "edges": [
+      {
+        "source": "__start__",
+        "target": "propose"
+      },
+      {
+        "source": "execute",
+        "target": "__end__",
+        "data": "end",
+        "conditional": true
+      },
+      {
+        "source": "execute",
+        "target": "propose",
+        "conditional": true
+      },
+      {
+        "source": "propose",
+        "target": "validate"
+      },
+      {
+        "source": "validate",
+        "target": "execute"
+      }
+    ]
+  },
+  "network_attempts": []
+}

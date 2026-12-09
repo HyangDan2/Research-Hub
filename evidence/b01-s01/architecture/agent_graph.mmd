@@ -1,0 +1,25 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+%% WO-B01-ARCH-VIZ01 annotated view of AGPilot0005@a362612 compiled graph.
+%% Topology (nodes/edges/conditional flags) is identical to agent_graph.mmd (raw draw_mermaid output).
+%% Only labels/styles are added; notes in labels describe NODE-INTERNAL processing, not graph elements.
+graph TD;
+	__start__(["__start__<br/><small>LangGraphR1Runtime.execute → compiled.ainvoke<br/>(new run, or resume_run after approval)</small>"]):::first
+	propose("propose<br/><small>_propose_node · AGPolicy.propose()<br/>rule-based action choice (no LLM call):<br/>CALL_TOOLS if pending tool calls · TERMINATE if final answer<br/>· CALL_MODEL / VERIFY / ABSTAIN …</small>"):::decide
+	validate("validate<br/><small>_validate_node · ActionValidator.validate()<br/>constraint/tool-allowlist check, budget,<br/>fallback → TERMINATE / COMPACT_CONTEXT</small>"):::guard
+	execute("execute<br/><small>_execute_node · action dispatch<br/>CALL_MODEL/VERIFY/DIRECT_ANSWER → model_node (LLM via Gateway)<br/>CALL_TOOLS → tool_node (may set pending_approval)<br/>evidence.coverage · artifact.* events<br/>awaiting_approval → terminal_status</small>"):::act
+	__end__(["__end__<br/><small>completed / failed / awaiting_approval …<br/>delivery gate runs after graph in runner</small>"]):::last
+	__start__ --> propose;
+	execute -. &nbsp;end&nbsp; .-> __end__;
+	execute -. &nbsp;propose · _should_continue&nbsp; .-> propose;
+	propose --> validate;
+	validate --> execute;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+	classDef decide fill:#e8f1ff,stroke:#3b6fb6
+	classDef guard fill:#fff6e0,stroke:#b38600
+	classDef act fill:#e9f8ee,stroke:#2f8a4c
