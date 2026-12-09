@@ -64,3 +64,8 @@ PO 지시에 따라 Claude는 이 항목의 수정이나 검증 호출을 하지
 - 검증은 오프라인 테스트로만 했다(모델 검사 0회). Pi 격리 Candidate를 `eb65ebc`로 교체한 뒤 60초간 `model-checks.json`이 변하지 않았다.
 - 관찰: 구 Candidate(5806381)는 12-08 16:52·21:13에 자동 검사를 시도했으나 egress 차단으로 모두 실패(`invalid_or_unreachable`/`timeout`/`custom_key_missing`). Provider 도달·과금 없음.
 - 상세: `evidence/b01-int02/net01-fix/README.md`.
+
+## 7. 운영 반영 (2026-12-09, WO-B01-INT03)
+
+- 상태: **CLOSED in shared Gateway.** 운영 `hd2lab-ai-gateway`가 `eb65ebc`로 전환됐다. `GATEWAY_AUTO_MODEL_CHECKS`는 설정하지 않았다(OFF).
+- Cutover 뒤 90초간 운영 `model-checks.json`의 해시와 mtime(12-08 21:13)이 변하지 않았다. 기존 결과는 보존됐다.

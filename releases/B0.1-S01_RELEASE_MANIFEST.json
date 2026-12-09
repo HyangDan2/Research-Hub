@@ -1,23 +1,24 @@
 {
   "schema": 1,
   "release": "B0.1-S01",
-  "work_order": "WO-B01-S01 + WO-B01-S01-HF01",
-  "date": "2026-12-08",
+  "work_order": "WO-B01-S01 + HF01 + HF02 + INT02 + INT03",
+  "date": "2026-12-09",
   "branch": "feat/b01-s01",
   "status": {
     "stage_01_units": "5/5 COMPLETE (U1.1 ~ U1.5)",
     "hf01_workspace_ui_alignment": "COMPLETE (FIX-01 ~ FIX-06)",
     "pi_beta_deployment": "DEPLOYED_AND_VERIFIED (b01-s01-hf01-705e8aa)",
     "hdai_macos_assembly": "INT02 CANDIDATE (HF02 + NET01) ASSEMBLED_AND_VERIFIED — existing HDAI.app not replaced",
-    "po_uat": "REQUESTED",
+    "po_uat": "READY (HDAI Desktop candidate + HD2AI Beta)",
     "stage_02": "HOLD",
     "main_merge": "HOLD",
-    "production_deployment": "HOLD",
+    "production_deployment": "HOLD (Public /HD2AI/ and hd2lab-agcore-public untouched)",
     "checkpoint_1": "HOLD — audit corrections + HF02 applied; closure review requested",
-    "net01_integration": "PRE-CUTOVER QUALIFIED (isolated, no provider calls) — CUTOVER NOT EXECUTED",
+    "net01_integration": "CUT OVER 2026-12-09 (WO-B01-INT03, PO approved): shared Gateway eb65ebc",
     "s01_closure_c01_c04": "REPORTED (HF14 PASS, HF17 UAT REQUIRED) — CLOSURE NOT APPROVED",
     "hf02_final_baseline_alignment": "IMPLEMENTED_AND_VERIFIED 2026-12-09 (FIX-01..05; regression 114 baseline / 0 new; QA-09 20/20) — Checkpoint 1 HOLD maintained",
-    "int02_final_assembly": "DESKTOP + BETA CANDIDATES READY — PO UAT requested; shared Gateway cutover after O-2 fix; S01 closure / S02 after UAT; main/prod HOLD"
+    "int02_final_assembly": "SUPERSEDED BY INT03 — Desktop candidate unchanged (84203d5); Beta candidate promoted to production Beta",
+    "int03_cutover": "DONE 2026-12-09 — Gateway eb65ebc + Beta AGCore a362612 in production Beta; auto model check OFF; PO UAT ready"
   },
   "feature_flags": {
     "VITE_ENABLE_WORKSPACE": true,
@@ -65,15 +66,18 @@
     },
     "ai_gateway": {
       "repo": "https://github.com/HyangDan2/AGPilot0010",
-      "branch": "recovery/r34-desktop",
-      "sha": "3b9465972a4d9bf365c2f5567c19de842ac5624e",
-      "frozen": true
+      "branch": "feat/b01-net01-fix",
+      "sha": "eb65ebc59b35c3364163f8e9a83e85ae4418e8f3",
+      "tag": "b01-int03-gateway-final",
+      "frozen": true,
+      "base": "5806381939592b0ec5d2ae85fb20d381d8b4dd26 (Pickle feat/b01-net01)"
     },
     "dta": {
       "repo": "https://github.com/HyangDan2/CDXPilot0007",
-      "branch": "refactor/dta-model-runtime",
-      "sha": "bbc97e86134946da68399d767daba7b3609fd879",
-      "frozen": true
+      "branch": "feat/b01-net01",
+      "sha": "d3838bbf884bda04e66be828f042a0d3f20430b6",
+      "frozen": true,
+      "deployment": "Desktop only"
     },
     "hdai_desktop": {
       "repo": "https://github.com/HyangDan2/AGPilot0017",
@@ -81,19 +85,30 @@
       "sha": "84203d5badc8d865a350ad22da5191dd6614f6d4",
       "candidate": "dist/candidate/HDAI.app",
       "python_lock": "runtime/python-runtime.lock"
+    },
+    "hd2_inference_engine": {
+      "version": "0.1.0",
+      "source_sha": "5806381939592b0ec5d2ae85fb20d381d8b4dd26",
+      "note": "package tree identical at eb65ebc (3245bcb)"
     }
   },
   "deployed_runtime": {
-    "_note": "Actual Pi runtime measured 2026-12-08 (INT-02). Distinct from candidate SHAs below.",
+    "_note": "Actual Pi runtime measured 2026-12-09 after WO-B01-INT03 cutover. Previous (rollback) values kept under rollback.",
     "ai_gateway": {
-      "sha": "3b9465972a4d9bf365c2f5567c19de842ac5624e",
-      "release": "/opt/hd2lab-ai-gateway/releases/r36-3b94659",
-      "policy_revision": 141
+      "sha": "eb65ebc59b35c3364163f8e9a83e85ae4418e8f3",
+      "release": "/opt/hd2lab-ai-gateway/releases/b01-eb65ebc",
+      "runtime": "/opt/hd2lab-ai-gateway/runtimes/b01-eb65ebc/venv",
+      "dropin": "99-b01-int03-runtime.conf",
+      "file_hashes": "55/55 match git archive eb65ebc",
+      "policy_revision": 141,
+      "auto_model_checks": "OFF (GATEWAY_AUTO_MODEL_CHECKS unset; model-checks.json unchanged)"
     },
     "agcore_beta": {
-      "sha": "71b737afc0ccc7fcf31b23d4d8ea1cccc7e63f8a",
-      "release": "/var/www/releases/agcore/b01-s01-fixed",
-      "pythonpath_drift": "resolved 2026-12-08 (PO): agcore-b01.env"
+      "sha": "a362612d56f0bdb3bf3351e5e1ccaf0800a9221c",
+      "release": "/var/www/releases/agcore/b01-int03-a362612",
+      "dropin": "94-b01-int03.conf",
+      "file_hashes": "582/582 match evidence/b01-int02/beta_agcore_a362612.sha256",
+      "health": "200 gateway_connected true"
     },
     "agtools": {
       "sha": "a3fa49a599d915537d034466668e16b3a4ea2f0f",
@@ -101,15 +116,21 @@
     },
     "hd2ai_beta_static": {
       "sha": "705e8aa66d4d5052dfac041b6ba0dbb50c19b6a6",
-      "release": "/var/www/releases/hd2ai-beta/b01-s01-hf01-705e8aa"
+      "release": "/var/www/releases/hd2ai-beta/b01-s01-hf01-705e8aa",
+      "note": "16 files identical to INT05 candidate build"
     },
     "dta": {
       "sha": null,
       "note": "Desktop-only; no Pi deployment"
+    },
+    "rollback": {
+      "ai_gateway": "3b9465972a4d9bf365c2f5567c19de842ac5624e (releases/r36-3b94659, runtimes/r36-3b94659)",
+      "agcore_beta": "71b737afc0ccc7fcf31b23d4d8ea1cccc7e63f8a (b01-s01-fixed via 93-b01.conf)",
+      "backup": "/var/backups/hd2lab-b01-int03-20261209-113623"
     }
   },
   "net01_candidate": {
-    "_note": "CANDIDATE ONLY — not deployed. Cutover requires separate PO approval (INT-07).",
+    "_note": "HISTORICAL (INT01 candidate 5806381). Superseded: eb65ebc cut over by WO-B01-INT03 on 2026-12-09.",
     "ai_gateway": {
       "repo": "https://github.com/HyangDan2/AGPilot0010",
       "branch": "feat/b01-net01",
@@ -159,11 +180,10 @@
   },
   "pending_items": [
     "LB-01 (ex F-INT03-01) LLMPlannerAdapter contract duplication — unreachable legacy path, not fixed (proposal rejected)",
-    "O-2 gateway automatic model checks call real providers — handed over to Pickle (reports/defects/NET01-O2.md)",
     "O-4 resolved in HF02 FIX-04 (Desktop 629a27f/487905a); AGCore/AGTools lockfile conflict (9 packages) not merged — PO/owner decision",
     "114 pre-existing AGCore failures — Baseline Backlog (no fix in HF02)",
     "HF02-B1 fixed in INT02 (a362612); HF02-B2/B4 -> S02 Backlog; HF02-B3 -> S03 Backlog",
-    "Pickle: Service Profile Chat filter, Embedding unsupported/unassigned display, O-2 auto model check — take in new SHAs on delivery"
+    "Isolated candidate units (hd2lab-gw-int03-cand, hd2lab-int05-agcore, hd2lab-int05-agtools) still running; remove after UAT (PO)"
   ],
   "hf02": {
     "report": "reports/WO-B01-S01-HF02_CLOSURE_REPORT.md",
@@ -208,7 +228,7 @@
     },
     "inference_engine": "5806381939592b0ec5d2ae85fb20d381d8b4dd26 (package tree identical at eb65ebc; Desktop unchanged)",
     "hdai_desktop_candidate": "READY (dist/candidate/HDAI.app; smoke 20/20; runtime SHAs verified)",
-    "hd2ai_beta_candidate": "READY (isolated Pi: AGCore a362612 :18200 via candidate Gateway eb65ebc; AGTools a3fa49a; frontend 705e8aa; runtime file hashes verified)",
+    "hd2ai_beta_candidate": "PROMOTED to production Beta by INT03 (isolated :18200 candidate retained, not serving users)",
     "model_calls": 0,
     "code_freeze": {
       "agcore": "a362612d56f0bdb3bf3351e5e1ccaf0800a9221c",
@@ -217,5 +237,20 @@
     "pickle_followup": "superseded: PO authorised Claude to fix Gateway (2026-12-09) -> eb65ebc (chat filter, embedding status, O-2)",
     "user_rule_namespace_compat": "Beta stored tool_policy (incl. beta-r2): 154 policy + 98 rule checks, 0 differences; no stored tool rules",
     "net01_fix_evidence": "evidence/b01-int02/net01-fix/"
+  },
+  "integration_int03": {
+    "report": "reports/WO-B01-INT03_REPORT.md",
+    "evidence": "evidence/b01-int03/",
+    "gateway": "eb65ebc (tag b01-int03-gateway-final)",
+    "agcore_beta": "a362612",
+    "route_limits_identical": "10/10 routes",
+    "gateway_state_identical": true,
+    "agcore_user_data": "unchanged; only startup sync metadata refreshed",
+    "auto_model_checks": "OFF",
+    "new_provider_calls_by_claude": 0,
+    "desktop_candidate_changed": false,
+    "stage_01": "NOT CLOSED (PO decision after UAT)",
+    "s02": "HOLD",
+    "main_merge": "HOLD"
   }
 }

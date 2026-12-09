@@ -58,8 +58,10 @@
 - [x] AGCore `a362612`·Desktop `84203d5` 코드 동결.
 - [ ] PO UAT (`reports/WO-B01-INT02_REPORT.md` §5). 실제 LLM 호출은 승인된 시나리오에서만.
 - [x] Service Profile Chat Filter, Embedding Unsupported/Unassigned 표시, O-2 → PO 허용으로 Claude가 처리 (`AGPilot0010 feat/b01-net01-fix` `eb65ebc`, `evidence/b01-int02/net01-fix/`). Pi 격리 Candidate 반영.
-- [ ] (PO 승인) 공유 Gateway Cutover — O-2 교정은 `eb65ebc`에 있음(자동 검사 기본 OFF). PO 확인 후 별도 승인. 그 전까지 운영 Gateway는 자동 검사를 계속한다.
-- [ ] (PO 결정, UAT 후) Candidate 승격, Beta Cutover, S01 종결, S02 착수.
+- [x] WO-B01-INT03 (2026-12-09): 공유 Gateway `eb65ebc` Cutover, Beta AGCore `a362612` 적용, 자동 Model Check OFF 확인 (`reports/WO-B01-INT03_REPORT.md`).
+- [ ] (PO) HDAI Desktop / HD2AI Beta UAT.
+- [ ] (PO 결정, UAT 후) S01 종결, S02 착수, main 병합. Production(Public) 배포 HOLD.
+- [ ] (PO, UAT 후) 격리 Candidate unit 정리: `hd2lab-gw-int03-cand`, `hd2lab-int05-agcore`, `hd2lab-int05-agtools`.
 - [ ] (PO 결정) Real Provider E2E·LAN 모델 검증 범위와 시점 (NV-1, NV-2). HF17 Pi Beta 인증 UI UAT.
 - [ ] (정리) 격리 Candidate 중지·삭제: Pi transient unit 3개, `/var/lib/hd2lab-int03-cand`, `/var/lib/hd2lab-gw-int03`, `/var/lib/hd2lab-int05-beta`.
 
