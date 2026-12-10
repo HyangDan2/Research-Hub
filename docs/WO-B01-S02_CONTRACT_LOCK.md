@@ -1,7 +1,7 @@
-# WO-B01-S02 — Contract Lock Rev.1 (Attachment & Autonomous Reading)
+# WO-B01-S02 — Contract Lock Rev.2 (Attachment & Autonomous Reading)
 
 - **Date:** 2026-12-10 · **Rev.1** supersedes the draft at RH `0e833d1`. It is based on the PO Final Technical Amendment (2026-12-10).
-- **Status:** submitted for Mid-Review. **No implementation yet.** Items marked **P-n** need a PO decision (§15).
+- **Status:** **LOCKED (Rev.2, 2026-12-10).** PO decided P-1 APPROVE, P-2 T1, P-3 APPROVE, P-4 APPROVE, P-5 HOLD, P-6 APPROVE. **§16 (PO corrections FIX-01..07) overrides any earlier section it contradicts.**
 - **Audit:** `reports/WO-B01-S02_INCOMING_INSPECTION.md` (REUSE / FIX / MISSING / DORMANT, F01). Baseline: `evidence/b01-s02/baseline/`.
 - **Branch:** `feat/b01-s02` in AGCore (`403bb8b`), Frontend (`705e8aa`), Desktop (`27c79d2`), Research-Hub. Tag `b01-s01-final`.
 
@@ -347,3 +347,113 @@ Legacy upload accepts the text family with the §4.3 validation. Parsing goes th
 - `parser_failed` keeps 502.
 - Error detail moves to `context.reason` (no new codes).
 - Physical delete depends on P-1.
+
+## 16. Rev.2 — PO Mandatory Corrections (override §3–§10 where they differ)
+
+### 16.1 FIX-01 Physical Delete Integrity (AGTools, P-1)
+
+- Owned data of one legacy document:
+  - DB: `documents` row, `jobs` rows, `document_chunks_fts` rows, `document_chunks_fts_trigram` rows, `document_chunk_vectors` rows, `semantic_documents` row, `semantic_vectors` rows
+  - Disk: `documents/<id>/` (original, parsed, assets, manifest)
+- `DELETE /api/v1/documents/{id}`:
+  1. Authorize with the existing `verify_document_access` (cross-tenant/owner → 404). The check also works on a tombstone, because owner and tenant are kept.
+  2. Set `status='deleting'` (tombstone). Every read path refuses `deleting` / `deleted` with 404.
+  3. If a parse job is active, answer **202** `{status:"delete_pending", retryable:true, reason:"parse_in_progress"}` (§16.2).
+  4. Otherwise purge every item above. `shutil.rmtree` runs **without** `ignore_errors`.
+  5. **Verify each item independently**: directory absent, all row counts 0. Then finalise the tombstone (`status='deleted'`, filename / hash / cache key / error cleared; owner and tenant kept for authorization).
+  6. Answer **200** `{status:"deleted", verification:{…}}` only when every check is true. If anything fails: **500** `{status:"delete_failed", retryable:true, reason, verification}`; the tombstone stays `deleting`.
+- A repeated `DELETE` purges and verifies again (idempotent). After a partial failure, the retry completes the purge.
+- Neither a missing row nor a GET 404 counts as proof.
+- Only rows and the directory of **this** `document_id` are touched. Cache clones are independent deep copies.
+- The registry records AGCore `physical_delete=completed` **only** from a 200 response with `verification` all true.
+
+### 16.2 FIX-02 Delete / Parse Concurrency (no new job framework)
+
+- **Writer guard.** `DocumentRepository.update_status` never overwrites `deleting` / `deleted` (conditional `UPDATE … AND status NOT IN ('deleting','deleted')`). This covers:
+  - the worker
+  - the `JobManager` timeout / failure paths
+  - startup recovery, which already filters on `queued` / `processing`
+- **Worker.** `process_document` stops at start if the document is tombstoned. At its final status write, a rejected conditional update means the document was deleted during parsing. The worker then purges what it wrote. The next `DELETE` verifies the result.
+- **JobManager.** `run_job` re-checks the document status after inserting its job row. If the document is tombstoned, it removes its own job row and returns. A job is *active* while its row is `queued` or `processing`. `ThreadPoolExecutor.__exit__` waits for the worker even after a timeout, so no zombie writer outlives its job row.
+- **Timing of delete:**
+
+  | When `DELETE` arrives | Result |
+  |---|---|
+  | Before the job row exists | Purged at once (200) |
+  | While the job row is active | 202 pending; the worker purges at its end; retry → 200 |
+  | After parsing | Purged at once (200) |
+
+- **Cache clone.** `find_cached_document` already requires `status='completed'`. After `clone_from`, the source status is re-checked; if the source left `completed`, the clone is discarded and the upload is parsed fresh. Deleting a clone never touches its source.
+- **Reads in flight.** A read that passed authorization before step 2 may still finish. Every read authorised after step 2 is refused. Lazy FTS / vector back-fill racing a delete is caught by verification, and retry purges it.
+- **Semantic worker.** It already writes only when `documents.status='completed'` in the same transaction (`semantic_index.py` final `UPDATE … EXISTS`), so it cannot recreate rows after step 2.
+
+### 16.3 FIX-03 Text Attachment (T1)
+
+- **Path.** AGTools legacy upload accepts the text family and parses it through the **existing dk/v1 `text_engine`**. There is no new parser and no AGCore blob path for attachments. The AGCore Workspace Reader is unchanged and stays for workspace files.
+- **Scope (extensions):** `.txt .md .markdown .csv .tsv .json .jsonl .yaml .yml .xml .log .ini .toml .py .js .jsx .ts .tsx .css .sql .sh .java .kt .go .rs .c .h .cpp .hpp .cs .rb .php .swift`. HTML and SVG are not included (active content).
+- **Validation, in this order:**
+  1. A known binary signature (PDF, ZIP, PNG, JPEG, WEBP, GIF) with a text extension → reject (`binary_content`).
+  2. A BOM decides the codec (UTF-8 BOM, UTF-16 LE/BE BOM).
+  3. Without a BOM, a NUL byte in the raw bytes → reject (`binary_content`).
+  4. Decode strictly: UTF-8, then CP949.
+  5. After decoding (including UTF-16), any NUL or a control-character ratio > 1% (excluding `\t \n \r \f`) → reject.
+  6. Undecodable → reject (`decode_failed`).
+- Files of 1 byte or more are accepted. The 8-byte minimum applies only to binary formats. Empty → 400.
+- **Budget and truncation:** the existing per-tool token budget, `next_cursor` / `truncated`. Files are never auto-injected.
+- Office / PDF / image validation is unchanged (same magic checks and limits).
+
+### 16.4 FIX-04 Evidence Integrity
+
+- **CSV:** a locator is a **logical row range** only when the engine parsed rows (quoted newlines respected). A physical line is never called a row.
+- Locators are taken only from what the real reader returned (PDF page, XLSX sheet/range, slide, line).
+- A required locator that the reader does not produce is recorded per format as **GAP** (or **FAIL** if the code claims it). That format is then not declared fully verified. The format table in the U2.5 report carries the PASS / GAP / FAIL status per locator.
+
+### 16.5 FIX-05 Registry Lifecycle
+
+- **Upload phase** (registry `upload_state`):
+
+  | `upload_state` | Meaning |
+  |---|---|
+  | `uploading` | Row written, AGTools call in flight |
+  | `stored` | AGTools returned an ID |
+  | `rejected` | AGTools refused the input |
+  | `interrupted` | The AGCore process died mid-upload |
+
+  - Each row stores the `boot_id` of the AGCore process that wrote it.
+  - `uploading` with the **current** `boot_id` = in progress. It is never failed by a list call.
+  - `uploading` with an older `boot_id` = `interrupted`.
+- **Parse status:** mirrors AGTools verbatim: `queued`, `processing`, `completed`, `failed`, `deleting`, `deleted`. Only `completed` is readable.
+- **Orphan:** an `interrupted` row has no upstream ID, so its AGTools document cannot be traced. The row is kept as `orphan_untracked=true` and is **never** shown as cleaned.
+- **Lifecycle:**
+  - `active ↔ detached` via PATCH, either direction.
+  - `→ deleted` via DELETE.
+  - `physical_delete`: `not_requested → pending → completed | failed`. Retry by repeating DELETE.
+- **Guards:**
+  - The read guard (REST read, adapter, inventory) requires `lifecycle=active` and `parse_status=completed`.
+  - Management routes (list, PATCH, DELETE) use the scope guard only, so detached and deleted rows stay manageable.
+- **Migration:** `attachment_id` (`att-<upstream>`) is unique per scope. Legacy adoption inserts only if no row with that ID exists. A tombstone (`deleted`) blocks adoption. A second adoption of the same upstream ID is a no-op.
+
+### 16.6 FIX-06 Autonomous Reading
+
+- System-generated enrichment tool calls are removed.
+- The step-0 `document.get_outline` `doc_id` overwrite is removed.
+- The model's tool arguments are never changed silently. The existing `doc_id` enum in the schema and the scope refusal stay.
+- An explicit reference left unread is reported through the existing coverage (`missing_references`, `partial`). At most `EVIDENCE_ENRICHMENT_LIMIT` model-facing notes tell the model which explicit references are still unread.
+- HF02-B2 and HF02-B4 compare by canonical capability. B3 stays in S03.
+
+### 16.7 FIX-07 Error Contract
+
+- `WorkspaceError` + `ERROR_STATUS` are reused. HTTP status always equals `ERROR_STATUS[code]`.
+- Transport outcomes that `ERROR_STATUS` has no code for map as follows:
+
+  | Upstream outcome | Code (HTTP) | `retryable` | `context.reason` |
+  |---|---|---|---|
+  | 429 | `parser_failed` (502) | true | `upstream_busy` (+ `retry_after` if given) |
+  | 5xx / connect error | `parser_failed` (502) | true | `parser_unavailable` |
+  | Timeout | `parser_failed` (502) | true | `parser_timeout` |
+  | Input fault (encrypted, damaged, decode, format) | `parser_failed` (502) | **false** | actual reason |
+  | 4xx format / size | `unsupported_media_type` (415) / `file_too_large` (413) | false | — |
+
+- Vision:
+  - The model or route cannot do vision: `vision_unavailable` with `retryable=false`, `context.reason="model_not_vision_capable"`. This must not trigger a retry on the same model.
+  - Vision service temporarily down: `retryable=true`, `context.reason="vision_service_unavailable"`.
