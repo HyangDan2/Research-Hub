@@ -2,23 +2,24 @@
   "schema": 1,
   "release": "B0.1-S01",
   "work_order": "WO-B01-S01 + HF01 + HF02 + INT02 + INT03",
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "branch": "feat/b01-s01",
   "status": {
     "stage_01_units": "5/5 COMPLETE (U1.1 ~ U1.5)",
     "hf01_workspace_ui_alignment": "COMPLETE (FIX-01 ~ FIX-06)",
     "pi_beta_deployment": "DEPLOYED_AND_VERIFIED (b01-s01-hf01-705e8aa)",
     "hdai_macos_assembly": "INT02 CANDIDATE (HF02 + NET01) ASSEMBLED_AND_VERIFIED — existing HDAI.app not replaced",
-    "po_uat": "READY (HDAI Desktop candidate + HD2AI Beta)",
-    "stage_02": "HOLD",
+    "po_uat": "ACCEPTED by PO closure decision 2026-12-10 (Windows/Linux runtime NOT VERIFIED, macOS x64 BLOCKED — carried over)",
+    "stage_02": "GO 2026-12-10 (feat/b01-s02 branched from S01 final baseline)",
     "main_merge": "HOLD",
     "production_deployment": "HOLD (Public /HD2AI/ and hd2lab-agcore-public untouched)",
-    "checkpoint_1": "HOLD — audit corrections + HF02 applied; closure review requested",
+    "checkpoint_1": "RELEASED 2026-12-10 — PO approved Stage 01 closure; Checkpoint 2 GO",
     "net01_integration": "CUT OVER 2026-12-09 (WO-B01-INT03, PO approved): shared Gateway eb65ebc",
     "s01_closure_c01_c04": "REPORTED (HF14 PASS, HF17 UAT REQUIRED) — CLOSURE NOT APPROVED",
     "hf02_final_baseline_alignment": "IMPLEMENTED_AND_VERIFIED 2026-12-09 (FIX-01..05; regression 114 baseline / 0 new; QA-09 20/20) — Checkpoint 1 HOLD maintained",
     "int02_final_assembly": "SUPERSEDED BY INT03 — Desktop candidate unchanged (84203d5); Beta candidate promoted to production Beta",
-    "int03_cutover": "DONE 2026-12-09 — Gateway eb65ebc + Beta AGCore a362612 in production Beta; auto model check OFF; PO UAT ready"
+    "int03_cutover": "DONE 2026-12-09 — Gateway eb65ebc + Beta AGCore a362612 in production Beta; auto model check OFF; PO UAT ready",
+    "stage_01_closure": "CLOSED 2026-12-10 (PO approved: \"S01은 Closure, S02로 진입\")"
   },
   "feature_flags": {
     "VITE_ENABLE_WORKSPACE": true,
@@ -252,5 +253,62 @@
     "stage_01": "NOT CLOSED (PO decision after UAT)",
     "s02": "HOLD",
     "main_merge": "HOLD"
+  },
+  "s01_final_baseline": {
+    "_note": "SOURCE baseline locked at S01 closure (2026-12-10). Tag b01-s01-final. Candidate/source SHAs, not deployment SHAs — see s01_final_deployed.",
+    "agcore": {
+      "repo": "https://github.com/HyangDan2/AGPilot0005",
+      "branch": "feat/b01-s01",
+      "sha": "403bb8b5c6b38028a606dc38f5b3c52bf859966a"
+    },
+    "agtools": {
+      "repo": "https://github.com/HyangDan2/AGPilot0006",
+      "branch": "feat/r36-pre",
+      "sha": "a3fa49a599d915537d034466668e16b3a4ea2f0f",
+      "frozen": true
+    },
+    "hd2ai_frontend": {
+      "repo": "https://github.com/HyangDan2/AGPilot0011",
+      "branch": "feat/b01-s01",
+      "sha": "705e8aa66d4d5052dfac041b6ba0dbb50c19b6a6"
+    },
+    "hdai_desktop": {
+      "repo": "https://github.com/HyangDan2/AGPilot0017",
+      "branch": "feat/b01-s01-windows",
+      "sha": "27c79d2794b8d1631fc5554be1390a8ca95e640b",
+      "packer": "scripts/pack_b01_portable.py",
+      "python_runtime": "python-build-standalone 20261208 (CPython 3.12.16)"
+    },
+    "ai_gateway": {
+      "repo": "https://github.com/HyangDan2/AGPilot0010",
+      "branch": "fix/b01-uat-hf03.1",
+      "sha": "70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7",
+      "tag": "b01-network-freeze",
+      "frozen": true,
+      "engine_sha": "70eb0c3"
+    },
+    "dta": {
+      "repo": "https://github.com/HyangDan2/CDXPilot0007",
+      "branch": "feat/b01-net01",
+      "sha": "d3838bbf884bda04e66be828f042a0d3f20430b6",
+      "tag": "b01-network-freeze",
+      "frozen": true
+    },
+    "portable_zips": {
+      "location": "~/AGWS/HDAI-R36-PRE/AGPilot0017/dist/portable (build Mac, not uploaded)",
+      "checksums": "SHA256SUMS (re-checked OK 2026-12-10)",
+      "macos_arm64": "VERIFIED",
+      "win_x64": "NOT VERIFIED",
+      "linux_x64": "NOT VERIFIED",
+      "linux_arm64": "NOT VERIFIED",
+      "macos_x64": "BLOCKED"
+    }
+  },
+  "s01_final_deployed": {
+    "_note": "Recorded from deployment reports; not re-measured at closure.",
+    "ai_gateway_shared": "70eb0c3 (releases/b01-70eb0c3, runtime b01-eb65ebc; HF03.2 deploy 2026-12-10 12:31 KST; rollback b01-3537a43)",
+    "agcore_pi_beta": "a362612 (b01-int03-a362612) — HF02-R1 403bb8b is NOT deployed to Pi Beta",
+    "hd2ai_beta_static": "705e8aa",
+    "production_public": "UNCHANGED (HOLD)"
   }
 }

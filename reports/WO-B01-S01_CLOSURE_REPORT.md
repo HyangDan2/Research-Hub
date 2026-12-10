@@ -130,3 +130,21 @@ Frozen Repositories (0 lines modified): `AGPilot0006` (`a3fa49a599d915537d034466
 
 - 회귀: 전체 Suite 682 passed / 51 failed / 63 errors. Failset은 `e2cc8ad` Baseline의 114건과 동일하다. 신규 실패 0건, R-01·R-02 해소.
 - 제품 Smoke(QA-09, LLM 없음): Candidate 앱으로 20/20 PASS. Orphan process 0개, 사용자 데이터 변경 없음.
+
+## 7. Stage 01 종결 (2026-12-10, PO 승인)
+
+PO 결정: **"S01은 Closure, S02로 진입"**. Stage 01은 **CLOSED**다. Checkpoint 2 GO.
+
+| Repo | Branch | 최종 SHA | 비고 |
+|---|---|---|---|
+| AGPilot0005 AGCore | `feat/b01-s01` | `403bb8b` | HF02-R1 최종. Pi Beta 배포본은 `a362612`(403bb8b 미배포) |
+| AGPilot0006 AGTools | `feat/r36-pre` | `a3fa49a` | 동결 |
+| AGPilot0011 Frontend | `feat/b01-s01` | `705e8aa` | Pi Beta 배포본과 같음 |
+| AGPilot0017 Desktop | `feat/b01-s01-windows` | `27c79d2` | Portable ZIP 4종 |
+| AGPilot0010 Gateway | `fix/b01-uat-hf03.1` | `70eb0c3` | 동결, 공유 Gateway 배포 |
+| CDXPilot0007 DTA | `feat/b01-net01` | `d3838bb` | 동결 |
+
+- 태그 `b01-s01-final`: AGCore, Frontend, Desktop, Research-Hub.
+- S02 분기: 위 SHA에서 `feat/b01-s02`.
+- 종결 시 미검증으로 이월: Windows·Linux 실기 실행(NOT VERIFIED), macOS x64(BLOCKED), HF17 Pi Beta 인증 UI(UAT REQUIRED), 실제 LLM 경유 Workspace 동작(NOT VERIFIED).
+- 유지되는 HOLD: Main Merge, Production(Public) Deployment.

@@ -16,7 +16,7 @@
         (`handoffs/HANDOFF_B01_NET01_TO_CLAUDE.md` §5·§8). 배포·main 병합은 여전히 HOLD.
 
 ## 다음 단계
-- [ ] S02 — Attachment / Workspace 참조 통합 및 PDF 읽기 오류 교정. (+ Backlog HF02-B2 recovery, HF02-B4 conversation state)
+- [ ] **S02 진행 중 (2026-12-10~)** — Attachment / Workspace 참조 통합 및 PDF 읽기 오류 교정. Branch `feat/b01-s02`. (+ Backlog HF02-B2 recovery, HF02-B4 conversation state)
 - [ ] S03 — RAG / Embedding / Index 호환성 검증. (+ HF02-R1 이월: AGCore `/internal/{route}/embedding-profile`이 DTA에 없음) 기존 엔진은 필요한 경우에만 개선. (+ Backlog HF02-B3 grounded synthesis)
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.
 - [ ] S05 — AGTools 기능 편입. 기존 Tool Discovery 유지.
@@ -77,7 +77,7 @@
 - [ ] (PO 결정) W-AG-01 AGCore `O_BINARY` 3줄 교정 승인 여부 (`evidence/b01-int04/W-AG-01_agcore_proposal.diff`). 그 전까지 Desktop shim으로 완화.
 - [ ] (Backlog) W-AG-02 rootfs 대소문자 경로 비교, W-AG-03 NTFS Junction 미검출.
 - [ ] (PO) HDAI Desktop / HD2AI Beta UAT.
-- [ ] (PO 결정, UAT 후) S01 종결, S02 착수, main 병합. Production(Public) 배포 HOLD.
+- [x] (PO 결정 2026-12-10) **S01 종결, S02 착수.** 태그 `b01-s01-final`. main 병합·Production(Public) 배포는 HOLD 유지.
 - [ ] (PO, UAT 후) 격리 Candidate unit 정리: `hd2lab-gw-int03-cand`, `hd2lab-int05-agcore`, `hd2lab-int05-agtools`.
 - [ ] (PO 결정) Real Provider E2E·LAN 모델 검증 범위와 시점 (NV-1, NV-2). HF17 Pi Beta 인증 UI UAT.
 - [ ] (정리) 격리 Candidate 중지·삭제: Pi transient unit 3개, `/var/lib/hd2lab-int03-cand`, `/var/lib/hd2lab-gw-int03`, `/var/lib/hd2lab-int05-beta`.
