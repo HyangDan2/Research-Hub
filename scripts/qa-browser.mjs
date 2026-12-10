@@ -368,6 +368,9 @@ async function measureShell(page) {
         return {
           rect: rect(button),
           className: button.className,
+          inHeaderSlot: Boolean(
+            button.closest('[data-hd2-theme-slot]') && button.closest('header')
+          ),
           role: button.getAttribute('role'),
           ariaChecked: button.getAttribute('aria-checked'),
           ariaLabel: button.getAttribute('aria-label'),
@@ -647,8 +650,9 @@ await record('QA-04', 'Theme Switch — 공식 HD2Lab UI 및 동작 일치', asy
     const baseline = OFFICIAL[`desktop-${theme}`].themeSwitch;
     const current = entry.shell.themeSwitch;
     assert(current, 'official switch not docked');
-    if (!current.className.includes('hd2-theme-switch')) problems.push(`${theme}: class ${current.className}`);
-    if (!current.className.includes('is-docked')) problems.push(`${theme}: switch not docked in header`);
+    if (!current.className.includes('hd2-theme-toggle')) problems.push(`${theme}: class ${current.className}`);
+    if (!current.className.includes('hd2-theme-toggle--slide')) problems.push(`${theme}: switch not docked in header (v3 slide switch)`);
+    if (!current.inHeaderSlot) problems.push(`${theme}: switch not inside [data-hd2-theme-slot] of the header`);
     if (current.role !== baseline.role) problems.push(`${theme}: role ${current.role}`);
     if (current.ariaChecked !== (theme === 'dark' ? 'true' : 'false')) problems.push(`${theme}: aria-checked ${current.ariaChecked}`);
     if (Math.round(current.rect.width) !== Math.round(baseline.rect.width)) problems.push(`${theme}: width ${current.rect.width}`);
@@ -657,7 +661,7 @@ await record('QA-04', 'Theme Switch — 공식 HD2Lab UI 및 동작 일치', asy
   }
   assert(problems.length === 0, problems.join(' / '));
   return {
-    detail: 'The official 58×30 sun/moon slide switch from hd2-theme.js docks into the React header slot (id hd2ThemeToggle, role=switch, is-docked) with the same aria contract as Web-HQ.',
+    detail: 'The official 58×30 sun/moon slide switch from hd2-theme.js docks into the React header slot (id hd2ThemeToggle, role=switch, v3 hd2-theme-toggle--slide inside [data-hd2-theme-slot]) with the same aria contract as Web-HQ.',
     data: matrixByKey.get('1440x900-light').shell.themeSwitch,
   };
 });
