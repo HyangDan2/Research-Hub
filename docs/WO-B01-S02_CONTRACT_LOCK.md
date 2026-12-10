@@ -526,3 +526,34 @@ Desktop: Frontend → AGCore → DTA (standalone, bundled engine) → the model 
 | §16.6 (FIX-06) | HF02-B2 now gives the model a suggestion; it no longer prepares a read |
 | §13 (D5) | Caps 128 / 1.24M / 124k → 53 / 805k / 108,544; budget checked before dispatch inside AGCore; Desktop route corrected; 8 scenarios cover SC-01…SC-10 |
 | R2.5-1/-2/-3/-5 | Closed as in §17.2, except the DOCX paragraph locator (AGTools limited unfreeze requested) |
+
+## 18. U2.6 Gate 1 (2026-12-11, AGCore `673d311`, AGTools `320cd1d`): overrides §17 where they differ
+
+Source: WO-B01-S02-U2.6 FINAL EXECUTION GATE Rev.2, Gate 1. Report: `reports/WO-B01-S02_U2.6_GATE1_CORRECTION_REPORT.md`.
+
+### 18.1 Dispatch budget (overrides §17.3 where they differ)
+
+- **Lock:** the ledger is read, changed and written inside one cross-process lock on `<ledger>.lock`: `msvcrt` byte lock on Windows, `fcntl.flock` elsewhere, chosen at use. A missing lock module or a failed lock refuses the dispatch (`ledger_lock_unavailable` / `ledger_lock_failed`). With the budget off, no lock module is imported and no ledger is touched.
+- **Request accounting:** every record carries `agcore_requests: 1` and `provider_requests: "not_observable_by_agcore"`. A provider request count is never claimed by AGCore.
+- **Post-settle overrun:** after settlement, settled totals above a scenario cap halt that scenario and its `S<n>-R`. Totals above a global cap or the cost ceiling halt the whole budget. The overrun `{scope, scenario, reason, spent, cap, seq}` is recorded in the dispatch and in `overruns`. The run fails `dispatch_budget_exceeded` and the reply's tool calls are not executed. A halted budget or scenario refuses every further dispatch (`budget_halted`, `scenario_halted`). Only a new PO-approved ledger lifts a halt.
+
+### 18.2 DOCX paragraph locator (overrides the DOCX row of §17.2)
+
+- AGTools `SourceLocation` (type `docx`): additive optional `paragraph_start`, `paragraph_end`, `paragraph_partial`. Basis: 1-based body-level `w:p` ordinal in `python-docx` `Document.paragraphs` order. Headings and empty paragraphs count. Table-cell and text-box paragraphs never get a number. Partial when the chunk also holds such content. No range when no body paragraph.
+- AGCore evidence locator: `{unit: sections, section_ids, paragraph_start, paragraph_end}`; `gaps: ["non_paragraph_content"]` when partial; `gaps: ["paragraph"]` only when an item has no range.
+- AGTools freeze: `b01-s02-agtools-freeze-v2` → `320cd1d`. `b01-s02-agtools-freeze` → `8762c8a` stays as the audit record.
+
+### 18.3 XLSX locators
+
+- An attachment XLSX sheet index is never reported as a page. A sheet without row ranges → `{unit: sheet, sheet, gaps: [cell_range]}`. Citations carry `sheet`.
+- A workspace XLSX direct read → `{unit: sheet_rows, sheet, row_start, row_end, cell_range}` from the range nodes AGTools returned; several → `{unit: sheet_ranges, ranges}`.
+
+### 18.4 Tool errors and recovery (adds to §17.1)
+
+- An AGTools 4xx (not 401/403/404/429) whose `detail.code` is a canonical code reaches the model as that code with AGTools' message, `retryable: false`, `context{upstream_status, reason: upstream_rejected}`. Transport text is not shown to the model.
+- A missing section of a parsed document → `section_not_found` (404, `retryable: false`), hint to list sections with `document.get_outline`. A missing chunk or other part keeps `file_not_found` / `part_not_found`.
+- **Delivery gate:** a failed read-only call with `invalid_arguments`, `invalid_request`, `section_not_found`, `cursor_invalid` or `stale_reference` counts as recovered only when a later completed read-only call reads the same file or document (any read tool). All other recovery rules of RC-03 are unchanged.
+
+### 18.5 U2.6 S5 trigger
+
+Workspace `recovery_prices.xlsx` (sheet `2026` only, A1:D20). The model's `office_xlsx_analyze {file_ref, sheet: "2025"}` → AGTools 422 → `invalid_request` "sheet '2025'", hint 1/2. Recovery is the model's own reads of the same file. Plan Rev.3 §4.1–§4.2.

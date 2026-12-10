@@ -242,11 +242,13 @@ try:
         loc = p.get("locator")
         raw_source = {k: v for k, v in (p.get("source") or {}).items() if v is not None}
         # U2.6 PRE-GATE FIX-03: DOCX now carries the AGTools section locator (paragraph stays a recorded GAP)
-        ok = (loc or {}).get("unit") == unit if unit else (loc or {}).get("unit") == "sections" and loc.get("gaps") == ["paragraph"]
+        # U2.6 Gate 1 FC-03: paragraph range now exact (heading = paragraph 1, body text = paragraph 2), no GAP
+        ok = (loc or {}).get("unit") == unit if unit else ((loc or {}).get("unit") == "sections"
+              and (loc.get("paragraph_start"), loc.get("paragraph_end")) == (2, 2) and "gaps" not in loc)
         check(f"{label}: locator only from the returned source ({unit or 'sections'})", ok and p.get("error_code") is None,
               locator=loc, source=raw_source, err=p.get("code"))
         if label.startswith("DOCX"):
-            matrix[label] = ("section / paragraph", "PASS (section) / GAP (paragraph)" if ok else "FAIL")
+            matrix[label] = ("section / paragraph", "PASS (section) / PASS (paragraph 2)" if ok else "FAIL")
         elif label.startswith("XLSX"):
             matrix[label] = ("sheet / cell range", ("PASS (sheet + row + cell range)" if (loc or {}).get("cell_range") else
                                                     "PASS (sheet + row range) / GAP (cell range)") if ok else "FAIL")

@@ -299,8 +299,10 @@ try:
           p.get("locator") == {"unit": "rows", "row_start": 2, "row_end": 3, "col_start": 1, "col_end": 3}, locator=p.get("locator"))
     s, p = one("docx", "read_chunk", {"doc_id": att["doc"], "chunk_id": "chk_0001"})
     loc = p.get("locator") or {}
-    check("E5 DOCX attachment: section locator from AGTools section id; paragraph recorded as GAP",
-          loc.get("unit") == "sections" and loc.get("section_ids") == [p.get("parent_section_id")] and loc.get("gaps") == ["paragraph"],
+    # U2.6 Gate 1 FC-03: the paragraph is no longer a GAP — AGTools reports body paragraph 2 (heading is paragraph 1)
+    check("E5 DOCX attachment: section locator from AGTools section id + body paragraph range 2-2 (no gap)",
+          loc.get("unit") == "sections" and loc.get("section_ids") == [p.get("parent_section_id")]
+          and (loc.get("paragraph_start"), loc.get("paragraph_end")) == (2, 2) and "gaps" not in loc,
           locator=loc)
     s, p = one("scan", "read_chunk", {"doc_id": att["scan"], "chunk_id": "chk_0001"})
     check("E6 scanned PDF attachment: text_not_available / no_text_layer (not an ok read of the placeholder)",

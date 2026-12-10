@@ -1,0 +1,193 @@
+{
+  "unit": "U2.1",
+  "passed": 19,
+  "total": 19,
+  "llm_calls": 0,
+  "ports": [
+    18786,
+    18787
+  ],
+  "results": [
+    {
+      "check": "bind conversation",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "check": "upload small PDF -> 202 registry row stored",
+      "pass": true,
+      "status": 202,
+      "attachment": {
+        "attachment_id": "att-doc_996890778f67",
+        "display_name": "u21-small.pdf",
+        "size_bytes": 848,
+        "detected_type": "application/pdf",
+        "sha256": "40d7f3f1906c28b415f048fb1396497d551edd5a98c824581bf0b609a7d9c63a",
+        "upload_state": "stored",
+        "parse_status": "queued",
+        "lifecycle": "active",
+        "physical_delete": "not_requested",
+        "orphan_untracked": false,
+        "origin": "upload",
+        "created_at": 1796917981.975831,
+        "updated_at": 1796917982.0420291,
+        "deleted_at": null,
+        "readable": false
+      }
+    },
+    {
+      "check": "upload 3 MiB PDF (> global 2 MiB JSON limit) accepted",
+      "pass": true,
+      "status": 202,
+      "size": 3146922
+    },
+    {
+      "check": "list refreshes parse_status to completed",
+      "pass": true,
+      "statuses": {
+        "att-doc_996890778f67": "completed",
+        "att-doc_10253fbf7522": "completed"
+      }
+    },
+    {
+      "check": "read text while active",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "check": "detach",
+      "pass": true
+    },
+    {
+      "check": "detached read refused (stale_reference 409)",
+      "pass": true,
+      "detail": {
+        "code": "stale_reference",
+        "message": "attachment is not readable in this conversation",
+        "retryable": false,
+        "context": {
+          "reason": "attachment_detached",
+          "attachment_id": "att-doc_996890778f67"
+        }
+      }
+    },
+    {
+      "check": "run admission refuses detached attachment before any model call",
+      "pass": true,
+      "status": 409,
+      "detail": {
+        "code": "stale_reference",
+        "message": "attachment is not readable in this conversation",
+        "retryable": false,
+        "context": {
+          "reason": "attachment_revoked",
+          "attachments": {
+            "att-doc_996890778f67": "attachment_detached"
+          }
+        }
+      }
+    },
+    {
+      "check": "reactivate restores reads",
+      "pass": true
+    },
+    {
+      "check": "other owner cannot delete (404 file_not_found)",
+      "pass": true
+    },
+    {
+      "check": "AGTools holds the document before delete",
+      "pass": true,
+      "rows": {
+        "jobs": 1,
+        "document_chunks_fts": 1,
+        "document_chunks_fts_trigram": 1,
+        "document_chunk_vectors": 1,
+        "semantic_documents": 0,
+        "semantic_vectors": 0
+      }
+    },
+    {
+      "check": "delete -> 200, physical_delete completed with verification",
+      "pass": true,
+      "response": {
+        "attachment": {
+          "attachment_id": "att-doc_996890778f67",
+          "display_name": "u21-small.pdf",
+          "size_bytes": 848,
+          "detected_type": "application/pdf",
+          "sha256": "40d7f3f1906c28b415f048fb1396497d551edd5a98c824581bf0b609a7d9c63a",
+          "upload_state": "stored",
+          "parse_status": "deleted",
+          "lifecycle": "deleted",
+          "physical_delete": "completed",
+          "orphan_untracked": false,
+          "origin": "upload",
+          "created_at": 1796917981.975831,
+          "updated_at": 1796917982.545535,
+          "deleted_at": 1796917982.530085,
+          "readable": false,
+          "physical_delete_detail": {
+            "reason": null,
+            "upstream_status": 200,
+            "verification": {
+              "active_jobs": 0,
+              "complete": true,
+              "directory_removed": true,
+              "rows": {
+                "document_chunk_vectors": 0,
+                "document_chunks_fts": 0,
+                "document_chunks_fts_trigram": 0,
+                "jobs": 0,
+                "semantic_documents": 0,
+                "semantic_vectors": 0
+              },
+              "tombstone": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "check": "independent check: directory gone, every owned row 0, tombstone content-free",
+      "pass": true,
+      "rows": {
+        "jobs": 0,
+        "document_chunks_fts": 0,
+        "document_chunks_fts_trigram": 0,
+        "document_chunk_vectors": 0,
+        "semantic_documents": 0,
+        "semantic_vectors": 0
+      },
+      "tombstone": [
+        "deleted",
+        "",
+        ""
+      ]
+    },
+    {
+      "check": "other attachment untouched",
+      "pass": true
+    },
+    {
+      "check": "deleted read refused",
+      "pass": true
+    },
+    {
+      "check": "deleted cannot be reactivated",
+      "pass": true
+    },
+    {
+      "check": "repeat delete idempotent",
+      "pass": true
+    },
+    {
+      "check": "AGTools refuses the tombstone even for admin scope",
+      "pass": true
+    },
+    {
+      "check": "tombstone kept for audit in include_deleted list",
+      "pass": true
+    }
+  ]
+}
