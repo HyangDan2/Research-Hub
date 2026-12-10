@@ -65,8 +65,10 @@
 - [x] WO-B01-INT04-HF01 FIX-04: Launcher 실행 디렉터리 격리. `-P`, `pushd app`, Strict Component 적용(Sibling Repo로의 Fallback 차단), 격리 위반 시 시작 거부 (`AGPilot0017` `e3143eb`). macOS: Unit 39/39, 외부 경로 3곳 e2e 21/21, Repo 루트 기준 Smoke 52/52, Browser 22/22. Windows `.cmd` 실행은 NOT VERIFIED.
 - [ ] (PO) 기존 Windows Candidate에 HF01+FIX-04 반영(보고서 §11.4, 변경 파일만 복사). Repo 루트와 `C:\` 두 곳에서 실행해 `services.json`의 `components` 경로 확인, Browser Smoke 결과 JSON·PNG 전달. §10.4는 §11.4로 대체.
 - [x] WO-B01-INT04-HF02: Desktop Readiness를 `/api/v1/desktop/status`(AGCore Health + DTA Chat Route, 실시간 판정)로 연결하고, Send 버튼을 가리던 DTA Pill을 이동 (`AGPilot0017` `951e3c3`). Unit 52/52, Browser 25/25, Mock e2e 17/19(남은 2건은 아래 계약 불일치). Windows NOT VERIFIED.
-- [ ] **(PO 결정, Blocking)** AGCore `a362612`는 `model:"provider-adapter"`를 보내고 DTA `d3838bb`는 이를 `404 model_not_found`로 거부 → Desktop Chat 전체 실패. 권장안 A: DTA `ASSIGNED_SENTINELS`에 `'provider-adapter'` 추가(1줄, Server 영향 없음, 복사본에서 19/19 확인). 대안 B: AGCore 수정. 보고서 §12.4 참조.
-- [ ] (PO) HF02 반영(§12.5) 후 `/api/v1/desktop/status`와 UI 상태 확인. DTA Chat 모델에 `tool_calling` 선언과 충분한 `context_window` 설정 확인.
+- [x] ~~권장안 A (DTA Sentinel)~~: PO가 Shell Readiness와 함께 **불승인** (HF02-R1).
+- [x] WO-B01-INT04-HF02-R1 계약 분석 완료, 코드 변경 없음 (보고서 §13). 결함은 AGCore에 있음: `client.py:153` `model=route`, Desktop용 실행 준비 상태 API 없음.
+- [ ] **(PO 결정, Blocking)** HF02-R1 변경안 승인: C1 AGCore가 Chat 요청에서 `model`을 빼서 DTA 할당 모델을 따르게 함 · C2 AGCore `GET /api/v1/agent/status` 신설 · C3 Shell 판정 로직 제거(Pill 위치 수정은 유지) · C4 SHA 고정값 갱신. AGCore 동결 해제가 필요.
+- [ ] (PO) R1 승인·구현 후 UI 상태 확인. §12.5는 R1로 대체. DTA Chat 모델에 `tool_calling` 선언과 충분한 `context_window` 설정 확인.
 - [ ] (PO/AGCore) Desktop에서 `/api/v1/canvas/*` 503, `/api/v1/agent/runs/status` 404 확인 필요 여부 결정 (HF01 범위 밖, AGCore 동결).
 - [ ] (PO) Windows PC에서 `scripts\assemble_b01.ps1 -SetupRuntime -NoZip` 후 `tools\smoke_b01.py` 실행 → 결과 JSON·`runtime-provenance.json` 전달 (Windows 실검증).
 - [ ] (PO 결정) W-AG-01 AGCore `O_BINARY` 3줄 교정 승인 여부 (`evidence/b01-int04/W-AG-01_agcore_proposal.diff`). 그 전까지 Desktop shim으로 완화.

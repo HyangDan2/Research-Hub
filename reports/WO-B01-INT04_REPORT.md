@@ -624,3 +624,68 @@ Constraints held:
 - No rebuild, no main merge, no S02.
 
 **Checkpoint 1 HOLD** maintained.
+
+---
+
+## 13. WO-B01-INT04-HF02-R1 (2026-12-10) — Component Contract Normalization (Mid-Review Gate)
+
+PO decision on HF02: the shell-owned readiness (`951e3c3`) and option A (a DTA sentinel) are **not approved**.
+This section is the code-level contract audit and minimal change proposal requested before any implementation.
+**No code was changed, nothing was committed in a component repository, and no SHA was unfrozen.**
+
+Pinned sources audited: Frontend `705e8aa` (AGPilot0011), AGCore `a362612` (AGPilot0005), DTA `d3838bb` (CDXPilot0007), AGTools `a3fa49a` (AGPilot0006), Server Gateway `39a55b5` (AGPilot0010, production).
+
+### 13.1 Verdict
+- **The wrong contract is implemented by AGCore.** It puts the route id into the model identifier field (`"model": self.route`).
+  - The Server Gateway ignores that field, which hid the defect.
+  - DTA treats the field as an explicit model id, so the defect only shows on Desktop.
+- **AGCore exposes no agent-execution readiness API** that the Frontend can read on Desktop.
+  - The only consumer of `get_route_status()` is `/api/v1/demo/*`.
+  - That route is gated on the Server Gateway socket.
+
+### 13.2 Contract comparison
+
+| Segment | Item | Caller (file:line, actual payload) | Receiver (file:line) | Result |
+|---|---|---|---|---|
+| FE → AGCore | Agent run | `hd2ai-shared/agentClient.ts:222-230` POST `{orchestrator.runs}` `{agent_id:'general-agent', message, context_refs, stream:true, session_id, …, options:{reasoning_effort}}`. **No model or route field.** | AGCore `app/api/agent.py:24,122` `POST /api/v1/agent/runs` | Match (single entry point) |
+| FE → ? | Readiness | `hd2ai-beta/src/App.tsx:1870-1896` GET `${gateway.chatApi}/status`, expects `{ready, model_label, reasoning_available, reasoning_effort}`. `!serverReady` blocks send (`:1356`, `:2894`). | Server: Gateway `gateway.py:864` `/internal/{route}/status`. **AGCore: none.** `/api/v1/agent/runs/status` resolves to `runs/{run_id}` (`agent.py:243`) → 404. | **Mismatch.** Gateway-only contract with no Desktop provider. |
+| FE → ? | Contract recovery | `hd2ai-beta/src/provider.ts:184,210` `${chatApi}/contract/{id}`; a non-OK response yields null | Gateway-only `gateway.py:824,830`. AGCore runs create no contract (`provider.ts:64`). | Inert on Desktop (a 404 is harmless) |
+| AGCore → DTA | Chat endpoint | `app/gateway/client.py:148` `{base}/internal/{route}/chat/completions`, where route = `AGCORE_GATEWAY_ROUTE` = `provider-adapter` | DTA `provider_adapter/api.py:393` | Match (route = URL path) |
+| AGCore → DTA | **Model identifier** | `client.py:152-153` `{"model": self.route}` → `"provider-adapter"` | DTA `routing.py:25,94-111`. Absent or `''`, `'configured-in-adapter'` or `'default'` → assigned model. Anything else → `find_model()` → **404 model_not_found**. | **Mismatch. AGCore defect.** |
+| AGCore → Gateway (Server) | Model identifier | same `{"model": route}` | `packages/hd2_inference_engine/.../engine.py:332-345` `prepare()`: model taken from route policy; request `model` is only key-whitelisted and **never used** | Works by accident |
+| AGCore → DTA | Model readiness | `client.py:~410-487` `get_route_status()`: `/internal/provider-adapter/status` (absent in DTA → 404), then `/health` + `/limits`. `ready = limits 200`. `reasoning_available` is not passed on. | DTA `api.py:311` `/ready` (`routes.chat`: assigned, enabled, credential, external authorization); `api.py:325` `/limits` (assigned and enabled only, plus `reasoning_available`) | Partial. Ignores DTA `/ready`, so a missing credential is not reflected. |
+| AGCore → FE | Readiness exposure | `app/api/demo.py:57,106` only, behind a Gateway-socket check (`demo.py:39,48,93`) and caller auth | — | **No Desktop-usable API** |
+| AGCore → DTA | Embedding profile | `app/workspace/embedding.py:329` `/internal/{route}/embedding-profile` (Gateway-only) | DTA: none (only `/embeddings` at `api.py:525`) | Mismatch; does not block chat (Workspace RAG; out of scope) |
+| AGCore → AGTools | Manifest and auth | `app/tools/dynamic_discovery.py:64` `X-Service-Token`, `GET /api/v1/tools/manifest`; invoke path taken from the manifest (`:248-272`) | AGTools `app/core/auth.py:20-50` (Bearer or `X-Service-Token`), `app/api/v1/tool_manifest.py:86` | Match. Mock e2e showed manifest 200. Tool invoke not exercised end-to-end. |
+| Shell (`951e3c3`) | Readiness judgement | `desktop_chat_readiness()`, `/api/v1/desktop/status`, hardcoded `reasoning_effort:'off'` | — | **Boundary violation; to be removed** |
+
+### 13.3 Minimal change proposal (implement only after PO approval)
+
+| # | Repo / file | Current contract | Revised contract | Server HD2AI impact |
+|---|---|---|---|---|
+| C1 | **AGPilot0005** `app/gateway/client.py:152-153` | chat body `"model": self.route` | **Omit `model` from the chat body.** The route travels only in the URL path. This complies with DTA's existing contract that an absent model means the assigned model (`routing.py:101,110`). No sentinel, no hardcoded model, no branch. | **None.** Gateway `prepare()` does not read the request model, and `model` is not a required key (`engine.py:345` is only a whitelist). |
+| C2 | **AGPilot0005** `app/api/agent.py`, plus the Desktop branch in `client.py` `get_route_status()` | no execution-readiness API | New read-only `GET /api/v1/agent/status`. It reuses `gateway_for_service(service).get_route_status()` and returns the Frontend's existing `/status` schema. The Desktop branch passes through DTA `/ready` `routes.chat` (ready plus reason) and `/limits` (`reasoning_available`, token limits). **DTA owns model readiness; AGCore owns agent readiness.** | Additive only. The Server Frontend keeps using Gateway `/status`. |
+| C3 | **AGPilot0017** `hdai/shell.py` | `951e3c3` shell judgement, `chatApi=/api/v1/desktop` | **Remove** `desktop_chat_readiness`, `/api/v1/desktop/*` and the `reasoning_effort` hardcode. The profile only sets `gateway.chatApi="/api/v1/agent"`, so `${chatApi}/status` reaches `/api/v1/agent/status` through the plain proxy. **Keep the DTA pill move.** Rework `tests/test_desktop_readiness.py` and the HF02 checks in `browser_smoke_b01.py`. | None (Desktop only) |
+| C4 | AGPilot0017 `scripts/assemble_b01.sh` | `AGCORE_SHA=a362612` | Pin the new AGCore SHA. For the existing candidate, copying `components/agcore/app/gateway/client.py` and `app/api/agent.py` is enough (no rebuild). | None |
+
+Notes:
+- **DTA (CDXPilot0007) and the Frontend (AGPilot0011) are not changed.**
+- Contract recovery: `${chatApi}/contract/{id}` becomes `/api/v1/agent/contract/{id}`, which returns 404 → null. This is the same behaviour as today, with zero bypass endpoints.
+- Agent Run entry point stays single (`POST /api/v1/agent/runs`). There is no duplicate runtime.
+- Known limit: the Frontend is frozen, so the UI picks up a model change at page load or via the 🔄 button. `/agent/status` itself is evaluated live on every call.
+
+### 13.4 Verification plan (after approval)
+- Two AGCore unit tests with httpx `MockTransport`:
+  - the chat body carries no `model`;
+  - `/agent/status` against a mock DTA (ready, unassigned, disabled, unreachable) and a mock Gateway.
+- Shell unit tests reworked.
+- One run of the HF02 mock e2e (`evidence/b01-int04/hf02/readiness_e2e.py`).
+  - In HF02, letting DTA resolve the assigned model already gave 19/19. The only failure cause was `model_not_found`.
+- HF01 PASS evidence reused. No full regression and no real provider call.
+
+### 13.5 PO decisions requested
+1. Unfreeze AGCore (AGPilot0005) for C1 and C2.
+2. Approve the AGPilot0017 shell cleanup (C3) and the pin update (C4).
+3. Recommended: keep the DTA `/embedding-profile` gap out of this WO. It is a Workspace RAG issue, not a chat-acceptance issue.
+
+**Checkpoint 1 HOLD** maintained. Stopped at the Mid-Review Gate.
