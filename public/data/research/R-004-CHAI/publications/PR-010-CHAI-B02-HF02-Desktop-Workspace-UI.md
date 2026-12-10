@@ -41,7 +41,7 @@ IPC → WORKSPACE → UI → VERIFY → BUILD → PUSH를 지켰고, 새 에이�
 - 좌측: 프로젝트(워크스페이스) > 세션 계층, 워크스페이스별 새 세션, 접기, 최근 5개+더 보기,
   미지정 일반 대화 분리, 이름 변경/등록 해제. 좌측 파일 탐색기는 제거.
 - 우측: 선택 워크스페이스의 실제 파일 계층, 미리보기·다운로드·CRUD, 에이전트 run 후 자동 갱신. 기본 표시.
-- Composer `+`: 파일 첨부 / Workspace 파일 참조 / 산출물 / 스킬. 참조는 `/workspace/<실제 경로>`로 전송되고
+- Composer `+`: 파일 첨부 / Workspace 파일 참조 / 산출물 / 스킬. 참조는 `<WORKSPACE>/<실제 경로>`로 전송되고
   핀 스킬은 `pinned_skills`로 전송된다(파일 복사·중복 주입 없음). 칩으로 식별·제거.
 - 브랜딩: CHAI=Curated Harness AI, CH2AI=Curated Harness AI Server, Persona ChunHyang,
   HD2Lab, Beyond Dimensions. 원문을 재해석하지 않는다.
