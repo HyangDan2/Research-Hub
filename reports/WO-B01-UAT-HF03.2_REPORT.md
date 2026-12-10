@@ -72,3 +72,44 @@ assign table, embedding profile dialog (before only), model check detail for a l
 | PASS | 기존 HD2AI Chat 정상 동작 |
 
 Recorded as reported by the PO. Production deploy of 70eb0c3 still requires separate approval. Checkpoint 1 HOLD.
+
+## Final Closure & Freeze (2026-12-10)
+
+### SHA
+| Item | SHA |
+|---|---|
+| UAT target (PO UAT 7/7 PASS) | `70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7` |
+| Production before closure | `3537a43` (release `b01-3537a43`, HF03.1) |
+| **Production after closure** | **`70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7`** (release `b01-70eb0c3`) |
+
+UAT target vs production: production ran `3537a43` during UAT, so the two differed. HF03.2 features (embedding check, model-based assignment)
+exist only in `70eb0c3`, and production had no embedding store file at deploy time, so the PO UAT did not run against production.
+After the switch, production = UAT target (file-identical, see below). Change-impact re-check (no provider calls):
+deployed files, startup/health, state preservation and UI bundle; the changed-scope mock suites for `70eb0c3`
+(106 passed, UI smoke 73 ok) are reused from `evidence/b01-uat-hf03-2/`.
+
+### Deployment (approved, HF03.2 approval re-confirmed by this WO)
+- Package: `git archive 70eb0c3` (tgz sha256 `0c085863…0582643`, identical before/after transfer).
+- `current` → `releases/b01-70eb0c3` (atomic symlink swap), runtime `runtimes/b01-eb65ebc/venv` reused, systemd drop-ins unchanged.
+- Release check: 59/59 tracked files blob-identical to `70eb0c3`, 0 extra files; process cwd = `releases/b01-70eb0c3`.
+- Health: service `active`, `/health` 200 `{"ready":true}`, no errors in journal after restart.
+- UI bundle: cache tag `uat-hf03-2`, no `open-emb-dialog`.
+
+### Production data preserved
+- State backup taken before switch (root-only backup directory on the Pi, `b01-hf032-deploy-20261210T123032`).
+- sha256 of `gateway.json` (Registry rev 163, 10 routes: service assignments + system prompt policies), `custom-keys.json` (credentials),
+  `model-checks.json`, `registry-requests.json`: **identical before and after**.
+- Embedding store file: still absent (no embedding assignment exists in production; first assignment will switch the store to configured).
+- Automatic model checks: **OFF** (`GATEWAY_AUTO_MODEL_CHECKS` not set). No provider call was made during deployment.
+
+### Rollback
+`current` → `releases/b01-3537a43`, then restart `hd2lab-ai-gateway` (runtime and drop-ins unchanged; state needs no restore).
+
+### Network Layer FREEZE
+| Repo | Frozen SHA | Tag |
+|---|---|---|
+| AGPilot0010 (Gateway) | `70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7` | `b01-network-freeze` |
+| CDXPilot0007 (DTA) | `bbc97e86134946da68399d767daba7b3609fd879` | `b01-network-freeze` |
+
+No further development on either. No full regression, no automatic provider checks, no main merge, no S02.
+Checkpoint 1 remains **HOLD**.
