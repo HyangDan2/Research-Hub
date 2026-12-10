@@ -99,3 +99,25 @@ node benchmarks/b01/render-summary.mjs                      # 점수 캡처 PNG
 원본 실행 로그에는 개발 호스트 주소와 절대 경로가 포함된다. 허브에는 위 값을 치환한 Sanitized Artifact만
 올리고, 파일 sha256를 `evidence/evidence.json`에 기록한다. 스캔 규칙은 허브의
 `scripts/lib/public-audit.mjs`(로컬 경로·loopback·프라이빗 네트워크·키성 값)와 같은 패턴을 사용한다.
+
+## 8. B0.3 Gate B — 제품 통합 게이트 (Mock)
+
+B0.3 Gate B는 지능 벤치가 아니라 **제품 실행 계약** 검증이다. 점수는 재계산하지 않았고 Intelligence Score도 변동 없다.
+
+| 스위트 | 조건 | 결과 | 의미 |
+|---|---|---|---|
+| 통합 E2E 31 checks | 실제 FastAPI 호스트 · 실제 MCP stdio · mock LLM/embedding | **31/31 PASS** | Native 계획/기억/위임, Dynamic MCP, Scope Override, 재기동 보존 |
+| UI 12 checks | 실제 Vite 번들 · Playwright Chromium | **12/12 PASS** | PlanCard 실행 중/완료/복원, Raw Arguments 비노출, MCP 승인·결과, task 카드 |
+| B0.2 Agent 회귀 24 checks | 승인·재개·경계·삭제·재기동 | **24/24 PASS** | 기존 승인·워크스페이스 계약 유지 |
+| B0.2 API 회귀 30 checks | 파일 CRUD·한글/공백·바인딩·B0.1 보존 | **30/30 PASS** | Artifact/Session 계약 유지 |
+| Live provider | 자격증명 없음 | **NOT-RUN** | 모델 품질·지연·툴콜 편차 미검증 |
+
+- G01: `TodoListMiddleware.write_todos`만 사용. 별도 Planner/DB/Runtime 없음. 완료 후 PlanCard 기본 접힘.
+- G02: Store 원문 `/memories/preferences.md` 단일 원본 + 기존 Retrieval Adapter. `recall`이 실제 Agent 실행 경로에서 호출됨.
+- G03: Native `task`(general-purpose) 호출과 하위 체크포인트 namespace `tools:<call id>` 확인. 별도 Supervisor 없음.
+- G04: Session > Workspace > Global Override, blocked/approval 우회 불가, 연결 해제 도구 resume 409, 실행 중 구성 변경 409,
+  동적 서버 추가·해제, 도구 이름 충돌 시 builtin 유지.
+- rc.4 Windows 증거: Draft `v0.2.0-rc.4`(Release ID `476763836`, 11 assets) 동결. Run #15 `48562049724` success,
+  smoke **PARTIAL**(W03/W13 PASS, W12/W14/W15 NOT-RUN). 재빌드·재업로드 없음.
+
+이 절의 PASS는 mock 계약 검증이며, 지능 점수나 실제 provider 품질 판정으로 환산하지 않는다.
