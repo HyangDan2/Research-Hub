@@ -3,7 +3,7 @@
 작업 브랜치 `fix/hf02-workspace` · 기준 `main @ 9ac693b12d82a8b96d6d03c6bae5208aac96dabc` · 커밋 작성자 `HD2 <chunxiang2022@gmail.com>`
 검증일 2026-12-10 · 브라우저 Chromium 1254 (headless) · 저장소 QA 컨테이너
 
-> **상태: 브랜치 푸시 완료. `main` 머지·프로덕션 배포는 PO 승인 전까지 하지 않았습니다.**
+> **상태: 2026-12-10 PO 승인으로 `main` 머지(PR #4 · squash `2c78133`)·Pages 배포 완료. 라이브 스모크 결과는 §13.**
 
 ---
 
@@ -243,8 +243,39 @@ node scripts/hf02-audit.mjs --phase=after --full   80 captures, 0 KPI failures
 ## 12. 남은 한계 / UNVERIFIED
 
 - **실기기(iOS Safari·Android Chrome) 미검증** — 이 컨테이너에는 실기기가 없어 Chromium headless로만 확인했습니다. `100dvh`·Safe Area·회전은 CSS 계약과 844×390/390×844 실측까지입니다. 실기기 확인 전까지 “Release Ready”가 아닙니다.
-- **프로덕션 배포·Pages 미확인** — PO 승인 전 `main` 머지·배포를 하지 않았습니다. 원격 Pages 빌드는 CI에서 확인해야 합니다.
+- ~~프로덕션 배포·Pages 미확인~~ — 2026-12-10 머지·배포 후 라이브에서 확인했습니다(§13).
 - **Nav 라벨** — 워크오더 WP-01은 탭 목록을 `… Benchmarks Archive Evidence …`로 적었지만, 화면·라우트·테스트·R100 계약의 Workspace 이름은 `Publications`입니다(WP-02/03/05도 같은 이름). 이름을 바꾸면 UI-02 계약이 깨지므로 **`Publications`을 유지**하고 “Archive”는 그 Workspace의 목록 제목(`자료 목록` Drawer 헤더)으로만 사용했습니다. PO가 탭 라벨 변경을 원하면 별도 지시로 바꿉니다.
 - **Publications `createdAt`/`updatedAt`** — git 커밋 시각을 근거로 채웠습니다. 편집자가 파일을 바꾸지 않고 커밋 메시지만 고친 경우 등은 구분하지 않습니다.
 - **Research revision** — 발행 개정 번호가 데이터에 없어 `1.0`으로 시작했습니다. 문서 내용 변경 시에만 올리는 규칙이며, 이번 HF02의 계약 보완은 연구 내용 변경이 아니므로 올리지 않았습니다.
 - **가로 844×390의 콘텐츠 높이 67.2%** — Header·Bar·Footer를 모두 유지한 결과입니다(문서 자체는 Reader 내부 스크롤).
+
+---
+
+## 13. 머지·배포·라이브 확인 (2026-12-10)
+
+| 항목 | 결과 |
+| --- | --- |
+| PR | `#4 fix/hf02-workspace → main` · head `652ea69` · squash 머지 `2c78133` (2026-12-10T08:25:37Z) |
+| PR CI (`Qualify` 1~7) | **success** — run `48503777923` (Type Check · Unit 101 · Schema · Build · Browser QA 22/22 · Artifact Audit) |
+| 배포 | run `48504497598` — `Qualify` + `Deploy to GitHub Pages` **success**, Pages 게시 08:29:44Z |
+| 라이브 URL | https://hyangdan2.github.io/Research-Hub/ |
+
+**main 병합 시 해소한 충돌** — 브랜치 분기 뒤 `main`이 B0.2 S01/HF01 데이터 커밋 2건(`579c750`, `2240690`)을 받아 세 파일이 갈렸습니다.
+- `public/data/research/R-004-CHAI/research.json` — `main`의 최신 summary(PR-008·PR-009 반영)를 채택하고 HF02 계약(`schemaVersion 1.1`·`createdAt`·`revision`)을 재적용
+- `publications/publications.json` — 새 PR-008/PR-009에 `publishedAt`/`createdAt`/`updatedAt`을 `scripts/migrate-hf02-dates.mjs`로 채움
+- `docs/qa/r100/{results.json,summary.md}` — 병합 트리에서 QA 매트릭스 재실행(22/22 PASS, 133 files)으로 갱신
+
+**라이브 스모크** — Chromium headless, 6 Workspace × 2 뷰포트(1440×900 · 390×844), 각 뷰는 해시 URL로 새 문서 로드.
+
+| 확인 | 결과 |
+| --- | --- |
+| HTTP | 12/12 `200` |
+| Console error / page error / 실패 요청 | **0 / 0 / 0** (12회 로드 전부) |
+| 문서 오버플로 | 가로·세로 0 (12/12) |
+| 활성 Nav 탭 | 6/6 뷰에서 해당 탭 `aria-current` 일치 |
+| 해시 라우팅 | `#/research`·`#/benchmarks`·`#/evidence`·`#/roadmap`이 최신 트랙(`/R-004`)으로 replace 이동 — 설계대로 |
+| Deep link 새로고침 | `#/benchmarks/R-001` 유지, `HDAI Core Suite` 렌더 |
+| 자료 목록 Drawer | 데스크톱·모바일 모두 오버레이로 열림(최신순 PR-009·PR-008 → PR-007 …), 배경 딤 처리 |
+| 다크 테마 | Navy & Lavender 정상, 토글 상태 반영 |
+
+**남은 미검증** — 실기기(iOS Safari·Android Chrome)는 여전히 `UNVERIFIED`입니다.
