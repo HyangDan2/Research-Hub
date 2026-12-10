@@ -109,7 +109,12 @@ deployed files, startup/health, state preservation and UI bundle; the changed-sc
 | Repo | Frozen SHA | Tag |
 |---|---|---|
 | AGPilot0010 (Gateway) | `70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7` | `b01-network-freeze` |
-| CDXPilot0007 (DTA) | `bbc97e86134946da68399d767daba7b3609fd879` | `b01-network-freeze` |
+| CDXPilot0007 (DTA) | `d3838bbf884bda04e66be828f042a0d3f20430b6` (`feat/b01-net01`) | `b01-network-freeze` |
+
+> **Correction (WO-B01-NET-FREEZE-CORRECTION, 2026-12-10):** the DTA freeze was first recorded and tagged at `bbc97e8`
+> (`refactor/dta-model-runtime`) in error. `bbc97e8` is the parent of `d3838bb` and is the pre-NET01 baseline; the B01 assembly
+> pins DTA `d3838bb`. The `b01-network-freeze` tag on CDXPilot0007 was deleted and re-created at `d3838bb`. Metadata only:
+> no source change, rebuild, test rerun, provider call or Gateway change.
 
 No further development on either. No full regression, no automatic provider checks, no main merge, no S02.
 Checkpoint 1 remains **HOLD**.
