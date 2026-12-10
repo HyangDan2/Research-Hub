@@ -95,7 +95,7 @@
 - [ ] (PO) Windows x64 실행 검증 — **NOT VERIFIED** (정적 검사는 PASS). `README-PORTABLE.md` §1–3.
 - [ ] (PO) Linux x64 / arm64 실행 검증 — **NOT VERIFIED** (정적 검사는 PASS).
 - [ ] **(PO 결정)** macOS x64 — **BLOCKED**. `onnxruntime==1.32.0`과 `pymupdf==2.2`에 macOS x86_64 Wheel이 없음. 미지원 유지, 또는 별도 Lock 재검증 중 선택 필요.
-- [ ] (정리) `reports/B01-PACK01_BASELINE.md`의 `assemble_b01_windows.py` 언급은 PACK01에서 폐기된 경로임. `ENGINE_SHA`는 `70eb0c3`(Tree 동일).
+- [x] BASELINE 정합성 교정 (PO S01 Consolidation): `ENGINE_SHA` `70eb0c3`, Python Runtime `20261208`, 폐기된 Windows 조립 경로 표기 정리. ZIP 4종 유지, macOS x64 BLOCKED 이월.
 
 ## WO-B01-UAT-HF03 (2026-12-09) — AI Gateway Final UAT 교정 (Checkpoint 1 HOLD)
 - [x] GW-01 원인 확정·교정: 정책 저장 시 chown EPERM이 503으로 변환되던 문제 (`AGPilot0010 fix/b01-uat-hf03` `39a55b5`, PR #10 Draft, `evidence/b01-uat-hf03/GW01_ROOT_CAUSE.md`).
