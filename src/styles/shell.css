@@ -153,6 +153,19 @@
   flex: none;
 }
 
+/* The theme switch's own box, kept immediately left of the HQ link. The shared
+   runtime appends its button here, so the switch inherits this row's spacing
+   instead of landing after the links. */
+.header-actions__theme {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.header-actions__theme:empty {
+  display: none;
+}
+
 .header-link {
   display: inline-flex;
   align-items: center;
@@ -228,7 +241,11 @@
 .drawer {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  /* Above the left context drawer (75), the Info sheet (60), the share button
+     (60) and the header (40); below the modal (90) and the skip link (80).
+     The drawer renders as a portal on <body> so this layer is the viewport's,
+     not the header's (see MobileDrawer). */
+  z-index: 76;
   pointer-events: none;
 }
 
@@ -396,13 +413,20 @@
 
 .drawer__foot {
   display: flex;
+  align-items: center;
   gap: 8px;
   padding: 12px 18px 18px;
   border-top: 1px solid var(--border);
 }
 
+/* The drawer shows the HQ link, so it carries the same switch on HQ's left. */
+.drawer__theme {
+  flex: none;
+}
+
 .drawer__foot a {
   flex: 1;
+  min-width: 0;
   padding: 9px 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
@@ -411,11 +435,26 @@
   font-weight: 600;
   text-align: center;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .drawer__foot a:hover {
   border-color: var(--accent);
   color: var(--accent-text);
+}
+
+/* 320px: the switch plus two labelled links still fit without the labels
+   spilling over their borders. */
+@media (max-width: 380px) {
+  .drawer__foot {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+
+  .drawer__foot a {
+    padding: 9px 6px;
+    font-size: 11px;
+  }
 }
 
 /* ---------- workspace region ---------- */

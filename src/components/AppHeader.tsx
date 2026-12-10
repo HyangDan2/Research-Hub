@@ -29,7 +29,12 @@ export function AppHeader() {
 
       <NavTabs />
 
-      <div className="header-actions" data-hd2-theme-slot>
+      <div className="header-actions">
+        {/* The shared runtime (`assets/hd2lab/hd2-theme.js`) docks its sun/moon
+            switch into the first [data-hd2-theme-slot]. The slot is its own box
+            immediately left of HQ, so the switch never trails the links: every
+            hub keeps the theme switch on HQ's left. */}
+        <span className="header-actions__theme" data-hd2-theme-slot />
         <a className="header-link" href={HQ_URL} target="_blank" rel="noreferrer noopener">
           HQ<span className="header-link__arrow" aria-hidden="true">↗</span>
         </a>

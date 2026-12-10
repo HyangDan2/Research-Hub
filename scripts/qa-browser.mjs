@@ -282,7 +282,7 @@ async function measureShell(page) {
     /* Primary text shortened by -webkit-line-clamp (master-detail list rows are exempt). */
     const clamped = [];
     for (const node of document.querySelectorAll(
-      '.featured-panel__summary, .question-quote, .dimension__label, .overview-hero__lede, .detail-section p'
+      '.featured-panel__summary, .question-quote, .dimension__label, .detail-section p'
     )) {
       const style = getComputedStyle(node);
       if (!style.webkitLineClamp || style.webkitLineClamp === 'none') continue;
@@ -814,7 +814,7 @@ for (const route of ROUTES) {
     const shell = await measureShell(page);
     shell.userScrollY = await userCanScrollDocument(page, width);
     const info = {
-      heading: await page.evaluate(() => document.querySelector('.context-bar__title, .overview-hero__title')?.textContent?.trim() ?? ''),
+      heading: await page.evaluate(() => document.querySelector('h1')?.textContent?.trim() ?? ''),
       error: await page.evaluate(() => Boolean(document.querySelector('.data-state--error'))),
       katex: await page.evaluate(() => document.querySelectorAll('.katex').length),
       doc: shell.doc,
@@ -880,14 +880,14 @@ await record('QA-18', 'Deep Link — 직접 접근 및 새로고침 정상', asy
     await ensureReady(page);
     const first = await page.evaluate(() => ({
       hash: location.hash,
-      heading: document.querySelector('.context-bar__title, .overview-hero__title')?.textContent?.trim() ?? '',
+      heading: document.querySelector('h1')?.textContent?.trim() ?? '',
       error: Boolean(document.querySelector('.data-state--error')),
     }));
     await page.reload({ waitUntil: 'networkidle' });
     await ensureReady(page);
     const second = await page.evaluate(() => ({
       hash: location.hash,
-      heading: document.querySelector('.context-bar__title, .overview-hero__title')?.textContent?.trim() ?? '',
+      heading: document.querySelector('h1')?.textContent?.trim() ?? '',
       error: Boolean(document.querySelector('.data-state--error')),
     }));
     results.push({ route: route.key, first, second });
@@ -1192,8 +1192,9 @@ await record('QA-SELF', 'Instrument control — 결함 주입 시 QA가 실제�
     content: `
       /* 1. share button un-reserved: status text must collide */
       .status-bar { padding-right: 8px !important; }
-      /* 2. clipped text */
-      .overview-hero__lede { max-height: 22px; overflow: hidden; }
+      /* 2. clipped text (the Overview hero is gone; the featured summary is
+            primary text on the same route) */
+      .featured-panel__summary { max-height: 22px; overflow: hidden; }
       /* 3. document scroll: unlock the root and overflow it */
       html, body { overflow: visible !important; height: auto !important; }
       body::after { content: ""; display: block; height: 900px; }

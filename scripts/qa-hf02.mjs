@@ -402,10 +402,13 @@ await record('QA-06', 'Hero 제거 — 5개 Workspace는 한 줄 Context Bar, Ov
   const overview = await open('#/overview', { width: 1440, height: 900 });
   const hero = await overview.page.evaluate(() => ({
     hero: Boolean(document.querySelector('.overview-hero')),
-    title: document.querySelector('.overview-hero__title')?.textContent?.trim() ?? '',
+    heading: document.querySelector('.workspace h1')?.textContent?.trim() ?? '',
     bar: Boolean(document.querySelector('[data-context-bar]')),
   }));
-  assert(hero.hero && hero.title === 'Research Hub', 'Overview hero changed');
+  /* The landing hero was removed on request: the dashboard starts at the grid.
+     The page name survives only as the screen-reader h1. */
+  assert(!hero.hero, 'Overview still renders the landing hero');
+  assert(hero.heading === 'Research Hub', 'Overview lost its h1');
   assert(!hero.bar, 'Overview gained a context bar');
   await overview.page.click('[data-info-open]').catch(() => undefined);
   await overview.context.close();
@@ -421,7 +424,7 @@ await record('QA-06', 'Hero 제거 — 5개 Workspace는 한 줄 Context Bar, Ov
   }));
   assert(sheet.open && sheet.badges > 0 && sheet.description > 20 && sheet.metaRows >= 4, `info sheet incomplete: ${JSON.stringify(sheet)}`);
   await info.context.close();
-  return { detail: 'Research/Benchmarks/Publications/Evidence/Roadmap show one compact bar row (title, list button, sub tabs, Info); description, badges and metadata live in the Info sheet. The Overview hero is untouched.', data: { routes: results, hero, sheet } };
+  return { detail: 'Research/Benchmarks/Publications/Evidence/Roadmap show one compact bar row (title, list button, sub tabs, Info); description, badges and metadata live in the Info sheet. The Overview landing hero is removed — the dashboard grid fills the workspace.', data: { routes: results, hero, sheet } };
 });
 
 /* ------------------------------------------------------------------ QA-07 */

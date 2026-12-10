@@ -1,9 +1,11 @@
 import { useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
 import { GITHUB_URL, HQ_URL, NAV_ITEMS } from '../app/navigation';
 import { useWorkspaceSubNavItems } from '../app/workspaceNav';
 import { useDialogFocus } from '../lib/useDialog';
 import { BrandMarkSmall } from './BrandLockup';
+import { ThemeSlideToggle } from './ThemeSlideToggle';
 
 /**
  * Global navigation drawer (WO-RH-HF02 WP-01).
@@ -12,6 +14,12 @@ import { BrandMarkSmall } from './BrandLockup';
  * the current workspace's sub navigation move into this one drawer, opened by
  * the single hamburger. Choosing anything closes it (QA-19 keyboard contract
  * preserved: focus enters, Tab stays inside, Escape closes).
+ *
+ * The drawer is a portal onto <body>, never a child of the header: the header
+ * carries `backdrop-filter`, which makes it the containing block for fixed
+ * descendants and caps their paint inside its own stacking context. Rendered
+ * there, this `position: fixed` drawer was clipped to the 63px header row and
+ * painted below the share button and the Info sheet — the drawer behind the UI.
  */
 export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -19,7 +27,7 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
 
   useDialogFocus(open, panelRef, onClose);
 
-  return (
+  const drawer = (
     <div className={`drawer ${open ? 'is-open' : ''}`} data-drawer="nav" aria-hidden={open ? undefined : 'true'}>
       <button className="drawer__backdrop" type="button" tabIndex={-1} aria-label="메뉴 닫기" onClick={onClose} />
       <div className="drawer__panel" id="mobile-menu" ref={panelRef} role="dialog" aria-modal="true" aria-label="Research Hub 메뉴">
@@ -83,6 +91,7 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
         </div>
 
         <div className="drawer__foot">
+          <ThemeSlideToggle className="drawer__theme" />
           <a href={HQ_URL} target="_blank" rel="noreferrer noopener">
             HD2Lab HQ ↗
           </a>
@@ -93,4 +102,6 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
       </div>
     </div>
   );
+
+  return createPortal(drawer, document.body);
 }

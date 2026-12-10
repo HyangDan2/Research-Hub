@@ -111,7 +111,10 @@ describe('application shell renders against the published dataset', () => {
     await render();
     const text = container.textContent ?? '';
     expect(text).toContain('Research Hub');
-    expect(text).toContain('Benchmark Pending');
+    /* The landing hero (and its "Benchmark Pending" chip) is removed; the state
+       it carried now shows only on the scorecard badge. */
+    expect(container.querySelector('.overview-hero')).toBeNull();
+    expect(text).toContain('Not measured');
     expect(text).toContain('HDAI Intelligence Scorecard');
     expect(text).toContain('N/A');
     expect(text).toContain('Beyond Dimensions.');

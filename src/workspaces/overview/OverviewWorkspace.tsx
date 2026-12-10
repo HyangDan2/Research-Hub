@@ -45,25 +45,9 @@ export function OverviewWorkspace() {
 
   return (
     <div className="workspace workspace--overview" data-main>
-      <div className="overview-hero">
-        <div className="overview-hero__text">
-          <p className="overview-hero__eyebrow">HD2Lab · Research</p>
-          <h1 className="overview-hero__title">Research Hub</h1>
-          <p className="overview-hero__lede">
-            연구 가설에서 검증된 근거까지. 측정되지 않은 값은 숫자로 채우지 않고, 공개된 수치는 실행 기록으로 되짚을 수
-            있게 합니다.
-          </p>
-        </div>
-        <div className="overview-hero__chips">
-          <span className="hero-chip">
-            <strong>{research.id}</strong> {research.shortTitle}
-          </span>
-          <span className="hero-chip">{research.phase}</span>
-          <span className={`hero-chip ${pending ? 'hero-chip--pending' : 'hero-chip--ok'}`}>
-            Benchmark {pending ? 'Pending' : labelStatus(benchmark.status)}
-          </span>
-        </div>
-      </div>
+      {/* The landing hero (title, lede, chip row) is gone; the document still
+          needs one h1, so the page name stays as the screen-reader heading. */}
+      <h1 className="visually-hidden">Research Hub</h1>
 
       <div className="overview-grid">
         <Panel

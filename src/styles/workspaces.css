@@ -5,85 +5,9 @@
 /* ---------- Overview ---------- */
 
 .workspace--overview {
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.overview-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  min-width: 0;
-}
-
-.overview-hero__text {
-  min-width: 0;
-}
-
-.overview-hero__eyebrow {
-  margin: 0 0 3px;
-  font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.overview-hero__title {
-  margin: 0;
-  font-size: clamp(25px, 2.8vw, 34px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  color: var(--text);
-}
-
-.overview-hero__lede {
-  margin: 6px 0 0;
-  max-width: 78ch;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.overview-hero__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: flex-end;
-}
-
-.hero-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text-body);
-  font-size: 10.5px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.hero-chip strong {
-  font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  color: var(--accent-text);
-}
-
-.hero-chip--pending {
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
-}
-
-.hero-chip--ok {
-  color: var(--ok-text);
-  background: var(--ok-soft);
-  border-color: color-mix(in srgb, var(--ok-dot) 30%, transparent);
+  /* No landing hero: the dashboard grid is the workspace's only row, so it
+     takes the full height the hero used to share. */
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .overview-grid {
@@ -981,10 +905,6 @@
     padding-bottom: 20px;
   }
 
-  .overview-hero {
-    margin-bottom: 12px;
-  }
-
   .overview-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1065,14 +985,10 @@
     overflow: visible;
   }
 
-  .overview-hero {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .overview-hero__chips {
-    justify-content: flex-start;
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    overflow: visible;
   }
 
   .scorecard {
