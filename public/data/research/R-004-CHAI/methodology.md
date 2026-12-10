@@ -121,3 +121,14 @@ B0.3 Gate B는 지능 벤치가 아니라 **제품 실행 계약** 검증이다.
   smoke **PARTIAL**(W03/W13 PASS, W12/W14/W15 NOT-RUN). 재빌드·재업로드 없음.
 
 이 절의 PASS는 mock 계약 검증이며, 지능 점수나 실제 provider 품질 판정으로 환산하지 않는다.
+
+
+## 9. HF01 계약 교정 (2026-12-10)
+
+- FIX-01: Thread 귀속 승인 Identity(Tool/Args/Server/Schema/Policy), 불일치 409, reject 복구 경로.
+- FIX-02: 공통 Mutation Policy(Override PUT/DELETE·Registry·Settings 409, Refresh 다음 경계).
+- FIX-03: `sessions.sqlite3`에 Override/Catalog/Context 통합, 구 `mcp.sqlite3` 원본 보존 migration.
+- FIX-04: Store 지문 기반 Index sync, 원본 재검증, 삭제 즉시 제거, `CHAI_RECALL_MIN_SCORE`.
+- FIX-05A/B: Streamable HTTP 등록·실호출, Settings 통합 MCP 관리(Credential 미노출).
+- FIX-06: Native `task` 2건 병렬, 독립 `tools:<id>` Checkpoint.
+- 결과: HF01 E2E 12/12, HF01 UI 6/6, B0.3 31/31·12/12, B0.2 24/24·30/30, Live NOT-RUN.
