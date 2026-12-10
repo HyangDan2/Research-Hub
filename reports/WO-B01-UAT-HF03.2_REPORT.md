@@ -59,3 +59,16 @@ assign table, embedding profile dialog (before only), model check detail for a l
   after which services without an assignment cannot embed (existing behaviour).
 - Internal profiles are not garbage-collected when unassigned.
 - Real provider embedding checks are for PO UAT only.
+
+## PO UAT (2026-12-10, performed by PO with real providers)
+| Result | Item |
+|---|---|
+| PASS | Gemini 3.6 Reasoning 재검사 |
+| PASS | Qwen3 Embedding 검사 |
+| PASS | NVIDIA Nemotron Embedding 검사 |
+| PASS | 서비스 할당 표에서 Embedding 모델 직접 선택 |
+| PASS | 할당 전후 Provider 호출량 증가 없음 |
+| PASS | Passthrough / Merge / Override 저장 |
+| PASS | 기존 HD2AI Chat 정상 동작 |
+
+Recorded as reported by the PO. Production deploy of 70eb0c3 still requires separate approval. Checkpoint 1 HOLD.
