@@ -1,0 +1,17 @@
+PREFLIGHT {"chat_route_ready": true, "chat_reason": null, "chat_model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b", "base_url": "https://integrate.api.nvidia.com/v1", "protocol": "openai_compatible", "reasoning_param_style": "chat_template_kwargs", "context_window": 262144, "embedding_route": "qwen3-embedding:0.6b", "ledger_mode": "measure_only (PO FINAL EXECUTION OVERRIDE)", "cost_ceiling": 0.0, "rate": {"input_per_mtok": 0.0, "output_per_mtok": 0.0, "currency": "USD", "basis": "PO: free development endpoint only; paid use not authorized"}, "ledger_dispatches_before": 5, "http429_marker": false, "pass": true}
+== S2
+  [S2] admission=202 status=failed error=tool_failed_unrecovered tools=[('workspace.read_file', 'file_not_found'), ('workspace.find_files', None), ('workspace.list_files', None), ('document.search', None), ('document.get_outline', None), ('document.read_chunk', 'file_not_found'), ('document.read_chunk', 'file_not_found'), ('document.read_chunk', 'file_not_found')] dispatches=6 10.2s
+== S3
+  [S3] admission=202 status=completed error=None tools=[('workspace.read_file', None), ('document.search', None), ('document.search', None)] dispatches=2 4.1s
+== S4
+  [S4] admission=202 status=failed error=tool_failed_unrecovered tools=[('workspace.read_file', None), ('workspace.read_file', 'file_not_found')] dispatches=2 6.1s
+== S5
+  [S5] admission=202 status=completed error=None tools=[('workspace.read_file', None), ('office.xlsx.analyze', None)] dispatches=3 8.1s
+== S6
+  [S6] admission=202 status=failed error=tool_failed_unrecovered tools=[('workspace.read_file', 'file_not_found'), ('workspace.find_files', None), ('workspace.list_files', None)] dispatches=3 4.1s
+  [S6] admission=202 status=completed error=None tools=[] dispatches=1 2.1s
+  [S6] admission=409 status=None error=None tools=[] dispatches=0 0.0s
+== S7
+  [S7] admission=202 status=failed error=tool_failed_unrecovered tools=[('document.get_outline', None), ('workspace.read_file', 'file_not_found'), ('workspace.view_page', 'file_not_found')] dispatches=3 6.1s
+== S8
+  [S8] admission=202 status=completed error=None tools=[] dispatches=1 2.1s
