@@ -1,0 +1,113 @@
+{
+ "suite": "phase4-windows-release",
+ "title": "CHAI B0.2 HF01 — Windows x64 릴리스 자산 (rc.2)",
+ "generated_at": "2026-12-10T05:51:49Z",
+ "run_id": "48481426538",
+ "repo": {
+  "branch": "beta",
+  "build_commit": "cbbd344f4c907b06d4c2cdc59c6b6d45dad61ccd",
+  "tag": "v0.2.0-rc.2"
+ },
+ "draft": true,
+ "published": false,
+ "release_id": "476231251",
+ "platform": "windows-x64",
+ "version": "0.2.0",
+ "runner": {
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "build": "26100",
+  "arch": "AMD64",
+  "korean_root": "D:\\a\\_temp\\CHAI 한글 경로 테스트"
+ },
+ "signing": "none (unsigned; Windows code signing out of scope)",
+ "webview2": "WebView2 Runtime required; downloadBootstrapper on install when missing",
+ "smoke_verdict": "PASS",
+ "smoke_results": {
+  "W01": "PASS",
+  "W02": "PASS",
+  "W03": "PASS",
+  "W04": "PASS",
+  "W06": "PASS",
+  "W07": "PASS",
+  "W05": "PASS",
+  "W01B": "PASS",
+  "W08": "PASS",
+  "W09": "PASS",
+  "W10": "PASS",
+  "W11": "PASS"
+ },
+ "notes": [
+  "W03은 HF01에서 바뀐 사이드바/설정/컴포저 셀렉터로 렌더를 확인한다(WebView2 픽셀 비교는 아님).",
+  "첫 rc.2 시도 48479922694는 제거된 status-panel/settings-open 셀렉터 대기로 W03 FAIL — cbbd344에서 수정 후 재실행 48481426538 PASS.",
+  "rc.1(476160451)·B0.1(474698578) draft/자산은 보존. publish·main 병합 없음."
+ ],
+ "portable_zip": true,
+ "assets": [
+  {
+   "name": "CH2AI-server-bundle-0.2.0-windows-x64.zip",
+   "size_mb": 40.75,
+   "sha256": "2c39bc8df17c0a3e0c33e57be3db1bcd9e0d823624e63081029e3b54059e9eb0"
+  },
+  {
+   "name": "ch2ai.ps1",
+   "size_mb": 0.01,
+   "sha256": "6aca108bb30be88af28bd4db0b0a1298733589e5375d563b072c6d3027f8e0a1"
+  },
+  {
+   "name": "CHAI-0.2.0-windows-x64-portable.zip",
+   "size_mb": 42.57,
+   "sha256": "b736b0caf5bde6257cbf2f7e50f1ec691d60ee1e6569dee276ca76b0a528a4f2"
+  },
+  {
+   "name": "chai-host-sidecar-0.2.0-windows-x64.zip",
+   "size_mb": 39.83,
+   "sha256": "88762e560f5f484a04146b0a6cb8fcfe0d742f5ef276c6cdb628fcd0c3d4aa27"
+  },
+  {
+   "name": "CHAI_0.2.0_x64-setup.exe",
+   "size_mb": 36.74,
+   "sha256": "00b155edb9141f22e1919aab3e4bd25d72963cd87b99357af1f3b1553982c542"
+  },
+  {
+   "name": "CHAI_0.2.0_x64_en-US.msi",
+   "size_mb": 42.73,
+   "sha256": "efbd6deb2a7afd264bbee21d756dab46785c2580eb01a60e60645b1b4864909c"
+  },
+  {
+   "name": "KNOWN-ISSUES-B02.md",
+   "size_mb": 0.01,
+   "sha256": "70183c0c940410c626a2bfd9ea47ed9145415ae47ed2d8d72f241d0938654758"
+  },
+  {
+   "name": "RELEASE-B02-S01.md",
+   "size_mb": 0.02,
+   "sha256": "4bbf3f692b45055b257f9b2fd0b17281cd1c38767c2fed3cbc9b40e3c6c23b94"
+  },
+  {
+   "name": "windows-smoke.json",
+   "size_mb": 0.01,
+   "sha256": "17d31ea7b449845ca65767856f11a46677b9d6af297e5b54abdbcc8cc2d784ab"
+  },
+  {
+   "name": "windows-smoke.log",
+   "size_mb": 0.0,
+   "sha256": "455752bbd6a2dc96b557b9ec5aed14a11f54bbd7fd4ea8b0868285cdf75fcd57"
+  }
+ ],
+ "scan": {
+  "blocking": 0,
+  "informational_total": 22,
+  "policy": "secrets/LAN IPs/operator home paths block; CI runner profile paths (runneradmin) are informational"
+ },
+ "known_limits": [
+  "미서명(Windows 코드 서명·SmartScreen 평판 없음)",
+  "WebView2 Runtime 필요 — 없으면 NSIS가 부트스트래퍼로 내려받는다(인터넷 필요)",
+  "Windows 10/11 실기 설치·업그레이드 UX는 [NOT-RUN] — Actions 스모크 범위",
+  "live LLM 대화는 [NOT-RUN] — mock OpenAI wire로 그래프 경로만 검증",
+  "macOS DMG는 DEFERRED(FAIL 아님)"
+ ],
+ "sources": {
+  "workflow": ".github/workflows/windows-x64.yml",
+  "raw": "ci/windows-x64:release-manifest-windows-x64.json"
+ }
+}

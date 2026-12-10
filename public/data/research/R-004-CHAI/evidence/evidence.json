@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "researchId": "R-004",
-  "updatedAt": "2026-12-09T17:08:53Z",
+  "updatedAt": "2026-12-10T06:10:00Z",
   "experiments": [
     {
       "id": "E-001",
@@ -105,6 +105,40 @@
       "configHash": null,
       "evaluatorVersion": "smoke-windows.ps1 (PowerShell 7) · windows-render-check.mjs (Chromium headless)",
       "executionEnvironment": "GitHub-hosted windows-latest (Windows Server 계열, amd64) · NSIS/MSI 설치 + 서버 번들 실행",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-007",
+      "title": "CHAI B0.2 S01 — 워크스페이스·UX 통합 U01–U05 기능 E2E (기능 검증, 지능 점수 아님)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": null,
+      "modelId": null,
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": null,
+      "evaluatorVersion": "benchmarks/b02/e2e · mock OpenAI-compatible wire · Playwright 23 checks",
+      "executionEnvironment": "Linux x86_64 컨테이너 · Python 3.12.16 · Node 22.23.2 · Chromium 152 · 실제 uvicorn + 실제 폴더",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-008",
+      "title": "CHAI B0.2 HF01 — 세션 복원·UI 정밀화 E2E (기능·회귀 검증, 지능 점수 아님)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": null,
+      "modelId": null,
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": null,
+      "evaluatorVersion": "benchmarks/b02/e2e/hf01_ui_e2e.cjs · mock OpenAI wire · Playwright 148 checks",
+      "executionEnvironment": "Linux x86_64 컨테이너 · Python 3.12.16 · Node 22.23.2 · Chromium 152 · 실제 uvicorn + 실제 폴더 + B0.1/B0.2 SQLite",
       "result": {
         "status": "not-measured",
         "metrics": {}
@@ -232,6 +266,171 @@
       "verification": "verified",
       "reviewedAt": "2026-12-09T17:08:53Z",
       "reviewNote": "빌드 커밋·runner·자산 sha256·시크릿/LAN/경로 스캔 요약. 설치 파일·압축 본문은 공개 허브에 넣지 않는다."
+    },
+    {
+      "id": "EV-012",
+      "experimentId": "E-007",
+      "label": "B0.2 S01 검증 요약(sanitized)",
+      "path": "artifacts/b02-s01-verification-sanitized.json",
+      "sha256": "aff8d5e553a75d2e4d5b8219db2b1f8f515f7d506275a54f9597f76e437e23d6",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T03:52:29Z",
+      "reviewNote": "API 30/30, 에이전트 경유 24/24, UI 23/23과 환경·한계(NOT-RUN)를 기록. 측정값이 아니므로 지능 지표는 비어 있다."
+    },
+    {
+      "id": "EV-013",
+      "experimentId": "E-007",
+      "label": "B0.2 S01 도구 결과 가독성 — 라이트(screenshot)",
+      "path": "artifacts/b02-s01-tool-result-light.png",
+      "sha256": "74515743e825070bf889a4887080dac95a1868f450a88174ab1bc59e116d3a83",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T03:52:29Z",
+      "reviewNote": "실제 웹 번들 렌더. 도구 결과 13px, 대비 15.57:1(WCAG AA 4.5:1 초과)."
+    },
+    {
+      "id": "EV-014",
+      "experimentId": "E-007",
+      "label": "B0.2 S01 도구 결과 가독성 — 다크(screenshot)",
+      "path": "artifacts/b02-s01-tool-result-dark.png",
+      "sha256": "2912b1cc0b2615c6616d06a0cfaf39ff6bdab3f6f85f50d877f80ebda73009b4",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T03:52:29Z",
+      "reviewNote": "실제 웹 번들 렌더. 도구 결과 13px, 대비 14.46:1(WCAG AA 4.5:1 초과)."
+    },
+    {
+      "id": "EV-015",
+      "experimentId": "E-007",
+      "label": "B0.2 S01 승인 카드 — 중복 없이 1건(screenshot)",
+      "path": "artifacts/b02-s01-approval.png",
+      "sha256": "89f9aa75493d42113c8603c70c53f77d18a0396b9b90b7042c9a79e89f62e1f9",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T03:52:29Z",
+      "reviewNote": "write_file 승인 대기 화면. 승인 전에는 실제 파일이 생성되지 않고, 카드는 1건만 표시된다."
+    },
+    {
+      "id": "EV-016",
+      "experimentId": "E-007",
+      "label": "B0.2 S01 모바일 드로어 390px(screenshot)",
+      "path": "artifacts/b02-s01-mobile-drawer.png",
+      "sha256": "cbe73c74618e162b2a51cd0126dd1c1e454df2800fa25945ddb6bb910c8ec544",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T03:52:29Z",
+      "reviewNote": "390px에서 내비게이션 드로어가 열리고 가로 넘침이 0이다."
+    },
+    {
+      "id": "EV-017",
+      "experimentId": "E-007",
+      "label": "B0.2 S01 Windows x64 릴리스 자산 매니페스트(sanitized)",
+      "path": "artifacts/b02-s01-windows-release-manifest-sanitized.json",
+      "sha256": "e3362acc88b2d94a4a526a46cab7581fd8c429f0c29fb380738c8b5e5109f711",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T04:35:00Z",
+      "reviewNote": "run 48470129550 · build 9f1f7d3 · W01–W11 PASS · 차단 0/정보성 22 · draft v0.2.0-rc.1(476160451) · 자산 10종 sha256. 설치 파일·압축 본문은 공개 허브에 넣지 않는다."
+    },
+    {
+      "id": "EV-018",
+      "experimentId": "E-008",
+      "label": "B0.2 HF01 세션 복원 500 before/after (sanitized)",
+      "path": "artifacts/b02-hf01-session-restore-sanitized.json",
+      "sha256": "d6415e13e1e55739ac8c3f0ac166001153028fc9b7b1255db451547befce98a7",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T05:40:00Z",
+      "reviewNote": "provider 제거 세션 GET: 기준선 500(UnknownProvider: custom-removed) vs 교정 200(fallback requested -> nvidia). 복원·상태 읽기 오류는 숨기지 않고 422로 표면화."
+    },
+    {
+      "id": "EV-019",
+      "experimentId": "E-008",
+      "label": "B0.2 HF01 통합 UI 결과 148/148 (sanitized)",
+      "path": "artifacts/b02-hf01-ui-results-sanitized.json",
+      "sha256": "63eb92d972d1686cb6a7662132ce52bc3f5956040d048fd112a133b5a76e393f",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T05:40:00Z",
+      "reviewNote": "실제 웹 번들·실제 폴더·mock OpenAI wire. 148 checks PASS, 5xx/pageerror/console error 0."
+    },
+    {
+      "id": "EV-020",
+      "experimentId": "E-008",
+      "label": "B0.2 HF01 세션 복원 화면 (custom provider)",
+      "path": "artifacts/b02-hf01-restored-session.png",
+      "sha256": "91712d21a17bacd6bc3b625c5692cb8cf397a3755e59a0bad5573c0a113dcb87",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T05:40:00Z",
+      "reviewNote": "복원 후 표시 대화·활성 행·provider가 일치하고 도구 결과/파일이 함께 복원된다."
+    },
+    {
+      "id": "EV-021",
+      "experimentId": "E-008",
+      "label": "B0.2 HF01 도구 실패 카드 — 인자·결과·다운로드",
+      "path": "artifacts/b02-hf01-tool-error.png",
+      "sha256": "7254af7971f97e49435878a6a6796a310c15a02f5e38901dbf90b951cde2b602",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T05:40:00Z",
+      "reviewNote": "실패 상태 라벨/색, 인자 JSON, 오류 원문, 결과 다운로드가 한 카드에 표시된다."
+    },
+    {
+      "id": "EV-022",
+      "experimentId": "E-008",
+      "label": "B0.2 HF01 승인 대기 복원 — 다크",
+      "path": "artifacts/b02-hf01-dark-approval.png",
+      "sha256": "03477f80484a6cff719b09b484dfd87b5b99ba47b207b3f1276e8858bf6c8bf7",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T05:40:00Z",
+      "reviewNote": "재시작 복원 후 승인 카드 waiting + 트레이 단일 컨트롤. 카드 내 승인 버튼 없음."
+    },
+    {
+      "id": "EV-023",
+      "experimentId": "E-008",
+      "label": "B0.2 HF01 다중행 컴포저 — 8행 내부 스크롤",
+      "path": "artifacts/b02-hf01-composer-multiline.png",
+      "sha256": "af99639dc826d64136783e7d3abd923bed55af2384d5610af819d19b456a0937",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T05:40:00Z",
+      "reviewNote": "단일 컨테이너 [첨부][입력][전송], 자동확장 후 내부 스크롤."
+    },
+    {
+      "id": "EV-024",
+      "experimentId": "E-008",
+      "label": "B0.2 HF01 실행 중 전송/중단 동일 위치",
+      "path": "artifacts/b02-hf01-running-stop.png",
+      "sha256": "507fe1d0704ced44e8dfa4dc3ca9a08f16e7c30a42b1a676756997c1b2ac64ea",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T05:40:00Z",
+      "reviewNote": "run-status running, 전송 버튼 자리에 중단 버튼이 같은 좌표로 표시된다."
+    },
+    {
+      "id": "EV-025",
+      "experimentId": "E-008",
+      "label": "B0.2 HF01 모바일 내비 드로어 390px",
+      "path": "artifacts/b02-hf01-mobile-nav.png",
+      "sha256": "d56473d11bfa788cbbf20a5dbf9879997fc45746616d31fa84db0229b903853a",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T05:40:00Z",
+      "reviewNote": "상단 타이틀바 + 사이드 드로어. 하단 떠 있는 드로어 버튼 없음, 가로 넘침 0."
+    },
+    {
+      "id": "EV-026",
+      "experimentId": "E-008",
+      "label": "B0.2 HF01 Windows x64 rc.2 릴리스 자산 매니페스트(sanitized)",
+      "path": "artifacts/b02-hf01-windows-rc2-sanitized.json",
+      "sha256": "0ee1920a59a20462c81e1ff8c5eaf81ea9b50513d6cd447fd2875def41962950",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-10T05:52:00Z",
+      "reviewNote": "run 48481426538 · build cbbd344 · W01-W11 PASS · 차단 0/정보성 22 · draft v0.2.0-rc.2(476231251) · 자산 10종 sha256. 첫 시도 48479922694는 W03 셀렉터 FAIL 후 수정. 설치 파일·압축 본문은 공개 허브에 넣지 않는다."
     }
   ]
 }
