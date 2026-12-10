@@ -1,0 +1,208 @@
+{
+ "llm_recovery": {
+  "status": "completed",
+  "traces": [
+   [
+    "workspace.read_file",
+    {
+     "workspace_id": "ws_819ac09efcce",
+     "file_id": "wf_06b8af6ecd72",
+     "cursor": "bogus-cursor"
+    },
+    "cursor_invalid"
+   ],
+   [
+    "workspace.read_file",
+    {
+     "workspace_id": "ws_819ac09efcce",
+     "file_id": "wf_06b8af6ecd72"
+    },
+    null
+   ]
+  ],
+  "first_tool_result": {
+   "error": true,
+   "code": "cursor_invalid",
+   "message": "cursor_invalid: cursor is not one this server issued",
+   "retryable": false,
+   "context": {
+    "file_id": "wf_06b8af6ecd72",
+    "document_id": "wf_06b8af6ecd72",
+    "revision": 1,
+    "reader_status": "failed",
+    "error_code": "cursor_invalid"
+   },
+   "recovery": {
+    "hint": "read again without the cursor (or with a cursor from this file's latest read)",
+    "attempt": 1,
+    "hint_limit": 2,
+    "final": false,
+    "on_repeat": "one more hint, then the run stops",
+    "suggestion": {
+     "tool": "workspace.read_file",
+     "change": "drop the cursor and read from the start"
+    }
+   }
+  },
+  "requests": 3
+ },
+ "loop_limit": {
+  "status": "failed",
+  "error": {
+   "code": "recovery_limit_exceeded",
+   "message": "같은 요청이 반복해서 실패하여 실행을 중단했습니다.",
+   "retryable": false,
+   "context": {
+    "tool": "workspace.read_file",
+    "previous_code": "cursor_invalid",
+    "attempts": 3
+   }
+  },
+  "codes": [
+   "cursor_invalid",
+   "repeated_failure",
+   "recovery_limit_exceeded"
+  ],
+  "requests": 3,
+  "tool_results_seen_by_model": [
+   {
+    "error": true,
+    "code": "cursor_invalid",
+    "message": "cursor_invalid: cursor is not one this server issued",
+    "retryable": false,
+    "context": {
+     "file_id": "wf_06b8af6ecd72",
+     "document_id": "wf_06b8af6ecd72",
+     "revision": 1,
+     "reader_status": "failed",
+     "error_code": "cursor_invalid"
+    },
+    "recovery": {
+     "hint": "read again without the cursor (or with a cursor from this file's latest read)",
+     "attempt": 1,
+     "hint_limit": 2,
+     "final": false,
+     "on_repeat": "one more hint, then the run stops",
+     "suggestion": {
+      "tool": "workspace.read_file",
+      "change": "drop the cursor and read from the start"
+     }
+    }
+   },
+   {
+    "error": true,
+    "code": "repeated_failure",
+    "previous_code": "cursor_invalid",
+    "message": "this exact call already failed in this run and was not repeated",
+    "recovery": {
+     "hint": "read again without the cursor (or with a cursor from this file's latest read)",
+     "attempt": 2,
+     "hint_limit": 2,
+     "final": true,
+     "on_repeat": "the run stops without another call"
+    }
+   }
+  ]
+ },
+ "nonrecoverable": {
+  "status": "failed",
+  "error": {
+   "code": "recovery_limit_exceeded",
+   "message": "같은 요청이 반복해서 실패하여 실행을 중단했습니다.",
+   "retryable": false,
+   "context": {
+    "tool": "document.get_outline",
+    "previous_code": "file_not_found",
+    "attempts": 2
+   }
+  },
+  "codes": [
+   "file_not_found",
+   "recovery_limit_exceeded"
+  ],
+  "first": [
+   {
+    "error": true,
+    "code": "file_not_found",
+    "message": "document is not available to this run",
+    "retryable": false,
+    "context": {
+     "reason": "document_not_referenced"
+    },
+    "recovery": {
+     "hint": "this failure is not recoverable by retrying; report it to the user",
+     "attempt": 1,
+     "hint_limit": 2,
+     "final": true,
+     "on_repeat": "the run stops without another call"
+    }
+   }
+  ]
+ },
+ "budget_calls": {
+  "status": "failed",
+  "error": {
+   "code": "dispatch_budget_exceeded",
+   "message": "승인된 호출·토큰 예산을 초과하여 실행을 중단했습니다.",
+   "retryable": false,
+   "context": {
+    "reason": "SC-BUDGET_calls_cap",
+    "scenario": "SC-BUDGET",
+    "scope": "SC-BUDGET",
+    "spent": 2,
+    "need": 1,
+    "cap": 2
+   }
+  },
+  "stub_requests": 2,
+  "dispatches": [
+   {
+    "seq": 9,
+    "scenario": "SC-BUDGET",
+    "at": 1796915100.382748,
+    "status": "settled",
+    "body_chars": 21424,
+    "estimated_input_tokens": 8570,
+    "reserved_output_tokens": 2048,
+    "charged_input_tokens": 100,
+    "charged_output_tokens": 10,
+    "input_source": "provider_reported",
+    "output_source": "provider_reported",
+    "model_label": "stub-model",
+    "provider_id": null
+   },
+   {
+    "seq": 10,
+    "scenario": "SC-BUDGET",
+    "at": 1796915100.40944,
+    "status": "settled",
+    "body_chars": 22622,
+    "estimated_input_tokens": 9049,
+    "reserved_output_tokens": 2048,
+    "charged_input_tokens": 100,
+    "charged_output_tokens": 10,
+    "input_source": "provider_reported",
+    "output_source": "provider_reported",
+    "model_label": "stub-model",
+    "provider_id": null
+   }
+  ]
+ },
+ "budget_no_usage": [
+  {
+   "seq": 11,
+   "scenario": "SC-NOUSAGE",
+   "at": 1796915100.700289,
+   "status": "settled",
+   "body_chars": 20950,
+   "estimated_input_tokens": 8380,
+   "reserved_output_tokens": 2048,
+   "charged_input_tokens": 8380,
+   "charged_output_tokens": 2,
+   "input_source": "estimated_chars_2_5",
+   "output_source": "estimated_chars_2_5",
+   "model_label": "stub-model",
+   "provider_id": null
+  }
+ ]
+}

@@ -203,9 +203,10 @@ try:
     check("text read locator = lines 1-3", res.get("locator") == {"unit": "lines", "line_start": 1, "line_end": 3}, locator=res.get("locator"))
     s, reqs = run("data.csv 읽어줘", [{"tool": "read_file", "args": {"workspace_id": wid, "file_id": cid_}}, {"text": "읽음"}], refs=[cid_])
     p = (tool_payloads(reqs) or [{}])[0]; loc = p.get("result", p).get("locator") or {}
-    check("CSV locator counts logical rows (quoted newline) and records the column gap",
+    # U2.6 PRE-GATE FIX-03: the column range is now produced (was a GAP)
+    check("CSV locator counts logical rows (quoted newline) and gives the column range",
           loc.get("unit") == "rows" and (loc.get("row_start"), loc.get("row_end")) == (1, 3) and loc.get("line_end") == 4
-          and loc.get("gaps") == ["column_range"], locator=loc)
+          and (loc.get("col_start"), loc.get("col_end")) == (1, 2) and "gaps" not in loc, locator=loc)
     s, reqs = run("brief 읽어줘", [{"tool": "get_outline", "args": {"doc_id": att}}, {"text": "읽음"}])
     p = (tool_payloads(reqs) or [{}])[0]
     check("attachment document tool result carries the common fields",

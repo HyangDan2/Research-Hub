@@ -202,10 +202,11 @@ try:
     matrix["MD (attachment)"] = ("line range", "PASS" if p.get("locator", {}).get("unit") == "lines" else "FAIL")
     s, reqs = run("csv", [{"tool": "read_chunk", "args": {"doc_id": ids["data.csv"], "chunk_id": "chk_0001"}}, {"text": "ok"}])
     p = (tool_payloads(reqs) or [{}])[0]
-    check("CSV attachment: logical rows 2-3 (quoted newline kept in its row), column range is a GAP",
-          p.get("locator") == {"unit": "rows", "row_start": 2, "row_end": 3, "gaps": ["column_range"]}
+    # U2.6 PRE-GATE FIX-03: the column range is now produced (was a GAP)
+    check("CSV attachment: logical rows 2-3 (quoted newline kept in its row) + column range 1-2",
+          p.get("locator") == {"unit": "rows", "row_start": 2, "row_end": 3, "col_start": 1, "col_end": 2}
           and '"첫째\n여전히, 첫째"' in (p.get("content") or ""), locator=p.get("locator"), content=(p.get("content") or "")[:120])
-    matrix["CSV (attachment)"] = ("logical row range / column range", "PASS / GAP")
+    matrix["CSV (attachment)"] = ("logical row range / column range", "PASS / PASS")
     s, reqs = run("py", [{"tool": "read_chunk", "args": {"doc_id": ids["script.py"], "chunk_id": "chk_0001"}}, {"text": "ok"}])
     p = (tool_payloads(reqs) or [{}])[0]
     check("code attachment (CP949): content decoded, line locator",
@@ -240,13 +241,15 @@ try:
         p = (tool_payloads(reqs) or [{}])[0]
         loc = p.get("locator")
         raw_source = {k: v for k, v in (p.get("source") or {}).items() if v is not None}
-        ok = (loc or {}).get("unit") == unit if unit else loc is None or loc.get("unit") == "pages"
-        check(f"{label}: locator only from the returned source ({unit or 'none/page'})", ok and p.get("error_code") is None,
+        # U2.6 PRE-GATE FIX-03: DOCX now carries the AGTools section locator (paragraph stays a recorded GAP)
+        ok = (loc or {}).get("unit") == unit if unit else (loc or {}).get("unit") == "sections" and loc.get("gaps") == ["paragraph"]
+        check(f"{label}: locator only from the returned source ({unit or 'sections'})", ok and p.get("error_code") is None,
               locator=loc, source=raw_source, err=p.get("code"))
         if label.startswith("DOCX"):
-            matrix[label] = ("section / paragraph", "GAP" if not loc else "PASS (page only)")
+            matrix[label] = ("section / paragraph", "PASS (section) / GAP (paragraph)" if ok else "FAIL")
         elif label.startswith("XLSX"):
-            matrix[label] = ("sheet / cell range", "PASS (sheet + row range) / GAP (cell range)" if ok else "FAIL")
+            matrix[label] = ("sheet / cell range", ("PASS (sheet + row + cell range)" if (loc or {}).get("cell_range") else
+                                                    "PASS (sheet + row range) / GAP (cell range)") if ok else "FAIL")
         else:
             matrix[label] = ("slide", "PASS" if ok else "FAIL")
     s, reqs = run("그림", [{"tool": "read_chunk", "args": {"doc_id": ids["pic.png"], "chunk_id": "chk_0001"}}, {"text": "ok"}])

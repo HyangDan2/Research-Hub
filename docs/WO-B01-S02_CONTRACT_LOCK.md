@@ -457,3 +457,72 @@ Legacy upload accepts the text family with the §4.3 validation. Parsing goes th
 - Vision:
   - The model or route cannot do vision: `vision_unavailable` with `retryable=false`, `context.reason="model_not_vision_capable"`. This must not trigger a retry on the same model.
   - Vision service temporarily down: `retryable=true`, `context.reason="vision_service_unavailable"`.
+
+## 17. U2.6 Pre-Gate Correction (2026-12-11, AGCore `719830f`): overrides §13 and §16.6 where they differ
+
+Source: WO-B01-S02-U2.6 PRE-GATE CORRECTION FINAL. Report: `reports/WO-B01-S02_U2.6_PRE_GATE_CORRECTION_REPORT.md`.
+
+### 17.1 Autonomous Recovery Contract (FIX-02)
+
+- **The LLM owns every recovery decision:** whether to recover, and with which tool, target and arguments. The system never selects a tool, never builds a recovery call, and never changes the read mode, file id, target, cursor or arguments.
+  - HF02-B2's system-built recovery read (`recovery_read`, `PREPARE_READ` calls) is removed.
+  - `recovery_suggestion` is data inside the tool error, never a call.
+- **System duties (allowed):**
+  - one transport retry of the same request for a transient code; it counts as an attempt;
+  - permission, scope, revision and contract checks;
+  - structured failure cause and recovery hint;
+  - budgets;
+  - fail-closed stop.
+- **Recovery hint:** in the existing tool-error JSON as `recovery: {hint, attempt, hint_limit: 2, final, on_repeat[, suggestion]}`.
+- **Request identity:** canonical capability (namespace and `builtin.` spellings equal), plus arguments normalized for key order, null keys and surrounding whitespace.
+- **Loop prevention:** consecutive identical failures in one run, counted from the run's own traces. A model turn or a context compaction does not reset the count; a success does.
+  1. 1st failure: the tool's error + hint (attempt 1).
+  2. 2nd identical request: not dispatched; `repeated_failure` + the last hint (attempt 2, `final: true`).
+  3. 3rd identical request: not dispatched, no hint. The rest of the batch is not dispatched (`run_stopped`). The run ends `failed` with `error{code: recovery_limit_exceeded, retryable: false, context{tool, previous_code, attempts}}`, never as completed or read.
+- **Non-recoverable codes** are final at the 1st failure, and an identical repeat stops the run: deleted or detached attachment, not found, `revision_conflict`, `content_conflict`, `scope_mismatch`, path or symlink escape, closed or missing workspace. Denials keep `access_denied_stop` for the whole target through any tool.
+- **Alternating different requests** are bounded by the existing run budgets (tool calls, steps) and by §17.3.
+- The run error DTO carries the canonical `retryable` and `context` (previously only `code` and `message`).
+
+### 17.2 Remaining locator, encoding and scanned-PDF results (FIX-03)
+
+| Item | Contract now |
+|---|---|
+| DOCX | `{unit: sections, section_ids}` from AGTools `parent_section_id`; `gaps: ["paragraph"]` until the AGTools limited unfreeze is decided |
+| CSV (workspace and attachment) | logical `row_start/row_end` (quoted newlines kept) + `col_start/col_end` of the returned records; physical `line_*` separate. `gaps: [column_range]` only when no cell text was returned |
+| XLSX | `sheet`, `row_start/row_end`, `cell_range` (e.g. `A2:C3`) from the returned cells; `gaps: [cell_range]` only when none were returned |
+| JSON | line range (accepted); JSON path not provided (noted, not a defect) |
+| Scanned PDF | workspace: `text_not_available` (unchanged). Attachment: a chunk that is only AGTools' empty-section placeholder (checked against the section's extracted content) → `text_not_available` / `no_text_layer` with `pages`; mixed reads list `pages_without_text`. No OCR. |
+| Workspace text | decoded with the attachment order: signature → BOM (UTF-8/UTF-16) → NUL → UTF-8 → CP949 → control ratio > 1 %. Binary is refused. A parity test pins it to AGTools `decode_attachment_text`. |
+
+### 17.3 Token Estimation and Dispatch Budget Contract (FIX-05)
+
+- **Scope:** every real provider dispatch made by AGCore: first, loop, after a hint or note, context retry, transport retry, rerun. It is enforced in `AIGatewayClient.execute`, the single chat dispatch point, when `AGCORE_DISPATCH_BUDGET_PATH` names a ledger. While the budget is on, an unmetered path (the demo direct client) is refused.
+- **Pre-dispatch estimate:** `Estimated input tokens = ceil(Unicode characters of the serialized request body / 2.5)`. This includes the system prompt, messages, history, tool definitions and schemas, arguments, results, hints and notes.
+  - No model tokenizer is reachable before dispatch through the frozen DTA/engine contract.
+  - It is a budget estimate, never reported as a provider count.
+- **Output reservation:** the approved per-dispatch cap, also sent as `max_tokens`.
+- **Admission rule:** a dispatch is sent only if all of these stay within their caps, for the active scenario and globally:
+  - `calls + 1`;
+  - `input + estimate`;
+  - `output + reservation`;
+  - the projected cost, within the global ceiling.
+
+  Otherwise there is no dispatch, and the run fails with `dispatch_budget_exceeded`, `context{reason, scope, spent, need, cap}`.
+- **Settlement:**
+  - Input: `provider_reported` → `engine_counted` (DTA `prompt_estimate`) → `estimated_chars_2_5`.
+  - Output: `provider_reported` → reservation when reasoning is not observable → `estimated_chars_2_5` of the returned text.
+  - A failed dispatch stays charged at its reservation. Missing usage is never free.
+- **Fail-closed:** a missing, unreadable or incomplete ledger (no active scenario, no caps, no rate or ceiling) refuses the dispatch.
+- **Caps for U2.6:** plan §5.3 (53 calls / 805k / 108,544, per scenario). The cost ceiling is set by the PO with the model choice.
+
+### 17.4 Desktop route (FIX-01)
+
+Desktop: Frontend → AGCore → DTA (standalone, bundled engine) → the model assigned to DTA's route. Server: Frontend → AGCore → AI Gateway → the assigned model. The Desktop chain has no Gateway process. AGCore sends no model id; the route id is never a model id. §13's "shared Gateway route" wording was a documentation error.
+
+### 17.5 Changes from earlier sections
+
+| Section | Change |
+|---|---|
+| §16.6 (FIX-06) | HF02-B2 now gives the model a suggestion; it no longer prepares a read |
+| §13 (D5) | Caps 128 / 1.24M / 124k → 53 / 805k / 108,544; budget checked before dispatch inside AGCore; Desktop route corrected; 8 scenarios cover SC-01…SC-10 |
+| R2.5-1/-2/-3/-5 | Closed as in §17.2, except the DOCX paragraph locator (AGTools limited unfreeze requested) |
