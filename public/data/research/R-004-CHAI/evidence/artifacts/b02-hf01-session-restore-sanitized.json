@@ -1,0 +1,40 @@
+{
+  "wo": "WO-CHAI-B02-HF01",
+  "case": "provider가 제거된 세션 GET /v1/threads/{id}",
+  "baseline": {
+    "request": "GET /v1/threads/s-removed",
+    "status": 500,
+    "body": "Internal Server Error",
+    "traceback": "apps/host/chai_host/app.py:492 get_thread -> UnknownProvider: custom-removed (선택 가능: nvidia)",
+    "source": "evidence/hf01/500-base-host.log, 500-base-resp.txt"
+  },
+  "fixed": {
+    "status": 200,
+    "fallback_log": "restore provider fallback: requested=removed-provider used=nvidia",
+    "graph_resolution": "요청 provider -> 세션 meta -> 활성 provider -> 첫 ready provider (없을 때만 503)",
+    "read_failure": "비-HTTP 오류는 422 + 원인 타입/메시지, 빈 대화 대체 없음"
+  },
+  "e2e": {
+    "suite": "benchmarks/b02/e2e/hf01_ui_e2e.cjs",
+    "total": 148,
+    "passed": 148,
+    "failed": 0,
+    "selected": [
+      "A03 B0.1 백업 7열 보존",
+      "A03 마이그레이션 8열·행 손실 없음",
+      "A03 B0.1 행 workspace_id NULL 보존",
+      "A01 제거된 provider 세션 200(500 아님)",
+      "A01 잘못된 요청 provider fallback 200",
+      "A03 B0.1 체크포인트 복원",
+      "A02 custom provider 세션 200",
+      "A01 세션 전체 GET 200",
+      "A02 custom 제목 복원",
+      "A02 custom provider 유지",
+      "A02 custom 대화 복원",
+      "A02 selected ID == 표시 대화"
+    ],
+    "bad5xx": [],
+    "pageErrors": [],
+    "consoleErrors": []
+  }
+}
