@@ -1,0 +1,17 @@
+# AGCore bdd66b8 — DC-01/DC-02 tests
+tests/test_b01_s02_u26_gate1_budget.py::test_dc01_scenario_and_global_exceeded_together_halts_all_of_u26 PASSED [ 12%]
+tests/test_b01_s02_u26_gate1_budget.py::test_dc01_scenario_and_cost_ceiling_exceeded_together_halts_all_of_u26 PASSED [ 25%]
+tests/test_b01_s02_u26_gate1_budget.py::test_dc01_client_dispatches_nothing_after_a_combined_overrun PASSED [ 37%]
+tests/test_b01_s02_u26_gate1_locator_recovery.py::test_dc02_real_content_read_of_the_same_file_recovers PASSED [ 50%]
+tests/test_b01_s02_u26_gate1_locator_recovery.py::test_dc02_metadata_only_on_the_same_file_does_not_recover PASSED [ 62%]
+tests/test_b01_s02_u26_gate1_locator_recovery.py::test_dc02_content_of_another_file_does_not_recover PASSED [ 75%]
+tests/test_b01_s02_u26_gate1_locator_recovery.py::test_dc02_failed_write_is_never_recovered_by_a_read PASSED [ 87%]
+tests/test_b01_s02_u26_gate1_locator_recovery.py::test_dc02_delivery_gate_verdicts PASSED [100%]
+======================= 8 passed, 31 deselected in 0.12s =======================
+# Gate 1 unit tests (both files)
+39 passed in 0.54s
+# delivery-gate / budget dependents (r35 fix001, fix002 a2 http gate, r36 pre step2, pregate); collection error of test_r35_fix002_phase_a_gate.py is in baseline 114
+69 passed, 1 error in 3.14s
+# run-level runtime tests (u24, u25, uat01 recovery, r34 completion)
+96 passed in 0.91s
+# mutation: DC-01 tests on 673d311 dispatch_budget -> 3 failed; DC-02 gate verdict test on 673d311 delivery_gate -> failed (metadata-only call was accepted as recovery)

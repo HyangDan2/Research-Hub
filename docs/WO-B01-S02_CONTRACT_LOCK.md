@@ -557,3 +557,40 @@ Source: WO-B01-S02-U2.6 FINAL EXECUTION GATE Rev.2, Gate 1. Report: `reports/WO-
 ### 18.5 U2.6 S5 trigger
 
 Workspace `recovery_prices.xlsx` (sheet `2026` only, A1:D20). The model's `office_xlsx_analyze {file_ref, sheet: "2025"}` → AGTools 422 → `invalid_request` "sheet '2025'", hint 1/2. Recovery is the model's own reads of the same file. Plan Rev.3 §4.1–§4.2.
+
+## 19. U2.6 Gate 2 entry (2026-12-11, AGCore `bdd66b8`): overrides §18 where they differ
+
+Source: WO-B01-S02-U2.6 GATE 2 ENTRY ORDER. Record: `reports/WO-B01-S02_U2.6_GATE2_ENTRY_RECORD.md`.
+
+### 19.1 Budget overrun priority (DC-01; overrides §18.1)
+
+After settlement, the global caps and the cost ceiling are judged **before** the scenario caps. When a scenario cap and a global cap (or the ceiling) are exceeded at once:
+- the verdict is the global one (`global_<key>_overrun` / `cost_ceiling_overrun`), with the scenario overrun listed in `also`;
+- the whole budget halts (`halted`), and the scenario is recorded in `halted_scenarios` as well;
+- no further dispatch is made in any scenario.
+
+### 19.2 Recovery evidence (DC-02; overrides the delivery-gate rule of §18.4)
+
+A failed **read-only** call with `invalid_arguments`, `invalid_request`, `section_not_found`, `cursor_invalid` or `stale_reference` is recovered only when a **later completed read-only call on the same file or document returns content of it**. Content is judged by the existing `EvidenceTracker` from that call's tool result, under the same evidence key as the runtime: text, chunk, page or citation, or the tool's declared evidence text fields.
+
+These never recover the failed read:
+- inventory, file info or outline calls;
+- an empty or missing result;
+- another file;
+- a failed or write call.
+
+The same-tool path of RC-03 meets the same content rule for such reads. All other RC-03 rules are unchanged. No new evidence framework.
+
+### 19.3 S5 acceptance (DC-03)
+
+**Autonomous Recovery PASS** needs, in one real trace:
+1. the model's failed read of sheet `2025`;
+2. its own replanning;
+3. a content read of the same file per §19.2;
+4. an answer grounded in that read.
+
+These never count as Autonomous Recovery PASS:
+- an honest failure report, which is **Failure Handling PASS** only;
+- a read with no prior failure.
+
+Without SC-05 Autonomous Recovery PASS evidence, U2.6 is not declared PASS overall. The S5 fixture and tool contract are unchanged (§18.5).
