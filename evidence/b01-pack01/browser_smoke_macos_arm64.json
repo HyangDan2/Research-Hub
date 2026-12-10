@@ -1,0 +1,191 @@
+{
+  "suite": "HDAI B0.1 browser rendering smoke (WO-B01-INT04-HF01)",
+  "base": "http://127.0.0.1:18980",
+  "passed": 24,
+  "failed": 0,
+  "total": 24,
+  "screenshot": "/private/tmp/claude-501/s/757965090765/scratchpad/final 검증/browser_smoke_macos_arm64.png",
+  "results": [
+    {
+      "check": "platform recorded",
+      "pass": true,
+      "detail": {
+        "system": "Darwin",
+        "release": "24.6.0",
+        "machine": "arm64",
+        "python": "3.13.2"
+      }
+    },
+    {
+      "check": "target is loopback",
+      "pass": true,
+      "detail": "http://127.0.0.1:18980"
+    },
+    {
+      "check": "UI /health ready",
+      "pass": true,
+      "detail": "http://127.0.0.1:18980"
+    },
+    {
+      "check": "missing static asset -> 404 (not HTML)",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "type": ""
+      }
+    },
+    {
+      "check": "SPA navigation fallback -> index.html",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "type": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "check": "browser launched",
+      "pass": true,
+      "detail": {
+        "tried": [
+          null
+        ],
+        "errors": {}
+      }
+    },
+    {
+      "check": "browser engine",
+      "pass": true,
+      "detail": {
+        "channel": "playwright-chromium",
+        "version": "145.0.7632.6"
+      }
+    },
+    {
+      "check": "frontend root component mounted (#root has children)",
+      "pass": true,
+      "detail": {
+        "root_html": "<div class=\"app-shell \"><aside class=\"sidebar \"><div class=\"sidebar-top\"><a class=\"brand\" href=\"/\" aria-label=\"HD2 AI Agent Console - HDAI · Standalone Desktop Agent (B0.1)\"><svg width=\"24\" height=\"24"
+      }
+    },
+    {
+      "check": "chat input visible",
+      "pass": true
+    },
+    {
+      "check": "workspace UI visible",
+      "pass": true
+    },
+    {
+      "check": "DTA Model Settings button visible",
+      "pass": true,
+      "detail": {
+        "href": "http://127.0.0.1:18967"
+      }
+    },
+    {
+      "check": "send button not covered by an overlay (HF02)",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "check": "AGCore agent-execution readiness answers via proxy (HF02-R1)",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "ready": false,
+          "reason": "model_not_assigned",
+          "route": "provider-adapter",
+          "model_label": null,
+          "reasoning_effort": null,
+          "context_tokens": null,
+          "max_output_tokens": null,
+          "version": null,
+          "revision": null,
+          "checks": {
+            "health": {
+              "ok": true,
+              "gateway_connected": true
+            },
+            "model": {
+              "ready": false,
+              "reason": "model_not_assigned",
+              "source": "adapter_ready"
+            },
+            "agent": {
+              "ready": false,
+              "reason": "model_not_assigned"
+            }
+          }
+        }
+      }
+    },
+    {
+      "check": "UI connection label matches AGCore readiness (HF02-R1)",
+      "pass": true,
+      "detail": {
+        "label": "준비 중",
+        "ready": false,
+        "reason": "model_not_assigned"
+      }
+    },
+    {
+      "check": "JS/CSS assets loaded with correct Content-Type",
+      "pass": true,
+      "detail": {
+        "count": 5
+      }
+    },
+    {
+      "check": "JS module entry loaded as JavaScript",
+      "pass": true
+    },
+    {
+      "check": "theme-toggle.js and .css loaded",
+      "pass": true
+    },
+    {
+      "check": "MIME type errors = 0",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "uncaught JavaScript exceptions = 0",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "failed requests = 0",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "theme controller present and toggles",
+      "pass": true,
+      "detail": {
+        "api": true,
+        "before": "light",
+        "after": "dark",
+        "restored": true
+      }
+    },
+    {
+      "check": "no chat/API POST issued (no model or provider call)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "non-loopback requests = 0 (aborted if any)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "console errors (informational)",
+      "pass": true,
+      "detail": [
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      ]
+    }
+  ]
+}

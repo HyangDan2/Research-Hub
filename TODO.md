@@ -71,9 +71,9 @@
       - AGCore `6eed7e5`: C1 Chat 요청 본문에서 `model` 제거. C2 `GET /api/v1/agent/status` 신설(health·model·agent 판정 분리, DTA `/ready` 판정 사용).
       - Desktop `0e63dbd`: C3 Shell의 준비 상태 판정 제거(Pill 위치 수정은 유지). C4 AGCore 고정 SHA 갱신(macOS·Windows 공통).
       - QA: Mock E2E 21/21(HF02 19건 재현 + R1 2건), AGCore 36/36, Shell 44/44, Server Gateway 46/46. Windows NOT VERIFIED.
-- [ ] (PO) 기존 Candidate에 R1 반영(§14.4, Windows·macOS 각 3개 파일). `/api/v1/agent/status` 확인, 메시지 1회 송수신 확인, Browser Smoke 결과 전달. §12.5는 대체됨. DTA Chat 모델에 `tool_calling` 선언과 충분한 `context_window` 설정 확인.
+- [x] ~~(PO) 기존 Candidate에 R1 반영(§14.4)~~: PACK01 Portable ZIP이 대체함 (중간 Hotfix 적용 불필요).
 - [ ] (PO/AGCore) Desktop에서 `/api/v1/canvas/*` 503 처리 방침 결정 (HF01 범위 밖). `/agent/runs/status` 404는 R1에서 해소: 준비 상태 확인이 `/agent/status`로 이동.
-- [ ] (PO) Windows PC에서 `scripts\assemble_b01.ps1 -SetupRuntime -NoZip` 후 `tools\smoke_b01.py` 실행 → 결과 JSON·`runtime-provenance.json` 전달 (Windows 실검증).
+- [x] ~~Windows Local Assembly(`assemble_b01.ps1 -SetupRuntime`)~~: PACK01에서 폐기, Portable ZIP으로 대체.
 - [ ] (PO 결정) W-AG-01 AGCore `O_BINARY` 3줄 교정 승인 여부 (`evidence/b01-int04/W-AG-01_agcore_proposal.diff`). 그 전까지 Desktop shim으로 완화.
 - [ ] (Backlog) W-AG-02 rootfs 대소문자 경로 비교, W-AG-03 NTFS Junction 미검출.
 - [ ] (PO) HDAI Desktop / HD2AI Beta UAT.
@@ -81,6 +81,21 @@
 - [ ] (PO, UAT 후) 격리 Candidate unit 정리: `hd2lab-gw-int03-cand`, `hd2lab-int05-agcore`, `hd2lab-int05-agtools`.
 - [ ] (PO 결정) Real Provider E2E·LAN 모델 검증 범위와 시점 (NV-1, NV-2). HF17 Pi Beta 인증 UI UAT.
 - [ ] (정리) 격리 Candidate 중지·삭제: Pi transient unit 3개, `/var/lib/hd2lab-int03-cand`, `/var/lib/hd2lab-gw-int03`, `/var/lib/hd2lab-int05-beta`.
+
+## WO-B01-S01-PACK01 (2026-12-10) — Self-contained Portable ZIP (Checkpoint 1 HOLD)
+- [x] HF02-R1 Final Contract Correction 확인: AGCore `403bb8b`.
+      - Fail-closed 판정, `/limits`만으로 Ready 처리하던 Fallback 제거, Mock Mode는 Ready로 표시하지 않음.
+      - 변경 범위 테스트 33/33, 동결 Gateway `70eb0c3` 테스트 46/46.
+      - 실제 조립 SHA와 Provenance 일치 (`reports/WO-B01-S01-PACK01_REPORT.md` §1).
+- [x] Network Freeze Metadata (Desktop `51e3058`): DTA `d3838bb`, Gateway `70eb0c3`. `ENGINE_SHA`를 `70eb0c3`으로 갱신(Engine 패키지 Tree 동일). 네트워크 소스 수정 없음.
+- [x] Portable ZIP 4종 (Desktop `27c79d2`, `dist/portable/`): win-x64, macos-arm64, linux-x64, linux-arm64.
+      - Python·Node·Git 사전 설치 불필요. 번들 CPython 3.12.16, 고정 Lock 72건 사전 설치.
+      - 4종 모두 Component Tree가 고정 SHA의 git archive와 일치하고, Manifest와 Provenance도 일치.
+- [x] macOS arm64 실검증: Product Smoke 52/52, Mock E2E 21/21, Browser 24/24, Launcher 정상. 시스템에 Python·Git·Node가 없는 PATH에서 실행.
+- [ ] (PO) Windows x64 실행 검증 — **NOT VERIFIED** (정적 검사는 PASS). `README-PORTABLE.md` §1–3.
+- [ ] (PO) Linux x64 / arm64 실행 검증 — **NOT VERIFIED** (정적 검사는 PASS).
+- [ ] **(PO 결정)** macOS x64 — **BLOCKED**. `onnxruntime==1.32.0`과 `pymupdf==2.2`에 macOS x86_64 Wheel이 없음. 미지원 유지, 또는 별도 Lock 재검증 중 선택 필요.
+- [ ] (정리) `reports/B01-PACK01_BASELINE.md`의 `assemble_b01_windows.py` 언급은 PACK01에서 폐기된 경로임. `ENGINE_SHA`는 `70eb0c3`(Tree 동일).
 
 ## WO-B01-UAT-HF03 (2026-12-09) — AI Gateway Final UAT 교정 (Checkpoint 1 HOLD)
 - [x] GW-01 원인 확정·교정: 정책 저장 시 chown EPERM이 503으로 변환되던 문제 (`AGPilot0010 fix/b01-uat-hf03` `39a55b5`, PR #10 Draft, `evidence/b01-uat-hf03/GW01_ROOT_CAUSE.md`).
