@@ -1,0 +1,57 @@
+not ok 2 - deferred polling replays events once and returns only verified final content
+not ok 102 - a partial REST snapshot reaches onMetadata with the coverage and reasons the server sent
+not ok 105 - a completed snapshot carries no partial flag and keeps the polled answer
+not ok 114 - R2 Phase 1: Beta Chat sends the selected execution mode and ignores stale Workspace attachment refs
+not ok 119 - HOTFIX-08: session attachment capability is explicit and Beta only
+not ok 121 - HOTFIX-08: uploads and reads only session routes, and forwards scoped refs through Workspace and General
+not ok 132 - FIX-05: GET …/workflows/tools becomes the allowed capability set (unavailable office excluded)
+not ok 133 - FIX-05: a failed discovery keeps the profile list and marks itself as a fallback
+not ok 134 - FIX-05: a server with no workflow capability disables the toggle instead of guessing
+not ok 135 - FIX-05: discovery is fetched once from …/workflows/tools and can be refreshed
+not ok 136 - FIX-05: a deployment without the tools route falls back without breaking the screen
+not ok 137 - FIX-05: a run is started with exactly the discovered capabilities
+not ok 138 - FIX-05: with no capability the client refuses locally instead of sending a 422 request
+not ok 139 - FIX-05: a plan step outside the allowed set is marked, not hidden
+not ok 140 - FIX-05: a deployment without an events route restores from GET …/runs/{id}
+not ok 141 - FIX-05: when the run record is gone the client reports it and builds no partial state
+not ok 142 - FIX-05: a real error while reattaching is surfaced, not swallowed into a snapshot
+not ok 143 - FIX-05: a structured workflow 404 is not mistaken for a missing reject route
+not ok 144 - FIX-05: a rejection never becomes a user cancel in the projection
+not ok 145 - FIX-05: a server-side approval_rejected cancel event keeps the rejection meaning
+not ok 146 - FIX-05: recovery retry clears the hold and follows the resumed run; abandon fails it
+not ok 147 - FIX-05: each action is only offered in a state the server accepts
+not ok 148 - FIX-05: recovery retry is followed by resume in the transport
+not ok 149 - FIX-05: the shared resolver stays off without a flag and derives runs + tools when on
+not ok 150 - FIX-05: the Beta profile shape resolves to the same endpoints as Admin
+not ok 151 - FIX-05: the admin profile is unchanged when the flag is absent
+not ok 152 - FIX-05: the workflow module never imports the 08B-touched chat files
+not ok 153 - FIX-05: the 08B partial-result vocabulary is still understood by the workflow panel
+not ok 154 - FIX-06: a plan renders as ordered steps and progress before execution starts
+not ok 155 - FIX-06: duplicate frames are ignored by seq and by event_id (reconnect safety)
+not ok 156 - FIX-06: step lifecycle drives the progress bar without counting skipped steps
+not ok 157 - FIX-06: the approval gate shows capability/target/args_hash and expires on its own
+not ok 158 - FIX-06: a gate can never default to approve, and missing expiry is not invented
+not ok 159 - FIX-06: submitting a decision locks the card, and a failure unlocks it with the reason
+not ok 160 - FIX-06: a recovery_required hold is offered retry or abandon, never an automatic retry
+not ok 161 - FIX-06: recovery also arrives from a snapshot after the stream closed without a terminal event
+not ok 162 - FIX-06: a workflow_partial result lists missing steps and missing inputs with reasons
+not ok 163 - FIX-06: a plain workflow_report produces no partial badge
+not ok 164 - FIX-06: AGCore native frames (plan.step_count, inline steps) normalise to r3-wf/v1
+not ok 165 - FIX-06: chat frames, heartbeats and [DONE] are not workflow events
+not ok 166 - FIX-06: a streamed run delivers every frame and the final answer
+not ok 167 - FIX-06: a dropped stream reconnects with Last-Event-ID and finishes
+not ok 168 - FIX-05: 410 event_replay_expired restores from the snapshot instead of inventing state
+not ok 169 - FIX-06: a JSON run answer is restored from the checkpoint instead of a stream
+not ok 170 - FIX-06: approve issues the user token then resumes the run
+not ok 171 - FIX-05: a rejection is sent as a rejection first, and only then falls back to cancel
+not ok 172 - FIX-05: a deployment with POST …/reject keeps the rejection as a rejection
+not ok 173 - FIX-06: approval can be submitted to the single approval endpoint when a deployment has one
+not ok 174 - FIX-06: recovery retry/abandon posts the person's action
+not ok 175 - FIX-06: HTTP failures surface the AGCore error envelope
+not ok 176 - FIX-06: the workflow UI is off by default and derives its endpoint when enabled
+not ok 177 - FIX-06: the panel renders steps, the gate facts and the recovery choices
+not ok 178 - FIX-06: the recovery card and the partial banner render their own copy
+not ok 179 - FIX-06: an expired gate renders as expired and offers no action button
+not ok 183 - WP-08 theme: light stays the default and the dark palette covers the main surfaces readably
+# pass 142
+# fail 55
