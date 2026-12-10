@@ -1,86 +1,349 @@
-# WO-B01-S02 — Contract Lock (Attachment & Reading)
+# WO-B01-S02 — Contract Lock Rev.1 (Attachment & Autonomous Reading)
 
-- **Date:** 2026-12-10 · **Status:** DRAFT. Items marked **PO-D** need a PO decision before the unit that uses them starts.
-- **Baseline:** tag `b01-s01-final`. Branch `feat/b01-s02` in AGCore (`403bb8b`), Frontend (`705e8aa`), Desktop (`27c79d2`), Research-Hub.
-- **Frozen:** AGTools `a3fa49a`, Gateway `70eb0c3`, DTA `d3838bb`.
-- **Sole Agent Entry:** `POST /api/v1/agent/runs`. No new agent, document runtime or execution path.
+- **Date:** 2026-12-10 · **Rev.1** supersedes the draft at RH `0e833d1`. It is based on the PO Final Technical Amendment (2026-12-10).
+- **Status:** submitted for Mid-Review. **No implementation yet.** Items marked **P-n** need a PO decision (§15).
+- **Audit:** `reports/WO-B01-S02_INCOMING_INSPECTION.md` (REUSE / FIX / MISSING / DORMANT, F01). Baseline: `evidence/b01-s02/baseline/`.
+- **Branch:** `feat/b01-s02` in AGCore (`403bb8b`), Frontend (`705e8aa`), Desktop (`27c79d2`), Research-Hub. Tag `b01-s01-final`.
 
-## 1. Existing Implementation Audit (read-only, 2026-12-10)
+## 0. Invariants (all units)
 
-| Area | What exists | Where |
-|---|---|---|
-| Attachment upload | `POST /api/v1/conversations/{cid}/attachments`. Requires authentication, `AGCORE_SESSION_ATTACHMENT_SERVICES`, and a valid conversation binding. Exactly one multipart file, 20 MiB per file. Rejects `/ \ NUL CR LF` and filenames over 240 chars. Forwards to AGTools `POST /documents` and returns `att-<id>`. | AGCore `app/api/conversations.py`, `app/core/http_uploads.py` |
-| Attachment read | `GET …/attachments/{att}/{status\|text\|outline}`. Text is cut to 40 000 chars. AGTools 403/404 → `404 attachment_not_found`. | same |
-| Attachment storage scope | AGTools tenant = `session-attachment-` + sha256(tenant, owner, service, conversation). Storage path is chosen by AGTools from a server ID, never from the filename. | AGCore `app/core/session_attachments.py`, `app/adapters/document.py` |
-| Content check | AGTools checks magic bytes (PDF, OOXML with zip limits and macro check, PNG/JPEG/WEBP). Extension ≠ detected format → 400. Images are capped at 20 MB, other files at 100 MB. | AGTools `app/core/security.py` (frozen) |
-| Allowed formats (client) | `.pdf .docx .pptx .xlsx .png .jpg .jpeg .webp`, 20 MiB | Frontend `hd2ai-beta/src/services/sessionAttachments.ts` |
-| Attachment list / delete | **None on the server.** The list exists only in browser storage. AGTools legacy `/documents` has **no DELETE**; the `dk/v1` `/knowledge/documents` DELETE belongs to a different store. | — |
-| Request body bound | `await request.body()` reads the whole body **before** the 20 MiB check. | AGCore `conversations.py` |
-| Run references | `context_refs` (≤10 IDs, `att-*`, workspace file IDs). Attachments must be `completed`. Workspace refs must be in the bound workspace's inventory. Unified `resolve_references` → `DocumentReference(revision)` + citation `src:doc@rev#loc`; coverage reports `missing_references`. | AGCore `app/runtime/runner.py:422-610`, `app/knowledge/references.py` |
-| Revision pinning from client | **None.** `context_refs` carries IDs only, so a stale revision cannot be detected at run time. | `app/schemas/agent.py:77` |
-| Reference error mapping | Every `DocumentReferenceError` → HTTP 422 with a free-text detail. Existing canonical codes are in `WorkspaceErrorCode`. | `app/api/agent.py:261`, `app/workspace/contracts.py:119` |
-| PDF `parser_failed` | Workspace ingest maps **any** AGTools HTTP error (`HTTPStatusError`: 400 format mismatch, 413, 5xx) and job state `failed` to `parser_failed`. The reason is lost. No UAT reproduction file is on record in Research-Hub. | AGCore `app/workspace/ingest.py:195, 331` |
+- Sole LangGraph runtime and Sole Agent Entry `POST /api/v1/agent/runs`.
+- Reuse `UnifiedToolRegistry`, `OmniToolRuntime` and the existing tool discovery.
+- The LLM chooses tools, files and read range. The system checks only identity, scope, permission, revision, format and budget.
+- No new agent, runtime, adapter layer, evidence framework, state framework or memory system.
+- Fail-closed: no silent fallback, no silent substitution, no fake success.
+- Network Layer is absolutely frozen (Gateway `70eb0c3`, DTA `d3838bb`).
+- AGTools `a3fa49a` stays frozen. Any AGTools change goes through §14.
 
-## 2. Error Taxonomy (reuse; no new codes)
+## 1. Unit Mapping (F04)
 
-Codes come from `WorkspaceErrorCode`, and the HTTP status from `ERROR_STATUS`.
-
-| Meaning | Code | HTTP |
-|---|---|---|
-| File / attachment not found, deleted, or not visible to the caller | `file_not_found` (same answer for "not yours" → existence is not disclosed) | 404 |
-| Revision changed since it was referenced | `revision_conflict` | 409 |
-| External file changed under the workspace | `content_conflict` | 409 |
-| Workspace closed / disconnected | `workspace_closed` | 409 |
-| Workspace root unavailable | `root_unavailable` | 409 |
-| Scope mismatch (other session/workspace/tenant) | `file_not_found` (no disclosure). `forbidden` only where the caller already owns the target. | 404 |
-| Size over limit | `file_too_large` | 413 |
-| Format not allowed / content does not match the extension | `unsupported_media_type` | 415 |
-| Attachment not yet parsed / incomplete upload | `index_not_ready` | 409 |
-| Parser failed (with sub-reason, see §6) | `parser_failed` | 422 |
-
-Existing `attachment_*` detail strings stay as they are for current clients. The canonical code is added beside them (additive).
-
-## 3. Units
-
-### U2.1 Session Attachment CRUD — AGCore (+ Frontend list/delete)
-- **State ownership:** AGCore keeps an attachment registry (SQLite, next to the workspace store). It records `attachment_id`, scope key (tenant, owner, service, conversation), filename, size, detected MIME, AGTools document ID, status, `created_at`, `deleted_at`. AGTools keeps the bytes and the parse.
-- **API (resource CRUD, not an agent entry):** `POST` (existing), `GET /conversations/{cid}/attachments` (list, new), `GET …/{att}/{view}` (existing), `DELETE …/{att}` (new; tombstone).
-- **Security:** body read is bounded (stream cap = per-file limit + 64 KiB multipart overhead; one file per request, so total = per-file). Filename is display-only. Every read checks the registry first, so a deleted or other-scope attachment → `file_not_found`. AGTools content check stays the source of truth for format.
-- **Tests:** CRUD; size over limit; blocked type; MIME forged/extension mismatch; traversal filename; other session/tenant/owner; access after delete; failure leaves no registry row as `completed`; restart persistence; S01 workspace regression.
-
-### U2.2 Workspace Reference Binding — AGCore
-- Reference input gets an optional revision pin (see **PO-D3**). With a pin: actual revision ≠ pin → `revision_conflict`. Without a pin: the revision is pinned at resolution, so a change during the run → `revision_conflict` on read (never a silent read of the newer revision).
-- Deleted file, closed workspace, missing binding, other workspace → codes from §2. The inventory must not list deleted files.
-- Run-level reference errors return their canonical code and status instead of a blanket 422.
-
-### U2.3 Attachment Reference Binding — AGCore
-- `att-*` references resolve through the U2.1 registry (scope + not deleted + `completed`). Same filename with different IDs stays distinct (identity = ID). A failed read is never empty content.
-
-### U2.4 Unified Reference Contract — AGCore
-- Keep the existing `resolve_references` / `DocumentReference` / coverage path as the single contract. Dedupe by ID. Run result separates `resolved` / `unresolved` (with code) / `missing_references`. Evidence citation stays `src:doc@rev#loc`. The LLM never sees storage paths or AGTools tenant keys. Tests are contract-level (no LLM).
-
-### U2.5 LLM File Reading & PDF — GATED
-- Entry gate: U2.1–U2.4 done + **PO-D5** (real LLM calls allowed for the E2E).
-- PDF root cause first (§6). No OCR, decryption, repair or RAG changes.
-
-## 4. Regression Target
-AGCore full suite failset must equal the S01 baseline (114 pre-existing, 0 new). Also the S01 stage regression (134), Frontend `tsc -b` + Beta build, and Desktop smoke on ports 1878x. The user's running `HDAI.app` is not touched.
-
-## 5. Out of Scope
-RAG/Embedding/Index (S03), Harness/Skills/Rules (S04), tool namespace (S05), Canvas (S06), OCR, Gateway/DTA changes, Main merge, production deploy.
-
-## 6. PDF `parser_failed` — investigation plan (U2.5)
-1. Reproduce with real text PDFs (Latin, Korean/CJK, multi-column), plus scanned, encrypted and damaged samples. Use the PO's UAT file if available (**PO-D6**).
-2. Record the AGTools status and `error_message` per file. Classify scanned / encrypted / damaged / unsupported **only from parser output and metadata**.
-3. Stop mapping every AGTools HTTP error to `parser_failed` (`ingest.py:331`): 400/413/415 keep their meaning. If the defect is inside AGTools' parser, the fix needs **PO-D1**.
-
-## 7. PO Decisions Required
-
-| ID | Decision | Recommendation | Blocks |
+| Original WO unit | Rev.1 unit | What it now covers | Done when |
 |---|---|---|---|
-| PO-D1 | AGTools stays frozen in S02? Physical attachment delete and any parser fix live in AGTools. | Keep frozen for U2.1–U2.4: delete = AGCore tombstone (all access blocked, bytes remain in AGTools storage). Revisit at U2.5 if the PDF root cause is in AGTools. | U2.1 delete, U2.5 |
-| PO-D2 | Attachment limits and formats | Keep the existing product policy: 20 MiB per file, one file per request, `.pdf .docx .pptx .xlsx .png .jpg .jpeg .webp`. No TXT/MD attachments (TXT/MD stay workspace files). | U2.1 |
-| PO-D3 | Additive run-request field for revision pins, e.g. `reference_pins: [{id, revision}]` (optional; old clients unaffected) | Approve. It is the only way to fail closed on a stale revision chosen by the user. | U2.2 |
-| PO-D4 | Run-level reference errors change from blanket `422 + free text` to canonical code + status (§2). Existing consumers that match on 422 may see 404/409. | Approve. Frontend is updated in the same stage. | U2.2–U2.4 |
-| PO-D5 | Real LLM calls for the U2.5 E2E (cost) | Approve a bounded scenario set at U2.5 entry. | U2.5 |
-| PO-D6 | The PDF from the earlier UAT `parser_failed` observation | Provide it if available; otherwise samples are generated. | U2.5 |
+| U2.1 Session Attachment CRUD | **U2.1 Attachment Registry & Lifecycle** | Server registry, list, detach, logical delete, physical delete (if P-1), bounded upload body, Desktop enablement, Frontend list/detach/delete | §12 U2.1 tests PASS; Desktop and Beta candidates can upload, list, detach and delete |
+| U2.2 Workspace Reference Binding | **U2.2 Revision Pin & Workspace Integrity** | `reference_pins`, revision fixed at resolution and enforced at read, race handling | §12 U2.2 tests PASS |
+| U2.3 Attachment Reference Binding | **U2.3 Attachment Reference & Conversation State** | Registry-backed inventory without resending IDs (F02), revocation at every consumer (D1.4), HF02-B4 | §12 U2.3 tests PASS |
+| U2.4 Unified Reference Contract | **U2.4 Unified Error & Evidence Contract** | Canonical errors (D4), evidence fields and locators (F03), F01 fixes, HF02-B2 | §12 U2.4 tests PASS; consumer mapping (§7.3) applied in Frontend |
+| U2.5 LLM File Reading & Analysis (non-LLM part) | **U2.5 Formats, Encoding, Vision, PDF** | D2.2–D2.4, D6 root cause and `parser_failed` mapping | §12 U2.5 tests PASS; PDF fixture matrix recorded |
+| U2.5 (LLM part) | **U2.6 Real LLM E2E** | D5 scenarios with real traces | PO approves the D5 plan; real-trace scenarios PASS |
+| — (Stage closure) | **INT** | Candidate assembly (Desktop, isolated Beta), full regression by node ID, portable build, release manifest, PO UAT | §12 INT |
+| HF02-B2 Recovery | U2.4 | Bare-name compare → capability compare | Recovery fires for `index_not_ready` / `stale_reference` reads |
+| HF02-B4 Conversation State | U2.3 | Same fix in `conversation_state.py:206` | Continuation records reads |
+| HF02-B3 Grounded Synthesis | **S03 (unchanged)** | — | — |
+| Local / Server integration | U2.1 (Desktop env) + INT | HDAI and HD2AI use the same run contract | Both candidates pass the same contract tests |
+
+Pi Beta stays on AGCore `a362612`. S02 is verified on `403bb8b`+ and isolated candidates only.
+
+## 2. Architecture (AS-IS / TO-BE)
+
+```mermaid
+flowchart LR
+  subgraph AS-IS
+    FE1[Frontend\nattachment list in browser storage] -->|POST /conversations/cid/attachments\nbody read fully| C1[AGCore conversations.py]
+    C1 -->|tenant=hash scope+cid| T1[(AGTools legacy /documents\nno DELETE)]
+    R1[/agent/runs\ncontext_refs: ids only/] --> RUN1[runner: resolve_references\n+ NL filename match → requested]
+    RUN1 -->|requested| ENR[graph: system-built\nenrichment tool calls]
+    RUN1 --> G1[graph tool node\nstep-0 get_outline doc_id overwrite]
+    G1 --> AD1[AGToolsHttpAdapter] --> T1
+  end
+```
+
+```mermaid
+flowchart LR
+  subgraph TO-BE
+    FE2[Frontend\nlist from server, detach, delete] -->|streamed, capped| C2[AGCore conversations.py]
+    C2 --> REG[(Attachment registry\nexisting AGCore SQLite store)]
+    C2 --> T2[(AGTools legacy /documents\n+ DELETE only if P-1)]
+    R2[/agent/runs\ncontext_refs + optional reference_pins/] --> RUN2[runner: inventory = registry active + workspace\nexplicit ids → requested, NL match → hint only\npins fixed at resolution]
+    RUN2 --> G2[graph: LLM chooses tools\nunread explicit refs → model-facing note, no system tool calls]
+    G2 --> AD2[AGToolsHttpAdapter._document_target\nregistry gate] --> T2
+    G2 --> WT[workspace tools\npin + revision check] --> WS[(Workspace store)]
+  end
+```
+
+## 3. D1 — Attachment Lifecycle
+
+### 3.1 Registry (state ownership)
+
+- **Owner:** AGCore. AGTools keeps bytes and parse results only.
+- **Store:** a new table in an existing AGCore SQLite store. The proposal is `conversation_archive` (same scope key `(tenant, owner, service, conversation)`, WAL, schema-versioned, survives restart). Precondition, checked at the start of U2.1: the store opens when conversation sync is disabled for a service. If it does not, use `conversation_state.db` (same pattern). No new storage system either way.
+- **Row:** `attachment_id`, scope key ×4, `upstream_document_id`, `display_name` (from upload, display only), `size_bytes`, `detected_type`, `sha256`, `parse_status` (AGTools value: `pending | processing | completed | failed`), `lifecycle` (`active | detached | deleted`), `physical_delete` (`not_requested | pending | completed | failed | not_supported`), `created_at`, `updated_at`.
+- **Revision:** attachments are immutable. `revision = 1` always. A new upload is a new ID.
+
+### 3.2 Detach / Logical Delete / Physical Delete
+
+| Action | API (resource CRUD, not an agent entry) | Effect | Reversible |
+|---|---|---|---|
+| Detach | `PATCH /api/v1/conversations/{cid}/attachments/{att}` `{"lifecycle":"detached"}` | Leaves the inventory. Every read is refused (`file_not_found`). Bytes are kept. | Yes, `{"lifecycle":"active"}` |
+| Logical Delete | `DELETE …/{att}` | `lifecycle=deleted` (tombstone). Every read is refused. Never re-adopted (§3.4). | No |
+| Physical Delete | Same `DELETE`, after the logical delete | **If P-1 is approved:** synchronous AGTools `DELETE /documents/{id}` (original, parse tree, DB row). `completed` only after AGTools returns 204 **and** a follow-up `GET` returns 404. `failed` keeps the tombstone; repeating `DELETE` retries (idempotent). **If P-1 is not approved:** `physical_delete=not_supported`, and the response says the bytes remain. | No |
+
+- The response always reports `lifecycle` and `physical_delete` separately. A logical delete is never reported as a physical delete.
+- No TTL and no GC in S02. AGTools retention of bytes is unchanged unless P-1 is approved. Orphan GC is recorded in the S03 backlog.
+- States reuse the registry row. No new state framework.
+
+### 3.3 Access revocation (D1.4) — every path checks the registry
+
+| Path | Choke point | Check |
+|---|---|---|
+| Attachment REST (`status/text/outline`, list, patch, delete) | `conversations.py` `_attachment_scope` + registry lookup | Row exists for this scope and is `active` |
+| Document adapter (all `document.*` tools, runner pre-check, enrichment) | `AGToolsHttpAdapter._document_target` for `att-*` | Same, on **every** call, so a run in progress loses access at its next call |
+| Tool runtime | Through the adapter above. The `doc_id` enum still applies when present. | — |
+| Conversation reference inventory | Runner builds it from registry `active` rows | Detached / deleted rows are not listed |
+| Direct document consumer `SessionAttachmentProvider` (DORMANT) | `tenant_for()` | Same registry check (one guard) so it cannot bypass if enabled later |
+
+Not claimed: content already sent to a model in an earlier turn, or stored in conversation history, is **not** retroactively removed.
+
+### 3.4 Persistence and migration (D1.5)
+
+- **Upload order:** insert the row (`parse_status=pending`) → AGTools upload → update the row with the upstream ID. An AGTools rejection leaves the row `failed` (visible, deletable). A crash between AGTools success and the update leaves a `pending` row without an upstream ID. The next list call marks it `failed`. The AGTools document becomes an orphan and is recorded, not hidden.
+- **Retries / duplicates:** every POST is a new attachment (no idempotency key in S02). AGTools' tenant cache reuses the parse. Duplicates are visible in the list.
+- **Restart:** the registry is the source of truth. `parse_status` is refreshed from AGTools on read.
+- **Legacy `att-*` IDs in browser storage (no registry row):** adopted only when the caller uses the ID. AGCore then probes AGTools status under the caller's **derived** tenant. Because the tenant is a hash of the verified scope and the conversation, a successful probe proves ownership. On success a row is created; the name comes from AGTools metadata, not the client. On 404, or when a tombstone exists → `file_not_found`. Nothing is registered without that proof, and there is no fallback that hides a failure.
+
+## 4. D2 — Formats and Resource Protection
+
+### 4.1 Limits (unchanged policy)
+
+- 20 MiB per file, 1 file per request, existing formats kept.
+- **Body cap:** the body is read as a stream (`request.stream()`) and counts real bytes. Reading stops past `20 MiB + 64 KiB` (multipart overhead), which gives `413 file_too_large`. `Content-Length` is used only to refuse early when it already exceeds the cap; it is never trusted to accept. After parsing, the file part over 20 MiB → `413 file_too_large`.
+
+### 4.2 Format compatibility (D2.2)
+
+| Format | Attachment today | Workspace today | Gap / required change |
+|---|---|---|---|
+| PDF, DOCX, PPTX, XLSX | Yes (AGTools legacy parse) | Yes (`direct_parse`, AGTools dk/v1 read-inline) | None |
+| PNG, JPEG, WEBP | Yes | `text_not_available` + workspace vision tool | Vision separation for attachments (§4.4) |
+| GIF | No | Yes | None (not added) |
+| TXT, Markdown, CSV, JSON, source code | **No.** AGTools legacy has no text signature and rejects them (`security.py:111-114`). | Yes (`raw_text`, strict UTF-8) | **P-2**: T1 = AGTools limited unfreeze (text family in legacy upload, reusing the existing dk/v1 `text_engine`); T2 = AGCore keeps text attachments in its existing server-managed blob storage and reads them with the existing `DocumentReader.raw_text` (decoding only, no parser); T0 = not in S02 (text stays a workspace file). |
+
+### 4.3 Text input validation (D2.3) — applies to workspace text and, if P-2 ≠ T0, text attachments
+
+- **Extension ↔ content:** text formats are accepted only when the first 8 KiB contain no NUL byte and no known binary signature (PDF, ZIP, PNG, JPEG, WEBP, GIF). Otherwise → `unsupported_media_type`, `context.reason="binary_content"`.
+- **Encodings, in order:** UTF-8 with BOM (BOM stripped) → UTF-16 LE/BE **with BOM only** → UTF-8 → CP949 (strict decode). Anything else → `text_not_available`, `context.reason="decode_failed"`. The encoding used is reported (`context.encoding` on success). This extends `manager.py:1555` (strict UTF-8 only), with no new parser.
+- **Budgets:** reuse the existing per-tool token budget (`reader.py`: `budget_chars = max_tokens*3`), `next_cursor`, `truncated`. The inventory gives metadata only. A 20 MiB file is never injected whole.
+- **Instructions in content:** tool output stays data. It goes through the existing `sanitize`, is never promoted to a system message, and is never executed.
+
+### 4.4 Image and vision (D2.4)
+
+- Attaching an allowed image succeeds whatever the model can do. Metadata (name, size, type) is always available.
+- An analysis request on a path without vision returns `vision_unavailable` (503, `retryable=true`) or `text_not_available` with `context.recovery="vision"`. Image content is never described without a vision result.
+- For attachments, the AGTools legacy parse result for images is audited in U2.5. If it has no vision status, AGCore maps an empty description to `vision_unavailable` and does not invent one.
+
+## 5. D3 — Revision Pin and Reference Integrity
+
+- **Input (additive, optional):** `AgentRunRequest.reference_pins: [{"id": str, "revision": int ≥ 1}]`, at most 10. `context_refs` is unchanged.
+- **Validation before the run (HTTP):**
+  - Every pinned ID must also be in `context_refs` → else `400 invalid_request` (`context.reason="pin_without_reference"`).
+  - The same ID pinned twice with different revisions → `400 invalid_request` (`conflicting_pins`).
+  - An ID outside the scope → `404 file_not_found`.
+  - Workspace: current revision ≠ pin → `409 revision_conflict` (`context: {file_id, expected_revision, current_revision}`).
+  - Attachment: pin ≠ 1 → `409 revision_conflict`.
+- **Without pins (old clients):** each requested or available workspace file's revision **and** `content_hash` are fixed at resolution (`DocumentReference.revision` already exists).
+- **At read (during the run):** workspace read, retrieve and search tools receive the run's fixed map through a context variable. This is the same pattern as `current_run_workspace_binding`, not a new layer.
+  - Before returning content: `identity.revision == fixed` else `revision_conflict`.
+  - After reading bytes: `content.revision` and `content_hash` must equal the fixed values. Otherwise `revision_conflict`, or `content_conflict` for an external folder change. This closes the race between the check and the read.
+  - Retrieval hits from another revision are dropped and reported (`context.stale_hits`). They are never cited.
+  - An older revision is never cited while newer bytes are read, and the reader never silently reads the newer revision.
+- **Rename:** the pin is keyed by file ID, so a rename keeps the pin valid. Delete → `file_not_found`.
+- **Tool failure:** returned to the LLM as a tool error. Recovery may re-read only through the same checks: no detour around a pin or permission refusal (existing `recovery.screen` rule).
+
+## 6. F02 — Conversation State and Scope
+
+- **Available references** = registry `active` attachments of `(tenant, owner, service, conversation)` + bound workspace inventory. The LLM gets metadata only (ID, name, type, size, parse status, revision). No body is auto-injected. The client does not need to resend IDs each turn.
+- **Requested references** = explicit `context_refs` (UI selection) only. A filename named in the message does **not** make a file requested (F01 fix §9). The match is kept as a `matched_by` hint in the inventory, and the LLM decides.
+- Detached or deleted rows leave the inventory immediately, because it is re-read per run and checked per tool call.
+- No linking across conversations or workspaces by name or similarity. No new long-term memory.
+- HF02-B4: `conversation_state.py:206` compares by capability, so continuation records documents read with `workspace.read_file`.
+
+## 7. D4 — Canonical Error Contract
+
+### 7.1 Shape and codes
+
+- **Shape:** existing `WorkspaceError` `{code, message, retryable, context}` in `detail`. Status = `ERROR_STATUS`. `parser_failed` stays **502** (the draft's 422 is corrected).
+- **Codes:**
+  - `file_not_found` 404: missing, deleted, detached, or not visible (existence not disclosed)
+  - `revision_conflict` 409
+  - `content_conflict` 409
+  - `file_too_large` 413
+  - `unsupported_media_type` 415
+  - `text_not_available` 422
+  - `index_not_ready` 409
+  - `vision_unavailable` 503
+  - `parser_failed` 502
+  - `workspace_closed` 409, `root_unavailable` 409, `workspace_not_found` 404
+  - `capability_denied` 403
+  - `invalid_request` 400
+  - `invalid_path` 400
+- **Detail (D4.3):** goes in `context.reason`: `encrypted`, `damaged`, `no_text_layer`, `decode_failed`, `binary_content`, `parser_unavailable`, `parser_timeout`, `upstream_rejected`, with `context.upstream_status` where relevant. Each value comes from real parser output (§10), never by default.
+- **Retryable:** service outage, timeout and `vision_unavailable` → `retryable=true`. Input faults (encrypted, damaged, format) → `false`.
+- No storage paths, tenant hashes, credentials or stack traces in `message` or `context`.
+- No new top-level codes.
+
+### 7.2 Pre-run HTTP vs post-run tool failure
+
+- Before a run is created: an HTTP error with the shape above.
+- After a run starts: a tool result with the same `WorkspaceError` JSON and `is_error=true` (existing SSE `tool.completed`). The LLM can replan.
+
+### 7.3 Consumer mapping (old → new)
+
+| Where | Old | New |
+|---|---|---|
+| `/agent/runs` | 422 `"Invalid document references"` | 400 `invalid_request` |
+| `/agent/runs` | 422 `"Too many public document references"` | 400 `invalid_request` (`too_many_references`) |
+| `/agent/runs` | 422 `workspace_reference_requires_binding` | 400 `invalid_request` (`workspace_binding_required`) |
+| `/agent/runs` | 422 `"Document 'x' is unavailable or not yet parsed"` | 404 `file_not_found` / 409 `index_not_ready` / 502 `parser_failed` (by actual status) |
+| `/agent/runs` | 422 `workspace_file_not_found` | 404 `file_not_found` |
+| `/agent/runs` | 422 `workspace_disabled[_for_service]` | 403 `capability_denied` |
+| `/agent/runs` | 422 `invalid_workspace_id` | 400 `invalid_request` |
+| `/agent/runs` | 422 `<WorkspaceFailure code>` | that code with its `ERROR_STATUS` |
+| Attachment REST | 404 `attachment_not_found` | 404 `file_not_found` |
+| Attachment REST | 400/413/415/422/429 `attachment_parser_rejected` | 415 `unsupported_media_type` / 413 `file_too_large` / 400 `invalid_request` (by AGTools status; 429 keeps 429 with `retryable=true`) |
+| Attachment REST | 503 `attachment_parser_unavailable` | 502 `parser_failed` `retryable=true` (`parser_unavailable`) |
+| Attachment REST | 403 `session_attachments_disabled` | 403 `capability_denied` |
+| Attachment REST | 422 `attachment_empty`, 422 `invalid_attachment_filename` | 400 `invalid_request`, 400 `invalid_path` |
+| Attachment REST | 413 `attachment_size_invalid` | 413 `file_too_large` |
+| Attachment REST | 415 `attachment_multipart_required` | 415 `unsupported_media_type` |
+| Frontend `agentClient.ts:135-159` | Reads `detail` only when it is a string | Also reads `detail.code` / `retryable` / `context.reason`. Korean messages for `file_not_found`, `revision_conflict`, `index_not_ready`, `parser_failed`, `file_too_large`, `unsupported_media_type`. 409 sync codes unchanged. |
+| Frontend `sessionAttachments.ts` | HTTP status only | Uses `code`. 404 still maps to `failed`. |
+
+## 8. F03 — Evidence Contract (reuse `DocumentReference`, `EvidenceEntry`, `EvidenceCoverage`)
+
+### 8.1 Common fields per read result
+
+| Field | Success | Failure |
+|---|---|---|
+| `document_id` | required | required |
+| `revision` | required (attachment = 1) | required when known, else null |
+| `reader_status` | `ok` or `partial` | `failed` |
+| `truncated` | required bool | false |
+| `error_code` | null | required (canonical) |
+| `locator` | required (§8.2) | **absent**: no unverified locator |
+| `retryable`, `reason` | — | required |
+
+### 8.2 Locator per format
+
+| Format | Required | Existing source | Status |
+|---|---|---|---|
+| PDF | page / page range | `pdf_page_number`, `printed_page_label` (`reader.py`) | REUSE |
+| DOCX | section / paragraph | dk/v1 read-inline locator | **Verify in U2.5**; if absent → recorded gap |
+| PPTX | slide | dk/v1 locator | **Verify in U2.5** |
+| XLSX | sheet / cell range | sheet in chunks (`ingest.py:306-308`) | Sheet REUSE; cell range **verify**, gap if absent |
+| CSV | row / column range | none (char window) | **FIX:** line range = rows. Column range **GAP** (not invented). |
+| TXT / MD / code | line range | none (char window `reader.py:218`) | **FIX:** add `line_start` / `line_end` from the same window |
+| JSON | JSON path or line range | none | **FIX:** line range. JSON path not provided. |
+| Image | file identity | ID + revision | REUSE |
+
+Metadata calls (`list_files`, `get_file_info`, attachment list) never count as content reads (REUSE, `references.py:788-837`). Grounded synthesis itself stays S03.
+
+## 9. F01 — Changes to reachable violations
+
+1. `match_mentions` result → hint only: `matched_by` on an *available* reference. It no longer makes a file *requested*, so there is no forced read message, no synthesis reserve and no enrichment.
+2. System-built enrichment calls (`graph.py:437-441`, `plan_enrichment`): **P-4**.
+   - Proposed: when the model ends a turn without reading an explicitly requested reference, add one model-facing note naming the unread references. Bounded by `EVIDENCE_ENRICHMENT_LIMIT`. The **model** decides whether and how to read.
+   - If it still does not read them, the run ends `partial` with `missing_references` (existing coverage).
+   - No tool call is built by the system.
+3. Step-0 `document.get_outline` `doc_id` overwrite (`graph.py:499-502`): removed. An out-of-scope ID is refused (`file_not_found`) and the model replans.
+4. HF02-B2 (`recovery.py:97-105`): compare by capability.
+5. `_infer_target`, `route`, `AnalysisTarget`, the Knowledge API attachment path and LB-01 are DORMANT and untouched (apart from the single revocation guard in §3.3).
+
+## 10. D6 — PDF root cause and reproduction
+
+- The original UAT PDF is **not available**. Fixtures are generated: Korean/English text, multi-page, multi-column, table, scanned (image-only), encrypted, damaged (truncated / bad xref).
+- Results are recorded per fixture: AGTools job status, `error_message`, HTTP status, direct_parse result.
+- The original UAT defect stays **NOT VERIFIED** unless the PO supplies the file. Fixture PASS is reported separately and does not prove the original defect fixed.
+- **Fix in AGCore** (`ingest.py:195, 328-331`):
+  - AGTools 400 → `unsupported_media_type` / `invalid_request`
+  - AGTools 413 → `file_too_large`
+  - Connect error → `parser_failed` (`parser_unavailable`, retryable)
+  - Timeout → `parser_failed` (`parser_timeout`, retryable)
+  - 5xx → `parser_failed` (`upstream_status`, retryable)
+  - Job `failed` → `parser_failed` with `reason` taken from AGTools `error_message` (`encrypted` / `damaged` / `no_text_layer` when the message says so, else `upstream_failed`)
+- If the root cause is inside the AGTools parser → §14 request, no AGCore workaround.
+- Not in scope: OCR, repair, decryption, RAG.
+
+## 11. Change targets
+
+| Repo | File | Function / area | Unit |
+|---|---|---|---|
+| AGCore | `app/api/conversations.py` | streamed upload cap; list, patch, delete; canonical errors | U2.1, U2.4 |
+| AGCore | `app/runtime/conversation_archive.py` (or `conversation_state.py`, §3.1) | registry table + schema version bump | U2.1 |
+| AGCore | `app/core/session_attachments.py` | registry lookup helpers, legacy adoption probe | U2.1, U2.3 |
+| AGCore | `app/adapters/document.py` | `_document_target` registry gate | U2.3 |
+| AGCore | `app/knowledge/providers.py` | `SessionAttachmentProvider.tenant_for` guard | U2.3 |
+| AGCore | `app/schemas/agent.py` | `reference_pins` | U2.2 |
+| AGCore | `app/core/auth.py` | run pin context variable | U2.2 |
+| AGCore | `app/runtime/runner.py` | inventory from registry; pins; canonical pre-run errors | U2.2–U2.4 |
+| AGCore | `app/api/agent.py` | error mapping at `:261` | U2.4 |
+| AGCore | `app/knowledge/references.py` | `resolve_references` NL hint; evidence fields | U2.3, U2.4 |
+| AGCore | `app/runtime/graph.py` | enrichment (P-4); remove step-0 overwrite | U2.4 |
+| AGCore | `app/workspace/tools.py`, `reader.py`, `manager.py` | pin / revision / hash check; line locators; decoding | U2.2, U2.4, U2.5 |
+| AGCore | `app/workspace/ingest.py` | `parser_failed` mapping | U2.5 |
+| AGCore | `app/runtime/recovery.py`, `conversation_state.py` | B2, B4 capability compare | U2.4, U2.3 |
+| Frontend | `hd2ai-beta/src/services/sessionAttachments.ts`, `storage.ts`, `App.tsx` | server list, detach, delete, codes | U2.1 |
+| Frontend | `hd2ai-shared/agentClient.ts` | `detail.code`, `reference_pins` | U2.2, U2.4 |
+| Desktop | `hdai/supervisor.py` | `AGCORE_SESSION_ATTACHMENT_SERVICES=hdai-desktop` | U2.1 |
+| AGTools | none | only if P-1 / P-2 (T1) are approved (§14) | — |
+
+## 12. Test and regression plan
+
+Each unit writes targeted, contract and negative tests. Unit-level E2E uses an isolated AGCore + AGTools on temp state and ports 1878x, with no model. Existing PASS evidence is reused.
+
+| Unit | Must-pass tests |
+|---|---|
+| U2.1 | CRUD + list; 20 MiB+1 and oversized streamed body (no `Content-Length`, lying `Content-Length`) → 413 before full read; blocked type; forged MIME / extension mismatch; traversal filename; other session / owner / tenant → 404; detach → reads refused → re-activate works; delete → all reads refused, never re-adopted; AGTools failure → row `failed`; restart persistence; legacy-ID adoption (own vs foreign tenant); Desktop env present |
+| U2.2 | Pin match; pin mismatch → 409; conflicting / unreferenced pins → 400; foreign ID → 404; change between resolution and read → `revision_conflict`; external folder change → `content_conflict`; stale retrieval hits dropped; rename keeps pin; old client without pins |
+| U2.3 | Inventory without resent IDs; same name / different IDs distinct; detach or delete during a run blocks the next tool call; cross-conversation refused; incomplete upload → `index_not_ready`; read failure never empty content; B4 records reads |
+| U2.4 | Every row of §7.3; tool-failure shape; NL filename mention does not create requested; no system-built tool calls; no `doc_id` overwrite; evidence fields and locators per §8; metadata not counted as a read; B2 recovery fires |
+| U2.5 | PDF fixture matrix (§10); UTF-8 / BOM / UTF-16 / CP949 / undecodable; binary disguised as `.txt`; truncation flags; image without vision → `vision_unavailable`; TXT / MD regression |
+| U2.6 | §13, real traces only |
+| INT | Full suite by node ID vs `suite_1042037_failset.ids` (with sibling `AGPilot0006`): new = 0, unexpected skip / deselect = 0, resolved listed. S01 selection (134). Frontend `tsc -b` + Beta build. Desktop smoke and browser smoke. Portable build only here. |
+
+## 13. D5 — Real LLM E2E gate (submitted before U2.6; no calls until PO approval)
+
+- **Scenarios (draft, 8):**
+  1. single attached PDF summary with page citations
+  2. workspace TXT question with line citations
+  3. attachment + workspace comparison
+  4. two-file comparison
+  5. stale pin → model reports the conflict
+  6. deleted attachment mid-conversation
+  7. scanned PDF → honest failure + guidance
+  8. image without vision → no invented description
+- **Judgement:** from the real trace (tool names, arguments, order, evidence fields). PASS = the model chose the tools and range; every cited locator came from a real read; failures were reported. A mock is not accepted.
+- **Before approval the PO receives:** provider and model (Desktop DTA route or Beta Gateway route, **P-5**), max calls (≤ 8 model calls per scenario, ≤ 1 rerun → ≤ 128), token budget per scenario, and the estimated cost for the chosen model.
+
+## 14. AGTools limited unfreeze request (D1.2) — only if P-1 (and P-2 = T1) are approved
+
+### 14.1 Physical attachment delete (P-1)
+
+- **Root cause:** legacy `/documents` has no delete endpoint (`app/api/v1/documents.py`). `DocumentStore.cleanup()` exists but is internal. dk/v1 DELETE is a soft delete of a different store.
+- **Why existing functions cannot be reused:** AGCore must not touch AGTools storage directly. No existing HTTP call deletes legacy documents.
+- **Change:** `app/api/v1/documents.py` gets a new `DELETE /documents/{id}` (`_get_authorized_doc` → repository row delete + `DocumentStore(id).cleanup()`). `app/core/database.py` gets a new `DocumentRepository.delete_document`. U2.1 verifies where legacy search data is kept and deletes it in the same call.
+- **Contract:** before, the endpoint does not exist. After, 204 on delete, 404 when missing or not owned (no disclosure), idempotent.
+- **Consumers:** none today; old AGCore never calls it.
+- **QA:** owner / tenant isolation; files gone on disk; cache clone independence (deleting a clone keeps the source and vice versa); idempotency; AGTools suite unchanged.
+- **Rollback:** revert the commit (the endpoint becomes unused).
+- **Re-freeze:** after the QA pass, tag `b01-s02-agtools-freeze`.
+
+### 14.2 Text attachments (only if P-2 = T1)
+
+Legacy upload accepts the text family with the §4.3 validation. Parsing goes through the existing dk/v1 `text_engine`, not a new parser. Same QA, rollback and re-freeze terms as above.
+
+## 15. Open decisions and changes from the original WO
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| P-1 | Physical delete via AGTools limited unfreeze (§14.1) | Approve. Otherwise S02 ships logical delete only, labelled `not_supported`. |
+| P-2 | Text-family attachments: T0 / T1 / T2 (§4.2) | T2: no AGTools change, reuses AGCore's reader and blob storage. T1 if the PO prefers a single attachment store. |
+| P-3 | Registry location (§3.1) | `conversation_archive` store, subject to the U2.1 precondition |
+| P-4 | Replace system-built enrichment calls with a model-facing note (§9.2) | Approve (F01 compliance). Changes behaviour of existing tests in `test_r21_unified_references.py`, which are updated to the new contract, not deleted. |
+| P-5 | Provider / model for U2.6 | PO choice at the D5 submission |
+| P-6 | Unit order U2.1 → U2.2 → U2.3 → U2.4 → U2.5 → (D5 gate) → U2.6 → INT | Approve |
+
+**Changes from the original S02 WO:**
+- U2.5 is split into non-LLM U2.5 and LLM U2.6.
+- HF02-B2 and HF02-B4 are added (U2.4, U2.3); B3 stays S03.
+- Desktop enablement is added (A10).
+- `parser_failed` keeps 502.
+- Error detail moves to `context.reason` (no new codes).
+- Physical delete depends on P-1.

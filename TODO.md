@@ -16,7 +16,10 @@
         (`handoffs/HANDOFF_B01_NET01_TO_CLAUDE.md` §5·§8). 배포·main 병합은 여전히 HOLD.
 
 ## 다음 단계
-- [ ] **S02 진행 중 (2026-12-10~)** — Attachment / Workspace 참조 통합 및 PDF 읽기 오류 교정. Branch `feat/b01-s02`. (+ Backlog HF02-B2 recovery, HF02-B4 conversation state)
+- [ ] **S02 진행 중 (2026-12-10~)** — Attachment / Workspace 참조 통합 및 PDF 읽기 오류 교정. Branch `feat/b01-s02`.
+      - [x] Contract Lock Rev.1 + Incoming Inspection 제출 (Mid-Review). 구현은 PO 승인 후 U2.1부터.
+      - [ ] PO 결정 P-1~P-6 (`docs/WO-B01-S02_CONTRACT_LOCK.md` §15).
+      - [ ] (S03 이월) AGTools Orphan 문서 GC, Attachment TTL. (+ Backlog HF02-B2 recovery, HF02-B4 conversation state)
 - [ ] S03 — RAG / Embedding / Index 호환성 검증. (+ HF02-R1 이월: AGCore `/internal/{route}/embedding-profile`이 DTA에 없음) 기존 엔진은 필요한 경우에만 개선. (+ Backlog HF02-B3 grounded synthesis)
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.
 - [ ] S05 — AGTools 기능 편입. 기존 Tool Discovery 유지.
