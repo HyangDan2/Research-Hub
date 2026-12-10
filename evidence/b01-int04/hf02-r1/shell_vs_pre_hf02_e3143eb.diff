@@ -1,0 +1,49 @@
+diff --git a/hdai/shell.py b/hdai/shell.py
+index 8f11302..d57460f 100644
+--- a/hdai/shell.py
++++ b/hdai/shell.py
+@@ -56,11 +56,13 @@ def _inject_desktop_head(html: str, dta_url: str) -> str:
+     profile_tag = '<script src="/profile.js"></script>'
+     if profile_tag not in html:
+         html = html.replace("<head>", "<head>" + profile_tag, 1)
+-    # Floating non-intrusive DTA Model Settings button (bottom-left) so PO can open DTA BYOK console in 1 click
++    # Floating non-intrusive DTA Model Settings button (bottom-left, above the sidebar footer) so PO can
++    # open the DTA BYOK console in 1 click. HF02: it used to sit bottom-right, on top of the composer's
++    # send button at common window widths (1366/1024 px), and swallowed the click.
+     pill = (
+         f'<a href="{dta_url}" target="_blank" rel="noopener noreferrer" '
+         'id="hdai-dta-settings-pill" '
+-        'style="position:fixed;right:16px;bottom:14px;z-index:9999;'
++        'style="position:fixed;left:14px;bottom:64px;z-index:9999;'
+         'padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;'
+         'background:#111;color:#fff;border:1px solid rgba(255,255,255,0.22);text-decoration:none;'
+         'box-shadow:0 2px 8px rgba(0,0,0,0.18);font-family:-apple-system,BlinkMacSystemFont,sans-serif;">'
+@@ -71,7 +73,7 @@ def _inject_desktop_head(html: str, dta_url: str) -> str:
+     return html
+ 
+ 
+-def create_shell_app() -> FastAPI:
++def create_shell_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+     agcore_url = os.environ.get("HDAI_AGCORE_URL", "http://127.0.0.1:8782").rstrip("/")
+     agtools_url = os.environ.get("HDAI_AGTOOLS_URL", "http://127.0.0.1:8781").rstrip("/")
+     dta_url = os.environ.get("HDAI_DTA_URL", "http://127.0.0.1:8767").rstrip("/")
+@@ -82,7 +84,7 @@ def create_shell_app() -> FastAPI:
+     local_csrf = secrets.token_hex(16)
+ 
+     app = FastAPI(title="HDAI Desktop Shell", docs_url=None, redoc_url=None, openapi_url=None)
+-    client = httpx.AsyncClient(timeout=httpx.Timeout(300.0, connect=10.0), trust_env=False)
++    client = httpx.AsyncClient(timeout=httpx.Timeout(300.0, connect=10.0), trust_env=False, transport=transport)
+ 
+     @app.on_event("shutdown")
+     async def _close_client() -> None:
+@@ -143,7 +145,9 @@ def create_shell_app() -> FastAPI:
+                 },
+                 "canvas": "/api/v1/canvas",
+                 "workspace": "/api/v1/workspaces",
+-                "gateway": {"chatApi": "/api/v1/agent/runs", "route": "provider-adapter"},
++                # HF02-R1: `${chatApi}/status` is the Frontend's readiness probe. It resolves to AGCore
++                # GET /api/v1/agent/status through the plain proxy below; AGCore owns that verdict.
++                "gateway": {"chatApi": "/api/v1/agent", "route": "provider-adapter"},
+             },
+             "features": {
+                 "workspace": True,

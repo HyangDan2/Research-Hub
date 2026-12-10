@@ -689,3 +689,137 @@ Notes:
 3. Recommended: keep the DTA `/embedding-profile` gap out of this WO. It is a Workspace RAG issue, not a chat-acceptance issue.
 
 **Checkpoint 1 HOLD** maintained. Stopped at the Mid-Review Gate.
+
+---
+
+## 14. WO-B01-INT04-HF02-R1 (2026-12-10) — Implementation (PO GO on §13 C1–C4)
+
+Scope and freeze:
+- Unfrozen for this WO only: AGCore (C1/C2) and the Desktop shell (C3/C4).
+- Still frozen and unchanged: Gateway (AGPilot0010), DTA (CDXPilot0007), AGTools (AGPilot0006) and Frontend (AGPilot0011).
+- Deferred to S03: the Embedding Profile contract.
+
+### 14.1 Confirmed SHAs
+
+| Component | Branch | Before | After | Change |
+|---|---|---|---|---|
+| AGCore AGPilot0005 | `feat/b01-s01` | `a362612` | **`6eed7e533a36efaa60ed2dcac3b4ea672cb27388`** | C1, C2 (+ tests) |
+| Desktop AGPilot0017 | `feat/b01-s01-windows` | `951e3c3` | **`0e63dbd271f44f3c2dce712a2b42bfdc5629fcac`** | C3, C4 |
+| Gateway / DTA / AGTools / Frontend | — | `39a55b5` / `d3838bb` / `a3fa49a` / `705e8aa` | unchanged | FREEZE |
+
+Diffs:
+- `evidence/b01-int04/hf02-r1/agcore_c1_c2.diff`
+- `shell_c3_c4_vs_951e3c3.diff`
+- `shell_vs_pre_hf02_e3143eb.diff`. Compared with the pre-HF02 shell, the only changes are the pill position, the profile `chatApi`, and a test-only transport injection parameter.
+
+### 14.2 What changed
+
+**C1, AGCore `app/gateway/client.py` (`execute`).**
+- The chat body no longer has a `model` field. The route travels only in the URL path (`/internal/{route}/chat/completions`).
+- DTA applies the chat model assigned to the route (its existing contract: an absent model means the assigned model). The Server Gateway applies its route policy, as before; it never read the request `model`.
+- No sentinel, no model name, no new setting.
+
+**C2, AGCore `GET /api/v1/agent/status` (`app/api/agent.py`).**
+- Read-only. It uses the existing `require_authenticated_caller` check and the caller's service route via `gateway_for_service()` (service scope unchanged).
+- It reuses `get_route_status()`. It adds no adapter and no execution path.
+- The response has three separate checks:
+  - `checks.health`: the AGCore process answered, plus `gateway_connected`.
+  - `checks.model`: the model runtime's own verdict and `reason`, with a `source` field.
+  - `checks.agent`: AGCore's verdict (route configured and model ready).
+- The top level keeps the existing `/status` schema the Frontend reads: `ready`, `reason`, `model_label`, `reasoning_available`, `reasoning_effort`, token limits, version and revision.
+- `get_route_status()` Desktop branch:
+  - It now takes the adapter's own `/ready` `routes.chat` verdict, so a missing credential, an unauthorised external transfer, a disabled model or an unassigned model each show as not ready with a reason.
+  - `/limits` still supplies `reasoning_available`, token limits and the label. An adapter without `/ready` falls back to the old `/limits` check.
+  - When the label from DTA is rejected by the existing `safe_model_label` policy (for example a name with spaces), the upstream model id is used instead.
+- Server branch: unchanged (`/internal/{route}/status`).
+
+**C3, shell `hdai/shell.py`.**
+- Removed: `desktop_chat_readiness()`, `/api/v1/desktop/status`, the `/api/v1/desktop/*` namespace and the `reasoning_effort:"off"` hardcode.
+- Profile: `gateway.chatApi = "/api/v1/agent"`. The Frontend's `${chatApi}/status` reaches AGCore through the plain proxy.
+- Kept: the DTA pill stays bottom-left (`left:14px; bottom:64px`).
+- The shell now has the same 7 routes as before HF02: health, auth/session, models, profile.js, the `/api/v1/*` proxy, index, and static files.
+
+**C4, pins.**
+- `AGCORE_SHA=6eed7e5` in `scripts/assemble_b01.sh`. This is the single pin source; `assemble_b01_windows.py` and `assemble_b01.ps1` parse it, so macOS and Windows change together.
+- `release-manifest.json` is updated to match.
+- `tests/test_desktop_readiness.py` (HF02) is replaced by `tests/test_shell_contract_r1.py`.
+- The HF02 checks in `browser_smoke_b01.py` now target `/api/v1/agent/status`.
+
+### 14.3 QA (macOS host; Windows NOT VERIFIED; no real provider call; no full regression or rebuild)
+
+| Check | Result |
+|---|---|
+| **Mock E2E**: HF02's 19 checks reproduced, plus 2 R1 checks. Real stack, isolated state, ports 1881x, a loopback mock OpenAI-compatible provider registered in DTA, Playwright UI | **21/21** (`hf02_r1_readiness_e2e.json`, `hf02_r1_chat_ready_sent.png`) |
+| No chat model → AGCore status `ready=false`, `reason=model_not_assigned` (DTA verdict); UI shows "준비 중" and send is disabled | PASS |
+| Chat assigned while embedding and reranking stay unassigned → `ready=true`; label "에이전트 게이트웨이 연결됨"; send enabled; run created (`POST /api/v1/agent/runs`, the single entry); reply rendered | PASS |
+| Provider received `model: "mock-model"` (DTA-assigned upstream id), never the route id. `model_not_found` occurrences in logs: 0 | PASS |
+| Model disabled in DTA → `ready=false`; UI "준비 중" and send blocked after refresh. Uncaught JS errors: 0 | PASS |
+| `/api/v1/desktop/status` → 404 from AGCore (the shell endpoint is gone) | PASS |
+| AGCore unit tests: R1 tests 15 plus gateway, desktop and wire contract tests | 36/36 |
+| AGCore `test_demo_api.py` | 4 failures, **identical at baseline `a362612`** (pre-existing, not R1) |
+| Shell unit tests (`AGPilot0017` `0e63dbd`) | 44/44 |
+| **Server HD2AI compatibility**: Gateway `39a55b5` `tests/test_gateway.py`. It already posts chat bodies without `model` (expects 200) and with a forged `model` (ignored) | 46/46 |
+| Bypass endpoints / duplicate runtimes | 0 / 0. The shell has no API of its own; AGCore adds one read-only route. |
+| User's running HDAI (`dist/HDAI.app`, PIDs 56447/56449/56452/56463) | Untouched |
+
+Evidence: `evidence/b01-int04/hf02-r1/`, including `unit_tests_r1.txt` and `readiness_e2e_r1.py`.
+
+### 14.4 PO: apply R1 to the existing candidates (minimal patch: 3 files; no reassembly, no runtime reinstall)
+
+`assembly-provenance.json` keeps its assembly-time record (`agcore a362612`). R1 is recorded here as a hotfix, the same way as HF01 and HF02. A fresh assembly picks up `6eed7e5` from the pin.
+
+**Windows** (after §11.4; §12.5 is superseded):
+
+```powershell
+cd A:\HD2Lab\AGPilot0017
+$C = "A:\HD2Lab\AGPilot0017\dist\candidate\windows\HDAI-B0.1-win-x64"
+& "$C\HDAI.cmd" stop
+git fetch origin feat/b01-s01-windows
+git merge --ff-only origin/feat/b01-s01-windows
+git rev-parse HEAD     # 0e63dbd...
+git -C A:\HD2Lab\AGPilot0005 fetch origin feat/b01-s01
+git -C A:\HD2Lab\AGPilot0005 archive -o "$env:TEMP\hf02r1-agcore.tar" 6eed7e533a36efaa60ed2dcac3b4ea672cb27388 app/api/agent.py app/gateway/client.py
+tar -xf "$env:TEMP\hf02r1-agcore.tar" -C "$C\app\components\agcore"
+Copy-Item hdai\shell.py "$C\app\hdai\shell.py" -Force
+Copy-Item scripts\browser_smoke_b01.py "$C\tools\browser_smoke_b01.py" -Force
+Get-ChildItem "$C\app\hdai", "$C\app\components\agcore\app\api", "$C\app\components\agcore\app\gateway" -Filter __pycache__ -Directory | Remove-Item -Recurse -Force
+(Get-FileHash "$C\app\hdai\shell.py").Hash -eq (Get-FileHash hdai\shell.py).Hash                          # True
+(Select-String -Path "$C\app\components\agcore\app\gateway\client.py" -Pattern "HF02-R1 C1").Count       # 1
+(Select-String -Path "$C\app\components\agcore\app\api\agent.py" -Pattern '@router.get\("/status"\)').Count  # 1
+& "$C\runtime\Scripts\python.exe" -m pytest -q -p no:cacheprovider tests\test_shell_contract_r1.py tests\test_shell_static.py
+& "$C\HDAI.cmd" start
+Invoke-RestMethod http://127.0.0.1:8780/api/v1/agent/status | ConvertTo-Json -Depth 5
+```
+
+**macOS** (`dist/HDAI.app`; stop it first):
+
+```bash
+cd ~/AGWS/HDAI-R36-PRE/AGPilot0017
+RES="$PWD/dist/HDAI.app/Contents/Resources"
+(cd "$RES" && PYTHONPATH="$RES" "$RES/.venv/bin/python" -m hdai.cli stop)
+git fetch origin feat/b01-s01-windows && git merge --ff-only origin/feat/b01-s01-windows   # 0e63dbd
+git -C ../AGPilot0005 fetch origin feat/b01-s01
+git -C ../AGPilot0005 archive 6eed7e533a36efaa60ed2dcac3b4ea672cb27388 app/api/agent.py app/gateway/client.py | tar -x -C "$RES/components/agcore"
+cp hdai/shell.py "$RES/hdai/shell.py"
+find "$RES/hdai" "$RES/components/agcore/app/api" "$RES/components/agcore/app/gateway" -name __pycache__ -type d -prune -exec rm -rf {} +
+shasum -a 256 "$RES/components/agcore/app/api/agent.py" "$RES/components/agcore/app/gateway/client.py" "$RES/hdai/shell.py"
+# 6016892726e70745616f2ead6ef891b6dd4e194b83a68751c8eee807b4c76d55  agent.py
+# 6274e8c8d6802b714ff492a3a923b18212d61e8ce01927a004cc65f625ba33ce  client.py
+# d5151b4815ceeeff5fe8df962901c3412118531804e0cf5b381d6be53a3f66fa  shell.py
+open dist/HDAI.app
+curl -s http://127.0.0.1:8780/api/v1/agent/status | python3 -m json.tool
+```
+
+Expected results:
+- With the chat route ready in DTA: `ready: true`, `reason: null`, `checks.model.source: "adapter_ready"`.
+- `model_label` is the DTA model name, or its upstream model id when the name contains spaces.
+- After a hard reload, the header shows "에이전트 게이트웨이 연결됨", send is enabled, and **a message gets a reply** (the `model_not_found` from §12 is gone). The Model Settings pill is at the bottom-left.
+- After unassigning or disabling the chat model, or removing its credential, press 🔄 (or reload): the header shows "준비 중" and send is blocked. `reason` gives the DTA cause.
+- `python "$C\tools\browser_smoke_b01.py" --url http://127.0.0.1:8780 --channel chrome` should give 25/25.
+
+Constraints held:
+- No real provider call, no full regression, no rebuild.
+- No Gateway, DTA, AGTools or Frontend change.
+- No main merge, no S02.
+
+**Checkpoint 1 HOLD** maintained.

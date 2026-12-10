@@ -1,0 +1,436 @@
+diff --git a/README.md b/README.md
+index 6c2082c..c2add0e 100644
+--- a/README.md
++++ b/README.md
+@@ -68,13 +68,16 @@ back to the sibling working trees, and DTA failed with `--gateway-root` required
+ the interpreter (`HDAI_HOME`) and every component are inside the candidate. The `start` output lists the
+ resolved paths under `components`.
+ 
+-**HF02 (UI stuck at "준비 중")**:
++**HF02 / HF02-R1 (UI stuck at "준비 중")**:
+ - The Frontend checks readiness at `${gateway.chatApi}/status`. The Desktop profile pointed `chatApi` at `/api/v1/agent/runs`, and AGCore answers `/api/v1/agent/runs/status` with 404.
+-- The shell now serves `GET /api/v1/desktop/status`, computed live on each request: AGCore `/api/v1/health` (healthy, and `gateway_connected`) plus the DTA `/ready` **chat** route.
+-- Unassigned embedding and rerank routes do not block chat. A missing chat model, a disabled model or a DTA outage blocks it, with a `reason`.
+-- `chatApi` is now `/api/v1/desktop`.
+-- The Model Settings pill moved to the bottom-left. It used to cover the send button below 1920 px width.
+-- **Open (PO decision)**: pinned AGCore sends `model: "provider-adapter"`, which pinned DTA rejects with `404 model_not_found` (`ASSIGNED_SENTINELS`). See Research-Hub `reports/WO-B01-INT04_REPORT.md` §12.
++- HF02-R1 (PO decision): readiness is owned by the components, not the shell.
++  - AGCore serves `GET /api/v1/agent/status`. It reports agent-execution readiness, built from DTA's own `/ready` chat-route verdict and `/limits`.
++  - The Desktop profile sets `chatApi` to `/api/v1/agent`, so the probe reaches AGCore through the plain proxy.
++  - The HF02 shell endpoint `/api/v1/desktop/status` and its readiness logic are removed.
++- Unassigned embedding and rerank routes do not block chat. A missing chat model, a disabled model, a missing credential or a DTA outage blocks it, with a `reason`.
++- AGCore no longer sends the route id as `model` (`404 model_not_found` at DTA). DTA uses the chat model assigned to the route.
++- The Model Settings pill moved to the bottom-left (HF02). It used to cover the send button below 1920 px width.
++- See Research-Hub `reports/WO-B01-INT04_REPORT.md` §12–§14.
+ 
+ `-SetupRuntime` creates the runtime in the assembled package on that PC. Steps 1–2 of
+ `packaging/windows/README-WINDOWS.md` (unzip, setup-runtime) are then already done; its sections 3–6 apply as written.
+diff --git a/hdai/shell.py b/hdai/shell.py
+index 5efa801..d57460f 100644
+--- a/hdai/shell.py
++++ b/hdai/shell.py
+@@ -73,64 +73,6 @@ def _inject_desktop_head(html: str, dta_url: str) -> str:
+     return html
+ 
+ 
+-DESKTOP_STATUS_PATH = "/api/v1/desktop/status"
+-
+-
+-async def desktop_chat_readiness(client: httpx.AsyncClient, agcore_url: str, dta_url: str) -> dict:
+-    """Live chat readiness of the Desktop stack, in the shape the Frontend reads from `${chatApi}/status`.
+-
+-    Chat runs Frontend -> AGCore (sole runtime) -> DTA chat route, so chat is ready only when
+-    AGCore is healthy and wired to a real model gateway (not mock), and DTA reports its **chat**
+-    route ready (assigned, enabled, credential/boundary OK). DTA's aggregate `ready` means "any
+-    route ready" and is not used; unassigned embedding/rerank routes do not block chat.
+-    Nothing is cached: every call reflects the current DTA model settings. No provider is called.
+-    """
+-    checks: dict = {}
+-    reason = None
+-    try:
+-        r = await client.get(f"{agcore_url}/api/v1/health", timeout=3.0)
+-        data = r.json() if r.status_code == 200 else {}
+-        agcore_ok = r.status_code == 200 and data.get("status") == "healthy"
+-        gateway_ok = agcore_ok and data.get("gateway_connected") is True
+-        checks["agcore"] = {"ok": agcore_ok, "http": r.status_code, "gateway_connected": data.get("gateway_connected")}
+-        if not agcore_ok:
+-            reason = "agcore_unhealthy"
+-        elif not gateway_ok:
+-            reason = "agcore_gateway_not_connected"
+-    except Exception as exc:  # noqa: BLE001
+-        checks["agcore"] = {"ok": False, "error": type(exc).__name__}
+-        reason = "agcore_unreachable"
+-
+-    chat: dict = {}
+-    try:
+-        # /ready answers 200 (some route ready) or 503 (none) with the same per-route body
+-        r = await client.get(f"{dta_url}/ready", timeout=3.0)
+-        data = r.json() if r.status_code in (200, 503) else {}
+-        routes = data.get("routes") if isinstance(data, dict) else None
+-        chat = (routes or {}).get("chat") or {}
+-        checks["dta"] = {"ok": isinstance(routes, dict), "http": r.status_code, "status": data.get("status") if isinstance(data, dict) else None}
+-        if not isinstance(routes, dict):
+-            reason = reason or "dta_readiness_unavailable"
+-        elif not chat.get("ready"):
+-            reason = reason or f"chat_route_{chat.get('reason') or 'not_ready'}"
+-    except Exception as exc:  # noqa: BLE001
+-        checks["dta"] = {"ok": False, "error": type(exc).__name__}
+-        reason = reason or "dta_unreachable"
+-    checks["chat_route"] = {k: chat.get(k) for k in ("assigned", "ready", "reason", "model_config_id", "name")} if chat else None
+-
+-    ready = reason is None
+-    capabilities = chat.get("capabilities") if ready and isinstance(chat.get("capabilities"), list) else []
+-    return {
+-        "ready": ready,
+-        "reason": reason,
+-        "model_label": (chat.get("name") or chat.get("model_id")) if ready else None,
+-        "reasoning_available": "reasoning" in capabilities,
+-        "reasoning_effort": "off",
+-        "route": "provider-adapter",
+-        "checks": checks,
+-    }
+-
+-
+ def create_shell_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+     agcore_url = os.environ.get("HDAI_AGCORE_URL", "http://127.0.0.1:8782").rstrip("/")
+     agtools_url = os.environ.get("HDAI_AGTOOLS_URL", "http://127.0.0.1:8781").rstrip("/")
+@@ -203,10 +145,9 @@ def create_shell_app(transport: httpx.AsyncBaseTransport | None = None) -> FastA
+                 },
+                 "canvas": "/api/v1/canvas",
+                 "workspace": "/api/v1/workspaces",
+-                # `${chatApi}/status` is the Frontend's chat readiness probe. AGCore has no such route
+-                # (/api/v1/agent/runs/status -> 404 kept the UI "준비 중"), so it points at the shell's
+-                # Desktop readiness, which composes AGCore health + the DTA chat route (HF02).
+-                "gateway": {"chatApi": DESKTOP_STATUS_PATH.rsplit("/", 1)[0], "route": "provider-adapter"},
++                # HF02-R1: `${chatApi}/status` is the Frontend's readiness probe. It resolves to AGCore
++                # GET /api/v1/agent/status through the plain proxy below; AGCore owns that verdict.
++                "gateway": {"chatApi": "/api/v1/agent", "route": "provider-adapter"},
+             },
+             "features": {
+                 "workspace": True,
+@@ -219,16 +160,6 @@ def create_shell_app(transport: httpx.AsyncBaseTransport | None = None) -> FastA
+         body = f"window.__HD2AI_PROFILE__ = {json.dumps(profile, ensure_ascii=False)};\n"
+         return Response(content=body, media_type="application/javascript")
+ 
+-    @app.get(DESKTOP_STATUS_PATH)
+-    async def desktop_status() -> JSONResponse:
+-        payload = await desktop_chat_readiness(client, agcore_url, dta_url)
+-        return JSONResponse(payload, headers={"Cache-Control": "no-store"})
+-
+-    @app.api_route("/api/v1/desktop/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+-    async def desktop_namespace(rest: str) -> Response:
+-        # Shell-owned namespace; anything else (e.g. legacy `${chatApi}/contract/{id}`) is not here.
+-        return JSONResponse({"detail": "not_found"}, status_code=404)
+-
+     @app.api_route("/api/v1/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+     async def proxy_agcore(path: str, request: Request) -> Response:
+         qs = request.url.query
+diff --git a/release-manifest.json b/release-manifest.json
+index 7091bc1..5f0569d 100644
+--- a/release-manifest.json
++++ b/release-manifest.json
+@@ -8,7 +8,7 @@
+     "agcore": {
+       "repo": "https://github.com/HyangDan2/AGPilot0005",
+       "branch": "feat/b01-s01",
+-      "sha": "a362612d56f0bdb3bf3351e5e1ccaf0800a9221c"
++      "sha": "6eed7e533a36efaa60ed2dcac3b4ea672cb27388"
+     },
+     "agtools": {
+       "repo": "https://github.com/HyangDan2/AGPilot0006",
+diff --git a/scripts/assemble_b01.sh b/scripts/assemble_b01.sh
+index ec2253b..7772d43 100755
+--- a/scripts/assemble_b01.sh
++++ b/scripts/assemble_b01.sh
+@@ -19,7 +19,7 @@ set -euo pipefail
+ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ WS="$(cd "$ROOT/.." && pwd)"
+ 
+-AGCORE_SHA="a362612d56f0bdb3bf3351e5e1ccaf0800a9221c"
++AGCORE_SHA="6eed7e533a36efaa60ed2dcac3b4ea672cb27388"
+ AGTOOLS_SHA="a3fa49a599d915537d034466668e16b3a4ea2f0f"
+ # NET01 delivery (Pickle), applied with the WO-B01-INT02 Integration approval. The engine source is
+ # pinned by SHA because its package version (0.1.0) did not change (NET01 O-1).
+diff --git a/scripts/browser_smoke_b01.py b/scripts/browser_smoke_b01.py
+index 8c0f9e0..c23ae6c 100644
+--- a/scripts/browser_smoke_b01.py
++++ b/scripts/browser_smoke_b01.py
+@@ -147,15 +147,15 @@ def browser_checks(base: str, channel: str | None, shot: Path) -> None:
+             return !!(e && e.closest('.send-button'));
+         }""")
+         check("send button not covered by an overlay (HF02)", send_hit is True, send_hit)
+-        status_code, _, body = http_get(base + "/api/v1/desktop/status")
++        status_code, _, body = http_get(base + "/api/v1/agent/status")
+         try:
+             ready = json.loads(body)
+         except ValueError:
+             ready = {}
+         label = page.locator(".connection-label").inner_text() if page.locator(".connection-label").count() else None
+-        check("Desktop chat readiness endpoint answers (HF02)", status_code == 200 and isinstance(ready.get("ready"), bool),
++        check("AGCore agent-execution readiness answers via proxy (HF02-R1)", status_code == 200 and isinstance(ready.get("ready"), bool),
+               {"status": status_code, "body": ready})
+-        check("UI connection label matches Desktop readiness (HF02)",
++        check("UI connection label matches AGCore readiness (HF02-R1)",
+               label == ("에이전트 게이트웨이 연결됨" if ready.get("ready") else "준비 중"),
+               {"label": label, "ready": ready.get("ready"), "reason": ready.get("reason")})
+ 
+diff --git a/tests/test_desktop_readiness.py b/tests/test_desktop_readiness.py
+deleted file mode 100644
+index 651bd88..0000000
+--- a/tests/test_desktop_readiness.py
++++ /dev/null
+@@ -1,163 +0,0 @@
+-"""WO-B01-INT04-HF02: Desktop chat readiness (mocked AGCore + DTA; no provider call).
+-
+-PO UAT: DTA chat route ready and real completions 200, but the UI stayed "준비 중" and could not send.
+-Root cause: the Desktop profile set gateway.chatApi = /api/v1/agent/runs, so the Frontend probed
+-GET /api/v1/agent/runs/status, a route AGCore does not have (404) -> serverReady never true.
+-"""
+-from __future__ import annotations
+-
+-import json
+-import re
+-
+-import httpx
+-import pytest
+-from fastapi.testclient import TestClient
+-
+-from hdai import shell
+-
+-AGCORE = "http://agcore.test"
+-DTA = "http://dta.test"
+-
+-
+-def _route(assigned=True, ready=True, reason=None, name="NVIDIA Chat", caps=("chat",)):
+-    if not assigned:
+-        return {"assigned": False, "ready": False, "reason": "model_not_assigned"}
+-    return {"assigned": True, "ready": ready, "reason": reason, "model_config_id": "nv-chat",
+-            "model_id": "meta/llama", "name": name, "type": "cloud", "capabilities": list(caps)}
+-
+-
+-class FakeStack:
+-    """Mutable AGCore/DTA state served through httpx.MockTransport; records every request."""
+-
+-    def __init__(self):
+-        self.agcore = {"status": "healthy", "gateway_connected": True}
+-        self.agcore_up = True
+-        self.dta_up = True
+-        self.routes = {"chat": _route(), "embedding": _route(assigned=False), "reranking": _route(assigned=False)}
+-        self.calls: list[str] = []
+-
+-    def handler(self, request: httpx.Request) -> httpx.Response:
+-        url = str(request.url)
+-        self.calls.append(f"{request.method} {url}")
+-        if url.startswith(AGCORE):
+-            if not self.agcore_up:
+-                raise httpx.ConnectError("agcore down")
+-            if request.url.path == "/api/v1/health":
+-                return httpx.Response(200, json={"service": "AGCore", **self.agcore})
+-            return httpx.Response(200, json={"proxied": request.url.path})
+-        if url.startswith(DTA):
+-            if not self.dta_up:
+-                raise httpx.ConnectError("dta down")
+-            if request.url.path == "/ready":
+-                any_ready = any(r.get("ready") for r in self.routes.values())
+-                return httpx.Response(200 if any_ready else 503,
+-                                      json={"ready": any_ready, "status": "running", "routes": self.routes})
+-        return httpx.Response(599, json={"unexpected": url})
+-
+-
+-@pytest.fixture()
+-def stack(tmp_path, monkeypatch):
+-    (tmp_path / "index.html").write_text('<html><head></head><body><div id="root"></div></body></html>', encoding="utf-8")
+-    monkeypatch.setenv("HDAI_FRONTEND_DIR", str(tmp_path))
+-    monkeypatch.setenv("HDAI_AGCORE_URL", AGCORE)
+-    monkeypatch.setenv("HDAI_DTA_URL", DTA)
+-    fake = FakeStack()
+-    with TestClient(shell.create_shell_app(transport=httpx.MockTransport(fake.handler))) as client:
+-        yield fake, client
+-
+-
+-def _status(client):
+-    r = client.get("/api/v1/desktop/status")
+-    assert r.status_code == 200 and r.headers.get("cache-control") == "no-store"
+-    return r.json()
+-
+-
+-def test_profile_points_frontend_status_probe_at_desktop_readiness(stack):
+-    _, client = stack
+-    body = client.get("/profile.js").text
+-    profile = json.loads(re.search(r"__HD2AI_PROFILE__ = (\{.*\});", body).group(1))
+-    chat_api = profile["endpoints"]["gateway"]["chatApi"]
+-    assert chat_api + "/status" == "/api/v1/desktop/status"  # what App.checkServer() fetches
+-    assert profile["id"] == "desktop" and profile["mode"] == "orchestrator"
+-    assert profile["endpoints"]["orchestrator"]["runs"] == "/api/v1/agent/runs"  # chat still runs via AGCore
+-
+-
+-def test_chat_ready_with_embedding_and_rerank_unassigned(stack):
+-    fake, client = stack
+-    s = _status(client)
+-    assert s["ready"] is True and s["reason"] is None
+-    assert s["model_label"] == "NVIDIA Chat" and s["reasoning_available"] is False
+-
+-
+-def test_only_non_chat_route_ready_does_not_count(stack):
+-    fake, client = stack
+-    fake.routes = {"chat": _route(assigned=False), "embedding": _route(name="emb", caps=("embedding",)),
+-                   "reranking": _route(assigned=False)}
+-    s = _status(client)  # DTA aggregate ready=True here, but chat is not
+-    assert s["ready"] is False and s["reason"] == "chat_route_model_not_assigned"
+-    assert s["model_label"] is None
+-
+-
+-@pytest.mark.parametrize("route, reason", [
+-    (_route(assigned=False), "chat_route_model_not_assigned"),
+-    (_route(ready=False, reason="model_disabled"), "chat_route_model_disabled"),
+-    (_route(ready=False, reason="credential_not_configured"), "chat_route_credential_not_configured"),
+-    (_route(ready=False, reason="external_transfer_not_authorized"), "chat_route_external_transfer_not_authorized"),
+-])
+-def test_unconfigured_chat_model_blocks(stack, route, reason):
+-    fake, client = stack
+-    fake.routes["chat"] = route
+-    s = _status(client)
+-    assert s["ready"] is False and s["reason"] == reason
+-
+-
+-def test_dta_down_blocks(stack):
+-    fake, client = stack
+-    fake.dta_up = False
+-    s = _status(client)
+-    assert s["ready"] is False and s["reason"] == "dta_unreachable"
+-
+-
+-def test_agcore_down_or_mock_gateway_blocks(stack):
+-    fake, client = stack
+-    fake.agcore_up = False
+-    assert _status(client)["reason"] == "agcore_unreachable"
+-    fake.agcore_up = True
+-    fake.agcore = {"status": "healthy", "gateway_connected": False}
+-    s = _status(client)
+-    assert s["ready"] is False and s["reason"] == "agcore_gateway_not_connected"
+-
+-
+-def test_model_setting_changes_are_reflected_live(stack):
+-    fake, client = stack
+-    fake.routes["chat"] = _route(assigned=False)
+-    assert _status(client)["ready"] is False
+-    fake.routes["chat"] = _route(name="New Model", caps=("chat", "reasoning"))  # assigned in DTA console
+-    s = _status(client)
+-    assert s["ready"] is True and s["model_label"] == "New Model" and s["reasoning_available"] is True
+-    fake.routes["chat"] = _route(ready=False, reason="model_disabled")
+-    assert _status(client)["ready"] is False
+-
+-
+-def test_readiness_never_calls_a_provider_or_chat_endpoint(stack):
+-    fake, client = stack
+-    _status(client)
+-    paths = {c.split(" ", 1)[1] for c in fake.calls}
+-    assert paths == {f"{AGCORE}/api/v1/health", f"{DTA}/ready"}
+-
+-
+-def test_desktop_namespace_is_shell_owned_and_other_api_still_proxied(stack):
+-    fake, client = stack
+-    r = client.get("/api/v1/desktop/contract/abc")  # legacy ${chatApi}/contract/{id}
+-    assert r.status_code == 404
+-    assert not any("/desktop/" in c for c in fake.calls)
+-    r = client.get("/api/v1/agent/runs/some-run")
+-    assert r.status_code == 200 and r.json() == {"proxied": "/api/v1/agent/runs/some-run"}
+-
+-
+-def test_dta_pill_is_bottom_left_not_over_the_composer(stack):
+-    _, client = stack
+-    html = client.get("/").text
+-    style = re.search(r'id="hdai-dta-settings-pill" style="([^"]+)"', html).group(1)
+-    assert "left:14px" in style and "bottom:64px" in style
+-    assert "right:" not in style  # bottom-right sat on the send button at 1366/1280/1024/800 px widths
+diff --git a/tests/test_shell_contract_r1.py b/tests/test_shell_contract_r1.py
+new file mode 100644
+index 0000000..5af55ff
+--- /dev/null
++++ b/tests/test_shell_contract_r1.py
+@@ -0,0 +1,85 @@
++"""WO-B01-INT04-HF02-R1 C3: the shell owns no readiness, model or execution policy.
++
++Readiness belongs to AGCore (GET /api/v1/agent/status, agent execution) and DTA (model execution).
++The shell only serves the profile that points the Frontend's `${chatApi}/status` probe at AGCore,
++and proxies it unchanged. AGCore is a MockTransport double; no provider is called.
++"""
++from __future__ import annotations
++
++import json
++import re
++
++import httpx
++import pytest
++from fastapi.testclient import TestClient
++
++from hdai import shell
++
++AGCORE = "http://agcore.test"
++DTA = "http://dta.test"
++
++
++@pytest.fixture()
++def stack(tmp_path, monkeypatch):
++    (tmp_path / "index.html").write_text('<html><head></head><body><div id="root"></div></body></html>', encoding="utf-8")
++    monkeypatch.setenv("HDAI_FRONTEND_DIR", str(tmp_path))
++    monkeypatch.setenv("HDAI_AGCORE_URL", AGCORE)
++    monkeypatch.setenv("HDAI_DTA_URL", DTA)
++    calls: list[httpx.Request] = []
++
++    def handler(request: httpx.Request) -> httpx.Response:
++        calls.append(request)
++        if str(request.url).startswith(AGCORE) and request.url.path == "/api/v1/agent/status":
++            return httpx.Response(200, json={"ready": False, "reason": "model_not_assigned", "model_label": None,
++                                             "checks": {"model": {"ready": False}}})
++        if str(request.url).startswith(AGCORE):
++            return httpx.Response(404, json={"detail": "Not Found"})
++        return httpx.Response(599, json={"unexpected": str(request.url)})
++
++    with TestClient(shell.create_shell_app(transport=httpx.MockTransport(handler))) as client:
++        yield calls, client
++
++
++def _profile(client) -> dict:
++    body = client.get("/profile.js").text
++    return json.loads(body.split("=", 1)[1].strip().rstrip(";"))
++
++
++def test_profile_status_probe_resolves_to_agcore_agent_status(stack):
++    _, client = stack
++    gateway = _profile(client)["endpoints"]["gateway"]
++    assert gateway["chatApi"] == "/api/v1/agent"  # Frontend probes `${chatApi}/status`
++    assert _profile(client)["endpoints"]["orchestrator"]["runs"] == "/api/v1/agent/runs"  # single run entry
++
++
++def test_status_is_agcore_verdict_proxied_unchanged(stack):
++    calls, client = stack
++    r = client.get("/api/v1/agent/status")
++    assert r.status_code == 200
++    assert r.json() == {"ready": False, "reason": "model_not_assigned", "model_label": None,
++                        "checks": {"model": {"ready": False}}}
++    assert [str(c.url) for c in calls] == [f"{AGCORE}/api/v1/agent/status"]  # no DTA call from the shell
++    assert calls[0].headers.get("X-HD2Lab-Service")  # existing service scope header is still applied
++
++
++def test_shell_has_no_readiness_api_or_policy():
++    assert not hasattr(shell, "desktop_chat_readiness")
++    assert not hasattr(shell, "DESKTOP_STATUS_PATH")
++    source = open(shell.__file__, encoding="utf-8").read()
++    assert "reasoning_effort" not in source
++    assert "/ready" not in source
++
++
++def test_former_desktop_namespace_is_plain_proxy(stack):
++    calls, client = stack
++    r = client.get("/api/v1/desktop/status")  # HF02 shell endpoint removed: AGCore answers (404)
++    assert r.status_code == 404
++    assert str(calls[-1].url) == f"{AGCORE}/api/v1/desktop/status"
++
++
++def test_dta_pill_is_bottom_left_not_over_the_composer(stack):
++    _, client = stack
++    html = client.get("/").text
++    style = re.search(r'id="hdai-dta-settings-pill" style="([^"]+)"', html).group(1)
++    assert "left:14px" in style and "bottom:64px" in style
++    assert "right:" not in style  # bottom-right sat on the send button at 1366/1280/1024/800 px widths
