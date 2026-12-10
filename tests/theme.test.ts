@@ -29,7 +29,7 @@ describe('official HD2Lab theme runtime contract (BRAND-04)', () => {
     const slot = document.querySelector('[data-hd2-theme-slot]');
     const button = slot?.firstElementChild as HTMLElement | null;
     expect(button?.id).toBe('hd2ThemeToggle');
-    expect(button?.className).toContain('is-docked');
+    expect(button?.className).toContain('hd2-theme-toggle--slide');
     expect(button?.getAttribute('role')).toBe('switch');
     expect(button?.getAttribute('aria-checked')).toBe('false');
   });
