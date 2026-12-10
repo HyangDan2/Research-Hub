@@ -438,6 +438,11 @@ async function fabCoverage(page) {
 
     for (const control of document.querySelectorAll('a, button, [role="button"], input, select')) {
       if (control.closest('.hd2-share, .hd2-share-toast')) continue;
+      /* A closed overlay is not reachable: its controls do not count (the nav
+         drawer's full-viewport backdrop would otherwise read as a control
+         hidden under the share button). */
+      const controlStyle = getComputedStyle(control);
+      if (controlStyle.visibility === 'hidden' || controlStyle.pointerEvents === 'none') continue;
       const box = control.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
       if (overlaps(box)) {
