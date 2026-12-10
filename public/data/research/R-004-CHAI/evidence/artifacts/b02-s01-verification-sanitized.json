@@ -1,0 +1,86 @@
+{
+  "work_order": "WO-CHAI-B02-S01",
+  "product": "B0.2",
+  "version": "0.2.0",
+  "baseline_commit": "d01ff8f4e48f45f3dff3b8ecb10ce95921f23c3a",
+  "branch": "beta",
+  "verified_at": "2026-12-10",
+  "environment": {
+    "os": "Linux 5.10.134-013.10.1.kangaroo.al8.x86_64 (x86_64)",
+    "python": "3.12.16",
+    "node": "22.23.2",
+    "browser": "Google Chrome for Testing 152.0.7977.82 (chromium, Playwright)",
+    "model": "mock OpenAI-compatible /v1/chat/completions server (스트리밍/비스트리밍)"
+  },
+  "suites": [
+    {
+      "id": "api",
+      "covers": ["U01", "U02", "U03"],
+      "script": "benchmarks/b02/e2e/api_e2e.py",
+      "command": ".venv-b02/bin/python benchmarks/b02/e2e/api_e2e.py",
+      "checks": 30,
+      "passed": 30,
+      "failed": 0,
+      "log": "evidence/api-e2e.log"
+    },
+    {
+      "id": "agent",
+      "covers": ["U02", "U03"],
+      "script": "benchmarks/b02/e2e/agent_e2e.py",
+      "command": ".venv-b02/bin/python benchmarks/b02/e2e/agent_e2e.py",
+      "checks": 24,
+      "passed": 24,
+      "failed": 0,
+      "log": "evidence/agent-e2e.log"
+    },
+    {
+      "id": "ui",
+      "covers": ["U01", "U02", "U03", "U04", "U05"],
+      "script": "benchmarks/b02/e2e/ui_e2e.cjs",
+      "command": ".venv-b02/bin/python benchmarks/b02/e2e/ui_server.py && node benchmarks/b02/e2e/ui_e2e.cjs",
+      "checks": 23,
+      "passed": 23,
+      "failed": 0,
+      "log": "evidence/ui-e2e.log",
+      "screenshots": "evidence/shots/"
+    }
+  ],
+  "highlights": {
+    "tool_result_contrast": {
+      "light": 15.57,
+      "dark": 14.46,
+      "font_px": 13,
+      "threshold_wcag_aa": 4.5
+    },
+    "markdown_gfm": {"code_blocks": 3, "tables": 1},
+    "workspace_boundary": [
+      ".. 상대 경로 400",
+      "루트 밖 절대 경로 400",
+      "심볼릭 링크 탈출 400",
+      "에이전트 write_file(workspace/../outside) -> Error: Path traversal not allowed, 실제 파일 미생성"
+    ],
+    "approval": [
+      "write_file/delete 승인 전 실제 파일 변화 없음",
+      "승인 후에만 실제 파일 생성/삭제",
+      "세션 복원 후 승인 대기 재개 동작",
+      "승인 카드 중복 없음(cards=1)"
+    ],
+    "sessions": [
+      "워크스페이스별 목록 필터",
+      "B0.1 미바인딩 세션 보존(include_unbound)",
+      "재시작 후 바인딩·대화 복원",
+      "바인딩된 세션의 워크스페이스 변경 409"
+    ],
+    "layout": [
+      "1440px 가로 넘침 0",
+      "390px 가로 넘침 0",
+      "모바일 드로어 열림(drawer=nav, left=0, width=330)",
+      "사이드바 접기/열기"
+    ]
+  },
+  "not_run": [
+    "실제 외부 LLM provider(live) 대화 — 모델 키 없이 mock wire로 그래프 경로만 검증",
+    "Windows 10/11 실기 설치·UX — GitHub Actions windows-latest 스모크로 대체",
+    "macOS DMG — DEFERRED (B0.2 PO UAT 후 Mac 로컬 빌드)"
+  ]
+}
