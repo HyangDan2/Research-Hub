@@ -1,57 +1,26 @@
-import { useEffect, useRef } from 'react';
-import { GITHUB_URL, HQ_URL } from '../app/navigation';
+import { useRef } from 'react';
+import { NavLink } from 'react-router-dom';
+import { GITHUB_URL, HQ_URL, NAV_ITEMS } from '../app/navigation';
+import { useWorkspaceSubNavItems } from '../app/workspaceNav';
+import { useDialogFocus } from '../lib/useDialog';
 import { BrandMarkSmall } from './BrandLockup';
-import { NavTabs } from './NavTabs';
 
 /**
- * Mobile menu drawer. Opens focus on the first workspace link, traps Tab inside
- * the panel, closes on Escape and hands focus back to the header menu button
- * (QA-19).
+ * Global navigation drawer (WO-RH-HF02 WP-01).
+ *
+ * Below 1180px the header tabs would need a second row, so every global tab and
+ * the current workspace's sub navigation move into this one drawer, opened by
+ * the single hamburger. Choosing anything closes it (QA-19 keyboard contract
+ * preserved: focus enters, Tab stays inside, Escape closes).
  */
 export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
+  const { items: subItems, title: subTitle } = useWorkspaceSubNavItems();
 
-  useEffect(() => {
-    if (!open) return;
-    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    const focusable = () =>
-      [...(panelRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([tabindex="-1"])') ?? [])];
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        onClose();
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const items = focusable();
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', onKey);
-    const firstItem = panelRef.current?.querySelector<HTMLElement>('.drawer-item');
-    firstItem?.focus();
-
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      openerRef.current?.focus();
-      openerRef.current = null;
-    };
-  }, [open, onClose]);
+  useDialogFocus(open, panelRef, onClose);
 
   return (
-    <div className={`drawer ${open ? 'is-open' : ''}`} aria-hidden={open ? undefined : 'true'}>
+    <div className={`drawer ${open ? 'is-open' : ''}`} data-drawer="nav" aria-hidden={open ? undefined : 'true'}>
       <button className="drawer__backdrop" type="button" tabIndex={-1} aria-label="메뉴 닫기" onClick={onClose} />
       <div className="drawer__panel" id="mobile-menu" ref={panelRef} role="dialog" aria-modal="true" aria-label="Research Hub 메뉴">
         <div className="drawer__head">
@@ -59,11 +28,60 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
             <BrandMarkSmall />
             <strong>Research Hub</strong>
           </span>
-          <button className="drawer__close" type="button" onClick={onClose} aria-label="메뉴 닫기">
+          <button className="drawer__close" type="button" onClick={onClose} aria-label="메뉴 닫기" data-autofocus>
             <span aria-hidden="true">×</span>
           </button>
         </div>
-        <NavTabs variant="drawer" />
+
+        <div className="drawer__scroll">
+          <p className="drawer__group-title">Workspaces</p>
+          <nav className="drawer-nav" id="mobile-menu-nav" aria-label="Research Hub workspaces" data-nav-group="global">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.id}
+                to={item.path}
+                onClick={onClose}
+                className={({ isActive }) => `drawer-item${isActive ? ' is-current' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          {subItems.length > 0 && (
+            <section className="drawer__sub" aria-label={subTitle ? `${subTitle} 하위 메뉴` : '현재 Workspace 메뉴'} data-nav-group="workspace">
+              <p className="drawer__group-title">{subTitle || '현재 Workspace'}</p>
+              <nav className="drawer-nav drawer-nav--sub">
+                {subItems.map((item) =>
+                  item.to && !item.onSelect ? (
+                    <NavLink
+                      key={item.id}
+                      to={item.to}
+                      onClick={onClose}
+                      className={`drawer-item drawer-item--sub${item.active ? ' is-current' : ''}`}
+                    >
+                      {item.label}
+                    </NavLink>
+                  ) : (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`drawer-item drawer-item--sub${item.active ? ' is-current' : ''}`}
+                      disabled={item.disabled}
+                      onClick={() => {
+                        item.onSelect?.();
+                        onClose();
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  ),
+                )}
+              </nav>
+            </section>
+          )}
+        </div>
+
         <div className="drawer__foot">
           <a href={HQ_URL} target="_blank" rel="noreferrer noopener">
             HD2Lab HQ ↗

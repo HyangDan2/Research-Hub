@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDataset } from '../../app/DataProvider';
 import { Badge, KpiCard, Measurement, Panel } from '../../components/Panel';
+import { Pagination } from '../../components/Pagination';
 import { formatDate, labelStatus } from '../../domain/format';
+import { pageInfo, pageSlice } from '../../lib/pagination';
 import { groupMeasurementSummary, hasAnyMeasurement, kpiSet, measuredMetricCount, roadmapProgress, scorecardRows, unmeasuredConditionCount } from '../../domain/scorecard';
 import { IntelligenceRadar } from '../../visualizations/IntelligenceRadar';
 
@@ -29,14 +32,19 @@ export function OverviewWorkspace() {
   const rows = scorecardRows(research, benchmark);
   const measuredAxes = measuredMetricCount(research, benchmark);
   const groups = groupMeasurementSummary(research, benchmark);
+  const [recentPage, setRecentPage] = useState(0);
   const recent = dataset.bundles
     .flatMap((entry) => entry.publications.publications.map((item) => ({ item, research: entry.research })))
-    .sort((left, right) => right.item.date.localeCompare(left.item.date))
-    .slice(0, 3);
+    .sort((left, right) => {
+      const delta = Date.parse(right.item.updatedAt ?? right.item.date) - Date.parse(left.item.updatedAt ?? left.item.date);
+      return delta !== 0 ? delta : left.item.id.localeCompare(right.item.id);
+    });
+  const recentInfo = pageInfo(recent.length, recentPage, 10);
+  const recentVisible = pageSlice(recent, recentInfo.page, 10);
   const nextStage = research.roadmap.find((stage) => stage.research !== 'verified');
 
   return (
-    <div className="workspace workspace--overview">
+    <div className="workspace workspace--overview" data-main>
       <div className="overview-hero">
         <div className="overview-hero__text">
           <p className="overview-hero__eyebrow">HD2Lab · Research</p>
@@ -232,9 +240,9 @@ export function OverviewWorkspace() {
             </Link>
           }
         >
-          <ul className="recent-list">
-            {recent.map(({ item: publication, research: owner }) => (
-              <li key={`${owner.id}-${publication.id}`}>
+          <ul className="recent-list" data-hf02-collection="recent" data-page-size={10}>
+            {recentVisible.map(({ item: publication, research: owner }) => (
+              <li key={`${owner.id}-${publication.id}`} data-hf02-item data-id={publication.id} data-updated={publication.updatedAt ?? publication.date}>
                 <Link className="recent-item" to={`/publications/${publication.id}`}>
                   <span className="recent-item__id">{publication.id}</span>
                   <span className="recent-item__body">
@@ -248,6 +256,7 @@ export function OverviewWorkspace() {
               </li>
             ))}
           </ul>
+          <Pagination info={recentInfo} onPage={setRecentPage} label="최근 문서 페이지" className="pagination--panel" />
           <Link className="benchmark-shortcut" to={`/benchmarks/${research.id}`}>
             <span>
               <strong>{research.shortTitle} benchmark</strong>

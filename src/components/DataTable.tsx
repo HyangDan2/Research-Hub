@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { boundedPageSize, pageInfo, pageSlice } from '../lib/pagination';
 
 export interface Column<T> {
   key: string;
@@ -9,11 +10,15 @@ export interface Column<T> {
   className?: string;
 }
 
+/**
+ * Table with the shared page contract (WP-05): at most ten rows per page,
+ * `1–10 of 37   ‹ 1 / 4 ›`, and a page reset whenever the row set changes.
+ */
 export function DataTable<T>({
   columns,
   rows,
   getRowKey,
-  pageSize = 8,
+  pageSize = 10,
   caption,
   emptyState,
   className = '',
@@ -26,14 +31,15 @@ export function DataTable<T>({
   emptyState?: ReactNode;
   className?: string;
 }) {
+  const size = boundedPageSize(pageSize);
   const [page, setPage] = useState(0);
-  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
-  const safePage = Math.min(page, pageCount - 1);
+  const info = pageInfo(rows.length, page, size);
 
-  const visible = useMemo(
-    () => rows.slice(safePage * pageSize, safePage * pageSize + pageSize),
-    [rows, safePage, pageSize],
-  );
+  useEffect(() => {
+    setPage(0);
+  }, [rows.length, size]);
+
+  const visible = useMemo(() => pageSlice(rows, info.page, size), [rows, info.page, size]);
 
   if (rows.length === 0) {
     return <div className={`table-wrap ${className}`}>{emptyState ?? <p className="table-empty">데이터가 없습니다.</p>}</div>;
@@ -42,7 +48,7 @@ export function DataTable<T>({
   return (
     <div className={`table-wrap ${className}`}>
       <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table" data-hf02-collection="table" data-page-size={size}>
           {caption && <caption className="visually-hidden">{caption}</caption>}
           <thead>
             <tr>
@@ -60,7 +66,7 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {visible.map((row, index) => (
-              <tr key={getRowKey(row, index)}>
+              <tr key={getRowKey(row, index)} data-hf02-item data-id={getRowKey(row, index)}>
                 {columns.map((column) => (
                   <td key={column.key} className={[column.align ? `is-${column.align}` : '', column.className ?? ''].join(' ').trim()}>
                     {column.render(row, index)}
@@ -71,22 +77,40 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      {pageCount > 1 && (
-        <nav className="table-pagination" aria-label="Table pages">
-          <button type="button" onClick={() => setPage(Math.max(0, safePage - 1))} disabled={safePage === 0} aria-label="Previous page">
-            ‹
-          </button>
-          <span>
-            {safePage + 1} / {pageCount}
+      {info.pages > 1 && (
+        <nav
+          className="table-pagination pagination"
+          aria-label="Table pages"
+          data-hf02-pagination
+          data-page={info.page}
+          data-pages={info.pages}
+          data-total={info.total}
+          data-page-size={info.size}
+        >
+          <span className="pagination__range">{info.label}</span>
+          <span className="pagination__controls">
+            <button
+              type="button"
+              className="pagination__step"
+              onClick={() => setPage(Math.max(0, info.page - 1))}
+              disabled={info.page === 0}
+              aria-label="Previous page"
+            >
+              ‹
+            </button>
+            <span className="pagination__page">
+              {info.page + 1} / {info.pages}
+            </span>
+            <button
+              type="button"
+              className="pagination__step"
+              onClick={() => setPage(Math.min(info.pages - 1, info.page + 1))}
+              disabled={info.page >= info.pages - 1}
+              aria-label="Next page"
+            >
+              ›
+            </button>
           </span>
-          <button
-            type="button"
-            onClick={() => setPage(Math.min(pageCount - 1, safePage + 1))}
-            disabled={safePage >= pageCount - 1}
-            aria-label="Next page"
-          >
-            ›
-          </button>
         </nav>
       )}
     </div>

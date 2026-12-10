@@ -4,6 +4,7 @@ import {
   DimensionId,
   Id,
   IsoDate,
+  IsoTimestamp,
   MetricId,
   NonEmpty,
   Normalization,
@@ -70,7 +71,11 @@ export const ResearchSchema = z.object({
   status: ResearchPhaseStatus,
   phase: NonEmpty,
   startedAt: IsoDate,
-  updatedAt: IsoDate,
+  /** Document creation and last real change (WP-06). Dates stay date-only when that is all that is known. */
+  createdAt: IsoTimestamp,
+  updatedAt: IsoTimestamp,
+  /** Published document revision; bumped only when the document changes. */
+  revision: NonEmpty,
   lead: NonEmpty,
   summary: NonEmpty,
   hypothesis: z.object({

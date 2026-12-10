@@ -25,7 +25,9 @@ public/data/*.json  ──fetch──▶  schemas/*.js (Zod)  ──parse──�
 | Contract | `schemas/*.js` | Zod 스키마, 타입 추론, 교차 문서 규칙 |
 | Domain | `src/domain/` | 로딩·검증, 표시 규칙(`N/A`), 파생 상태(radar series, KPI, roadmap 진행) |
 | App | `src/app/` | 라우팅, 데이터 컨텍스트, 테마 브리지 |
-| UI | `src/components/`, `src/workspaces/` | Shell, Workspace, Panel, Table, Reader |
+| UI | `src/components/`, `src/workspaces/` | Shell, WorkspaceLayout(ContextBar·InfoSheet·ContextPanel Drawer), Panel, Table, Reader |
+| Lists | `src/lib/pagination.ts`, `src/lib/collection.ts` | 페이지당 10행 계약, `updatedAt` 최신순·동률 ID·결측 Unknown |
+| Overlays | `src/app/drawers.tsx`, `src/app/workspaceNav.tsx` | 한 번에 하나의 Drawer, 현재 Workspace 하위 메뉴 등록 |
 | Visualization | `src/visualizations/` | ECharts 옵션 빌더, Radar(빈 격자 포함) |
 | Style | `src/styles/` | 토큰 재선언, Shell, 컴포넌트, Workspace 반응형 |
 

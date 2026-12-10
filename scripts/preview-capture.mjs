@@ -150,7 +150,7 @@ for (const [name, route] of ROUTES) {
   await page.waitForSelector('.app-workspace');
   await page.waitForTimeout(600);
   const info = await page.evaluate(() => ({
-    heading: document.querySelector('.detail-head__title, .overview-hero__title')?.textContent ?? '',
+    heading: document.querySelector('.context-bar__title, .overview-hero__title')?.textContent ?? '',
     scroll: document.documentElement.scrollHeight,
     inner: window.innerHeight,
     overflowX: document.documentElement.scrollWidth > window.innerWidth,

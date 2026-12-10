@@ -1,4 +1,4 @@
-# Browser QA — 2026-12-10T04:26:41.807Z
+# Browser QA — 2026-12-10T08:19:13.567Z
 
 | Check | Result | Detail |
 | --- | --- | --- |
@@ -20,7 +20,7 @@
 | QA-16 Report Viewer — Markdown 및 수학 수식 렌더링 | PASS | The Reader panel renders Markdown (headings, tables, links) and KaTeX formulas inside its own scroll area, so long reports never move the application shell. |
 | QA-17 Evidence — Benchmark Run 연결 검증 | PASS | Evidence renders experiment/dataset/model/revision context; every benchmarkRunId in evidence.json resolves to a run in benchmark.json (and scripts/validate-data.mjs blocks the inverse case). |
 | QA-19 Accessibility — Keyboard Navigation 및 Focus | PASS | Skip link is the first tab stop, all six nav tabs are reachable with visible focus outlines, Enter activates navigation, the Conditions dialog and the mobile drawer open from the keyboard and close on Escape. |
-| QA-20 Public Security — 민감 정보 노출 없음 | PASS | Scanner over dist/ + public/ + src/ (117 files) finds no credential, token, private URL, internal address or local path. R-001 HDAI stays unmeasured (0 values published), and R-004 CHAI publishes 10 values that every completed run in that file also carries — no synthetic number is published. |
+| QA-20 Public Security — 민감 정보 노출 없음 | PASS | Scanner over dist/ + public/ + src/ (133 files) finds no credential, token, private URL, internal address or local path. R-001 HDAI stays unmeasured (0 values published), and R-004 CHAI publishes 10 values that every completed run in that file also carries — no synthetic number is published. |
 | QA-21 GitHub Pages — Subpath Asset 정상 로딩 | PASS | Every request of the built app stays under /Research-Hub/ and returns 200; hashed JS/CSS are loaded from the Pages subpath. |
 | QA-14 Schema Validation — 비정상 데이터 검출 | PASS | The validator accepts the published dataset and rejects all 5 mutated copies (fabricated metric, dangling run reference, verified-but-unsanitized artifact, forbidden aggregate score, broken schema). |
 | QA-SELF Instrument control — 결함 주입 시 QA가 실제로 검출하는지 | PASS | With three deliberate defects injected at 390×844 the runner reports all of them (statusTextCollision, clippedText, documentScroll, contentUnderShare), so the passing matrix is not a blind pass. |
