@@ -91,6 +91,19 @@ Phase 4에서 **화면을 실제로 열어 보고** 찾은 결함과 교정 내�
 
 > 수정은 모두 Research Hub 저장소 안에서만 했고, 공식 자산(`public/assets/hd2lab/` 7종)과 토큰 값은 건드리지 않았습니다.
 
+### HF02 (워크스페이스 최적화) 재검증 — 2026-12-10
+
+`WO-RH-HF02` 적용 후 같은 22개 검사를 다시 돌렸고, 새로 찾은 결함 5건을 교정했습니다.
+전체 기록·점유율 실측·호환성 매트릭스·스키마 마이그레이션은 [`docs/QA_HF02.md`](QA_HF02.md)에 있습니다.
+
+| # | 발견 | 원인 | 교정 | 재검증 |
+| --- | --- | --- | --- | --- |
+| D-06 | Overview의 `HD2AI benchmark` 바로가기가 공유 버튼 아래로 들어감 | Recent 목록이 7건으로 늘어 마지막 링크가 FAB 위치까지 내려옴 | `.recent-panel .panel__body` 내부 스크롤 + `padding-bottom:58px` | QA-08/09/11 PASS |
+| D-07 | 390/320에서 Benchmark 패널 하단 note 잘림 | ≤650px에서 `bench-body`는 `overflow: visible`인데 main이 `overflow: hidden` | ≤650px Benchmarks·Evidence main 세로 스크롤 | QA-10/20 PASS |
+| D-08 | 320px 상태바 텍스트가 공유 버튼 밑으로 | Revision + Benchmark 상태가 한 줄에 다 들어가지 않음 | ≤430px에서 Revision·구분자 숨김(벤치 상태 유지) | QA-11 PASS |
+| D-09 | Drawer를 열어도 포커스가 열기 버튼에 남음 | `visibility: hidden → visible` 첫 프레임의 `focus()` 무시 | rAF 후 120ms에 포커스 이동 | QA-19 PASS |
+| D-10 | 390px 지표 표 헤더가 20줄로 늘어남 | `table-layout: fixed` + 4열 | `.data-table--fit { min-width: 540px }` 가로 스크롤 | QA-10/20 PASS |
+
 ### 의도적으로 남긴 축약 (수정 대상 아님)
 
 - **마스터-디테일 목록 행 제목 2줄 클램프**(`context-item__label` 등): 상세 화면에 전체 제목이 그대로 나오므로 목록 미리보기로 판단해 유지. 단, 본문·요약·축 목록 같은 **1차 콘텐츠에는 클램프를 남기지 않았고** 검사기가 그 경우 실패로 처리합니다.

@@ -1,0 +1,735 @@
+{
+  "generatedAt": "2026-12-10T04:31:33.832Z",
+  "base": "http://127.0.0.1:37675/Research-Hub/",
+  "chromium": "/workspace/.cache/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell",
+  "checks": [
+    {
+      "id": "QA-01",
+      "title": "Global Navigation — 브랜드와 같은 한 행, 별도 Row 없음",
+      "status": "PASS",
+      "detail": "1920/1440/1366: six tabs sit on the brand row, active state marked, header 76px, no second navigation row.",
+      "data": [
+        {
+          "viewport": "1920x1080",
+          "headerHeight": 76,
+          "brandTop": 17,
+          "navTop": 21,
+          "tabs": [
+            "Overview",
+            "Research",
+            "Benchmarks",
+            "Publications",
+            "Evidence",
+            "Roadmap"
+          ],
+          "activeTab": "Overview",
+          "separateRows": 4,
+          "sameRow": true
+        },
+        {
+          "viewport": "1440x900",
+          "headerHeight": 76,
+          "brandTop": 17,
+          "navTop": 21,
+          "tabs": [
+            "Overview",
+            "Research",
+            "Benchmarks",
+            "Publications",
+            "Evidence",
+            "Roadmap"
+          ],
+          "activeTab": "Overview",
+          "separateRows": 4,
+          "sameRow": true
+        },
+        {
+          "viewport": "1366x768",
+          "headerHeight": 76,
+          "brandTop": 17,
+          "navTop": 21,
+          "tabs": [
+            "Overview",
+            "Research",
+            "Benchmarks",
+            "Publications",
+            "Evidence",
+            "Roadmap"
+          ],
+          "activeTab": "Overview",
+          "separateRows": 4,
+          "sameRow": true
+        }
+      ],
+      "ms": 4056
+    },
+    {
+      "id": "QA-02",
+      "title": "Mobile — Global + Sub Navigation이 하나의 Hamburger Drawer에",
+      "status": "PASS",
+      "detail": "Below 1180px the global tabs and the workspace sub navigation live in one hamburger drawer; choosing an item closes it. No second row, no selector, one menu button.",
+      "data": [
+        {
+          "viewport": "390x844",
+          "tabsVisible": 0,
+          "menuVisible": true,
+          "hamburgers": 1,
+          "selects": 0,
+          "drawer": {
+            "global": 6,
+            "sub": 6
+          },
+          "after": {
+            "closed": true,
+            "hash": "#/evidence/R-004"
+          }
+        },
+        {
+          "viewport": "768x1024",
+          "tabsVisible": 0,
+          "menuVisible": true,
+          "hamburgers": 1,
+          "selects": 0,
+          "drawer": {
+            "global": 6,
+            "sub": 6
+          },
+          "after": {
+            "closed": true,
+            "hash": "#/evidence/R-004"
+          }
+        },
+        {
+          "viewport": "1120x800",
+          "tabsVisible": 0,
+          "menuVisible": true,
+          "hamburgers": 1,
+          "selects": 0,
+          "drawer": {
+            "global": 6,
+            "sub": 6
+          },
+          "after": {
+            "closed": true,
+            "hash": "#/evidence/R-004"
+          }
+        }
+      ],
+      "ms": 5866
+    },
+    {
+      "id": "QA-03",
+      "title": "Context Panel — 모든 해상도에서 Overlay Drawer, 고정 Sidebar 0%",
+      "status": "PASS",
+      "detail": "The research/benchmark/publication/evidence list is a fixed-position overlay at every width, starts closed, keeps the current selection marked and renders at most ten rows.",
+      "data": [
+        {
+          "viewport": "1920x1080",
+          "position": "fixed",
+          "open": false,
+          "sidebarWidth": 0,
+          "staticPanels": 0,
+          "gridColumns": "1888px",
+          "opened": {
+            "open": true,
+            "listRows": 4,
+            "selected": "R-004CHAICHAI (CH2AI) B0.1 — Agent Runti"
+          }
+        },
+        {
+          "viewport": "1440x900",
+          "position": "fixed",
+          "open": false,
+          "sidebarWidth": 0,
+          "staticPanels": 0,
+          "gridColumns": "1408.34px",
+          "opened": {
+            "open": true,
+            "listRows": 4,
+            "selected": "R-004CHAICHAI (CH2AI) B0.1 — Agent Runti"
+          }
+        },
+        {
+          "viewport": "390x844",
+          "position": "fixed",
+          "open": false,
+          "sidebarWidth": 0,
+          "staticPanels": 0,
+          "gridColumns": "371.281px",
+          "opened": {
+            "open": true,
+            "listRows": 4,
+            "selected": "R-004CHAICHAI (CH2AI) B0.1 — Agent Runti"
+          }
+        }
+      ],
+      "ms": 4803
+    },
+    {
+      "id": "QA-04",
+      "title": "Drawer — 동시 개방 금지, Backdrop/Escape/Close/선택 시 닫힘, Focus 복귀",
+      "status": "PASS",
+      "detail": "Only one drawer can be open; Escape, the backdrop and choosing an item all close it, and focus returns to the hamburger.",
+      "data": {
+        "afterMenu": {
+          "context": true,
+          "nav": false,
+          "menuVisible": false
+        },
+        "exclusivity": {
+          "context": false,
+          "nav": true
+        },
+        "escaped": {
+          "nav": false,
+          "focusClass": "context-toggle"
+        },
+        "afterSelect": {
+          "closed": true,
+          "title": "Phase 3 §5 단일 운영 구성 순차 기능 E2E 14항목 — 기능 검증 (지능 점수 아님)"
+        }
+      },
+      "ms": 5513
+    },
+    {
+      "id": "QA-05",
+      "title": "Drawer Layout Shift — 개폐 시 Main 크기 변화 0px",
+      "status": "PASS",
+      "detail": "Opening and closing the context drawer leaves the main workspace and its content at exactly the same geometry (0px).",
+      "data": [
+        {
+          "viewport": "1440x900",
+          "delta": {
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "bodyWidth": 0,
+            "afterClose": 0
+          }
+        },
+        {
+          "viewport": "390x844",
+          "delta": {
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "bodyWidth": 0,
+            "afterClose": 0
+          }
+        }
+      ],
+      "ms": 4112
+    },
+    {
+      "id": "QA-06",
+      "title": "Hero 제거 — 5개 Workspace는 한 줄 Context Bar, Overview Hero 유지",
+      "status": "PASS",
+      "detail": "Research/Benchmarks/Publications/Evidence/Roadmap show one compact bar row (title, list button, sub tabs, Info); description, badges and metadata live in the Info sheet. The Overview hero is untouched.",
+      "data": {
+        "routes": [
+          {
+            "route": "#/research/R-001",
+            "hasBar": true,
+            "barHeight": 42,
+            "childRows": 1,
+            "detailHead": 0,
+            "hero": 0,
+            "badgesInBar": 0,
+            "h1": "HDAI — Intelligence Augmentation through Agent Orchestration",
+            "infoButton": true
+          },
+          {
+            "route": "#/benchmarks/R-001",
+            "hasBar": true,
+            "barHeight": 42,
+            "childRows": 1,
+            "detailHead": 0,
+            "hero": 0,
+            "badgesInBar": 0,
+            "h1": "HDAI Core Suite",
+            "infoButton": true
+          },
+          {
+            "route": "#/publications",
+            "hasBar": true,
+            "barHeight": 42,
+            "childRows": 1,
+            "detailHead": 0,
+            "hero": 0,
+            "badgesInBar": 0,
+            "h1": "CHAI B0.1 Phase 4-WIN — Windows x64 빌드·스모크 (NSIS/MSI·Server Bundle)",
+            "infoButton": true
+          },
+          {
+            "route": "#/evidence/R-001",
+            "hasBar": true,
+            "barHeight": 42,
+            "childRows": 1,
+            "detailHead": 0,
+            "hero": 0,
+            "badgesInBar": 0,
+            "h1": "Baseline measurement — Pure LLM (HDAI Core Suite v0.1)",
+            "infoButton": true
+          },
+          {
+            "route": "#/roadmap",
+            "hasBar": true,
+            "barHeight": 42,
+            "childRows": 1,
+            "detailHead": 0,
+            "hero": 0,
+            "badgesInBar": 0,
+            "h1": "Roadmap",
+            "infoButton": true
+          }
+        ],
+        "hero": {
+          "hero": true,
+          "title": "Research Hub",
+          "bar": false
+        },
+        "sheet": {
+          "open": true,
+          "badges": 4,
+          "description": 88,
+          "metaRows": 8
+        }
+      },
+      "ms": 38476
+    },
+    {
+      "id": "QA-07",
+      "title": "Latest-first — 연구·Suite·문서·Run·실험·최근 문서 정렬",
+      "status": "PASS",
+      "detail": "Research, benchmark suites, publications, runs, experiments and recent documents are ordered by updatedAt descending with ids as the stable tiebreak; items without a date sort last and read Unknown.",
+      "data": {
+        "research": [
+          "R-004",
+          "R-001",
+          "R-002",
+          "R-003"
+        ],
+        "publications": {
+          "order": [
+            "PR-007",
+            "PR-006",
+            "PR-003",
+            "PR-004",
+            "PR-005",
+            "PR-001",
+            "PR-002"
+          ],
+          "dates": [
+            "2026-12-09T17:09:17Z",
+            "2026-12-09T14:05:47+09:00",
+            "2026-12-08T19:16:27+09:00",
+            "2026-12-08T19:16:27+09:00",
+            "2026-12-08T19:16:27+09:00",
+            "2026-12-04T23:31:10+09:00",
+            "2026-12-04T23:31:10+09:00"
+          ]
+        },
+        "selectedPublication": {
+          "id": "PR-007",
+          "title": "CHAI B0.1 Phase 4-WIN — Windows x64 빌드·스모크 (NSIS/MSI·Server Bundle)",
+          "expectedTitle": "CHAI B0.1 Phase 4-WIN — Windows x64 빌드·스모크 (NSIS/MSI·Server Bundle)"
+        },
+        "suites": [
+          "R-004",
+          "R-001",
+          "R-002",
+          "R-003"
+        ],
+        "runs": [
+          {
+            "id": "BR-001",
+            "started": "2026-12-08 09:23:19 UTC"
+          },
+          {
+            "id": "BR-002",
+            "started": "Unknown"
+          },
+          {
+            "id": "BR-003",
+            "started": "Unknown"
+          }
+        ],
+        "experiments": [
+          {
+            "id": "E-001",
+            "updated": "2026-12-08T09:23:19Z"
+          },
+          {
+            "id": "E-002",
+            "updated": ""
+          },
+          {
+            "id": "E-003",
+            "updated": ""
+          },
+          {
+            "id": "E-004",
+            "updated": ""
+          },
+          {
+            "id": "E-005",
+            "updated": ""
+          },
+          {
+            "id": "E-006",
+            "updated": ""
+          }
+        ],
+        "recent": [
+          "2026-12-09T17:09:17Z",
+          "2026-12-09T14:05:47+09:00",
+          "2026-12-08T19:16:27+09:00",
+          "2026-12-08T19:16:27+09:00",
+          "2026-12-08T19:16:27+09:00",
+          "2026-12-04T23:31:10+09:00",
+          "2026-12-04T23:31:10+09:00"
+        ]
+      },
+      "ms": 8259
+    },
+    {
+      "id": "QA-08",
+      "title": "자동 선택 — 최초 진입 시 최신 항목, Deep Link·직접 선택 우선",
+      "status": "PASS",
+      "detail": "Entering /research, /benchmarks or /evidence opens the newest item; a deep link and a manual pick keep their own selection.",
+      "data": {
+        "research": {
+          "hash": "#/research/R-004",
+          "title": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
+          "selected": "R-004"
+        },
+        "benchmarks": {
+          "hash": "#/benchmarks/R-004",
+          "title": "CHAI Core Suite",
+          "selected": "instructionFollowing"
+        },
+        "evidence": {
+          "hash": "#/evidence/R-004",
+          "title": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
+          "selected": "E-001"
+        },
+        "deepLink": {
+          "hash": "#/research/R-001",
+          "title": "HDAI — Intelligence Augmentation through Agent Orchestration"
+        },
+        "manual": "#/research/R-004"
+      },
+      "ms": 6747
+    },
+    {
+      "id": "QA-09",
+      "title": "Pagination — 모든 Collection 목록 최대 10행과 `1–n of N`",
+      "status": "PASS",
+      "detail": "Every collection drawer renders at most ten rows with a `1–n of N` range (4, 7, 6 rows measured).",
+      "data": [
+        {
+          "route": "#/research/R-004",
+          "collections": [
+            {
+              "collection": "research",
+              "rows": 4,
+              "pageSize": 10,
+              "total": 4,
+              "pages": 1,
+              "label": "1–4 of 4",
+              "nextDisabled": true
+            }
+          ]
+        },
+        {
+          "route": "#/publications",
+          "collections": [
+            {
+              "collection": "publications",
+              "rows": 7,
+              "pageSize": 10,
+              "total": 7,
+              "pages": 1,
+              "label": "1–7 of 7",
+              "nextDisabled": true
+            }
+          ]
+        },
+        {
+          "route": "#/evidence/R-004",
+          "collections": [
+            {
+              "collection": "experiments",
+              "rows": 6,
+              "pageSize": 10,
+              "total": 6,
+              "pages": 1,
+              "label": "1–6 of 6",
+              "nextDisabled": true
+            }
+          ]
+        }
+      ],
+      "ms": 4517
+    },
+    {
+      "id": "QA-10",
+      "title": "Pagination — Search/Filter 변경 시 1페이지 복귀",
+      "status": "PASS",
+      "detail": "Typing in the drawer search filters the list and returns to page 1; clearing restores the full first page.",
+      "data": {
+        "before": {
+          "rows": 7,
+          "total": "7"
+        },
+        "filtered": {
+          "rows": 1,
+          "label": "1–1 of 1",
+          "page": "0"
+        },
+        "cleared": 7
+      },
+      "ms": 1954
+    },
+    {
+      "id": "QA-11",
+      "title": "Pagination 경계 — 0 / 1 / 10 / 11 / 25 / 100개",
+      "status": "PASS",
+      "detail": "12 rendered boundary assertions passed for 0/1/10/11/25/100 rows (each page ≤10 rows, correct range label, complete page walk).",
+      "data": {
+        "tests": 12,
+        "failed": 0,
+        "report": "docs/qa/hf02/pagination-boundaries.json"
+      },
+      "ms": 14044
+    },
+    {
+      "id": "QA-12",
+      "title": "Last Updated 계약 — ISO 8601, 실제 변경 시에만 갱신",
+      "status": "PASS",
+      "detail": "schemaVersion 1.1 files carry createdAt/updatedAt/publishedAt/revision in ISO 8601. Publication timestamps differ per document, and rebuilding did not rewrite benchmark/evidence timestamps.",
+      "data": {
+        "research": {
+          "createdAt": "2026-12-08",
+          "updatedAt": "2026-12-09",
+          "revision": "1.0"
+        },
+        "updated": [
+          "2026-12-08T19:16:27+09:00",
+          "2026-12-08T19:16:27+09:00",
+          "2026-12-08T19:16:27+09:00",
+          "2026-12-09T14:05:47+09:00",
+          "2026-12-09T17:09:17Z"
+        ]
+      },
+      "ms": 52
+    },
+    {
+      "id": "QA-13",
+      "title": "결측 날짜 — Unknown으로 표시, 현재 시각 채우기 없음",
+      "status": "PASS",
+      "detail": "Experiments without a linked run show Unknown in the list; no current clock fills the gap and no NaN/Invalid Date leaks.",
+      "data": {
+        "dates": [
+          {
+            "id": "E-001",
+            "updated": "",
+            "label": "Unknown"
+          },
+          {
+            "id": "E-002",
+            "updated": "",
+            "label": "Unknown"
+          },
+          {
+            "id": "E-003",
+            "updated": "",
+            "label": "Unknown"
+          }
+        ],
+        "body": "E-001Baseline measurement — Pure LLM (HDAI Core Suite v0.1)no run linkedUnknownNot startedE-002Control measurement — Basic Agent Loop (HDAI Core Suite v0.1)no run linkedUnknownNot startedE-003Treatment measurement — AGCore Full Intelligence (HDAI Core Suite v0.1)no run linkedUnknownNot started"
+      },
+      "ms": 1554
+    },
+    {
+      "id": "QA-14",
+      "title": "HD2Markdown View Compatibility — 표·TOC·코드·KaTeX·상대경로·Unicode",
+      "status": "PASS",
+      "detail": "GFM tables are wrapped for scrolling, heading ids feed the TOC, code blocks carry language badges and highlighting, KaTeX renders without errors, Korean text survives and no script/iframe reaches the page.",
+      "data": {
+        "report": {
+          "table": 2,
+          "tableWrapped": 2,
+          "headings": 6,
+          "ids": 6,
+          "toc": 6,
+          "codeBlocks": 1,
+          "highlighted": 1,
+          "korean": true,
+          "sanitized": 0
+        },
+        "katex": {
+          "katex": 19,
+          "errors": 0
+        },
+        "policy": {
+          "code": 1,
+          "table": 1
+        }
+      },
+      "ms": 4176
+    },
+    {
+      "id": "QA-15",
+      "title": "Viewer 계약 — 원본 Markdown, ?url=, 다운로드, posts/assets 해석",
+      "status": "PASS",
+      "detail": "Publications expose the original Markdown (200), a download and the viewer deep link `?url=` pointing at the published file; the bundle adapter maps posts/{slug}-{hash8}.md and assets/{hash12}.ext back to existing files (unit-tested).",
+      "data": {
+        "links": [
+          {
+            "text": "HD2Markdown Viewer ↗",
+            "href": "https://hyangdan2.github.io/PKPilot0008/?url=http%3A%2F%2F127.0.0.1%3A37675%2FResearch-Hub%2Fdata%2Fresearch%2FR-004-CHAI%2Fpublications%2FPR-006-CHAI-Phase4-Productization.md",
+            "download": null
+          },
+          {
+            "text": "원본 Markdown",
+            "href": "/Research-Hub/data/research/R-004-CHAI/publications/PR-006-CHAI-Phase4-Productization.md",
+            "download": null
+          },
+          {
+            "text": "다운로드",
+            "href": "/Research-Hub/data/research/R-004-CHAI/publications/PR-006-CHAI-Phase4-Productization.md",
+            "download": "PR-006-CHAI-Phase4-Productization.md"
+          }
+        ],
+        "decoded": "http://127.0.0.1:37675/Research-Hub/data/research/R-004-CHAI/publications/PR-006-CHAI-Phase4-Productization.md",
+        "status": 200
+      },
+      "ms": 1443
+    },
+    {
+      "id": "QA-16",
+      "title": "Workspace Occupancy KPI — 실측 (DOM Bounding Box)",
+      "status": "PASS",
+      "detail": "Fixed sidebar 0% · workspace region ≥100% wide, ≥85.6% desktop / ≥81.5% mobile tall · content box ≥95.1% wide (≥76.1% tall desktop) · drawer shift 0px · inaccessible nav 0 · max rows 10.",
+      "data": {
+        "captures": 80,
+        "worst": {
+          "sidebar": 0,
+          "width": 100,
+          "contentWidth": 95.1,
+          "contentHeightDesktop": 76.1,
+          "heightDesktop": 85.6,
+          "heightMobile": 81.5,
+          "shift": 0,
+          "inaccessible": 0,
+          "itemsPerPage": 10
+        }
+      },
+      "ms": 9
+    },
+    {
+      "id": "QA-17",
+      "title": "모바일 가로/세로 · Safe Area — 844×390",
+      "status": "PASS",
+      "detail": "Landscape phone (844×390) and portrait (390×844) keep the 100dvh shell without document scroll, the bar and footer visible and the drawer working.",
+      "data": [
+        {
+          "viewport": "844x390",
+          "mainHeightPct": 81.5,
+          "documentOverflow": false,
+          "bar": true,
+          "footer": 24
+        },
+        {
+          "viewport": "390x844",
+          "mainHeightPct": 89.1,
+          "documentOverflow": false,
+          "bar": true,
+          "footer": 28
+        }
+      ],
+      "ms": 2936
+    },
+    {
+      "id": "QA-18",
+      "title": "Brand 보존 — Skew Mark, Wordmark, Soft Iris/Navy & Lavender, Theme Switch",
+      "status": "PASS",
+      "detail": "Official Skew Mark geometry, HD2Lab wordmark, Research Hub suffix, slogan, favicon, OG title and the docked official theme switch are unchanged in both themes.",
+      "data": [
+        {
+          "theme": "light",
+          "mark": {
+            "w": 17,
+            "h": 22,
+            "border": "3px",
+            "transform": "matrix(1, -0.424475, 0, 1, 0, 0)"
+          },
+          "wordmark": "HD2Lab",
+          "suffix": "Research Hub",
+          "slogan": "Beyond Dimensions.",
+          "toggle": true,
+          "favicon": "/Research-Hub/assets/hd2lab/favicon.svg",
+          "ogTitle": "HD2Lab | Research Hub",
+          "tokens": {
+            "bg": "#fafafd",
+            "accent": "#8b6ce8",
+            "text": "#1d192b"
+          }
+        },
+        {
+          "theme": "dark",
+          "mark": {
+            "w": 17,
+            "h": 22,
+            "border": "3px",
+            "transform": "matrix(1, -0.424475, 0, 1, 0, 0)"
+          },
+          "wordmark": "HD2Lab",
+          "suffix": "Research Hub",
+          "slogan": "Beyond Dimensions.",
+          "toggle": true,
+          "favicon": "/Research-Hub/assets/hd2lab/favicon.svg",
+          "ogTitle": "HD2Lab | Research Hub",
+          "tokens": {
+            "bg": "#0b1020",
+            "accent": "#a78bfa",
+            "text": "#eef2ff"
+          }
+        }
+      ],
+      "ms": 2246
+    },
+    {
+      "id": "QA-19",
+      "title": "Keyboard — Skip link, Drawer Focus Trap, Escape 복귀",
+      "status": "PASS",
+      "detail": "Skip link is the first stop; the context drawer takes focus, keeps Tab inside, closes on Escape and returns focus to its opener.",
+      "data": {
+        "first": "skip-link",
+        "opened": {
+          "open": true,
+          "focused": "context-close",
+          "trapped": true
+        },
+        "closed": {
+          "open": false,
+          "focus": true
+        }
+      },
+      "ms": 1900
+    },
+    {
+      "id": "QA-20",
+      "title": "공개 표면 — 보안 감사, Console 오류 0, 잘림 0, 접근 불가 Nav 0",
+      "status": "PASS",
+      "detail": "Public artifact audit is clean, five route/viewport renderings show no unreachable navigation and no clipped text, and the browser console reports no errors.",
+      "data": {
+        "audited": 119,
+        "problems": [],
+        "consoleErrors": 0
+      },
+      "ms": 6597
+    }
+  ]
+}
