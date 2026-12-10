@@ -47,7 +47,17 @@ export function EvidenceWorkspace() {
   useWorkspaceSubNav(subItems, `${research.id} Evidence`);
 
   const verifiedArtifacts = evidence.artifacts.filter((item) => item.verification === 'verified');
-  const artifactsForSelected = selected ? evidence.artifacts.filter((item) => item.experimentId === selected.id) : [];
+  /* Artifacts are a collection too: latest review first, id as the stable tie,
+     an unreviewed artifact last and labelled Unknown (WP-04). */
+  const artifactsForSelected = sortLatestFirst(
+    selected
+      ? evidence.artifacts
+          .filter((item) => item.experimentId === selected.id)
+          .map((item) => ({ ...item, updatedAt: item.reviewedAt }))
+      : [],
+    (item) => item.updatedAt,
+    (item) => item.id,
+  );
   const selectedVerified = artifactsForSelected.some((item) => item.verification === 'verified');
 
   return (
@@ -155,6 +165,9 @@ export function EvidenceWorkspace() {
                   <li key={artifact.id}>
                     <code>{artifact.id}</code>
                     <span>{artifact.label}</span>
+                    <span className={`artifact-list__date ${artifact.updatedAt ? '' : 'is-unknown'}`}>
+                      {updatedLabel(artifact.updatedAt)}
+                    </span>
                     <Badge tone={artifact.verification === 'verified' ? 'ok' : 'neutral'}>{artifact.verification}</Badge>
                     <code className="artifact-list__sha">{artifact.sha256.slice(0, 16)}…</code>
                   </li>

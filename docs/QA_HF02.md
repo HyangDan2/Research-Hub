@@ -59,7 +59,7 @@ RC-7 → Viewer 계약 정합(WP-07). 셸은 `100dvh` 3행 구조를 유지하�
 
 ### WP-04 Latest-first
 - 공통 모듈 `src/lib/collection.ts` — `updatedAt` 내림차순, 동률은 **ID 오름차순 안정 정렬**, 결측은 맨 뒤 `Unknown`, 현재 시각 채우기 금지.
-- 적용: Research, Benchmark Suite, Benchmark Run, Publications, Experiments(연결 Run의 `startedAt`), Recent Updates. 로드맵 단계·평가 축·TOC는 고정 순서 유지.
+- 적용: Research, Benchmark Suite, Benchmark Run, Publications, Experiments(연결 Run의 `startedAt`), Evidence Artifacts(`reviewedAt`), Recent Updates. 로드맵 단계·평가 축·TOC는 고정 순서 유지.
 - 최초 진입 시 최신 항목 자동 선택(Research/Benchmarks/Evidence/Roadmap은 최신 트랙으로 `replace` 이동, Publications는 최신 문서 선택). Deep Link·직접 선택 우선.
 
 ### WP-05 Pagination
