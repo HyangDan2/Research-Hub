@@ -1,17 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useDrawers } from '../app/drawers';
 import { GITHUB_URL, HQ_URL } from '../app/navigation';
 import { BrandLockup } from './BrandLockup';
 import { MobileDrawer } from './MobileDrawer';
 import { NavTabs } from './NavTabs';
 
+/**
+ * One header row (WP-01): brand, the global tabs in the free space to its
+ * right, then theme/link/menu actions. Below 1180px the tabs move into the
+ * hamburger drawer instead of wrapping onto a second row, so the header never
+ * grows and no separate Global Navigation row exists at any width.
+ */
 export function AppHeader() {
-  const [open, setOpen] = useState(false);
   const location = useLocation();
+  const { active, open, close } = useDrawers();
+  const navOpen = active === 'nav';
 
   useEffect(() => {
-    setOpen(false);
-  }, [location.pathname]);
+    close();
+  }, [location.pathname, close]);
 
   return (
     <header className="app-header">
@@ -31,16 +39,16 @@ export function AppHeader() {
         <button
           className="menu-button"
           type="button"
-          aria-expanded={open}
+          aria-expanded={navOpen}
           aria-controls="mobile-menu"
-          aria-label={open ? '메뉴 닫기' : '메뉴 열기'}
-          onClick={() => setOpen((value) => !value)}
+          aria-label={navOpen ? '메뉴 닫기' : '메뉴 열기'}
+          onClick={() => (navOpen ? close() : open('nav'))}
         >
           <span className="menu-icon" aria-hidden="true" />
         </button>
       </div>
 
-      <MobileDrawer open={open} onClose={() => setOpen(false)} />
+      <MobileDrawer open={navOpen} onClose={close} />
     </header>
   );
 }

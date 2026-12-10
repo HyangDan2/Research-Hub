@@ -132,6 +132,14 @@
   grid-area: recent;
 }
 
+/* The fixed share button sits over this panel's bottom-right corner; scrolling
+   the list keeps the benchmark shortcut reachable above it (UI-04). */
+.recent-panel .panel__body {
+  overflow-y: auto;
+  padding-bottom: 58px;
+  scroll-padding-bottom: 58px;
+}
+
 .question-label {
   margin: 0 0 3px;
   font-family: var(--mono);
@@ -801,8 +809,12 @@
 
 /* ---------- Roadmap ---------- */
 
-.workspace--roadmap {
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+.roadmap-board {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  overflow: hidden;
 }
 
 .roadmap-legend {
@@ -1042,14 +1054,15 @@
     min-height: 240px;
   }
 
-  .workspace--roadmap {
-    grid-template-rows: auto auto minmax(0, 1fr);
+  .roadmap-board {
     overflow-y: auto;
+    grid-template-rows: auto auto auto;
   }
 
   .roadmap-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
+    overflow: visible;
   }
 
   .overview-hero {
@@ -1081,20 +1094,12 @@
 }
 
 @media (max-width: 650px) {
-  /* Phones: header, sub-navigation and panels scroll together instead of
-     squeezing the panels into a 100px scroll window (UI-04). */
-  .workspace-main--three {
-    grid-template-rows: auto auto auto;
-    overflow-y: auto;
+  /* Phones: each workspace body scrolls inside the main region (UI-04). */
+  .detail-scroll,
+  .reader__scroll,
+  .bench-body,
+  .evidence-grid {
     padding-bottom: 12px;
-  }
-
-  .workspace-main--three .subnav,
-  .workspace-main--three .subnav-pair {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--bg);
   }
 
   .tracks-strip {
@@ -1283,5 +1288,16 @@
 @media (max-width: 1100px) {
   .track-item__meta {
     display: none;
+  }
+}
+
+/* Phones: the benchmark matrix panels are taller than the remaining height, so
+   the workspace body scrolls instead of clipping the notes under it (UI-04). */
+@media (max-width: 650px) {
+  .workspace--benchmarks .workspace-main,
+  .workspace--evidence .workspace-main {
+    overflow-y: auto;
+    grid-template-rows: auto;
+    align-content: start;
   }
 }

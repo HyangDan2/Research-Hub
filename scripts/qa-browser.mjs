@@ -753,7 +753,7 @@ await record('QA-07', 'Initial Render — Theme Flash 없음', async () => {
 
 await record('QA-15', 'Chart Theme — 테마 변경 즉시 반영', async () => {
   const { context, page } = await open('#/benchmarks/R-001', { width: 1440, height: 900, theme: 'light' });
-  await page.click('.subnav__item:has-text("Cost & Tokens")');
+  await page.click('.context-bar__tab:has-text("Cost & Tokens")');
   await page.waitForTimeout(500);
   const chart = page.locator('.echart').first();
   await chart.waitFor();
@@ -810,7 +810,7 @@ for (const route of ROUTES) {
     const shell = await measureShell(page);
     shell.userScrollY = await userCanScrollDocument(page, width);
     const info = {
-      heading: await page.evaluate(() => document.querySelector('.detail-head__title, .overview-hero__title')?.textContent?.trim() ?? ''),
+      heading: await page.evaluate(() => document.querySelector('.context-bar__title, .overview-hero__title')?.textContent?.trim() ?? ''),
       error: await page.evaluate(() => Boolean(document.querySelector('.data-state--error'))),
       katex: await page.evaluate(() => document.querySelectorAll('.katex').length),
       doc: shell.doc,
@@ -876,19 +876,23 @@ await record('QA-18', 'Deep Link — 직접 접근 및 새로고침 정상', asy
     await ensureReady(page);
     const first = await page.evaluate(() => ({
       hash: location.hash,
-      heading: document.querySelector('.detail-head__title, .overview-hero__title')?.textContent?.trim() ?? '',
+      heading: document.querySelector('.context-bar__title, .overview-hero__title')?.textContent?.trim() ?? '',
       error: Boolean(document.querySelector('.data-state--error')),
     }));
     await page.reload({ waitUntil: 'networkidle' });
     await ensureReady(page);
     const second = await page.evaluate(() => ({
       hash: location.hash,
-      heading: document.querySelector('.detail-head__title, .overview-hero__title')?.textContent?.trim() ?? '',
+      heading: document.querySelector('.context-bar__title, .overview-hero__title')?.textContent?.trim() ?? '',
       error: Boolean(document.querySelector('.data-state--error')),
     }));
     results.push({ route: route.key, first, second });
     assert(!first.error && !second.error, `${route.key}: data error state`);
-    assert(first.hash === route.hash, `${route.key}: hash ${first.hash}`);
+    /* HF02 WP-04: entering a list workspace without an id opens the latest
+       item and replaces the hash with that deep link, so a base route may
+       resolve one step deeper; the reload must still land on the same view. */
+    assert(first.hash === route.hash || first.hash.startsWith(`${route.hash}/`), `${route.key}: hash ${first.hash}`);
+    assert(second.hash === first.hash, `${route.key}: reload changed the hash`);
     assert(second.heading === first.heading && first.heading.length > 0, `${route.key}: heading changed after reload`);
     if (!FAST) await page.screenshot({ path: path.join(SHOTS, `deeplink-${route.key}.png`) });
     screenshots.push({ name: `deeplink-${route.key}`, file: path.join(SHOTS, `deeplink-${route.key}.png`) });
@@ -1062,12 +1066,17 @@ await record('QA-19', 'Accessibility — Keyboard Navigation 및 Focus', async (
   await page.keyboard.press('Enter');
   await page.waitForTimeout(400);
   const afterEnter = await page.evaluate(() => location.hash);
-  assert(afterEnter === '#/research', `Enter on Research went to ${afterEnter}`);
+  /* /research opens the latest research first (HF02 WP-04); the base route may
+     be replaced by that deep link, so both are valid for keyboard activation. */
+  assert(afterEnter.startsWith('#/research'), `Enter on Research went to ${afterEnter}`);
 
   // Modal: Enter/Space opens, Escape returns focus.
   await page.click('.nav-tab:has-text("Benchmarks")');
   await page.waitForTimeout(400);
-  const trigger = page.locator('button:has-text("Conditions")').first();
+  /* The conditions live in the Info sheet after the HF02 hero removal. */
+  await page.click('[data-info-open]');
+  await page.waitForTimeout(300);
+  const trigger = page.locator('.info-sheet.is-open button:has-text("Conditions")').first();
   await trigger.focus();
   await page.keyboard.press('Enter');
   await page.waitForTimeout(350);

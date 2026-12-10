@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "id": "R-001",
   "slug": "R-001-HDAI",
   "title": "HDAI — Intelligence Augmentation through Agent Orchestration",
@@ -10,6 +10,8 @@
   "phase": "Phase 0 — Hypothesis Definition",
   "startedAt": "2026-12-04",
   "updatedAt": "2026-12-04",
+  "createdAt": "2026-12-04",
+  "revision": "1.0",
   "lead": "HD2Lab Research",
   "summary": "HDAI는 모델 자체의 크기를 키우지 않고, 동일한 기반 LLM 위에 AGCore Orchestration Architecture를 얹었을 때 얻어지는 지능의 증가분을 정량적으로 분리해 측정하는 연구입니다. 측정은 Pure LLM, Basic Agent, AGCore Full Intelligence 세 실험군을 동일 조건에서 비교하는 방식으로 설계되었으며, 이 저장소는 측정 이전 단계의 계약·프로토콜·시각화만 공개합니다. 현재 공개된 벤치마크 수치는 없습니다.",
   "hypothesis": {
@@ -109,19 +111,61 @@
       }
     ],
     "comparability": [
-      { "key": "Model", "value": null, "note": "세 실험군에 동일 모델·리비전을 고정할 예정이며, 확정 전입니다." },
-      { "key": "Model Revision", "value": null },
-      { "key": "Dataset", "value": null },
-      { "key": "Dataset Revision", "value": null },
-      { "key": "Sampling Parameters", "value": null },
-      { "key": "Context Budget", "value": null },
-      { "key": "Token Budget", "value": null },
-      { "key": "Tool Availability", "value": null, "note": "Basic Agent에 AGCore와 동일한 도구 접근 권한을 부여하는 것을 원칙으로 합니다." },
-      { "key": "Memory Availability", "value": null },
-      { "key": "Execution Limit", "value": null },
-      { "key": "Evaluator Version", "value": null },
-      { "key": "Number of Trials", "value": null },
-      { "key": "Random Seed", "value": null, "note": "지원되는 경우에만 기록합니다." }
+      {
+        "key": "Model",
+        "value": null,
+        "note": "세 실험군에 동일 모델·리비전을 고정할 예정이며, 확정 전입니다."
+      },
+      {
+        "key": "Model Revision",
+        "value": null
+      },
+      {
+        "key": "Dataset",
+        "value": null
+      },
+      {
+        "key": "Dataset Revision",
+        "value": null
+      },
+      {
+        "key": "Sampling Parameters",
+        "value": null
+      },
+      {
+        "key": "Context Budget",
+        "value": null
+      },
+      {
+        "key": "Token Budget",
+        "value": null
+      },
+      {
+        "key": "Tool Availability",
+        "value": null,
+        "note": "Basic Agent에 AGCore와 동일한 도구 접근 권한을 부여하는 것을 원칙으로 합니다."
+      },
+      {
+        "key": "Memory Availability",
+        "value": null
+      },
+      {
+        "key": "Execution Limit",
+        "value": null
+      },
+      {
+        "key": "Evaluator Version",
+        "value": null
+      },
+      {
+        "key": "Number of Trials",
+        "value": null
+      },
+      {
+        "key": "Random Seed",
+        "value": null,
+        "note": "지원되는 경우에만 기록합니다."
+      }
     ],
     "trialsPerCondition": null,
     "seedPolicy": "엔진이 시드를 지원하는 경우 실행별 시드를 기록하고 공개합니다. 시드를 지원하지 않는 엔진에서는 반복 실행 분포로 불확실성을 보고합니다.",
@@ -134,7 +178,11 @@
       "dimension": "Retrieval",
       "unit": "score (0–100)",
       "direction": "higher-is-better",
-      "candidates": ["Recall@K", "MRR", "Evidence Accuracy"],
+      "candidates": [
+        "Recall@K",
+        "MRR",
+        "Evidence Accuracy"
+      ],
       "normalization": null
     },
     {
@@ -143,7 +191,10 @@
       "dimension": "Memory",
       "unit": "score (0–100)",
       "direction": "higher-is-better",
-      "candidates": ["Recall Rate", "Constraint Retention"],
+      "candidates": [
+        "Recall Rate",
+        "Constraint Retention"
+      ],
       "normalization": null
     },
     {
@@ -152,7 +203,10 @@
       "dimension": "Reasoning",
       "unit": "score (0–100)",
       "direction": "higher-is-better",
-      "candidates": ["Problem-solving Accuracy", "Task Success"],
+      "candidates": [
+        "Problem-solving Accuracy",
+        "Task Success"
+      ],
       "normalization": null
     },
     {
@@ -161,7 +215,10 @@
       "dimension": "Tool Usage",
       "unit": "score (0–100)",
       "direction": "higher-is-better",
-      "candidates": ["Selection Accuracy", "Execution Success"],
+      "candidates": [
+        "Selection Accuracy",
+        "Execution Success"
+      ],
       "normalization": null
     },
     {
@@ -170,7 +227,10 @@
       "dimension": "Verification",
       "unit": "score (0–100)",
       "direction": "higher-is-better",
-      "candidates": ["Error Detection", "Correction Success"],
+      "candidates": [
+        "Error Detection",
+        "Correction Success"
+      ],
       "normalization": null
     },
     {
@@ -179,7 +239,11 @@
       "dimension": "Efficiency",
       "unit": "score (0–100)",
       "direction": "higher-is-better",
-      "candidates": ["Tokens per Success", "Latency", "Cost per Success"],
+      "candidates": [
+        "Tokens per Success",
+        "Latency",
+        "Cost per Success"
+      ],
       "normalization": null
     }
   ],

@@ -2,7 +2,9 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AppRoutes } from './app/AppRoutes';
 import { useDataState } from './app/DataProvider';
+import { DrawerProvider } from './app/drawers';
 import { ensureHd2Theme } from './app/theme';
+import { WorkspaceNavProvider } from './app/workspaceNav';
 import { AppHeader } from './components/AppHeader';
 import { DataStateView } from './components/DataStateView';
 import { StatusBar } from './components/StatusBar';
@@ -28,15 +30,19 @@ export default function App() {
   })();
 
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#workspace">
-        본문으로 건너뛰기
-      </a>
-      <AppHeader />
-      <main className="app-workspace" id="workspace" tabIndex={-1}>
-        {state.status === 'ready' ? <AppRoutes /> : <DataStateView state={state} />}
-      </main>
-      <StatusBar manifest={state.status === 'ready' ? state.dataset.manifest : undefined} benchmarkStatus={benchmarkStatus} />
-    </div>
+    <DrawerProvider>
+      <WorkspaceNavProvider>
+        <div className="app-shell">
+          <a className="skip-link" href="#workspace">
+            본문으로 건너뛰기
+          </a>
+          <AppHeader />
+          <main className="app-workspace" id="workspace" tabIndex={-1}>
+            {state.status === 'ready' ? <AppRoutes /> : <DataStateView state={state} />}
+          </main>
+          <StatusBar manifest={state.status === 'ready' ? state.dataset.manifest : undefined} benchmarkStatus={benchmarkStatus} />
+        </div>
+      </WorkspaceNavProvider>
+    </DrawerProvider>
   );
 }

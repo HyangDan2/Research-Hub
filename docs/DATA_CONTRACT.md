@@ -1,4 +1,4 @@
-# DATA CONTRACT — Research Hub `schemaVersion 1.0`
+# DATA CONTRACT — Research Hub `schemaVersion 1.1`
 
 적용: `public/data/` 아래의 모든 공개 데이터 · 기준 코드: `schemas/*.js` · 검증: `node scripts/validate-data.mjs`
 
@@ -33,7 +33,7 @@ public/data/
 
 | 규칙 | 내용 |
 | --- | --- |
-| `schemaVersion` | 문자열 `"1.0"`. 호환 불가 변경 시에만 올립니다. |
+| `schemaVersion` | 문자열 `"1.1"` (HF02). `1.0` 파일도 계속 읽습니다. 호환 불가 변경 시에만 올립니다. |
 | ID | `R-001` `PR-001` `E-001` `BR-001` `EV-001` — `^[A-Z]{1,4}-\d{3}$` |
 | 미측정 값 | `null`. **0으로 바꾸지 않습니다.** 표시는 `N/A` / `Pending` |
 | 점수 | 0–100 정규화 값만. `metrics` 값은 `number \| null` |
@@ -46,7 +46,7 @@ public/data/
 
 | 필드 | 타입 | 설명 |
 | --- | --- | --- |
-| `schemaVersion` | `"1.0"` | |
+| `schemaVersion` | `"1.1"` — `1.0`도 허용 | |
 | `generatedAt` | ISO 8601 | 데이터 스냅샷 시각 |
 | `site.name` | string | `HD2Lab Research Hub` |
 | `site.revision` | string | 예: `R1.0.0-dev` |
@@ -74,7 +74,10 @@ public/data/
 | `question` | string | Primary research question |
 | `status` | `active \| planned \| paused \| completed` | |
 | `phase` | string | 예: `Phase 0 — Hypothesis Definition` |
-| `startedAt`, `updatedAt` | date | |
+| `startedAt` | date | 연구 착수일 |
+| `createdAt` | ISO 8601 date/date-time | 문서 최초 발행 시각 (= `startedAt`, HF02 WP-06) |
+| `updatedAt` | ISO 8601 date/date-time | 실제 내용이 바뀐 마지막 시각. 재빌드로 갱신하지 않습니다 |
+| `revision` | string | 발행 개정 번호 (`1.0`) |
 | `lead` | string | |
 | `summary` | string | |
 | `hypothesis.statement` | string | |
@@ -160,7 +163,10 @@ public/data/
 | --- | --- | --- |
 | `id` | `PR-001` | |
 | `revision` | string | 예: `0.1` |
-| `date` | date | |
+| `date` | date | 편집상 발행일 |
+| `publishedAt` | ISO 8601 | `date`와 같은 날 (공개 발행 시각) |
+| `createdAt` | ISO 8601 | 그 문서 파일의 최초 커밋 시각(이력이 없으면 `date`) |
+| `updatedAt` | ISO 8601 | 그 문서 파일을 실제로 바꾼 마지막 커밋 시각 |
 | `type` | `technical-report \| protocol \| policy \| dataset` | |
 | `title`, `summary` | string | |
 | `status` | `draft \| published` | `published` = 공개 문서 (결과 공개와 동일하지 않음) |
@@ -270,7 +276,18 @@ id는 `manifest.researches[].id`로만 해석됩니다. 존재하지 않는 id�
 7. `scripts/lib/qa-spec.mjs`의 `ROUTES`에 새 트랙 항목을 추가하고 `npx vitest run tests/qa-spec.test.ts`와
    `npm run qa:browser`로 9개 해상도 × 2개 테마에서 잘림·오버플로가 없는지 확인합니다.
 
-## 10. 버전 관리
+## 10. 목록 정렬과 갱신 계약 (HF02)
+
+- 연구·벤치마크 Suite·Run·문서·실험·Evidence·최근 문서 목록은 `updatedAt` 내림차순입니다.
+  값이 같으면 고유 ID 오름차순으로 고정합니다.
+- 날짜가 없는 항목은 **맨 뒤**로 가고 화면에는 `Unknown`으로 표시합니다. 현재 시각을 채우지 않습니다.
+- 실험(Experiment)에는 자체 날짜 필드가 없어 연결된 Run의 `startedAt`을 사용합니다. Run이 없으면 `Unknown`입니다.
+- 로드맵 단계·평가 축·문서 TOC처럼 순서 자체가 의미인 목록은 정렬하지 않습니다.
+- `createdAt`/`updatedAt`/`publishedAt`은 ISO 8601(날짜 또는 오프셋 포함 일시)만 허용합니다.
+- 데이터 파일을 바꾸지 않은 재빌드·재배포는 어떤 `updatedAt`도 바꾸지 않습니다.
+- `scripts/migrate-hf02-dates.mjs`가 이 필드를 채우며, 두 번 실행해도 결과가 같습니다(`--check`로 미리 확인).
+
+## 11. 버전 관리
 
 | 변경 유형 | `schemaVersion` |
 | --- | --- |
@@ -280,7 +297,7 @@ id는 `manifest.researches[].id`로만 해석됩니다. 존재하지 않는 id�
 
 스키마를 바꾸면 **같은 커밋에서** 데이터·검증 스크립트·문서·테스트를 함께 수정합니다. 테스트를 통과시키기 위해 규칙을 약화시키지 않습니다.
 
-## 11. 확인 명령
+## 12. 확인 명령
 
 ```bash
 node scripts/validate-data.mjs   # 계약 + 파일 존재 + 교차 문서 규칙

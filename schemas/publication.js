@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Id, IsoDate, NonEmpty, PublicPath, SchemaVersion } from './common.js';
+import { Id, IsoDate, IsoTimestamp, NonEmpty, PublicPath, SchemaVersion } from './common.js';
 
 export const SupplementarySchema = z
   .object({
@@ -13,7 +13,13 @@ export const PublicationSchema = z
   .object({
     id: Id,
     revision: NonEmpty,
+    /** Editorial release date (kept for the published report). */
     date: IsoDate,
+    publishedAt: IsoTimestamp,
+    /** First commit of this document file, or its release date when no history is available. */
+    createdAt: IsoTimestamp,
+    /** Last real content change of this document; never set by a rebuild (WP-06). */
+    updatedAt: IsoTimestamp,
     type: z.enum(['technical-report', 'protocol', 'policy', 'dataset']),
     title: NonEmpty,
     summary: NonEmpty,

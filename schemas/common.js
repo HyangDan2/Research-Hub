@@ -7,8 +7,9 @@
  */
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = '1.0';
-export const SCHEMA_VERSION_VALUES = ['1.0'];
+export const SCHEMA_VERSION = '1.1';
+/** 1.0 files stay readable; 1.1 adds the last-updated contract fields (WP-06). */
+export const SCHEMA_VERSION_VALUES = ['1.0', '1.1'];
 
 export const SchemaVersion = z.enum(SCHEMA_VERSION_VALUES);
 
@@ -26,7 +27,10 @@ export const NullableString = z.string().trim().min(1).nullable();
 
 export const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'must be YYYY-MM-DD');
 
-export const IsoDateTime = z.string().datetime();
+export const IsoDateTime = z.string().datetime({ offset: true });
+
+/** A calendar date or a full date-time with offset — both are ISO 8601 (WP-06). */
+export const IsoTimestamp = z.union([IsoDate, IsoDateTime]);
 
 /** Relative path inside `public/` (never absolute, never a URL). */
 export const PublicPath = z
