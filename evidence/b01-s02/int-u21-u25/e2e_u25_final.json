@@ -1,0 +1,604 @@
+{
+  "unit": "U2.5",
+  "passed": 28,
+  "total": 28,
+  "llm_calls": 0,
+  "gateway": "scripted stub (no provider)",
+  "results": [
+    {
+      "check": "text family uploads parse (UTF-16 md, CP949 csv/py, 1-byte txt, UTF-8 BOM)",
+      "pass": true,
+      "states": {
+        "note.md": "completed",
+        "data.csv": "completed",
+        "script.py": "completed",
+        "one.txt": "completed",
+        "bom.txt": "completed"
+      }
+    },
+    {
+      "check": "fake.txt refused: 415 unsupported_media_type/binary_content",
+      "pass": true,
+      "status": 415,
+      "detail": {
+        "code": "unsupported_media_type",
+        "message": "the document service does not support this file",
+        "retryable": false,
+        "context": {
+          "reason": "binary_content",
+          "upstream_status": 415
+        }
+      }
+    },
+    {
+      "check": "nul.md refused: 415 unsupported_media_type/binary_content",
+      "pass": true,
+      "status": 415,
+      "detail": {
+        "code": "unsupported_media_type",
+        "message": "the document service does not support this file",
+        "retryable": false,
+        "context": {
+          "reason": "binary_content",
+          "upstream_status": 415
+        }
+      }
+    },
+    {
+      "check": "bad.csv refused: 422 text_not_available/decode_failed",
+      "pass": true,
+      "status": 422,
+      "detail": {
+        "code": "text_not_available",
+        "message": "the file is not readable text",
+        "retryable": false,
+        "context": {
+          "reason": "decode_failed",
+          "upstream_status": 422
+        }
+      }
+    },
+    {
+      "check": "HTML is not in the text family (canonical refusal)",
+      "pass": true,
+      "status": 400,
+      "detail": {
+        "code": "invalid_request",
+        "message": "the document service refused this file",
+        "retryable": false,
+        "context": {
+          "reason": "upstream_rejected",
+          "upstream_status": 400
+        }
+      }
+    },
+    {
+      "check": "MD attachment: chunk locator = lines 4-6, Korean decoded from UTF-16",
+      "pass": true,
+      "locator": {
+        "unit": "lines",
+        "line_start": 4,
+        "line_end": 6
+      },
+      "content": "## 세부\n둘째 섹션 한글\n셋째 줄",
+      "err": null
+    },
+    {
+      "check": "CSV attachment: logical rows 2-3 (quoted newline kept in its row), column range is a GAP",
+      "pass": true,
+      "locator": {
+        "unit": "rows",
+        "row_start": 2,
+        "row_end": 3,
+        "gaps": [
+          "column_range"
+        ]
+      },
+      "content": "id,메모\n1,\"첫째\n여전히, 첫째\"\n2,둘째 U25-CSV"
+    },
+    {
+      "check": "code attachment (CP949): content decoded, line locator",
+      "pass": true,
+      "locator": {
+        "unit": "lines",
+        "line_start": 1,
+        "line_end": 2
+      }
+    },
+    {
+      "check": "text attachment never reached the model without a model read",
+      "pass": true
+    },
+    {
+      "check": "DOCX / XLSX / PPTX / PNG attachments parse",
+      "pass": true,
+      "states": {
+        "doc.docx": "completed",
+        "book.xlsx": "completed",
+        "deck.pptx": "completed",
+        "pic.png": "completed"
+      }
+    },
+    {
+      "check": "DOCX (attachment): locator only from the returned source (none/page)",
+      "pass": true,
+      "locator": null,
+      "source": {
+        "type": "docx"
+      },
+      "err": null
+    },
+    {
+      "check": "XLSX (attachment): locator only from the returned source (sheet_rows)",
+      "pass": true,
+      "locator": {
+        "unit": "sheet_rows",
+        "sheet": "Q1",
+        "row_start": 2,
+        "row_end": 3,
+        "gaps": [
+          "cell_range"
+        ]
+      },
+      "source": {
+        "type": "xlsx",
+        "page": 1,
+        "sheet": "Q1",
+        "row_start": 2,
+        "row_end": 3
+      },
+      "err": null
+    },
+    {
+      "check": "PPTX (attachment): locator only from the returned source (slides)",
+      "pass": true,
+      "locator": {
+        "unit": "slides",
+        "slide_start": 1,
+        "slide_end": 1
+      },
+      "source": {
+        "type": "pptx",
+        "slide": 1,
+        "slide_start": 1,
+        "slide_end": 1
+      },
+      "err": null
+    },
+    {
+      "check": "image without vision -> vision_unavailable (no invented description)",
+      "pass": true,
+      "payload": "{'error': True, 'code': 'vision_unavailable', 'message': 'vision_unavailable: this image has no vision description; its content cannot be read', 'retryable': False, 'context': {'document_id': 'att-doc_dd3355918612', 'reason': 'no_vision_description'}}"
+    },
+    {
+      "check": "PDF ko_en: attachment completed, direct_parse ok with page locator",
+      "pass": true,
+      "row": {
+        "fixture": "ko_en",
+        "attachment": "att-doc_9962a800866c",
+        "workspace_status": 200,
+        "file_id": "wf_905c0cfc7de6",
+        "attachment_parse": "completed",
+        "index_status": "READY",
+        "index_error": null,
+        "direct_parse": {
+          "reader_status": "ok",
+          "locator": {
+            "unit": "pages",
+            "page_start": 1,
+            "page_end": 1
+          },
+          "chars": 39
+        }
+      }
+    },
+    {
+      "check": "PDF multi_page: attachment completed, direct_parse ok with page locator",
+      "pass": true,
+      "row": {
+        "fixture": "multi_page",
+        "attachment": "att-doc_607d31bd7f10",
+        "workspace_status": 200,
+        "file_id": "wf_d819530cad32",
+        "attachment_parse": "completed",
+        "index_status": "READY",
+        "index_error": null,
+        "direct_parse": {
+          "reader_status": "ok",
+          "locator": {
+            "unit": "pages",
+            "page_start": 1,
+            "page_end": 3
+          },
+          "chars": 67
+        }
+      }
+    },
+    {
+      "check": "PDF multi_column: attachment completed, direct_parse ok with page locator",
+      "pass": true,
+      "row": {
+        "fixture": "multi_column",
+        "attachment": "att-doc_b541cd1a51ee",
+        "workspace_status": 200,
+        "file_id": "wf_b3167a6ddd49",
+        "attachment_parse": "completed",
+        "index_status": "READY",
+        "index_error": null,
+        "direct_parse": {
+          "reader_status": "ok",
+          "locator": {
+            "unit": "pages",
+            "page_start": 1,
+            "page_end": 1
+          },
+          "chars": 699
+        }
+      }
+    },
+    {
+      "check": "PDF table: attachment completed, direct_parse ok with page locator",
+      "pass": true,
+      "row": {
+        "fixture": "table",
+        "attachment": "att-doc_fc73e7c4597f",
+        "workspace_status": 200,
+        "file_id": "wf_dae22b1c7786",
+        "attachment_parse": "completed",
+        "index_status": "READY",
+        "index_error": null,
+        "direct_parse": {
+          "reader_status": "ok",
+          "locator": {
+            "unit": "pages",
+            "page_start": 1,
+            "page_end": 1
+          },
+          "chars": 228
+        }
+      }
+    },
+    {
+      "check": "PDF encrypted: attachment admission 502 parser_failed/encrypted",
+      "pass": true,
+      "admission": {
+        "status": 502,
+        "code": "parser_failed",
+        "reason": "encrypted",
+        "retryable": false
+      }
+    },
+    {
+      "check": "PDF encrypted: model tool call on the failed attachment -> parser_failed/encrypted (not an empty ok read)",
+      "pass": true,
+      "tool_error": {
+        "code": "parser_failed",
+        "reason": "encrypted",
+        "retryable": false
+      }
+    },
+    {
+      "check": "PDF encrypted: workspace direct_parse -> parser_failed/encrypted with failure evidence fields",
+      "pass": true,
+      "direct_parse": {
+        "code": "parser_failed",
+        "retryable": false,
+        "reason": "encrypted",
+        "context": {
+          "parser_code": "encrypted_document",
+          "document_id": "wf_f34f5b0e1e89",
+          "reader_status": "failed",
+          "error_code": "parser_failed"
+        }
+      }
+    },
+    {
+      "check": "PDF encrypted: workspace index job FAILED with parser_failed and reason encrypted",
+      "pass": true,
+      "index": {
+        "code": "parser_failed",
+        "detail": "encrypted: ValueError"
+      }
+    },
+    {
+      "check": "PDF damaged_garbage: attachment admission 502 parser_failed/damaged",
+      "pass": true,
+      "admission": {
+        "status": 502,
+        "code": "parser_failed",
+        "reason": "damaged",
+        "retryable": false
+      }
+    },
+    {
+      "check": "PDF damaged_garbage: model tool call on the failed attachment -> parser_failed/damaged (not an empty ok read)",
+      "pass": true,
+      "tool_error": {
+        "code": "parser_failed",
+        "reason": "damaged",
+        "retryable": false
+      }
+    },
+    {
+      "check": "PDF damaged_garbage: workspace direct_parse -> parser_failed/damaged with failure evidence fields",
+      "pass": true,
+      "direct_parse": {
+        "code": "parser_failed",
+        "retryable": false,
+        "reason": "damaged",
+        "context": {
+          "parser_code": "corrupt_content",
+          "document_id": "wf_2808a79d84f2",
+          "reader_status": "failed",
+          "error_code": "parser_failed"
+        }
+      }
+    },
+    {
+      "check": "PDF damaged_garbage: workspace index job FAILED with parser_failed and reason damaged",
+      "pass": true,
+      "index": {
+        "code": "parser_failed",
+        "detail": "damaged: FileDataError"
+      }
+    },
+    {
+      "check": "PDF scanned (image only): recorded as-is (no OCR in scope; no text is invented)",
+      "pass": true,
+      "row": {
+        "fixture": "scanned_image_only",
+        "attachment": "att-doc_893f079ba227",
+        "workspace_status": 200,
+        "file_id": "wf_58ba5c065e86",
+        "attachment_parse": "completed",
+        "index_status": "READY",
+        "index_error": null,
+        "direct_parse": {
+          "code": "text_not_available",
+          "retryable": false,
+          "reason": null,
+          "context": {
+            "document_id": "wf_58ba5c065e86",
+            "reader_status": "failed",
+            "error_code": "text_not_available"
+          }
+        }
+      }
+    },
+    {
+      "check": "PDF error_message paths never reach the model",
+      "pass": true
+    }
+  ],
+  "pdf_matrix": [
+    {
+      "fixture": "ko_en",
+      "attachment": "att-doc_9962a800866c",
+      "workspace_status": 200,
+      "file_id": "wf_905c0cfc7de6",
+      "attachment_parse": "completed",
+      "index_status": "READY",
+      "index_error": null,
+      "direct_parse": {
+        "reader_status": "ok",
+        "locator": {
+          "unit": "pages",
+          "page_start": 1,
+          "page_end": 1
+        },
+        "chars": 39
+      }
+    },
+    {
+      "fixture": "multi_page",
+      "attachment": "att-doc_607d31bd7f10",
+      "workspace_status": 200,
+      "file_id": "wf_d819530cad32",
+      "attachment_parse": "completed",
+      "index_status": "READY",
+      "index_error": null,
+      "direct_parse": {
+        "reader_status": "ok",
+        "locator": {
+          "unit": "pages",
+          "page_start": 1,
+          "page_end": 3
+        },
+        "chars": 67
+      }
+    },
+    {
+      "fixture": "multi_column",
+      "attachment": "att-doc_b541cd1a51ee",
+      "workspace_status": 200,
+      "file_id": "wf_b3167a6ddd49",
+      "attachment_parse": "completed",
+      "index_status": "READY",
+      "index_error": null,
+      "direct_parse": {
+        "reader_status": "ok",
+        "locator": {
+          "unit": "pages",
+          "page_start": 1,
+          "page_end": 1
+        },
+        "chars": 699
+      }
+    },
+    {
+      "fixture": "table",
+      "attachment": "att-doc_fc73e7c4597f",
+      "workspace_status": 200,
+      "file_id": "wf_dae22b1c7786",
+      "attachment_parse": "completed",
+      "index_status": "READY",
+      "index_error": null,
+      "direct_parse": {
+        "reader_status": "ok",
+        "locator": {
+          "unit": "pages",
+          "page_start": 1,
+          "page_end": 1
+        },
+        "chars": 228
+      }
+    },
+    {
+      "fixture": "scanned_image_only",
+      "attachment": "att-doc_893f079ba227",
+      "workspace_status": 200,
+      "file_id": "wf_58ba5c065e86",
+      "attachment_parse": "completed",
+      "index_status": "READY",
+      "index_error": null,
+      "direct_parse": {
+        "code": "text_not_available",
+        "retryable": false,
+        "reason": null,
+        "context": {
+          "document_id": "wf_58ba5c065e86",
+          "reader_status": "failed",
+          "error_code": "text_not_available"
+        }
+      }
+    },
+    {
+      "fixture": "encrypted",
+      "attachment": "att-doc_c1dde99ed2d3",
+      "workspace_status": 200,
+      "file_id": "wf_f34f5b0e1e89",
+      "attachment_parse": "failed",
+      "index_status": "FAILED",
+      "index_error": {
+        "code": "parser_failed",
+        "detail": "encrypted: ValueError"
+      },
+      "admission": {
+        "status": 502,
+        "code": "parser_failed",
+        "reason": "encrypted",
+        "retryable": false
+      },
+      "tool_error": {
+        "code": "parser_failed",
+        "reason": "encrypted",
+        "retryable": false
+      },
+      "direct_parse": {
+        "code": "parser_failed",
+        "retryable": false,
+        "reason": "encrypted",
+        "context": {
+          "parser_code": "encrypted_document",
+          "document_id": "wf_f34f5b0e1e89",
+          "reader_status": "failed",
+          "error_code": "parser_failed"
+        }
+      }
+    },
+    {
+      "fixture": "damaged_truncated",
+      "attachment": "att-doc_39a35e2a074b",
+      "workspace_status": 200,
+      "file_id": "wf_0e7bfdeca0d1",
+      "attachment_parse": "completed",
+      "index_status": "READY",
+      "index_error": null,
+      "direct_parse": {
+        "reader_status": "ok",
+        "locator": {
+          "unit": "pages",
+          "page_start": 1,
+          "page_end": 1
+        },
+        "chars": 21
+      }
+    },
+    {
+      "fixture": "damaged_bad_xref",
+      "attachment": "att-doc_316e0b3aea85",
+      "workspace_status": 200,
+      "file_id": "wf_9b2fc4bd69cf",
+      "attachment_parse": "completed",
+      "index_status": "READY",
+      "index_error": null,
+      "direct_parse": {
+        "reader_status": "ok",
+        "locator": {
+          "unit": "pages",
+          "page_start": 1,
+          "page_end": 3
+        },
+        "chars": 67
+      }
+    },
+    {
+      "fixture": "damaged_garbage",
+      "attachment": "att-doc_d30a499f4cfd",
+      "workspace_status": 200,
+      "file_id": "wf_2808a79d84f2",
+      "attachment_parse": "failed",
+      "index_status": "FAILED",
+      "index_error": {
+        "code": "parser_failed",
+        "detail": "damaged: FileDataError"
+      },
+      "admission": {
+        "status": 502,
+        "code": "parser_failed",
+        "reason": "damaged",
+        "retryable": false
+      },
+      "tool_error": {
+        "code": "parser_failed",
+        "reason": "damaged",
+        "retryable": false
+      },
+      "direct_parse": {
+        "code": "parser_failed",
+        "retryable": false,
+        "reason": "damaged",
+        "context": {
+          "parser_code": "corrupt_content",
+          "document_id": "wf_2808a79d84f2",
+          "reader_status": "failed",
+          "error_code": "parser_failed"
+        }
+      }
+    }
+  ],
+  "locator_table": {
+    "MD (attachment)": [
+      "line range",
+      "PASS"
+    ],
+    "CSV (attachment)": [
+      "logical row range / column range",
+      "PASS / GAP"
+    ],
+    "Code / TXT (attachment)": [
+      "line range",
+      "PASS"
+    ],
+    "DOCX (attachment)": [
+      "section / paragraph",
+      "GAP"
+    ],
+    "XLSX (attachment)": [
+      "sheet / cell range",
+      "PASS (sheet + row range) / GAP (cell range)"
+    ],
+    "PPTX (attachment)": [
+      "slide",
+      "PASS"
+    ],
+    "Image (attachment)": [
+      "file identity",
+      "PASS (id + revision); content -> vision_unavailable without vision"
+    ],
+    "PDF": [
+      "page / page range",
+      "PASS"
+    ]
+  }
+}
