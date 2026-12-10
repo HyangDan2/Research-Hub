@@ -1,0 +1,171 @@
+{
+  "unit": "U2.4",
+  "passed": 17,
+  "total": 17,
+  "llm_calls": 0,
+  "gateway": "scripted stub (no provider)",
+  "results": [
+    {
+      "check": "fixtures ready (md, csv, parsed pdf attachment)",
+      "pass": true,
+      "md": "wf_440c45989663",
+      "csv": "wf_b2faec15ed8c",
+      "att": "att-doc_d1da4623afbb"
+    },
+    {
+      "check": "unknown workspace file -> 404 file_not_found",
+      "pass": true,
+      "status": 404,
+      "detail": {
+        "code": "file_not_found",
+        "message": "reference is not usable for this run",
+        "retryable": false,
+        "context": {
+          "file_id": "wf_doesnotexist"
+        }
+      }
+    },
+    {
+      "check": "too many references -> 400 invalid_request/too_many_references",
+      "pass": true,
+      "status": 400,
+      "detail": {
+        "code": "invalid_request",
+        "message": "reference is not usable for this run",
+        "retryable": false,
+        "context": {
+          "limit": 10,
+          "reason": "too_many_references"
+        }
+      }
+    },
+    {
+      "check": "stale pin -> 409 revision_conflict",
+      "pass": true,
+      "status": 409,
+      "detail": {
+        "code": "revision_conflict",
+        "message": "the file changed after it was selected",
+        "retryable": false,
+        "context": {
+          "file_id": "wf_440c45989663",
+          "expected_revision": 9,
+          "current_revision": 1
+        }
+      }
+    },
+    {
+      "check": "pin without reference -> 400 invalid_request",
+      "pass": true,
+      "status": 400,
+      "detail": {
+        "code": "invalid_request",
+        "message": "a pin must name a reference of this run",
+        "retryable": false,
+        "context": {
+          "reason": "pin_without_reference",
+          "id": "wf_other"
+        }
+      }
+    },
+    {
+      "check": "oversized body -> 413 file_too_large",
+      "pass": true,
+      "status": 413,
+      "detail": {
+        "code": "file_too_large",
+        "message": "Request payload too large.",
+        "retryable": false,
+        "context": {
+          "max_bytes": 262144
+        }
+      }
+    },
+    {
+      "check": "unsupported upload -> canonical 415/400 (never a bare string)",
+      "pass": true,
+      "status": 400,
+      "detail": {
+        "code": "invalid_request",
+        "message": "the document service refused this file",
+        "retryable": false,
+        "context": {
+          "reason": "upstream_rejected",
+          "upstream_status": 400
+        }
+      }
+    },
+    {
+      "check": "no admission failure reached the model",
+      "pass": true,
+      "requests": 0
+    },
+    {
+      "check": "text read carries the common evidence fields",
+      "pass": true,
+      "payload": "{'status': 'ok', 'tool': 'workspace_read_file', 'side_effects': 'none', 'duration_ms': 4, 'result': {'file_id': 'wf_440c45989663', 'path': 'plan.md', 'name': 'plan.md', 'mime_type': 'text/markdown', 'revision': 1, 'revision_status': 'current', 'content_hash': 'sha256:0cfed5dbe5fd30cd3ba8114bec517d7407b66921a4302936b98665f01be4368d', 'index_status': 'READY', 'reader_mode': 'raw_text', 'requested_mo"
+    },
+    {
+      "check": "text read locator = lines 1-3",
+      "pass": true,
+      "locator": {
+        "unit": "lines",
+        "line_start": 1,
+        "line_end": 3
+      }
+    },
+    {
+      "check": "CSV locator counts logical rows (quoted newline) and records the column gap",
+      "pass": true,
+      "locator": {
+        "unit": "rows",
+        "line_start": 1,
+        "line_end": 4,
+        "row_start": 1,
+        "row_end": 3,
+        "gaps": [
+          "column_range"
+        ]
+      }
+    },
+    {
+      "check": "attachment document tool result carries the common fields",
+      "pass": true,
+      "payload": "{'document_id': 'att-doc_d1da4623afbb', 'status': 'completed', 'sections': [{'section_id': 'sec_001', 'parent_id': None, 'title': 'U24 marker BRIEF', 'level': 1, 'source': {'type': 'pdf', 'page': 1, 'slide': None, 'slide_start': None, 'slide_end': None, 'sheet': None, 'row_start': None, 'row_end': None}}], 'revision': 1, 'reader_status': 'ok', 'truncated': False, 'error_code': None}"
+    },
+    {
+      "check": "model doc_id is kept (no overwrite)",
+      "pass": true,
+      "traces": [
+        [
+          "document.get_outline",
+          {
+            "doc_id": "att-doc_d1da4623afbb"
+          }
+        ]
+      ]
+    },
+    {
+      "check": "tool failure = {code, retryable, context.reason, document_id}",
+      "pass": true,
+      "payload": "{'error': True, 'code': 'stale_reference', 'message': 'stale_reference: attachment is not readable in this conversation', 'retryable': False, 'context': {'reason': 'attachment_detached', 'document_id': 'att-doc_d1da4623afbb'}}"
+    },
+    {
+      "check": "named but unselected file: no system read, hint only",
+      "pass": true,
+      "traces": [],
+      "requests": 1
+    },
+    {
+      "check": "unread explicit ref: notes only, no system tool call, bounded by the limit",
+      "pass": true,
+      "status": "partial",
+      "requests": 3,
+      "notes": 3
+    },
+    {
+      "check": "body never reached the model without a model read",
+      "pass": true
+    }
+  ]
+}
