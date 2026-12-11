@@ -1,5 +1,7 @@
 # B0.1 S02 PO UAT Guide (Attachment & Reading)
 
+> **Updated 2026-12-12 for WO-B01-S03 REV.01 §0.1.** S02 Engineering is CLOSED / FROZEN; S02 Formal Closure waits for this PO UAT. S03 development does not change this UAT environment (candidate bundle, portable ZIPs, `.uat-s02/` state, freeze tags). Defects found here are handled as a separate hotfix. Changes in this revision: Server access policy (§5), Model ID / chat route recording (§3, §6), portable Build / Static / Runtime states (§4). Earlier PASS evidence and NOT VERIFIED items are unchanged.
+
 Date: 2026-12-11 (WO-B01-S02-INT01-R1). These are UAT candidates, not a release or production artifact. Engineering did not run the UAT for the PO and did not approve it.
 
 ## 1. Components (S02 re-frozen)
@@ -38,6 +40,7 @@ The log `.uat-s02/desktop-stack.log` prints `UAT STACK READY` when it is up.
 3. Assign the **chat route** to that model.
 4. **Do not press** Test, Discovery, Testbench or Benchmark. They call the provider.
 5. Back in http://127.0.0.1:18780, the status changes from `준비 중` to ready.
+6. **Record the Model ID and the DTA chat route** you assigned (for example `nim-nemotron` → `nvidia/nemotron-3.5-super-vl-120b-a12b`). Every Desktop UAT result must carry both (WO-B01-S03 REV.01 §0.1).
 
 The key lives only in DTA memory. After a restart, enter it again.
 
@@ -63,6 +66,8 @@ To start it again, run the start command again. The state and registered models 
 | `HDAI-B0.1-linux-arm64.zip` | Linux aarch64 glibc 2.28+ | 213,594,248 | `e138f006c3890ea0e95c9b48a219bb6bf153b4af2db8335ee615579076650bee` | OK | PASS | NOT VERIFIED |
 | macOS x64 | macOS Intel | — | — | BLOCKED (no x86_64 wheel for onnxruntime 1.32 / pymupdf 2.2; unchanged since PACK01) | — | — |
 
+The three states are kept apart: **Build** (ZIP produced), **Static validation** (hash, CRC, component provenance) and **Runtime** (actually run on that platform). Only macOS arm64 has a runtime result. The others stay NOT VERIFIED until they are run on a real host.
+
 Static validation for every ZIP:
 - SHA256 matches `SHA256SUMS`, and the ZIP CRC test passes.
 - `app/components/agcore|agtools|dta` equal `git archive` of `fcf831e` / `320cd1d` / `d3838bb`, file by file.
@@ -85,7 +90,13 @@ Details are in `README-PORTABLE.md` inside the ZIP. A portable package uses the 
   - `hd2lab-int05-agcore`: AGCore `fcf831e`, :18200
 - **Status.** Health OK. `GET /api/v1/agent/status` → `ready: true`, route `hd2ai-beta` through the candidate Gateway. The model is the one already assigned in the candidate Gateway copy (rev 163), using the existing server credential file. No new key was entered.
 - **Untouched.** Production Beta, Public, the shared Gateway, AGTools and nginx did not change (state and PID identical before and after).
-- **BLOCKED for browser UAT.** The candidate is not behind nginx; it is localhost-only, `IPAddressDeny=any`. A browser needs an nginx location with the SSO trusted-proxy headers. That is a production nginx configuration change, outside this WO. To unblock it, approve a candidate nginx location, for example `/HD2AI-cand/`, as a separate step.
+- **BLOCKED for browser UAT.** The candidate is not behind nginx; it is localhost-only, `IPAddressDeny=any`.
+- **Access policy (WO-B01-S03 REV.01 §0.1, replaces the earlier nginx proposal).**
+  - No location is added to the production nginx. Production routes, the SSO redirect URI and the cookie path stay as they are.
+  - Access is by SSH local port forwarding first. If that is not enough, an isolated UI/proxy port dedicated to the candidate may be used.
+  - The frontend keeps its root base path (`/`).
+  - The authentication and permission contract is not bypassed. A forwarded port that reaches AGCore without the SSO trusted-proxy identity is not an accepted UAT path.
+  - Browser UAT stays **BLOCKED until a real access path is verified** under these rules. No path has been verified yet.
 - **Rollback** of the candidate units:
 ```bash
 ssh raspberrypi 'sudo python3 /var/lib/hd2lab-int05-beta/unit-backup-int01-r1/swap.py --rollback'
@@ -93,6 +104,8 @@ ssh raspberrypi 'sudo python3 /var/lib/hd2lab-int05-beta/unit-backup-int01-r1/sw
 
 ## 6. PO UAT checklist (user flows)
 Desktop candidate (http://127.0.0.1:18780):
+Record with the results: date, Model ID, DTA chat route, and for portable runs the ZIP SHA256 and host OS. UAT is performed by the PO; engineering does not run it on the PO's behalf.
+
 - [ ] **U-01 Start.** After the key and chat route are set, the status shows ready and a plain question gets an answer.
 - [ ] **U-02 Workspace.** Connect or create a workspace folder. Create, rename, move and delete a file and a folder. The tree updates.
 - [ ] **U-03 Workspace reading.** Ask about the content of a workspace file (TXT/MD, DOCX, XLSX with several sheets, CSV, PDF). The answer cites the right file and place.
@@ -116,7 +129,7 @@ Desktop candidate (http://127.0.0.1:18780):
 | UAT PDF | The original UAT PDF defect is NOT VERIFIED until the PDF is supplied (U-11) |
 | Windows | Windows budget-lock runtime and the Windows/Linux portable runtimes: NOT VERIFIED on real hosts |
 | R-05 | Targeted test PASS; not reproduced with a real LLM |
-| Server | Browser UAT of the Server candidate is BLOCKED (§5) |
+| Server | Browser UAT of the Server candidate is BLOCKED until an access path under §5 (SSH forwarding or an isolated port, no production nginx change) is verified |
 | Embedding | Workspace search uses the Local Hash embedder (lexical, not semantic). Semantic retrieval is S03 |
 
 ## 8. Ending UAT

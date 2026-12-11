@@ -31,9 +31,10 @@
       - [ ] **(PO) S02 UAT** — `reports/B01-S02_PO_UAT_GUIDE.md`. Desktop candidate http://127.0.0.1:18780 / DTA 18767 실행 중 (키 입력 필요).
             Server candidate(Pi 격리 unit) backend READY, 브라우저 접근은 nginx 승인 필요(BLOCKED). UAT PDF로 U-11 확인.
       - [ ] **(PO) S02 Formal Closure** — UAT 결과 후.
-- [ ] **S03 착수 대기 (HOLD)** — `reports/B01-S03_KICKOFF_PROPOSAL.md` (PO 결정 D-1..D-6, Master WO 초안 §9).
-      - [ ] (S03 이월) AGTools Orphan 문서 GC, Attachment TTL. (+ Backlog HF02-B2 recovery, HF02-B4 conversation state)
-- [ ] S03 — RAG / Embedding / Index 호환성 검증. (+ HF02-R1 이월: AGCore `/internal/{route}/embedding-profile`이 DTA에 없음) 기존 엔진은 필요한 경우에만 개선. (+ Backlog HF02-B3 grounded synthesis)
+- [x] **WO-B01-S03 REV.01 U3.0 Baseline & Contract Lock** (2026-12-12) — S02 Engineering CLOSED/FROZEN (PO), S02 UAT 독립. `docs/WO-B01-S03_CONTRACT_LOCK.md`, `reports/B01-S03_U30_BASELINE_REPORT.md`, `evidence/b01-s03/u30/`. 제품 코드 변경 없음 (feat/b01-s03 = 동결 SHA). Nano qwen3-embedding:0.6b DTA 경유 검증(1024-d, L2, input_type 미지원→query prefix), corpus 74문항/4 bucket, snapshot v1 (LAN 101, External 0/100, 429 없음), retrieval baseline 측정. **STOPPED at PO Checkpoint.**
+      - [ ] **(PO) U3.0 Checkpoint** — C-1 query template, C-2 grace 24h report-only, C-3 fingerprint v1, C-4 B3 validator only, C-5 agent baseline(무료 chat route + PO credential, 격리 DTA :18867), C-6 evidence gate 기본값.
+      - [ ] U3.1 Embedding Contract Parity (DTA profile route, AGCore role encoding) → U3.2 Fingerprint → U3.3 AGTools D1 → U3.4 B3 validator → U3.5 Orphan GC dry-run → U3.6 KPI → Final Gate.
+      - [ ] (Pending, 별도) S02 UAT PDF 결함 검증; Server browser UAT BLOCKED (SSH forward/격리 포트만, 운영 nginx 변경 금지).
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.
 - [ ] S05 — AGTools 기능 편입. 기존 Tool Discovery 유지.
       - [x] Workspace Tool Namespace 정상화는 HF02 FIX-03에서 선행 완료 (`workspace.<op>`, AGCore `1042037`).

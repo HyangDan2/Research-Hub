@@ -1,0 +1,223 @@
+{
+ "dta": {
+  "source": "git archive CDXPilot0007 d3838bb",
+  "port": 18867,
+  "isolated_registry": ".s03/u30/nano/dta-state/provider-registry.json"
+ },
+ "node": {
+  "version": {
+   "version": "0.40.13"
+  },
+  "tag": {
+   "name": "qwen3-embedding:0.6b",
+   "model": "qwen3-embedding:0.6b",
+   "modified_at": "2026-12-03T06:04:22.251847889+09:00",
+   "size": 639150858,
+   "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+   "details": {
+    "parent_model": "/Users/ollama/.ollama/models/blobs/sha256-06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    "format": "gguf",
+    "family": "qwen3",
+    "families": [
+     "qwen3"
+    ],
+    "parameter_size": "595.78M",
+    "quantization_level": "Q8_0",
+    "context_length": 32768,
+    "embedding_length": 1024,
+    "runner": "ggml"
+   },
+   "capabilities": [
+    "tools",
+    "thinking",
+    "embedding"
+   ]
+  },
+  "model_info": {
+   "general.basename": "qwen3-embedding",
+   "general.base_model.0.name": "Qwen3 0.6B Base",
+   "general.size_label": "0.6B",
+   "general.license": "apache-2.0",
+   "qwen3.embedding_length": 1024,
+   "qwen3.pooling_type": 3,
+   "qwen3.context_length": 32768,
+   "tokenizer.ggml.add_eos_token": true
+  },
+  "ps_before": [
+   {
+    "name": "qwen3:4b-instruct",
+    "size": 3505169366,
+    "size_vram": 0
+   }
+  ],
+  "ps_after": [
+   {
+    "name": "qwen3:4b-instruct",
+    "size": 3505169366,
+    "size_vram": 0,
+    "expires_at": "2319-03-23T01:01:54.098276177+09:00"
+   },
+   {
+    "name": "qwen3-embedding:0.6b",
+    "size": 1237875425,
+    "size_vram": 0,
+    "expires_at": "2026-12-12T08:11:36.653629303+09:00"
+   }
+  ]
+ },
+ "register": {
+  "status": 201
+ },
+ "route_assign": {
+  "status": 200,
+  "routes": {
+   "chat": null,
+   "embedding": "qwen-embedding",
+   "reranking": null
+  }
+ },
+ "capabilities": {
+  "ready": true,
+  "routes": {
+   "chat": {
+    "assigned": false,
+    "ready": false,
+    "reason": "model_not_assigned"
+   },
+   "embedding": {
+    "assigned": true,
+    "ready": true,
+    "reason": null,
+    "model_config_id": "qwen-embedding",
+    "model_id": "qwen3-embedding:0.6b",
+    "name": "Qwen embedding",
+    "type": "local",
+    "capabilities": [
+     "embedding"
+    ]
+   },
+   "reranking": {
+    "assigned": false,
+    "ready": false,
+    "reason": "model_not_assigned"
+   }
+  },
+  "models": [
+   {
+    "id": "qwen-embedding",
+    "model_id": "qwen3-embedding:0.6b",
+    "capabilities": [
+     "embedding"
+    ],
+    "test_status": "untested"
+   }
+  ]
+ },
+ "embedding_profile_route": {
+  "status": 404,
+  "body": "{\"code\":\"Not Found\",\"detail\":\"Not Found\",\"error\":{\"code\":\"Not Found\",\"message\":\"Not Found\"},\"request_id\":\"cdx-b5a4c3430b282568\",\"upstream_request_id\":null}"
+ },
+ "limits_route": {
+  "status": 409
+ },
+ "dta_passage": {
+  "status": 200,
+  "model": "qwen3-embedding:0.6b",
+  "dimension": 1024,
+  "norms": [
+   1.0,
+   1.0
+  ],
+  "usage": null,
+  "embedding_identity": {
+   "provider_id": "qwen-embedding",
+   "model_id": "qwen3-embedding:0.6b",
+   "model_revision": null,
+   "dimension": 1024,
+   "normalization": "l2",
+   "distance_metric": null,
+   "query_encoding_mode": null,
+   "document_encoding_mode": null,
+   "preprocessing_revision": null,
+   "chunk_policy_version": null,
+   "fingerprint": "sha256:6490b8e04807cb2be017892b808d23c4a3ce5a61b04180da2a1ac0fa55c3ee4a",
+   "namespace": null,
+   "storage_key": null,
+   "complete": false,
+   "missing": [
+    "model_revision",
+    "distance_metric",
+    "query_encoding_mode",
+    "document_encoding_mode",
+    "preprocessing_revision",
+    "chunk_policy_version"
+   ],
+   "sources": {
+    "provider_id": "configuration",
+    "model_id": "configuration",
+    "dimension": "measured",
+    "model_revision": "undeclared",
+    "normalization": "measured",
+    "distance_metric": "undeclared",
+    "query_encoding_mode": "undeclared",
+    "document_encoding_mode": "undeclared",
+    "preprocessing_revision": "undeclared",
+    "chunk_policy_version": "undeclared"
+   }
+  },
+  "routing": {
+   "model_config_id": "qwen-embedding",
+   "model_id": "qwen3-embedding:0.6b",
+   "resolved_via": "assigned_route",
+   "configuration_generation": 2
+  },
+  "latency_ms": 12713
+ },
+ "determinism": {
+  "max_abs_diff": 0.0
+ },
+ "dta_input_type_query": {
+  "status": 422,
+  "body": {
+   "code": "unsupported_parameter",
+   "detail": "input_type cannot be carried by this protocol",
+   "error": {
+    "code": "unsupported_parameter",
+    "message": "input_type cannot be carried by this protocol"
+   },
+   "request_id": "cdx-95cbeeafd8157dbc",
+   "upstream_request_id": null,
+   "parameter": "input_type",
+   "reason": "not_declared_by_protocol"
+  }
+ },
+ "query_role": {
+  "template": "Instruct: Given a question, retrieve passages from the documents that answer it\nQuery:{query}",
+  "status": [
+   200,
+   200
+  ],
+  "cos_raw_query_vs_target_passage": 0.797,
+  "cos_template_query_vs_target_passage": 0.8017,
+  "cos_raw_query_vs_other_passage": 0.2831,
+  "cos_template_query_vs_other_passage": 0.2679,
+  "cos_raw_vs_template_query": 0.9547
+ },
+ "transport_parity": {
+  "status": 200,
+  "cos": [
+   1.0,
+   1.0
+  ],
+  "max_abs_diff": 0.0,
+  "direct_norms": [
+   1.0,
+   1.0
+  ]
+ },
+ "ledger": {
+  "lan": 11,
+  "external": 0,
+  "http429": false
+ }
+}

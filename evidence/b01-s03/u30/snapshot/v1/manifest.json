@@ -1,0 +1,81 @@
+{
+ "by_role": {
+  "passage": 448,
+  "query": 138
+ },
+ "config": {
+  "boundary": "lan",
+  "chunking": "AGCore r2w-chunker-v1, target 768 / max 1024 / overlap 96 (AGCore token estimate units)",
+  "dimension": 1024,
+  "distance_metric": "cosine",
+  "model_id": "qwen3-embedding:0.6b",
+  "model_revision": "ollama digest ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "node": "http://192.168.219.110:11434 (LAN, private boundary)",
+  "normalization": "l2 (measured: every norm 1.0)",
+  "passage_prefix": null,
+  "provider": "DTA d3838bb (isolated, :18867) route embedding -> model config qwen-embedding",
+  "query_templates": {
+   "instruct": "Instruct: Given a question, retrieve passages from the documents that answer it\nQuery:{query}",
+   "raw": null
+  },
+  "request": {
+   "batch": 8,
+   "input_type": null,
+   "keep_alive": "5m",
+   "num_ctx": 8192,
+   "truncate": false
+  },
+  "transport": "AGCore-bench -> DTA /internal/provider-adapter/embeddings -> Ollama native /api/embed"
+ },
+ "corpus_sha256": "c139d7b80d1480738eff5454c4b91b66c412aa0f8c4cf4a39f9e637193af747e",
+ "created_at": "2026-12-12T08:50:43+0900",
+ "embedding_identity_reported_by_dta": {
+  "chunk_policy_version": null,
+  "complete": false,
+  "dimension": 1024,
+  "distance_metric": null,
+  "document_encoding_mode": null,
+  "fingerprint": "sha256:6490b8e04807cb2be017892b808d23c4a3ce5a61b04180da2a1ac0fa55c3ee4a",
+  "missing": [
+   "model_revision",
+   "distance_metric",
+   "query_encoding_mode",
+   "document_encoding_mode",
+   "preprocessing_revision",
+   "chunk_policy_version"
+  ],
+  "model_id": "qwen3-embedding:0.6b",
+  "model_revision": null,
+  "namespace": null,
+  "normalization": "l2",
+  "preprocessing_revision": null,
+  "provider_id": "qwen-embedding",
+  "query_encoding_mode": null,
+  "sources": {
+   "chunk_policy_version": "undeclared",
+   "dimension": "measured",
+   "distance_metric": "undeclared",
+   "document_encoding_mode": "undeclared",
+   "model_id": "configuration",
+   "model_revision": "undeclared",
+   "normalization": "measured",
+   "preprocessing_revision": "undeclared",
+   "provider_id": "configuration",
+   "query_encoding_mode": "undeclared"
+  },
+  "storage_key": null
+ },
+ "files": {
+  "index.jsonl": "c99988d23597664242db9d6d5adde8558031ab10cec1519c0f0e7581afd10412",
+  "vectors.f32": "4ce8846e8249482ab34d03ed64f6648f0cde2d4029320c39f6d0287793c4b9b8"
+ },
+ "provider_calls": 90,
+ "provider_latency_ms": {
+  "p50": 36359.0,
+  "p95": 45160.2,
+  "total_s": 2172.9
+ },
+ "query_set_sha256": "5ba88aa694a6436448e21287e1a70da37e67e7466cbfde632a95a6167d5f510e",
+ "rows": 586,
+ "schema": "b01-s03-embedding-snapshot/v1"
+}

@@ -135,3 +135,12 @@ No S03 code was written.
 
 ## 7. S02 Engineering verdict
 **Engineering Acceptance Candidate.** All S02 contracts hold on the re-frozen components, and the regression found in INT01 is closed with tests. Formal Closure waits for PO UAT.
+
+
+## Addendum (2026-12-12): WO-B01-S03 REV.01 §0 / §0.1
+- The PO approved **S02 Engineering Closure**. S02 Engineering is CLOSED / FROZEN. S02 Formal Closure stays **PENDING the PO UAT**, which is no longer a precondition for S03.
+- The S02 UAT candidate, portable ZIPs, state directory and freeze tags are preserved. S03 work does not change them.
+- Server browser UAT: the nginx-location proposal in this report (WP-02) is **withdrawn**. Access is by SSH local port forwarding first, or an isolated candidate UI/proxy port. Production nginx, routes, SSO redirect URI and cookie path are not changed, and the auth contract is not bypassed. Status stays **BLOCKED** until a real path is verified.
+- Desktop UAT evidence must record the Model ID and DTA chat route used.
+- Portable status keeps Build, Static validation and Runtime verification apart (only macOS arm64 runtime-verified).
+- The PASS evidence and NOT VERIFIED items above are unchanged. The UAT guide was updated accordingly (`reports/B01-S02_PO_UAT_GUIDE.md`).
