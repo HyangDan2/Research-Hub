@@ -1,0 +1,12 @@
+--- /private/tmp/claude-501/s/234614496587/scratchpad/int01/delivery_gate.orig.py	2026-12-11 21:57:09
++++ app/runtime/delivery_gate.py	2026-12-11 21:57:09
+@@ -506,7 +506,8 @@
+         subsequent = state.traces[idx + 1 :]
+         # DC-02: a failed read with a correctable argument code is recovered by the same tool only under the
+         # same evidence contract as any other read: the later result must carry content of that target.
+-        read_fix = tr.error_code in _CORRECTABLE_READ_CODES and _is_read_tool(shared_runtime, tr.tool_name)
++        read_fix = (tr.error_code in _CORRECTABLE_READ_CODES and _is_read_tool(shared_runtime, tr.tool_name)
++                    and bool(_read_targets(tr.arguments)))
+         same_tool_recovered = any(
+             s.status == "completed"
+             and s.tool_name == tr.tool_name

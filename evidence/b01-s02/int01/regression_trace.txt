@@ -1,0 +1,15 @@
+tests/test_r35_autonomous_agent.py::test_r35_lazy_skill_load_and_schema_validation_via_dispatcher
+(run through run_autonomous_agent -> AgentRunner.run_autonomous; same delivery gate as POST /api/v1/agent/runs, runner.py:1161)
+
+bisect (git archive of each commit, sibling AGPilot0006 present):
+673d311 (Gate 1)        : 1 passed
+bdd66b8 (Gate 2 entry)  : 1 failed   <- introduced (DC-02, app/runtime/delivery_gate.py)
+ff84c36 (HF01, frozen)  : 1 failed
+
+run outcome (print inserted in a scratch copy of the test only):
+673d311 completed  traces=[skill.load completed, workspace.rag.search failed invalid_arguments, workspace.rag.search completed]  outcome=delivered
+ff84c36 failed     error={code: tool_failed_unrecovered, message: invalid_arguments}  same traces  outcome=tool_failed_unrecovered
+
+cause: DC-02 applies the content-evidence rule to every correctable read failure on the same-tool path.
+A read-only tool without a file target (search: no path/file_id/file_ref/doc_id/document_id) gets
+targets {"_"}, which no result can ever cover, so a model-corrected search retry is never recovered.

@@ -1,0 +1,93 @@
+{
+  "fix": "FIX-01",
+  "passed": 8,
+  "total": 8,
+  "llm_calls": 0,
+  "provider_calls": 0,
+  "dta_sha": "d3838bb",
+  "results": [
+    {
+      "check": "supervisor started DTA, AGTools, AGCore and the shell",
+      "pass": true,
+      "procs": [
+        "agcore",
+        "agtools",
+        "dta",
+        "shell"
+      ],
+      "ports": {
+        "ui": 18780,
+        "agcore": 18782,
+        "agtools": 18781,
+        "dta": 18767
+      }
+    },
+    {
+      "check": "AGCore's model endpoint is the local DTA (no Gateway URL / socket)",
+      "pass": true,
+      "gateway_url": "http://127.0.0.1:18767",
+      "route": "provider-adapter",
+      "socket": "__no_provider_adapter_socket__"
+    },
+    {
+      "check": "FIX-05 budget setting reaches AGCore on Desktop",
+      "pass": true
+    },
+    {
+      "check": "no Gateway process is part of the Desktop chain (AGPilot0010 never started)",
+      "pass": true,
+      "processes": [
+        "/opt/homebrew/Cellar/python@3.12/3.12.15_1/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m provider_adapter.cli --host 1",
+        "/opt/homebrew/Cellar/python@3.12/3.12.15_1/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m uvicorn app.main:app --host 1",
+        "/opt/homebrew/Cellar/python@3.12/3.12.15_1/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m uvicorn app.main:app --host 1",
+        "/opt/homebrew/Cellar/python@3.12/3.12.15_1/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m uvicorn hdai.shell:app --host"
+      ]
+    },
+    {
+      "check": "DTA runs standalone with its bundled engine; chat route has no assigned model (no provider configured)",
+      "pass": true,
+      "health": {
+        "ready": false,
+        "status": "running",
+        "registered_models": 0,
+        "configured_routes": 0,
+        "routes": {
+          "chat": {
+            "assigned": false,
+            "ready": false,
+            "reason": "model_not_assigned"
+          },
+          "embedding": {
+            "assigned": false,
+            "ready": false,
+            "reason": "model_not_assigned"
+          },
+          "reranking": {
+            "assigned": false,
+            "ready": false,
+            "reason": "model_not_assigned"
+          }
+        }
+      }
+    },
+    {
+      "check": "AGCore's configured route contract endpoint is DTA's /internal/provider-adapter/limits; with no model assigned it returns no contract",
+      "pass": true,
+      "status": 409,
+      "body": "{\"code\":\"model_not_assigned\",\"detail\":\"model_not_assigned\",\"error\":{\"code\":\"model_not_assigned\",\"message\":\"model_not_assigned\"},\"request_id\":\"cdx-691c5c37cd0605a8\",\"upstream_request_id\":null}"
+    },
+    {
+      "check": "run admission therefore refuses fail-closed: 503 provider_contract_unavailable, no run started",
+      "pass": true,
+      "status": 503,
+      "body": {
+        "detail": "provider_contract_unavailable"
+      }
+    },
+    {
+      "check": "zero chat dispatches (nothing reached DTA's chat endpoint; no provider exists)",
+      "pass": true,
+      "dispatches": []
+    }
+  ]
+}

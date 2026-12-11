@@ -22,6 +22,9 @@
       - [x] (PO 2026-12-11 "OK, Freeze") **U2.6 동결** — in-scope PASS (SC-05 자연 복구 달성). AGCore `ff84c36`, RH `1c75224`.
             인계: `reports/B01-S02_U2.6_HANDOFF.md`. S8(vision)·UAT PDF 원 결함은 NOT VERIFIED.
       - [ ] (PO 판단) R-09 S7 no_text_layer 런 종료 상태(failed vs 제한 사항 포함 완료), R-10/R-11 정보성, UAT PDF 제공.
+      - [ ] **INT01 STOP (2026-12-11)** — `reports/WO-B01-S02-INT01_REPORT.md`. E2E 136/136 PASS, 아키텍처 계약 유지.
+            REG-01 신규 회귀 1건: `test_r35_lazy_skill_load_and_schema_validation_via_dispatcher` (bdd66b8 DC-02, 대상 없는 search 재시도 → tool_failed_unrecovered).
+            (PO 결정) REG-01 HF(1줄 수정, scratch 검증 failset=114) vs Known Issue; P-01 Desktop pin S01→S02 방식. UAT 환경·Portable·S03 Proposal 미착수.
       - [ ] (S03 이월) AGTools Orphan 문서 GC, Attachment TTL. (+ Backlog HF02-B2 recovery, HF02-B4 conversation state)
 - [ ] S03 — RAG / Embedding / Index 호환성 검증. (+ HF02-R1 이월: AGCore `/internal/{route}/embedding-profile`이 DTA에 없음) 기존 엔진은 필요한 경우에만 개선. (+ Backlog HF02-B3 grounded synthesis)
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.
