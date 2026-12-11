@@ -1,0 +1,3156 @@
+{
+ "fixtures": {
+  "workspace_id": "ws_dec597d455c7",
+  "files": {
+   "notes.txt": "wf_ace6781332d9",
+   "prices.csv": "wf_6a7c139e6bd7",
+   "plan.md": "wf_0bacfda9a488"
+  },
+  "attachments": {
+   "report_2025": "att-doc_3ebb43b56ab6",
+   "report_2026": "att-doc_6f315d41f3e3"
+  },
+  "expected": {
+   "deadline_line": 37,
+   "report_2026": "att-doc_6f315d41f3e3"
+  }
+ },
+ "turns": [
+  {
+   "scenario": "S3-HF01",
+   "conversation_id": "u26hf01-s3",
+   "prompt": "notes.txt에서 마감일을 찾아 줄 번호와 함께 알려주고, 두 report.pdf 중 2026년 수치가 있는 쪽을 알려줘",
+   "context_refs": [],
+   "reference_pins": null,
+   "admission_status": 202,
+   "run_id": "run-11c98f12e44e4a19",
+   "run": {
+    "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "run_id": "run-11c98f12e44e4a19",
+    "agent_id": "general-agent",
+    "session_id": null,
+    "status": "completed",
+    "answer": "**notes.txt 마감일**\n- 줄 37: `DEADLINE - final report due 2026-12-19`\n\n**2026년 수치가 있는 report.pdf**\n- `att-doc_6f315d41f3e3` (두 번째 첨부 파일) — 내용: Annual report 2026, Revenue 2026: 3.8 billion KRW, Headcount 2026: 47\n\n첫 번째 파일(`att-doc_3ebb43b56ab6`)은 2025년 수치(Revenue 3.1억 KRW, Headcount 41)만 포함하고 있습니다.",
+    "sources": [],
+    "traces": [
+     {
+      "step": 1,
+      "tool_name": "workspace.read_file",
+      "tool_call_id": "call-574ab4bf-fd52-4d9b-8c5e-aa3aa172e319",
+      "arguments": {
+       "path": "notes.txt"
+      },
+      "status": "completed",
+      "duration_ms": 81,
+      "result_size_bytes": 2984,
+      "error_code": null,
+      "error_message": null
+     },
+     {
+      "step": 1,
+      "tool_name": "document.search",
+      "tool_call_id": "call-33187a96-a1ab-494c-b4c4-cb5689123aaa",
+      "arguments": {
+       "doc_id": "att-doc_3ebb43b56ab6",
+       "query": "2026"
+      },
+      "status": "completed",
+      "duration_ms": 113,
+      "result_size_bytes": 595,
+      "error_code": null,
+      "error_message": null
+     },
+     {
+      "step": 1,
+      "tool_name": "document.search",
+      "tool_call_id": "call-a6b331e5-a0c0-47ee-9ce0-6ca619d13b99",
+      "arguments": {
+       "doc_id": "att-doc_6f315d41f3e3",
+       "query": "2026"
+      },
+      "status": "completed",
+      "duration_ms": 111,
+      "result_size_bytes": 617,
+      "error_code": null,
+      "error_message": null
+     }
+    ],
+    "usage": {
+     "steps": 2,
+     "tool_calls": 3,
+     "duration_seconds": 3.09
+    },
+    "created_at": 1796992767.449663,
+    "finished_at": 1796992770.5384908,
+    "error": null,
+    "requested_refs": [],
+    "available_refs": [
+     "workspace_file:wf_ace6781332d9@1",
+     "workspace_file:wf_0bacfda9a488@1",
+     "workspace_file:wf_6a7c139e6bd7@1",
+     "session_attachment:att-doc_3ebb43b56ab6@1",
+     "session_attachment:att-doc_6f315d41f3e3@1"
+    ],
+    "unresolved_refs": [],
+    "missing_references": [],
+    "partial_reasons": {},
+    "evidence_coverage": null,
+    "synthesis_budget": null
+   },
+   "trajectory": {
+    "trajectory_id": "traj-run-11c98f12e44e4a19",
+    "run_id": "run-11c98f12e44e4a19",
+    "steps": [
+     {
+      "decision_id": "run-11c98f12e44e4a19-dec-1",
+      "step_index": 1,
+      "decision": {
+       "action_probability": null,
+       "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+       ],
+       "behavior_policy_version": "agpolicy-r1-v1",
+       "chosen_action": "CALL_MODEL",
+       "config_digest": "08d7d5d57a9c9a60",
+       "constraints": {
+        "allowed_actions": [
+         "ABSTAIN",
+         "CALL_MODEL",
+         "CALL_TOOLS",
+         "COMPACT_CONTEXT",
+         "DEFAULT_CONFIG",
+         "DENY",
+         "DIRECT_ANSWER",
+         "PREPARE_READ",
+         "RETRIEVE_MEMORY",
+         "SAFE_RESPOND",
+         "TERMINATE",
+         "VERIFY"
+        ],
+        "allowed_tools": [
+         "artifact.verify",
+         "document.get_outline",
+         "document.read_chunk",
+         "document.search",
+         "math.calculate",
+         "office.docx.compare",
+         "office.pptx.generate",
+         "office.xlsx.analyze",
+         "skill.load",
+         "system.get_datetime",
+         "workspace.create_directory",
+         "workspace.create_document",
+         "workspace.create_file",
+         "workspace.delete_file",
+         "workspace.find_files",
+         "workspace.get_file_info",
+         "workspace.list_files",
+         "workspace.move_file",
+         "workspace.patch_file",
+         "workspace.read_file",
+         "workspace.retrieve",
+         "workspace.search_text",
+         "workspace.update_document",
+         "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 232652,
+        "default_reasoning_effort": "default",
+        "max_fallback_depth": 1,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hdai-desktop",
+        "time_budget_seconds": 179.98530908400426
+       },
+       "decision_id": "run-11c98f12e44e4a19-dec-1",
+       "decision_type": "step_action",
+       "event_id": "dec-evt-f7b49a435ba14986",
+       "event_type": "DecisionEvent",
+       "proposed_parameters": {
+        "context_budget_tokens": 232652,
+        "reasoning_effort": "default"
+       },
+       "run_id": "run-11c98f12e44e4a19",
+       "schema_version": "1.0",
+       "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 881,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": null,
+        "pending_tool_count": 0,
+        "reasoning_effort": "default",
+        "remaining_time_budget_seconds": 179.9845,
+        "service_id": "hdai-desktop",
+        "step_count": 0,
+        "tool_call_count": 0
+       },
+       "step_index": 1,
+       "timestamp": 1796992767.465333,
+       "trajectory_id": "traj-run-11c98f12e44e4a19",
+       "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+       }
+      },
+      "chosen_action": "CALL_MODEL",
+      "action_probability": null,
+      "validator_result": {
+       "accepted": true,
+       "fallback_action": null,
+       "reason_code": null,
+       "violated_constraints": []
+      },
+      "executions": [
+       {
+        "action": {
+         "action_id": "run-11c98f12e44e4a19-dec-1-act",
+         "decision_id": "run-11c98f12e44e4a19-dec-1",
+         "event_id": "act-evt-c2e48d1935fa4b5b",
+         "event_type": "ActionEvent",
+         "executed_action": "CALL_MODEL",
+         "executed_parameters": {
+          "context_budget_tokens": 232652,
+          "reasoning_effort": "default"
+         },
+         "fallback_applied": false,
+         "run_id": "run-11c98f12e44e4a19",
+         "schema_version": "1.0",
+         "timestamp": 1796992767.466728,
+         "trajectory_id": "traj-run-11c98f12e44e4a19"
+        },
+        "outcome": {
+         "action_id": "run-11c98f12e44e4a19-dec-1-act",
+         "decision_id": "run-11c98f12e44e4a19-dec-1",
+         "event_id": "out-evt-85a659b0e2904dd6",
+         "event_type": "OutcomeEvent",
+         "execution_latency": 1.5927206249907613,
+         "next_state_features": {
+          "context_compacted": false,
+          "estimated_context_tokens": 923,
+          "fallback_count": 0,
+          "has_final_answer": false,
+          "has_pending_tool_calls": true,
+          "last_tool_quality": null,
+          "pending_tool_count": 3,
+          "reasoning_effort": "default",
+          "remaining_time_budget_seconds": 178.3903,
+          "service_id": "hdai-desktop",
+          "step_count": 1,
+          "tool_call_count": 0
+         },
+         "outcome": "success",
+         "reward_signals": {},
+         "run_id": "run-11c98f12e44e4a19",
+         "schema_version": "1.0",
+         "terminal_status": null,
+         "timestamp": 1796992769.059695,
+         "token_usage": {
+          "input_tokens": 7994,
+          "output_tokens": 124,
+          "total_tokens": 8118
+         },
+         "trajectory_id": "traj-run-11c98f12e44e4a19"
+        }
+       }
+      ],
+      "feedback": []
+     },
+     {
+      "decision_id": "run-11c98f12e44e4a19-dec-2",
+      "step_index": 2,
+      "decision": {
+       "action_probability": null,
+       "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+       ],
+       "behavior_policy_version": "agpolicy-r1-v1",
+       "chosen_action": "CALL_TOOLS",
+       "config_digest": "08d7d5d57a9c9a60",
+       "constraints": {
+        "allowed_actions": [
+         "ABSTAIN",
+         "CALL_MODEL",
+         "CALL_TOOLS",
+         "COMPACT_CONTEXT",
+         "DEFAULT_CONFIG",
+         "DENY",
+         "DIRECT_ANSWER",
+         "PREPARE_READ",
+         "RETRIEVE_MEMORY",
+         "SAFE_RESPOND",
+         "TERMINATE",
+         "VERIFY"
+        ],
+        "allowed_tools": [
+         "artifact.verify",
+         "document.get_outline",
+         "document.read_chunk",
+         "document.search",
+         "math.calculate",
+         "office.docx.compare",
+         "office.pptx.generate",
+         "office.xlsx.analyze",
+         "skill.load",
+         "system.get_datetime",
+         "workspace.create_directory",
+         "workspace.create_document",
+         "workspace.create_file",
+         "workspace.delete_file",
+         "workspace.find_files",
+         "workspace.get_file_info",
+         "workspace.list_files",
+         "workspace.move_file",
+         "workspace.patch_file",
+         "workspace.read_file",
+         "workspace.retrieve",
+         "workspace.search_text",
+         "workspace.update_document",
+         "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 232652,
+        "default_reasoning_effort": "default",
+        "max_fallback_depth": 1,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hdai-desktop",
+        "time_budget_seconds": 179.98530908400426
+       },
+       "decision_id": "run-11c98f12e44e4a19-dec-2",
+       "decision_type": "tool_dispatch",
+       "event_id": "dec-evt-3c1f7c837bfd40bc",
+       "event_type": "DecisionEvent",
+       "proposed_parameters": {
+        "tool_call_ids": {
+         "redacted": true,
+         "type": "tuple"
+        },
+        "tool_count": 3,
+        "tool_names": [
+         "workspace.read_file",
+         "document.search",
+         "document.search"
+        ]
+       },
+       "run_id": "run-11c98f12e44e4a19",
+       "schema_version": "1.0",
+       "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 923,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": true,
+        "last_tool_quality": null,
+        "pending_tool_count": 3,
+        "reasoning_effort": "default",
+        "remaining_time_budget_seconds": 178.3835,
+        "service_id": "hdai-desktop",
+        "step_count": 1,
+        "tool_call_count": 0
+       },
+       "step_index": 2,
+       "timestamp": 1796992769.067104,
+       "trajectory_id": "traj-run-11c98f12e44e4a19",
+       "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+       }
+      },
+      "chosen_action": "CALL_TOOLS",
+      "action_probability": null,
+      "validator_result": {
+       "accepted": true,
+       "fallback_action": null,
+       "reason_code": null,
+       "violated_constraints": []
+      },
+      "executions": [
+       {
+        "action": {
+         "action_id": "run-11c98f12e44e4a19-dec-2-act",
+         "decision_id": "run-11c98f12e44e4a19-dec-2",
+         "event_id": "act-evt-e9cf1b6e25594fc1",
+         "event_type": "ActionEvent",
+         "executed_action": "CALL_TOOLS",
+         "executed_parameters": {
+          "tool_call_ids": {
+           "redacted": true,
+           "type": "tuple"
+          },
+          "tool_count": 3,
+          "tool_names": [
+           "workspace.read_file",
+           "document.search",
+           "document.search"
+          ]
+         },
+         "fallback_applied": false,
+         "run_id": "run-11c98f12e44e4a19",
+         "schema_version": "1.0",
+         "timestamp": 1796992769.072331,
+         "trajectory_id": "traj-run-11c98f12e44e4a19"
+        },
+        "outcome": {
+         "action_id": "run-11c98f12e44e4a19-dec-2-act",
+         "decision_id": "run-11c98f12e44e4a19-dec-2",
+         "event_id": "out-evt-febf1379638049d8",
+         "event_type": "OutcomeEvent",
+         "execution_latency": 0.11811479198513553,
+         "next_state_features": {
+          "context_compacted": false,
+          "estimated_context_tokens": 1972,
+          "fallback_count": 0,
+          "has_final_answer": false,
+          "has_pending_tool_calls": false,
+          "last_tool_quality": "sufficient",
+          "pending_tool_count": 0,
+          "reasoning_effort": "default",
+          "remaining_time_budget_seconds": 178.2594,
+          "service_id": "hdai-desktop",
+          "step_count": 1,
+          "tool_call_count": 3
+         },
+         "outcome": "success",
+         "reward_signals": {},
+         "run_id": "run-11c98f12e44e4a19",
+         "schema_version": "1.0",
+         "terminal_status": null,
+         "timestamp": 1796992769.190439,
+         "token_usage": {},
+         "trajectory_id": "traj-run-11c98f12e44e4a19"
+        }
+       }
+      ],
+      "feedback": []
+     },
+     {
+      "decision_id": "run-11c98f12e44e4a19-dec-3",
+      "step_index": 3,
+      "decision": {
+       "action_probability": null,
+       "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+       ],
+       "behavior_policy_version": "agpolicy-r1-v1",
+       "chosen_action": "CALL_MODEL",
+       "config_digest": "08d7d5d57a9c9a60",
+       "constraints": {
+        "allowed_actions": [
+         "ABSTAIN",
+         "CALL_MODEL",
+         "CALL_TOOLS",
+         "COMPACT_CONTEXT",
+         "DEFAULT_CONFIG",
+         "DENY",
+         "DIRECT_ANSWER",
+         "PREPARE_READ",
+         "RETRIEVE_MEMORY",
+         "SAFE_RESPOND",
+         "TERMINATE",
+         "VERIFY"
+        ],
+        "allowed_tools": [
+         "artifact.verify",
+         "document.get_outline",
+         "document.read_chunk",
+         "document.search",
+         "math.calculate",
+         "office.docx.compare",
+         "office.pptx.generate",
+         "office.xlsx.analyze",
+         "skill.load",
+         "system.get_datetime",
+         "workspace.create_directory",
+         "workspace.create_document",
+         "workspace.create_file",
+         "workspace.delete_file",
+         "workspace.find_files",
+         "workspace.get_file_info",
+         "workspace.list_files",
+         "workspace.move_file",
+         "workspace.patch_file",
+         "workspace.read_file",
+         "workspace.retrieve",
+         "workspace.search_text",
+         "workspace.update_document",
+         "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 232652,
+        "default_reasoning_effort": "default",
+        "max_fallback_depth": 1,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hdai-desktop",
+        "time_budget_seconds": 179.98530908400426
+       },
+       "decision_id": "run-11c98f12e44e4a19-dec-3",
+       "decision_type": "step_action",
+       "event_id": "dec-evt-5d6744fa86c54c60",
+       "event_type": "DecisionEvent",
+       "proposed_parameters": {
+        "context_budget_tokens": 232652,
+        "reasoning_effort": "default"
+       },
+       "run_id": "run-11c98f12e44e4a19",
+       "schema_version": "1.0",
+       "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1972,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "sufficient",
+        "pending_tool_count": 0,
+        "reasoning_effort": "default",
+        "remaining_time_budget_seconds": 178.2569,
+        "service_id": "hdai-desktop",
+        "step_count": 1,
+        "tool_call_count": 3
+       },
+       "step_index": 3,
+       "timestamp": 1796992769.1929688,
+       "trajectory_id": "traj-run-11c98f12e44e4a19",
+       "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+       }
+      },
+      "chosen_action": "CALL_MODEL",
+      "action_probability": null,
+      "validator_result": {
+       "accepted": true,
+       "fallback_action": null,
+       "reason_code": null,
+       "violated_constraints": []
+      },
+      "executions": [
+       {
+        "action": {
+         "action_id": "run-11c98f12e44e4a19-dec-3-act",
+         "decision_id": "run-11c98f12e44e4a19-dec-3",
+         "event_id": "act-evt-fe1b3112af8e47ac",
+         "event_type": "ActionEvent",
+         "executed_action": "CALL_MODEL",
+         "executed_parameters": {
+          "context_budget_tokens": 232652,
+          "reasoning_effort": "default"
+         },
+         "fallback_applied": false,
+         "run_id": "run-11c98f12e44e4a19",
+         "schema_version": "1.0",
+         "timestamp": 1796992769.19489,
+         "trajectory_id": "traj-run-11c98f12e44e4a19"
+        },
+        "outcome": {
+         "action_id": "run-11c98f12e44e4a19-dec-3-act",
+         "decision_id": "run-11c98f12e44e4a19-dec-3",
+         "event_id": "out-evt-1e7a7f4957fe49f1",
+         "event_type": "OutcomeEvent",
+         "execution_latency": 1.3277555829845369,
+         "next_state_features": {
+          "context_compacted": false,
+          "estimated_context_tokens": 2046,
+          "fallback_count": 0,
+          "has_final_answer": true,
+          "has_pending_tool_calls": false,
+          "last_tool_quality": "sufficient",
+          "pending_tool_count": 0,
+          "reasoning_effort": "default",
+          "remaining_time_budget_seconds": 176.9271,
+          "service_id": "hdai-desktop",
+          "step_count": 2,
+          "tool_call_count": 3
+         },
+         "outcome": "success",
+         "reward_signals": {},
+         "run_id": "run-11c98f12e44e4a19",
+         "schema_version": "1.0",
+         "terminal_status": null,
+         "timestamp": 1796992770.522743,
+         "token_usage": {
+          "input_tokens": 9543,
+          "output_tokens": 159,
+          "total_tokens": 9702
+         },
+         "trajectory_id": "traj-run-11c98f12e44e4a19"
+        }
+       }
+      ],
+      "feedback": []
+     },
+     {
+      "decision_id": "run-11c98f12e44e4a19-dec-4",
+      "step_index": 4,
+      "decision": {
+       "action_probability": null,
+       "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+       ],
+       "behavior_policy_version": "agpolicy-r1-v1",
+       "chosen_action": "TERMINATE",
+       "config_digest": "08d7d5d57a9c9a60",
+       "constraints": {
+        "allowed_actions": [
+         "ABSTAIN",
+         "CALL_MODEL",
+         "CALL_TOOLS",
+         "COMPACT_CONTEXT",
+         "DEFAULT_CONFIG",
+         "DENY",
+         "DIRECT_ANSWER",
+         "PREPARE_READ",
+         "RETRIEVE_MEMORY",
+         "SAFE_RESPOND",
+         "TERMINATE",
+         "VERIFY"
+        ],
+        "allowed_tools": [
+         "artifact.verify",
+         "document.get_outline",
+         "document.read_chunk",
+         "document.search",
+         "math.calculate",
+         "office.docx.compare",
+         "office.pptx.generate",
+         "office.xlsx.analyze",
+         "skill.load",
+         "system.get_datetime",
+         "workspace.create_directory",
+         "workspace.create_document",
+         "workspace.create_file",
+         "workspace.delete_file",
+         "workspace.find_files",
+         "workspace.get_file_info",
+         "workspace.list_files",
+         "workspace.move_file",
+         "workspace.patch_file",
+         "workspace.read_file",
+         "workspace.retrieve",
+         "workspace.search_text",
+         "workspace.update_document",
+         "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 232652,
+        "default_reasoning_effort": "default",
+        "max_fallback_depth": 1,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hdai-desktop",
+        "time_budget_seconds": 179.98530908400426
+       },
+       "decision_id": "run-11c98f12e44e4a19-dec-4",
+       "decision_type": "step_action",
+       "event_id": "dec-evt-78017ced0d9142a7",
+       "event_type": "DecisionEvent",
+       "proposed_parameters": {
+        "terminal_status": "completed"
+       },
+       "run_id": "run-11c98f12e44e4a19",
+       "schema_version": "1.0",
+       "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 2046,
+        "fallback_count": 0,
+        "has_final_answer": true,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "sufficient",
+        "pending_tool_count": 0,
+        "reasoning_effort": "default",
+        "remaining_time_budget_seconds": 176.9203,
+        "service_id": "hdai-desktop",
+        "step_count": 2,
+        "tool_call_count": 3
+       },
+       "step_index": 4,
+       "timestamp": 1796992770.529799,
+       "trajectory_id": "traj-run-11c98f12e44e4a19",
+       "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+       }
+      },
+      "chosen_action": "TERMINATE",
+      "action_probability": null,
+      "validator_result": {
+       "accepted": true,
+       "fallback_action": null,
+       "reason_code": null,
+       "violated_constraints": []
+      },
+      "executions": [
+       {
+        "action": {
+         "action_id": "run-11c98f12e44e4a19-dec-4-act",
+         "decision_id": "run-11c98f12e44e4a19-dec-4",
+         "event_id": "act-evt-cd7a3482a1b34c40",
+         "event_type": "ActionEvent",
+         "executed_action": "TERMINATE",
+         "executed_parameters": {
+          "terminal_status": "completed"
+         },
+         "fallback_applied": false,
+         "run_id": "run-11c98f12e44e4a19",
+         "schema_version": "1.0",
+         "timestamp": 1796992770.53347,
+         "trajectory_id": "traj-run-11c98f12e44e4a19"
+        },
+        "outcome": {
+         "action_id": "run-11c98f12e44e4a19-dec-4-act",
+         "decision_id": "run-11c98f12e44e4a19-dec-4",
+         "event_id": "out-evt-d7667ad035344789",
+         "event_type": "OutcomeEvent",
+         "execution_latency": 0.002033792028669268,
+         "next_state_features": {
+          "context_compacted": false,
+          "estimated_context_tokens": 2046,
+          "expected_event_count": 12,
+          "fallback_count": 0,
+          "has_final_answer": true,
+          "has_pending_tool_calls": false,
+          "last_tool_quality": "sufficient",
+          "pending_tool_count": 0,
+          "reasoning_effort": "default",
+          "remaining_time_budget_seconds": 176.9143,
+          "service_id": "hdai-desktop",
+          "step_count": 2,
+          "tool_call_count": 3
+         },
+         "outcome": "success",
+         "reward_signals": {},
+         "run_id": "run-11c98f12e44e4a19",
+         "schema_version": "1.0",
+         "terminal_status": "completed",
+         "timestamp": 1796992770.5355752,
+         "token_usage": {},
+         "trajectory_id": "traj-run-11c98f12e44e4a19"
+        }
+       }
+      ],
+      "feedback": []
+     }
+    ],
+    "run_outcomes": [],
+    "feedback": [],
+    "terminal_status": "completed",
+    "eligible_for_training": true,
+    "incomplete_reasons": [],
+    "integrity": {
+     "missing_outcomes": 0,
+     "event_count": 12,
+     "has_unconfirmed_actions": false
+    }
+   },
+   "elapsed_s": 4.1,
+   "wire": [
+    {
+     "at": 1796992767.477431,
+     "method": "POST",
+     "path": "/internal/provider-adapter/chat/completions",
+     "request": {
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are an autonomous HDAI agent executing user goals with verified tool observations.\n\nCore operating rules:\n\n1. Understand the user's intent, required outputs, and explicit prohibitions BEFORE calling any tool.\n\n2. NEVER call a tool the user explicitly forbade (e.g. if the user says not to write files or not to make slides, do not call write/deck tools).\n\n3. Always inspect/read/search source data first before summarizing or writing derived artifacts. Quote exact retrieved values/snippets when requested.\n\n4. If a search returns 0 hits or no matching evidence, do NOT fabricate information and do NOT claim task completion; clearly report insufficient evidence.\n\n5. Interpret tool errors autonomously: if a read-only tool returns a retryable transient error (e.g. transient_backend), retry the same call once; if a tool returns an unavailable/template error and an allowed fallback tool can satisfy the user's fallback instruction, invoke that fallback tool. Never blindly retry ambiguous write/side-effect failures.\n\n6. When finished, provide a concise, grounded final answer containing the actual observed facts, numbers, or saved artifact paths.\n\n7. Structured deliverable contract: Whenever the user asks (in any wording or language) to create, generate, write, export, or save a deliverable file (such as a report, markdown/text note, JSON/CSV data file, document, spreadsheet, or slide deck), you MUST: (1) declare the exact target file in structured JSON as `<delivery_contract>{\"required_artifacts\":[{\"path\":\"<relative_path>\",\"format\":\"<ext>\"}]}</delivery_contract>`, (2) actually invoke the appropriate write/generate tool to persist that file in the active workspace, and (3) confirm the saved path from the tool observation before finishing. Never claim a file was created without calling a tool and observing its success, and never drop or weaken user-declared required_artifacts. For read-only Q&A or inspection requests that do not ask for a file, do NOT emit a delivery_contract and do NOT create files.\n\nActive workspace_id: `ws_dec597d455c7`. Always pass this exact workspace_id when a tool requires it."
+       },
+       {
+        "role": "system",
+        "content": "[공용 도구] 직접 호출 가능한 도구: artifact.verify, document.get_outline, document.read_chunk, document.search, math.calculate, office.docx.compare, office.pptx.generate, office.xlsx.analyze, system.get_datetime, workspace.create_directory, workspace.create_document, workspace.create_file, workspace.delete_file, workspace.find_files, workspace.get_file_info, workspace.list_files, workspace.move_file, workspace.patch_file, workspace.read_file, workspace.retrieve, workspace.search_text, workspace.update_document, workspace.view_page (스킬 본문은 skill.load(name)로 필요할 때만 읽으세요.)"
+       },
+       {
+        "role": "system",
+        "content": "활성 워크스페이스 컨텍스트: name=u26hf01-S3, mode=읽기/쓰기. 워크스페이스 파일 탐색·읽기·검색·수정 및 캔버스 연계 시 등록된 도구 스키마를 자율적으로 활용하세요. 현재 대화의 워크스페이스는 실행 시 자동으로 적용됩니다."
+       },
+       {
+        "role": "system",
+        "content": "이 대화에 첨부된 자료 목록입니다(메타데이터만, 본문 아님). 필요하다고 판단할 때만 document.* 도구의 doc_id에 해당 id를 넣어 읽으세요(workspace_* 도구는 워크스페이스 파일 전용).\n- id=att-doc_3ebb43b56ab6, 이름=report.pdf, 형식=application/pdf, 크기=1171B, 처리상태=completed\n- id=att-doc_6f315d41f3e3, 이름=report.pdf, 형식=application/pdf, 크기=1173B, 처리상태=completed\n같은 이름이라도 id가 다르면 다른 자료입니다. 처리상태가 completed가 아닌 자료는 아직 읽을 수 없습니다."
+       },
+       {
+        "role": "system",
+        "content": "메시지에서 언급된 것으로 보이는 자료입니다(힌트일 뿐, 자동으로 읽지 않습니다). 필요하면 직접 읽으세요.\n- [워크스페이스 파일] notes.txt (id=wf_ace6781332d9, revision=1)\n- [세션 첨부] report.pdf (id=att-doc_3ebb43b56ab6, revision=1)\n- [세션 첨부] report.pdf (id=att-doc_6f315d41f3e3, revision=1)\n같은 이름의 자료가 여러 개입니다. 어느 것인지 불분명하면 사용자에게 확인하세요."
+       },
+       {
+        "role": "user",
+        "content": "notes.txt에서 마감일을 찾아 줄 번호와 함께 알려주고, 두 report.pdf 중 2026년 수치가 있는 쪽을 알려줘"
+       }
+      ],
+      "stream": false,
+      "temperature": 0.2,
+      "reasoning_effort": "default",
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "artifact_verify",
+         "description": "Render a workspace artifact and judge it against frozen criteria (GO/NO_GO/UNVERIFIED/NOT_APPLICABLE).",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "workspace_id": {
+            "type": "string"
+           },
+           "file_id": {
+            "type": "string"
+           },
+           "requirements": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "workspace_id",
+           "file_id"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "document_get_outline",
+         "description": "Read the hierarchical section outline (chapter to subsection) of a parsed document.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "doc_id": {
+            "type": "string",
+            "description": "Session attachment id (att-...) from this conversation's attachment list. A workspace file id (wf_...) is read with workspace_* tools.",
+            "enum": [
+             "att-doc_3ebb43b56ab6",
+             "att-doc_6f315d41f3e3"
+            ]
+           },
+           "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+           },
+           "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+           }
+          },
+          "required": [
+           "doc_id"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "document_read_chunk",
+         "description": "Read the full text of one chunk, with its section, figure ids and source location.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "doc_id": {
+            "type": "string",
+            "description": "Session attachment id (att-...) from this conversation's attachment list. A workspace file id (wf_...) is read with workspace_* tools.",
+            "enum": [
+             "att-doc_3ebb43b56ab6",
+             "att-doc_6f315d41f3e3"
+            ]
+           },
+           "chunk_id": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "doc_id",
+           "chunk_id"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "document_search",
+         "description": "Hybrid retrieval inside one parsed document: SQLite FTS5/BM25 keyword search fused with a vector index by reciprocal rank, returning snippets with source page/slide and figure ids.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "doc_id": {
+            "type": "string",
+            "description": "Session attachment id (att-...) from this conversation's attachment list. A workspace file id (wf_...) is read with workspace_* tools.",
+            "enum": [
+             "att-doc_3ebb43b56ab6",
+             "att-doc_6f315d41f3e3"
+            ]
+           },
+           "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+           },
+           "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+           },
+           "token_budget": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 262144,
+            "description": "Optional context budget; snippet length is allocated from it."
+           }
+          },
+          "required": [
+           "doc_id",
+           "query"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "math_calculate",
+         "description": "안전한 사칙연산 및 기본 수학 표현식을 계산합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "expression": {
+            "type": "string",
+            "description": "계산할 수식"
+           }
+          },
+          "required": [
+           "expression"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "office_docx_compare",
+         "description": "Compare two stored DOCX revisions the caller owns at paragraph or run granularity: added and removed lines plus a similarity ratio. Answers in the r3-office/v1 envelope.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "base_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 96,
+            "description": "Workspace relative path or AGTools document ID of older/base revision.",
+            "x-workspace-ref": {
+             "content_field": "base_content_base64"
+            }
+           },
+           "target_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 96,
+            "description": "Workspace relative path or AGTools document ID of newer/target revision.",
+            "x-workspace-ref": {
+             "content_field": "target_content_base64"
+            }
+           },
+           "granularity": {
+            "type": "string",
+            "enum": [
+             "paragraph",
+             "run"
+            ],
+            "default": "paragraph"
+           }
+          },
+          "required": [
+           "base_ref",
+           "target_ref"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "office_pptx_generate",
+         "description": "Build a PPTX deck from slide blocks (title, bullets, body, table, image per slide) and store it as a document. A template_ref keeps that deck's masters, layouts and theme. Answers in the r3-office/v1 envelope.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string",
+            "minLength": 1
+           },
+           "name": {
+            "type": "string",
+            "maxLength": 200
+           },
+           "slides": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "title": {
+               "type": "string"
+              },
+              "bullets": {
+               "type": "array",
+               "items": {
+                "type": "string"
+               }
+              },
+              "body": {
+               "type": "string"
+              },
+              "table": {
+               "type": "array",
+               "items": {
+                "type": "array",
+                "items": {
+                 "type": "string"
+                }
+               }
+              },
+              "image_base64": {
+               "type": "string"
+              }
+             }
+            }
+           },
+           "template_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 96,
+            "description": "Document id returned by POST /api/v1/knowledge/documents."
+           },
+           "output_path": {
+            "type": "string",
+            "description": "Optional target workspace file path (e.g. decks/roadmap.pptx)."
+           }
+          },
+          "required": [
+           "title"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "office_xlsx_analyze",
+         "description": "Analyze a stored workbook the caller owns: row/column counts and per-column summary statistics for one sheet. Cached cell values are read; formulas are not recalculated. Answers in the r3-office/v1 envelope.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 96,
+            "description": "Workspace relative file path or AGTools document ID.",
+            "x-workspace-ref": {
+             "content_field": "file_content_base64"
+            }
+           },
+           "sheet": {
+            "type": "string",
+            "description": "Sheet name; defaults to the first sheet."
+           },
+           "operations": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "enum": [
+              "summary"
+             ]
+            }
+           }
+          },
+          "required": [
+           "file_ref"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "system_get_datetime",
+         "description": "현재 시스템의 날짜와 시간 정보를 조회합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {}
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_create_directory",
+         "description": "폴더를 만듭니다(중간 경로 포함).",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           }
+          },
+          "required": [
+           "path"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_create_document",
+         "description": "새 DOCX·XLSX·PPTX 문서를 만들어 워크스페이스에 저장합니다(path 확장자로 형식 결정). 기존 파일을 바꾸거나 수정본을 만들 때는 쓰지 말고 workspace_update_document를 쓰세요(시트·수식·서식 보존). 저장 후 다시 읽어 해시가 같을 때만 saved=true를 반환합니다. saved가 true가 아니면 저장되지 않은 것입니다. 같은 경로의 기존 파일은 사용자 승인(overwrite+confirm_overwrite)이 필요합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "blocks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+             "type": "object",
+             "properties": {
+              "kind": {
+               "type": "string",
+               "enum": [
+                "heading",
+                "paragraph",
+                "bullets",
+                "table",
+                "page_break"
+               ]
+              },
+              "text": {
+               "type": "string"
+              },
+              "level": {
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 9
+              },
+              "bullets": {
+               "type": "array",
+               "items": {
+                "type": "string"
+               }
+              },
+              "rows": {
+               "type": "array",
+               "items": {
+                "type": "array"
+               }
+              },
+              "header_rows": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 5
+              }
+             },
+             "required": [
+              "kind"
+             ]
+            },
+            "description": "XLSX: 모든 블록이 한 시트에 위에서부터 들어갑니다(heading은 굵은 제목 행, table은 셀). PPTX: level 1 heading마다 새 슬라이드. DOCX: 문서 순서 그대로."
+           },
+           "sheet_name": {
+            "type": "string",
+            "maxLength": 31,
+            "description": "XLSX 시트 이름(기본 Sheet1)"
+           },
+           "overwrite": {
+            "type": "boolean",
+            "default": false
+           },
+           "confirm_overwrite": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [
+           "path",
+           "blocks"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_create_file",
+         "description": "새 파일을 만듭니다. 기존 파일 덮어쓰기는 사용자 승인(overwrite+confirm_overwrite)이 필요합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "content": {
+            "type": "string"
+           },
+           "mime_type": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "create_parents": {
+            "type": "boolean",
+            "default": true
+           },
+           "overwrite": {
+            "type": "boolean",
+            "default": false
+           },
+           "confirm_overwrite": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [
+           "path",
+           "content"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_delete_file",
+         "description": "파일을 삭제합니다. 비가역 작업이므로 confirm=true(사용자 승인) 없이는 실행하지 않습니다. [requires human approval: run will pause for user approval]",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "confirm": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_find_files",
+         "description": "파일 이름/경로로 파일을 찾습니다(부분 일치·glob). 내용은 읽지 않습니다. (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "query": {
+            "type": "string",
+            "description": "이름/경로 부분 문자열 (한국어 허용)"
+           },
+           "glob": {
+            "type": "string",
+            "description": "예: reports/*.md, **/*.txt"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "file",
+             "folder"
+            ]
+           },
+           "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_get_file_info",
+         "description": "파일 메타데이터(경로, 리비전, 해시, 인덱스 상태, 청크 수)를 반환합니다. 본문은 읽지 않습니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "include_revisions": {
+            "type": "boolean",
+            "default": true
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_list_files",
+         "description": "워크스페이스의 파일/폴더 목록을 반환합니다. 파일 본문은 포함하지 않습니다. (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "parent_id": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "default": null
+           },
+           "path": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "description": "기준 폴더 경로 (선택)"
+           },
+           "recursive": {
+            "type": "boolean",
+            "default": false
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "file",
+             "folder"
+            ]
+           },
+           "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 500
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_move_file",
+         "description": "파일/폴더의 이름을 바꾸거나 다른 폴더로 옮깁니다. 대상에 파일이 있으면 승인이 필요합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "new_path": {
+            "type": "string"
+           },
+           "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "confirm_overwrite": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [
+           "new_path"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_patch_file",
+         "description": "기존 파일의 일부만 수정합니다(문자열 치환 또는 섹션 교체). 이전/새 리비전과 diff를 반환합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "edits": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "find": {
+               "type": "string"
+              },
+              "replace": {
+               "type": "string"
+              },
+              "all": {
+               "type": "boolean",
+               "default": false
+              }
+             },
+             "required": [
+              "find",
+              "replace"
+             ],
+             "additionalProperties": false
+            }
+           },
+           "section": {
+            "type": "string",
+            "description": "교체할 마크다운 섹션 제목(부분 일치)"
+           },
+           "content": {
+            "type": "string",
+            "description": "섹션의 새 본문"
+           },
+           "append_if_missing": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_read_file",
+         "description": "파일 원본을 토큰 예산 안에서 읽습니다. PDF·DOCX·PPTX·XLSX는 색인이 없어도 원본을 직접 파싱합니다. page_range로 PDF 페이지를, start_chunk로 색인 청크를 지정합니다. has_more가 true이면 next_cursor를 그대로 넘겨 이어 읽습니다(검색 결과는 문서 전체를 읽었다는 뜻이 아닙니다). 페이지 본문·수치·요약은 이 도구로 먼저 읽습니다. (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "revision": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "raw_text",
+             "indexed_chunks",
+             "direct_parse"
+            ],
+            "default": "auto"
+           },
+           "page_range": {
+            "type": "string",
+            "description": "PDF 물리 페이지(1부터). 예: 3, 3-5, 1,4-6"
+           },
+           "start_chunk": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "max_chunks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 8
+           },
+           "cursor": {
+            "type": "string",
+            "description": "이전 응답의 next_cursor"
+           },
+           "include_indexed_text": {
+            "type": "boolean",
+            "description": "(호환) mode=indexed_chunks와 같습니다."
+           },
+           "max_tokens": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 32000
+           },
+           "offset_chars": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "(호환) 텍스트 파일 문자 오프셋"
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_retrieve",
+         "description": "의미 기반 검색(vector/hybrid/keyword). 인용(citation)이 포함된 컨텍스트 블록을 함께 반환합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "keyword",
+             "vector",
+             "hybrid"
+            ],
+            "default": "hybrid"
+           },
+           "top_k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 8
+           },
+           "file_ids": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "file_id": {
+            "type": "string",
+            "description": "(호환) file_ids의 단일 값"
+           },
+           "token_budget": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 131072
+           },
+           "include_context": {
+            "type": "boolean",
+            "default": true
+           },
+           "neighbor_chunks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "default": 0,
+            "description": "상위 결과마다 앞뒤 청크를 함께 돌려줍니다."
+           }
+          },
+          "required": [
+           "query"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_search_text",
+         "description": "정확한 문자열을 파일 본문에서 찾습니다(줄 번호 포함). PDF·Office·시트는 색인된 텍스트에서 찾고 쪽·시트 위치를 붙입니다. 검색하지 못한 파일은 skipped_files로 알려 줍니다(결과 없음과 구분). (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+           },
+           "file_ids": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "case_sensitive": {
+            "type": "boolean",
+            "default": false
+           },
+           "max_files": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000,
+            "default": 200
+           },
+           "max_matches_per_file": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 5
+           }
+          },
+          "required": [
+           "query"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_update_document",
+         "description": "기존 DOCX·XLSX·PPTX를 연산 단위로 수정합니다(replace_text, insert_paragraph, set_cell, set_range, add_sheet, add_chart, add_slide, delete_slide, move_slide, add_table). 변경하지 않은 요소는 보존되고, 적용하지 못한 연산은 skipped로 알려 줍니다. '수정해서 다른 이름으로 저장'은 이 도구에 output_path를 주세요(원본은 그대로 남습니다). 같은 경로에 덮어쓰려면 사용자 승인(overwrite+confirm_overwrite)이 필요합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "operations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+             "type": "object",
+             "properties": {
+              "op": {
+               "type": "string",
+               "enum": [
+                "replace_text",
+                "insert_paragraph",
+                "delete_paragraph",
+                "set_cell",
+                "set_range",
+                "add_table",
+                "add_chart",
+                "add_sheet",
+                "add_slide",
+                "delete_slide",
+                "move_slide"
+               ]
+              },
+              "find": {
+               "type": "string"
+              },
+              "replace": {
+               "type": "string"
+              },
+              "sheet": {
+               "type": "string"
+              },
+              "cell": {
+               "type": "string",
+               "description": "예: C5"
+              },
+              "range": {
+               "type": "string",
+               "description": "예: A1:C3"
+              },
+              "value": {},
+              "formula": {
+               "type": "string",
+               "description": "예: =B5/C5"
+              },
+              "rows": {
+               "type": "array",
+               "items": {
+                "type": "array"
+               }
+              },
+              "text": {
+               "type": "string"
+              },
+              "slide": {
+               "type": "integer",
+               "minimum": 1
+              },
+              "paragraph": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "from_index": {
+               "type": "integer"
+              },
+              "to_index": {
+               "type": "integer"
+              },
+              "chart_type": {
+               "type": "string"
+              },
+              "title": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "op"
+             ]
+            },
+            "description": "예: [{\"op\": \"set_cell\", \"sheet\": \"Sheet1\", \"cell\": \"C5\", \"value\": 200}]"
+           },
+           "output_path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "overwrite": {
+            "type": "boolean",
+            "default": false
+           },
+           "confirm_overwrite": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [
+           "operations"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_view_page",
+         "description": "PDF의 한 페이지(또는 이미지 파일)를 렌더링해 Vision으로 확인합니다. 그림·도형·스캔 페이지처럼 workspace_read_file로 텍스트를 얻을 수 없는 내용에만 씁니다. 본문 읽기·요약에는 쓰지 마세요. region=[x0,y0,x1,y1](0~1 비율)로 일부만 볼 수 있습니다. Vision을 쓸 수 없으면 vision_unavailable을 반환하며, 그때는 그림 내용을 추측해 설명하지 마세요. (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "PDF 물리 페이지 번호(1부터)"
+           },
+           "region": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+           },
+           "question": {
+            "type": "string",
+            "maxLength": 2000
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "skill_load",
+         "description": "Load one skill's body (and optional reference) on demand. Available skills: document-comparison, document-summary, presentation-generation, report-generation, spreadsheet-analysis, workspace-research",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "reference": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "name"
+          ]
+         }
+        }
+       }
+      ],
+      "tool_choice": "auto",
+      "max_tokens": 2048
+     },
+     "status": 200,
+     "response": {
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "choices": [
+       {
+        "message": {
+         "role": "assistant",
+         "content": null,
+         "tool_calls": [
+          {
+           "id": "call-574ab4bf-fd52-4d9b-8c5e-aa3aa172e319",
+           "type": "function",
+           "function": {
+            "name": "workspace_read_file",
+            "arguments": "{\"path\":\"notes.txt\"}"
+           }
+          },
+          {
+           "id": "call-33187a96-a1ab-494c-b4c4-cb5689123aaa",
+           "type": "function",
+           "function": {
+            "name": "document_search",
+            "arguments": "{\"doc_id\":\"att-doc_3ebb43b56ab6\",\"query\":\"2026\"}"
+           }
+          },
+          {
+           "id": "call-a6b331e5-a0c0-47ee-9ce0-6ca619d13b99",
+           "type": "function",
+           "function": {
+            "name": "document_search",
+            "arguments": "{\"doc_id\":\"att-doc_6f315d41f3e3\",\"query\":\"2026\"}"
+           }
+          }
+         ]
+        },
+        "finish_reason": "tool_calls"
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 7994,
+       "completion_tokens": 124,
+       "total_tokens": 8118,
+       "prompt_tokens_details": {
+        "cached_tokens": 0
+       },
+       "completion_tokens_details": {
+        "reasoning_tokens": 0
+       }
+      },
+      "provider_id": "custom:byok",
+      "prompt_estimate": 7664,
+      "context_truncated": false,
+      "gateway_policy_version": 20,
+      "gateway_persona_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "model_config_id": "nim-nemotron",
+      "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model_type": "cloud",
+      "protocol": "openai_compatible",
+      "routing": {
+       "model_config_id": "nim-nemotron",
+       "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+       "resolved_via": "assigned_route",
+       "required_capabilities": [
+        "chat",
+        "tool_calling"
+       ],
+       "configuration_generation": 20
+      },
+      "runtime": {
+       "request_id": "cdx-9d4f067e92fee54b",
+       "upstream_request_id": "de2b00f3-b4f8-433d-a67d-182590723d20",
+       "latency_ms": 1557
+      }
+     }
+    },
+    {
+     "at": 1796992769.206683,
+     "method": "POST",
+     "path": "/internal/provider-adapter/chat/completions",
+     "request": {
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are an autonomous HDAI agent executing user goals with verified tool observations.\n\nCore operating rules:\n\n1. Understand the user's intent, required outputs, and explicit prohibitions BEFORE calling any tool.\n\n2. NEVER call a tool the user explicitly forbade (e.g. if the user says not to write files or not to make slides, do not call write/deck tools).\n\n3. Always inspect/read/search source data first before summarizing or writing derived artifacts. Quote exact retrieved values/snippets when requested.\n\n4. If a search returns 0 hits or no matching evidence, do NOT fabricate information and do NOT claim task completion; clearly report insufficient evidence.\n\n5. Interpret tool errors autonomously: if a read-only tool returns a retryable transient error (e.g. transient_backend), retry the same call once; if a tool returns an unavailable/template error and an allowed fallback tool can satisfy the user's fallback instruction, invoke that fallback tool. Never blindly retry ambiguous write/side-effect failures.\n\n6. When finished, provide a concise, grounded final answer containing the actual observed facts, numbers, or saved artifact paths.\n\n7. Structured deliverable contract: Whenever the user asks (in any wording or language) to create, generate, write, export, or save a deliverable file (such as a report, markdown/text note, JSON/CSV data file, document, spreadsheet, or slide deck), you MUST: (1) declare the exact target file in structured JSON as `<delivery_contract>{\"required_artifacts\":[{\"path\":\"<relative_path>\",\"format\":\"<ext>\"}]}</delivery_contract>`, (2) actually invoke the appropriate write/generate tool to persist that file in the active workspace, and (3) confirm the saved path from the tool observation before finishing. Never claim a file was created without calling a tool and observing its success, and never drop or weaken user-declared required_artifacts. For read-only Q&A or inspection requests that do not ask for a file, do NOT emit a delivery_contract and do NOT create files.\n\nActive workspace_id: `ws_dec597d455c7`. Always pass this exact workspace_id when a tool requires it."
+       },
+       {
+        "role": "system",
+        "content": "[공용 도구] 직접 호출 가능한 도구: artifact.verify, document.get_outline, document.read_chunk, document.search, math.calculate, office.docx.compare, office.pptx.generate, office.xlsx.analyze, system.get_datetime, workspace.create_directory, workspace.create_document, workspace.create_file, workspace.delete_file, workspace.find_files, workspace.get_file_info, workspace.list_files, workspace.move_file, workspace.patch_file, workspace.read_file, workspace.retrieve, workspace.search_text, workspace.update_document, workspace.view_page (스킬 본문은 skill.load(name)로 필요할 때만 읽으세요.)"
+       },
+       {
+        "role": "system",
+        "content": "활성 워크스페이스 컨텍스트: name=u26hf01-S3, mode=읽기/쓰기. 워크스페이스 파일 탐색·읽기·검색·수정 및 캔버스 연계 시 등록된 도구 스키마를 자율적으로 활용하세요. 현재 대화의 워크스페이스는 실행 시 자동으로 적용됩니다."
+       },
+       {
+        "role": "system",
+        "content": "이 대화에 첨부된 자료 목록입니다(메타데이터만, 본문 아님). 필요하다고 판단할 때만 document.* 도구의 doc_id에 해당 id를 넣어 읽으세요(workspace_* 도구는 워크스페이스 파일 전용).\n- id=att-doc_3ebb43b56ab6, 이름=report.pdf, 형식=application/pdf, 크기=1171B, 처리상태=completed\n- id=att-doc_6f315d41f3e3, 이름=report.pdf, 형식=application/pdf, 크기=1173B, 처리상태=completed\n같은 이름이라도 id가 다르면 다른 자료입니다. 처리상태가 completed가 아닌 자료는 아직 읽을 수 없습니다."
+       },
+       {
+        "role": "system",
+        "content": "메시지에서 언급된 것으로 보이는 자료입니다(힌트일 뿐, 자동으로 읽지 않습니다). 필요하면 직접 읽으세요.\n- [워크스페이스 파일] notes.txt (id=wf_ace6781332d9, revision=1)\n- [세션 첨부] report.pdf (id=att-doc_3ebb43b56ab6, revision=1)\n- [세션 첨부] report.pdf (id=att-doc_6f315d41f3e3, revision=1)\n같은 이름의 자료가 여러 개입니다. 어느 것인지 불분명하면 사용자에게 확인하세요."
+       },
+       {
+        "role": "user",
+        "content": "notes.txt에서 마감일을 찾아 줄 번호와 함께 알려주고, 두 report.pdf 중 2026년 수치가 있는 쪽을 알려줘"
+       },
+       {
+        "role": "assistant",
+        "tool_calls": [
+         {
+          "id": "call-574ab4bf-fd52-4d9b-8c5e-aa3aa172e319",
+          "type": "function",
+          "function": {
+           "name": "workspace_read_file",
+           "arguments": "{\"path\":\"notes.txt\"}"
+          }
+         },
+         {
+          "id": "call-33187a96-a1ab-494c-b4c4-cb5689123aaa",
+          "type": "function",
+          "function": {
+           "name": "document_search",
+           "arguments": "{\"doc_id\":\"att-doc_3ebb43b56ab6\",\"query\":\"2026\"}"
+          }
+         },
+         {
+          "id": "call-a6b331e5-a0c0-47ee-9ce0-6ca619d13b99",
+          "type": "function",
+          "function": {
+           "name": "document_search",
+           "arguments": "{\"doc_id\":\"att-doc_6f315d41f3e3\",\"query\":\"2026\"}"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "content": "{\"status\": \"ok\", \"tool\": \"workspace_read_file\", \"side_effects\": \"none\", \"duration_ms\": 9, \"result\": {\"file_id\": \"wf_ace6781332d9\", \"path\": \"notes.txt\", \"name\": \"notes.txt\", \"mime_type\": \"text/plain\", \"revision\": 1, \"revision_status\": \"current\", \"content_hash\": \"sha256:53aa880f6d3849c5bb987b7e5bf345f4f14cab966d03a158137e182e49de5f2e\", \"index_status\": \"READY\", \"reader_mode\": \"raw_text\", \"requested_mode\": \"auto\", \"next_cursor\": null, \"has_more\": false, \"truncated\": false, \"text\": \"note line 1: routine status update\\nnote line 2: routine status update\\nnote line 3: routine status update\\nnote line 4: routine status update\\nnote line 5: routine status update\\nnote line 6: routine status update\\nnote line 7: routine status update\\nnote line 8: routine status update\\nnote line 9: routine status update\\nnote line 10: routine status update\\nnote line 11: routine status update\\nnote line 12: routine status update\\nnote line 13: routine status update\\nnote line 14: routine status update\\nnote line 15: routine status update\\nnote line 16: routine status update\\nnote line 17: routine status update\\nnote line 18: routine status update\\nnote line 19: routine status update\\nnote line 20: routine status update\\nnote line 21: routine status update\\nnote line 22: routine status update\\nnote line 23: routine status update\\nnote line 24: routine status update\\nnote line 25: routine status update\\nnote line 26: routine status update\\nnote line 27: routine status update\\nnote line 28: routine status update\\nnote line 29: routine status update\\nnote line 30: routine status update\\nnote line 31: routine status update\\nnote line 32: routine status update\\nnote line 33: routine status update\\nnote line 34: routine status update\\nnote line 35: routine status update\\nnote line 36: routine status update\\nnote line 37: DEADLINE - final report due 2026-12-19\\nnote line 38: routine status update\\nnote line 39: routine status update\\nnote line 40: routine status update\\nnote line 41: routine status update\\nnote line 42: routine status update\\nnote line 43: routine status update\\nnote line 44: routine status update\\nnote line 45: routine status update\\nnote line 46: routine status update\\nnote line 47: routine status update\\nnote line 48: routine status update\\nnote line 49: routine status update\\nnote line 50: routine status update\\nnote line 51: routine status update\\nnote line 52: routine status update\\nnote line 53: routine status update\\nnote line 54: routine status update\\nnote line 55: routine status update\\nnote line 56: routine status update\\nnote line 57: routine status update\\nnote line 58: routine status update\\nnote line 59: routine status update\\nnote line 60: routine status update\", \"range\": {\"unit\": \"chars\", \"start\": 0, \"end\": 2167}, \"total\": {\"chars\": 2167}, \"next_offset_chars\": null, \"document_id\": \"wf_ace6781332d9\", \"reader_status\": \"ok\", \"error_code\": null, \"locator\": {\"unit\": \"lines\", \"line_start\": 1, \"line_end\": 60}, \"injection_suspected\": 0}}",
+        "name": "workspace_read_file",
+        "tool_call_id": "call-574ab4bf-fd52-4d9b-8c5e-aa3aa172e319"
+       },
+       {
+        "role": "tool",
+        "content": "{\"document_id\": \"att-doc_3ebb43b56ab6\", \"query\": \"2026\", \"total_matches\": 1, \"results\": [{\"chunk_id\": \"chk_0001\", \"section_id\": \"sec_001\", \"snippet\": \"Annual report 2025\\nRevenue 2025: 3.1 billion KRW\\nHeadcount 2025: 41\", \"score\": 0.01803, \"source\": {\"type\": \"pdf\", \"page\": 1, \"slide\": null, \"slide_start\": null, \"slide_end\": null, \"sheet\": null, \"row_start\": null, \"row_end\": null, \"line_start\": null, \"line_end\": null, \"paragraph_start\": null, \"paragraph_end\": null, \"paragraph_partial\": null}, \"figure_ids\": []}], \"revision\": 1, \"reader_status\": \"ok\", \"truncated\": false, \"error_code\": null}",
+        "name": "document_search",
+        "tool_call_id": "call-33187a96-a1ab-494c-b4c4-cb5689123aaa"
+       },
+       {
+        "role": "tool",
+        "content": "{\"document_id\": \"att-doc_6f315d41f3e3\", \"query\": \"2026\", \"total_matches\": 1, \"results\": [{\"chunk_id\": \"chk_0001\", \"section_id\": \"sec_001\", \"snippet\": \"Annual report <b>2026</b>\\nRevenue <b>2026</b>: 3.8 billion KRW\\nHeadcount <b>2026</b>: 47\", \"score\": 0.039023, \"source\": {\"type\": \"pdf\", \"page\": 1, \"slide\": null, \"slide_start\": null, \"slide_end\": null, \"sheet\": null, \"row_start\": null, \"row_end\": null, \"line_start\": null, \"line_end\": null, \"paragraph_start\": null, \"paragraph_end\": null, \"paragraph_partial\": null}, \"figure_ids\": []}], \"revision\": 1, \"reader_status\": \"ok\", \"truncated\": false, \"error_code\": null}",
+        "name": "document_search",
+        "tool_call_id": "call-a6b331e5-a0c0-47ee-9ce0-6ca619d13b99"
+       }
+      ],
+      "stream": false,
+      "temperature": 0.2,
+      "reasoning_effort": "default",
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "artifact_verify",
+         "description": "Render a workspace artifact and judge it against frozen criteria (GO/NO_GO/UNVERIFIED/NOT_APPLICABLE).",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "workspace_id": {
+            "type": "string"
+           },
+           "file_id": {
+            "type": "string"
+           },
+           "requirements": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "workspace_id",
+           "file_id"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "document_get_outline",
+         "description": "Read the hierarchical section outline (chapter to subsection) of a parsed document.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "doc_id": {
+            "type": "string",
+            "description": "Session attachment id (att-...) from this conversation's attachment list. A workspace file id (wf_...) is read with workspace_* tools.",
+            "enum": [
+             "att-doc_3ebb43b56ab6",
+             "att-doc_6f315d41f3e3"
+            ]
+           },
+           "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+           },
+           "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+           }
+          },
+          "required": [
+           "doc_id"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "document_read_chunk",
+         "description": "Read the full text of one chunk, with its section, figure ids and source location.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "doc_id": {
+            "type": "string",
+            "description": "Session attachment id (att-...) from this conversation's attachment list. A workspace file id (wf_...) is read with workspace_* tools.",
+            "enum": [
+             "att-doc_3ebb43b56ab6",
+             "att-doc_6f315d41f3e3"
+            ]
+           },
+           "chunk_id": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "doc_id",
+           "chunk_id"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "document_search",
+         "description": "Hybrid retrieval inside one parsed document: SQLite FTS5/BM25 keyword search fused with a vector index by reciprocal rank, returning snippets with source page/slide and figure ids.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "doc_id": {
+            "type": "string",
+            "description": "Session attachment id (att-...) from this conversation's attachment list. A workspace file id (wf_...) is read with workspace_* tools.",
+            "enum": [
+             "att-doc_3ebb43b56ab6",
+             "att-doc_6f315d41f3e3"
+            ]
+           },
+           "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+           },
+           "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+           },
+           "token_budget": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 262144,
+            "description": "Optional context budget; snippet length is allocated from it."
+           }
+          },
+          "required": [
+           "doc_id",
+           "query"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "math_calculate",
+         "description": "안전한 사칙연산 및 기본 수학 표현식을 계산합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "expression": {
+            "type": "string",
+            "description": "계산할 수식"
+           }
+          },
+          "required": [
+           "expression"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "office_docx_compare",
+         "description": "Compare two stored DOCX revisions the caller owns at paragraph or run granularity: added and removed lines plus a similarity ratio. Answers in the r3-office/v1 envelope.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "base_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 96,
+            "description": "Workspace relative path or AGTools document ID of older/base revision.",
+            "x-workspace-ref": {
+             "content_field": "base_content_base64"
+            }
+           },
+           "target_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 96,
+            "description": "Workspace relative path or AGTools document ID of newer/target revision.",
+            "x-workspace-ref": {
+             "content_field": "target_content_base64"
+            }
+           },
+           "granularity": {
+            "type": "string",
+            "enum": [
+             "paragraph",
+             "run"
+            ],
+            "default": "paragraph"
+           }
+          },
+          "required": [
+           "base_ref",
+           "target_ref"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "office_pptx_generate",
+         "description": "Build a PPTX deck from slide blocks (title, bullets, body, table, image per slide) and store it as a document. A template_ref keeps that deck's masters, layouts and theme. Answers in the r3-office/v1 envelope.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string",
+            "minLength": 1
+           },
+           "name": {
+            "type": "string",
+            "maxLength": 200
+           },
+           "slides": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "title": {
+               "type": "string"
+              },
+              "bullets": {
+               "type": "array",
+               "items": {
+                "type": "string"
+               }
+              },
+              "body": {
+               "type": "string"
+              },
+              "table": {
+               "type": "array",
+               "items": {
+                "type": "array",
+                "items": {
+                 "type": "string"
+                }
+               }
+              },
+              "image_base64": {
+               "type": "string"
+              }
+             }
+            }
+           },
+           "template_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 96,
+            "description": "Document id returned by POST /api/v1/knowledge/documents."
+           },
+           "output_path": {
+            "type": "string",
+            "description": "Optional target workspace file path (e.g. decks/roadmap.pptx)."
+           }
+          },
+          "required": [
+           "title"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "office_xlsx_analyze",
+         "description": "Analyze a stored workbook the caller owns: row/column counts and per-column summary statistics for one sheet. Cached cell values are read; formulas are not recalculated. Answers in the r3-office/v1 envelope.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 96,
+            "description": "Workspace relative file path or AGTools document ID.",
+            "x-workspace-ref": {
+             "content_field": "file_content_base64"
+            }
+           },
+           "sheet": {
+            "type": "string",
+            "description": "Sheet name; defaults to the first sheet."
+           },
+           "operations": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "enum": [
+              "summary"
+             ]
+            }
+           }
+          },
+          "required": [
+           "file_ref"
+          ]
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "system_get_datetime",
+         "description": "현재 시스템의 날짜와 시간 정보를 조회합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {}
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_create_directory",
+         "description": "폴더를 만듭니다(중간 경로 포함).",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           }
+          },
+          "required": [
+           "path"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_create_document",
+         "description": "새 DOCX·XLSX·PPTX 문서를 만들어 워크스페이스에 저장합니다(path 확장자로 형식 결정). 기존 파일을 바꾸거나 수정본을 만들 때는 쓰지 말고 workspace_update_document를 쓰세요(시트·수식·서식 보존). 저장 후 다시 읽어 해시가 같을 때만 saved=true를 반환합니다. saved가 true가 아니면 저장되지 않은 것입니다. 같은 경로의 기존 파일은 사용자 승인(overwrite+confirm_overwrite)이 필요합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "blocks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+             "type": "object",
+             "properties": {
+              "kind": {
+               "type": "string",
+               "enum": [
+                "heading",
+                "paragraph",
+                "bullets",
+                "table",
+                "page_break"
+               ]
+              },
+              "text": {
+               "type": "string"
+              },
+              "level": {
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 9
+              },
+              "bullets": {
+               "type": "array",
+               "items": {
+                "type": "string"
+               }
+              },
+              "rows": {
+               "type": "array",
+               "items": {
+                "type": "array"
+               }
+              },
+              "header_rows": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 5
+              }
+             },
+             "required": [
+              "kind"
+             ]
+            },
+            "description": "XLSX: 모든 블록이 한 시트에 위에서부터 들어갑니다(heading은 굵은 제목 행, table은 셀). PPTX: level 1 heading마다 새 슬라이드. DOCX: 문서 순서 그대로."
+           },
+           "sheet_name": {
+            "type": "string",
+            "maxLength": 31,
+            "description": "XLSX 시트 이름(기본 Sheet1)"
+           },
+           "overwrite": {
+            "type": "boolean",
+            "default": false
+           },
+           "confirm_overwrite": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [
+           "path",
+           "blocks"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_create_file",
+         "description": "새 파일을 만듭니다. 기존 파일 덮어쓰기는 사용자 승인(overwrite+confirm_overwrite)이 필요합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "content": {
+            "type": "string"
+           },
+           "mime_type": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "create_parents": {
+            "type": "boolean",
+            "default": true
+           },
+           "overwrite": {
+            "type": "boolean",
+            "default": false
+           },
+           "confirm_overwrite": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [
+           "path",
+           "content"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_delete_file",
+         "description": "파일을 삭제합니다. 비가역 작업이므로 confirm=true(사용자 승인) 없이는 실행하지 않습니다. [requires human approval: run will pause for user approval]",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "confirm": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_find_files",
+         "description": "파일 이름/경로로 파일을 찾습니다(부분 일치·glob). 내용은 읽지 않습니다. (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "query": {
+            "type": "string",
+            "description": "이름/경로 부분 문자열 (한국어 허용)"
+           },
+           "glob": {
+            "type": "string",
+            "description": "예: reports/*.md, **/*.txt"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "file",
+             "folder"
+            ]
+           },
+           "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_get_file_info",
+         "description": "파일 메타데이터(경로, 리비전, 해시, 인덱스 상태, 청크 수)를 반환합니다. 본문은 읽지 않습니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "include_revisions": {
+            "type": "boolean",
+            "default": true
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_list_files",
+         "description": "워크스페이스의 파일/폴더 목록을 반환합니다. 파일 본문은 포함하지 않습니다. (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "parent_id": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "default": null
+           },
+           "path": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "description": "기준 폴더 경로 (선택)"
+           },
+           "recursive": {
+            "type": "boolean",
+            "default": false
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "file",
+             "folder"
+            ]
+           },
+           "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 500
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_move_file",
+         "description": "파일/폴더의 이름을 바꾸거나 다른 폴더로 옮깁니다. 대상에 파일이 있으면 승인이 필요합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "new_path": {
+            "type": "string"
+           },
+           "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "confirm_overwrite": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [
+           "new_path"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_patch_file",
+         "description": "기존 파일의 일부만 수정합니다(문자열 치환 또는 섹션 교체). 이전/새 리비전과 diff를 반환합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "edits": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "find": {
+               "type": "string"
+              },
+              "replace": {
+               "type": "string"
+              },
+              "all": {
+               "type": "boolean",
+               "default": false
+              }
+             },
+             "required": [
+              "find",
+              "replace"
+             ],
+             "additionalProperties": false
+            }
+           },
+           "section": {
+            "type": "string",
+            "description": "교체할 마크다운 섹션 제목(부분 일치)"
+           },
+           "content": {
+            "type": "string",
+            "description": "섹션의 새 본문"
+           },
+           "append_if_missing": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_read_file",
+         "description": "파일 원본을 토큰 예산 안에서 읽습니다. PDF·DOCX·PPTX·XLSX는 색인이 없어도 원본을 직접 파싱합니다. page_range로 PDF 페이지를, start_chunk로 색인 청크를 지정합니다. has_more가 true이면 next_cursor를 그대로 넘겨 이어 읽습니다(검색 결과는 문서 전체를 읽었다는 뜻이 아닙니다). 페이지 본문·수치·요약은 이 도구로 먼저 읽습니다. (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "revision": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "raw_text",
+             "indexed_chunks",
+             "direct_parse"
+            ],
+            "default": "auto"
+           },
+           "page_range": {
+            "type": "string",
+            "description": "PDF 물리 페이지(1부터). 예: 3, 3-5, 1,4-6"
+           },
+           "start_chunk": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "max_chunks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 8
+           },
+           "cursor": {
+            "type": "string",
+            "description": "이전 응답의 next_cursor"
+           },
+           "include_indexed_text": {
+            "type": "boolean",
+            "description": "(호환) mode=indexed_chunks와 같습니다."
+           },
+           "max_tokens": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 32000
+           },
+           "offset_chars": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "(호환) 텍스트 파일 문자 오프셋"
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_retrieve",
+         "description": "의미 기반 검색(vector/hybrid/keyword). 인용(citation)이 포함된 컨텍스트 블록을 함께 반환합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "keyword",
+             "vector",
+             "hybrid"
+            ],
+            "default": "hybrid"
+           },
+           "top_k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 8
+           },
+           "file_ids": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "file_id": {
+            "type": "string",
+            "description": "(호환) file_ids의 단일 값"
+           },
+           "token_budget": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 131072
+           },
+           "include_context": {
+            "type": "boolean",
+            "default": true
+           },
+           "neighbor_chunks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "default": 0,
+            "description": "상위 결과마다 앞뒤 청크를 함께 돌려줍니다."
+           }
+          },
+          "required": [
+           "query"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_search_text",
+         "description": "정확한 문자열을 파일 본문에서 찾습니다(줄 번호 포함). PDF·Office·시트는 색인된 텍스트에서 찾고 쪽·시트 위치를 붙입니다. 검색하지 못한 파일은 skipped_files로 알려 줍니다(결과 없음과 구분). (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+           },
+           "file_ids": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "case_sensitive": {
+            "type": "boolean",
+            "default": false
+           },
+           "max_files": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000,
+            "default": 200
+           },
+           "max_matches_per_file": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 5
+           }
+          },
+          "required": [
+           "query"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_update_document",
+         "description": "기존 DOCX·XLSX·PPTX를 연산 단위로 수정합니다(replace_text, insert_paragraph, set_cell, set_range, add_sheet, add_chart, add_slide, delete_slide, move_slide, add_table). 변경하지 않은 요소는 보존되고, 적용하지 못한 연산은 skipped로 알려 줍니다. '수정해서 다른 이름으로 저장'은 이 도구에 output_path를 주세요(원본은 그대로 남습니다). 같은 경로에 덮어쓰려면 사용자 승인(overwrite+confirm_overwrite)이 필요합니다.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "operations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+             "type": "object",
+             "properties": {
+              "op": {
+               "type": "string",
+               "enum": [
+                "replace_text",
+                "insert_paragraph",
+                "delete_paragraph",
+                "set_cell",
+                "set_range",
+                "add_table",
+                "add_chart",
+                "add_sheet",
+                "add_slide",
+                "delete_slide",
+                "move_slide"
+               ]
+              },
+              "find": {
+               "type": "string"
+              },
+              "replace": {
+               "type": "string"
+              },
+              "sheet": {
+               "type": "string"
+              },
+              "cell": {
+               "type": "string",
+               "description": "예: C5"
+              },
+              "range": {
+               "type": "string",
+               "description": "예: A1:C3"
+              },
+              "value": {},
+              "formula": {
+               "type": "string",
+               "description": "예: =B5/C5"
+              },
+              "rows": {
+               "type": "array",
+               "items": {
+                "type": "array"
+               }
+              },
+              "text": {
+               "type": "string"
+              },
+              "slide": {
+               "type": "integer",
+               "minimum": 1
+              },
+              "paragraph": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "from_index": {
+               "type": "integer"
+              },
+              "to_index": {
+               "type": "integer"
+              },
+              "chart_type": {
+               "type": "string"
+              },
+              "title": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "op"
+             ]
+            },
+            "description": "예: [{\"op\": \"set_cell\", \"sheet\": \"Sheet1\", \"cell\": \"C5\", \"value\": 200}]"
+           },
+           "output_path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "overwrite": {
+            "type": "boolean",
+            "default": false
+           },
+           "confirm_overwrite": {
+            "type": "boolean",
+            "default": false
+           }
+          },
+          "required": [
+           "operations"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "workspace_view_page",
+         "description": "PDF의 한 페이지(또는 이미지 파일)를 렌더링해 Vision으로 확인합니다. 그림·도형·스캔 페이지처럼 workspace_read_file로 텍스트를 얻을 수 없는 내용에만 씁니다. 본문 읽기·요약에는 쓰지 마세요. region=[x0,y0,x1,y1](0~1 비율)로 일부만 볼 수 있습니다. Vision을 쓸 수 없으면 vision_unavailable을 반환하며, 그때는 그림 내용을 추측해 설명하지 마세요. (읽기 전용)",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "file_id": {
+            "type": "string",
+            "description": "파일 ID (path와 둘 중 하나)"
+           },
+           "path": {
+            "type": "string",
+            "description": "워크스페이스 루트 기준 상대 경로 (예: reports/summary.md)"
+           },
+           "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "PDF 물리 페이지 번호(1부터)"
+           },
+           "region": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+           },
+           "question": {
+            "type": "string",
+            "maxLength": 2000
+           }
+          },
+          "required": [],
+          "additionalProperties": false
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "skill_load",
+         "description": "Load one skill's body (and optional reference) on demand. Available skills: document-comparison, document-summary, presentation-generation, report-generation, spreadsheet-analysis, workspace-research",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "reference": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "name"
+          ]
+         }
+        }
+       }
+      ],
+      "tool_choice": "auto",
+      "max_tokens": 2048
+     },
+     "status": 200,
+     "response": {
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "choices": [
+       {
+        "message": {
+         "role": "assistant",
+         "content": "**notes.txt 마감일**\n- 줄 37: `DEADLINE - final report due 2026-12-19`\n\n**2026년 수치가 있는 report.pdf**\n- `att-doc_6f315d41f3e3` (두 번째 첨부 파일) — 내용: Annual report 2026, Revenue 2026: 3.8 billion KRW, Headcount 2026: 47\n\n첫 번째 파일(`att-doc_3ebb43b56ab6`)은 2025년 수치(Revenue 3.1억 KRW, Headcount 41)만 포함하고 있습니다."
+        },
+        "finish_reason": "stop"
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 9543,
+       "completion_tokens": 159,
+       "total_tokens": 9702,
+       "prompt_tokens_details": {
+        "cached_tokens": 0
+       },
+       "completion_tokens_details": {
+        "reasoning_tokens": 0
+       }
+      },
+      "provider_id": "custom:byok",
+      "prompt_estimate": 9458,
+      "context_truncated": false,
+      "gateway_policy_version": 20,
+      "gateway_persona_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "model_config_id": "nim-nemotron",
+      "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model_type": "cloud",
+      "protocol": "openai_compatible",
+      "routing": {
+       "model_config_id": "nim-nemotron",
+       "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+       "resolved_via": "assigned_route",
+       "required_capabilities": [
+        "chat",
+        "tool_calling"
+       ],
+       "configuration_generation": 20
+      },
+      "runtime": {
+       "request_id": "cdx-dfdb1a2c5403554b",
+       "upstream_request_id": "07620348-f48d-4c8b-ba5b-d557ee9de6f8",
+       "latency_ms": 1297
+      }
+     }
+    }
+   ],
+   "dispatches": [
+    {
+     "seq": 25,
+     "scenario": "S3-HF01",
+     "at": 1796992767.470741,
+     "status": "settled",
+     "agcore_requests": 1,
+     "provider_requests": "not_observable_by_agcore",
+     "body_chars": 19980,
+     "estimated_input_tokens": 7992,
+     "reserved_output_tokens": 2048,
+     "charged_input_tokens": 7994,
+     "charged_output_tokens": 124,
+     "input_source": "provider_reported",
+     "output_source": "provider_reported",
+     "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+     "provider_id": "custom:byok"
+    },
+    {
+     "seq": 26,
+     "scenario": "S3-HF01",
+     "at": 1796992769.199358,
+     "status": "settled",
+     "agcore_requests": 1,
+     "provider_requests": "not_observable_by_agcore",
+     "body_chars": 25362,
+     "estimated_input_tokens": 10145,
+     "reserved_output_tokens": 2048,
+     "charged_input_tokens": 9543,
+     "charged_output_tokens": 159,
+     "input_source": "provider_reported",
+     "output_source": "provider_reported",
+     "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+     "provider_id": "custom:byok"
+    }
+   ],
+   "http_429": false
+  }
+ ]
+}

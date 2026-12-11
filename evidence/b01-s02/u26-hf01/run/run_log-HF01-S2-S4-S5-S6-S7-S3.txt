@@ -1,0 +1,15 @@
+PREFLIGHT {"chat_route_ready": true, "chat_reason": null, "chat_model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b", "base_url": "https://integrate.api.nvidia.com/v1", "protocol": "openai_compatible", "reasoning_param_style": "chat_template_kwargs", "context_window": 262144, "embedding_route": "qwen3-embedding:0.6b", "ledger_mode": "measure_only (PO FINAL EXECUTION OVERRIDE)", "cost_ceiling": 0.0, "rate": {"input_per_mtok": 0.0, "output_per_mtok": 0.0, "currency": "USD", "basis": "PO: free development endpoint only; paid use not authorized"}, "ledger_dispatches_before": 0, "http429_marker": false, "pass": true}
+== S2-HF01
+  [S2-HF01] admission=202 status=completed error=None tools=[('workspace.read_file', 'invalid_request'), ('document.get_outline', None), ('document.read_chunk', 'invalid_request'), ('document.read_chunk', 'invalid_request'), ('document.read_chunk', 'invalid_request'), ('document.search', None), ('document.search', None), ('document.search', None)] dispatches=4 10.2s
+== S4-HF01
+  [S4-HF01] admission=202 status=completed error=None tools=[('document.get_outline', None), ('workspace.read_file', None), ('document.read_chunk', 'invalid_request'), ('document.search', None)] dispatches=4 6.1s
+== S5-HF01
+  [S5-HF01] admission=202 status=completed error=None tools=[('document.read_chunk', 'invalid_request'), ('document.search', None), ('document.get_outline', None)] dispatches=3 6.1s
+== S6-HF01
+  [S6-HF01] admission=202 status=completed error=None tools=[('workspace.read_file', 'invalid_request'), ('document.get_outline', None), ('document.search', None), ('document.read_chunk', 'invalid_request'), ('document.search', None), ('document.search', None), ('document.read_chunk', None)] dispatches=6 8.1s
+  [S6-HF01] admission=202 status=completed error=None tools=[('workspace.list_files', None)] dispatches=2 4.1s
+  [S6-HF01] admission=409 status=None error=None tools=[] dispatches=0 0.0s
+== S7-HF01
+  [S7-HF01] admission=202 status=failed error=tool_failed_unrecovered tools=[('document.get_outline', 'text_not_available'), ('workspace.view_page', 'invalid_request'), ('document.read_chunk', 'invalid_request'), ('document.search', 'text_not_available')] dispatches=5 6.1s
+== S3-HF01
+  [S3-HF01] admission=202 status=completed error=None tools=[('workspace.read_file', None), ('document.search', None), ('document.search', None)] dispatches=2 4.1s

@@ -41,6 +41,9 @@ for name, (calls, inp, out) in PLAN.items():
             "plan_rev4_caps_for_reference": {"calls": calls, "input": inp, "output": out}}
     scenarios[name] = caps
     scenarios[name + "-R"] = dict(caps)   # a rerun uses that scenario's caps; the global reserve bounds the total
+    # U2.6-HF01 retest names (same measure-only caps): S<n>-HF01, its single rerun, and the controlled-fault case
+    for suffix in ("-HF01", "-HF01-R", "-HF01-CF", "-HF01-CF-R"):
+        scenarios[name + suffix] = dict(caps)
 ledger = STATE / "ledger.json"
 if ledger.exists():
     ledger.rename(STATE / f"ledger.superseded.{int(time.time())}.json")
@@ -126,6 +129,78 @@ class Recorder(BaseHTTPRequestHandler):
 recorder = ThreadingHTTPServer(("127.0.0.1", REC_PORT), Recorder)
 threading.Thread(target=recorder.serve_forever, daemon=True).start()
 
+# ---- tool proxy (test bench only, U2.6-HF01 §7.3): AGCore -> proxy :18769 -> AGTools :18781, bytes unchanged.
+# Logs method / path / status / time to <state>/tools.jsonl (never headers or bodies). It injects nothing unless
+# <state>/FAULT.json is present: then the FIRST request matching its single predeclared condition gets that
+# condition's response, and the same target keeps getting it (an identical retry never succeeds and the target
+# never becomes valid); every other request passes through. Trigger and disarm times go to <state>/faults.jsonl.
+import re as _re
+
+TOOLS_LOG, FAULT, FAULT_LOG = STATE / "tools.jsonl", STATE / "FAULT.json", STATE / "faults.jsonl"
+AGT_URL, AGT_PROXY_PORT = "http://127.0.0.1:18781", 18769
+_fault_state = {"target": None, "armed_id": None}
+
+
+def _tool_log(path, entry):
+    with _wire_lock, path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+class ToolProxy(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def _fault(self):
+        if not FAULT.exists():
+            if _fault_state["armed_id"] is not None:
+                _tool_log(FAULT_LOG, {"at": time.time(), "event": "disarmed", "fault": _fault_state["armed_id"]})
+                _fault_state.update(target=None, armed_id=None)
+            return None
+        spec = json.loads(FAULT.read_text())
+        if _fault_state["armed_id"] != spec["id"]:
+            _fault_state.update(target=None, armed_id=spec["id"])
+            _tool_log(FAULT_LOG, {"at": time.time(), "event": "armed", "fault": spec})
+        key = f"{self.command} {self.path.split('?')[0]}"
+        if _fault_state["target"] is None and self.command == spec["method"] and _re.search(spec["path_regex"], key):
+            _fault_state["target"] = key
+            _tool_log(FAULT_LOG, {"at": time.time(), "event": "triggered", "fault": spec["id"], "target": key})
+        if _fault_state["target"] == key:
+            _tool_log(FAULT_LOG, {"at": time.time(), "event": "served", "fault": spec["id"], "target": key})
+            return spec
+        return None
+
+    def _forward(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0)) if self.command in ("POST", "PUT", "PATCH") else b""
+        spec = self._fault()
+        if spec is not None:
+            data = json.dumps(spec["response"]).encode()
+            self.send_response(int(spec["status"])); self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data))); self.send_header("Connection", "close")
+            self.end_headers(); self.wfile.write(data)
+            _tool_log(TOOLS_LOG, {"at": time.time(), "method": self.command, "path": self.path, "status": int(spec["status"]),
+                                  "injected": spec["id"]})
+            self.close_connection = True
+            return
+        headers = {k: v for k, v in self.headers.items() if k.lower() not in ("host", "content-length", "connection")}
+        with httpx.Client(timeout=httpx.Timeout(600.0, connect=10.0)) as client:
+            up = client.request(self.command, AGT_URL + self.path, headers=headers, content=body)
+        self.send_response(up.status_code)
+        for k, v in up.headers.items():
+            if k.lower() not in ("content-length", "transfer-encoding", "connection", "content-encoding"):
+                self.send_header(k, v)
+        self.send_header("Content-Length", str(len(up.content))); self.send_header("Connection", "close")
+        self.end_headers(); self.wfile.write(up.content)
+        _tool_log(TOOLS_LOG, {"at": time.time(), "method": self.command, "path": self.path, "status": up.status_code})
+        self.close_connection = True
+
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = _forward
+
+
+tool_proxy = ThreadingHTTPServer(("127.0.0.1", AGT_PROXY_PORT), ToolProxy)
+threading.Thread(target=tool_proxy.serve_forever, daemon=True).start()
+
 import hdai.supervisor as _sup_mod  # noqa: E402
 _real_popen = _sup_mod.subprocess.Popen
 
@@ -133,7 +208,10 @@ _real_popen = _sup_mod.subprocess.Popen
 def _popen(cmd, *a, **kw):
     env = kw.get("env")
     if env and env.get("AGCORE_GATEWAY_URL") == DTA_URL:   # only AGCore's model endpoint is redirected
-        env = dict(env); env["AGCORE_GATEWAY_URL"] = f"http://127.0.0.1:{REC_PORT}"; kw["env"] = env
+        env = dict(env); env["AGCORE_GATEWAY_URL"] = f"http://127.0.0.1:{REC_PORT}"
+        if env.get("AGCORE_AGTOOLS_URL", "").startswith(AGT_URL + "/"):   # U2.6-HF01: AGCore's AGTools calls only
+            env["AGCORE_AGTOOLS_URL"] = env["AGCORE_AGTOOLS_URL"].replace(AGT_URL, f"http://127.0.0.1:{AGT_PROXY_PORT}", 1)
+        kw["env"] = env
     return _real_popen(cmd, *a, **kw)
 
 
@@ -160,7 +238,7 @@ try:
     (STATE / "stack.json").write_text(json.dumps({
         "started_at": time.time(), "state_dir": str(STATE), "ledger": str(ledger),
         "ports": {"ui": 18780, "agtools": 18781, "agcore": 18782, "dta": 18767},
-        "dta_console": "http://127.0.0.1:18767", "wire_recorder": "http://127.0.0.1:18768", "dta_sha": "d3838bb", "heads": heads,
+        "dta_console": "http://127.0.0.1:18767", "wire_recorder": "http://127.0.0.1:18768", "tool_proxy": "http://127.0.0.1:18769", "dta_sha": "d3838bb", "heads": heads,
         "pids": {k: p.pid for k, p in sup.procs.items()}, "supervisor_info": info}, indent=1, default=str))
     print("STACK READY", json.dumps({"pids": {k: p.pid for k, p in sup.procs.items()}}), flush=True)
     while not stopping and not (STATE / "STOP").exists():
