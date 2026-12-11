@@ -25,6 +25,13 @@
       - [ ] **INT01 STOP (2026-12-11)** — `reports/WO-B01-S02-INT01_REPORT.md`. E2E 136/136 PASS, 아키텍처 계약 유지.
             REG-01 신규 회귀 1건: `test_r35_lazy_skill_load_and_schema_validation_via_dispatcher` (bdd66b8 DC-02, 대상 없는 search 재시도 → tool_failed_unrecovered).
             (PO 결정) REG-01 HF(1줄 수정, scratch 검증 failset=114) vs Known Issue; P-01 Desktop pin S01→S02 방식. UAT 환경·Portable·S03 Proposal 미착수.
+      - [x] **INT01-R1 완료 (2026-12-11)** — `reports/WO-B01-S02-INT01-R1_REPORT.md`. REG-01 CLOSED (AGCore `fcf831e`, tag `b01-s02-u26-freeze-v2`),
+            P-01 CLOSED (Desktop `b6fd650`, tag `b01-s02-desktop-freeze`). Failset == 114. S02 = Engineering Acceptance Candidate, RE-FROZEN.
+            Manifest `evidence/b01-s02/int01-r1/FINAL_COMPONENT_MANIFEST.json`. Portable `AGPilot0017/dist/portable-s02/` (macOS arm64 VERIFIED, 나머지 NOT VERIFIED).
+      - [ ] **(PO) S02 UAT** — `reports/B01-S02_PO_UAT_GUIDE.md`. Desktop candidate http://127.0.0.1:18780 / DTA 18767 실행 중 (키 입력 필요).
+            Server candidate(Pi 격리 unit) backend READY, 브라우저 접근은 nginx 승인 필요(BLOCKED). UAT PDF로 U-11 확인.
+      - [ ] **(PO) S02 Formal Closure** — UAT 결과 후.
+- [ ] **S03 착수 대기 (HOLD)** — `reports/B01-S03_KICKOFF_PROPOSAL.md` (PO 결정 D-1..D-6, Master WO 초안 §9).
       - [ ] (S03 이월) AGTools Orphan 문서 GC, Attachment TTL. (+ Backlog HF02-B2 recovery, HF02-B4 conversation state)
 - [ ] S03 — RAG / Embedding / Index 호환성 검증. (+ HF02-R1 이월: AGCore `/internal/{route}/embedding-profile`이 DTA에 없음) 기존 엔진은 필요한 경우에만 개선. (+ Backlog HF02-B3 grounded synthesis)
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.

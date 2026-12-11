@@ -1,0 +1,78 @@
+{
+ "schema": 1,
+ "release": "B0.1-S02-INT01-R1",
+ "date": "2026-12-11",
+ "status": "S02 RE-FROZEN; Engineering Acceptance Candidate; PO UAT pending",
+ "components": {
+  "agcore": {
+   "repo": "AGPilot0005",
+   "branch": "feat/b01-s02",
+   "sha": "fcf831e0e4f4c991ef0a58fa9e91d34cdcc5ffd0",
+   "tag": "b01-s02-u26-freeze-v2"
+  },
+  "agtools": {
+   "repo": "AGPilot0006",
+   "branch": "feat/b01-s02",
+   "sha": "320cd1dcf69ca3efd061b6363f4f87952fa9fdc5",
+   "tag": "b01-s02-agtools-freeze-v2"
+  },
+  "frontend": {
+   "repo": "AGPilot0011",
+   "branch": "feat/b01-s02",
+   "sha": "497facc7d62908efbef04f24e195b2ac4de35575",
+   "tag": null
+  },
+  "desktop": {
+   "repo": "AGPilot0017",
+   "branch": "feat/b01-s02",
+   "sha": "b6fd650d73e3e9e3afc65cfc1e1390e12fbec5d4",
+   "tag": "b01-s02-desktop-freeze"
+  },
+  "dta": {
+   "repo": "CDXPilot0007",
+   "sha": "d3838bbf884bda04e66be828f042a0d3f20430b6",
+   "tag": "b01-network-freeze"
+  },
+  "gateway": {
+   "repo": "AGPilot0010",
+   "branch": "fix/b01-uat-hf03.1",
+   "sha": "70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7",
+   "tag": "b01-network-freeze"
+  },
+  "inference_engine": {
+   "repo": "AGPilot0010",
+   "path": "packages/hd2_inference_engine",
+   "sha": "70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7"
+  }
+ },
+ "earlier_tags_kept": {
+  "AGPilot0006": {
+   "b01-s02-agtools-freeze": "8762c8a"
+  },
+  "all": "b01-s01-final"
+ },
+ "verification": {
+  "agcore_full_suite": "fcf831e: 956 passed / 51 failed / 167 skipped / 63 errors; failset == 114 baseline by node ID and reason (agcore_suite_fcf831e.log)",
+  "reg01_tests": "tests/test_b01_s02_int01_r1_reg01.py 6 passed + REG-T01; S02/R35 targeted 248 passed",
+  "s02_e2e": "136/136 (INT01, reused) + affected re-run u23 15, u24 17, pregate 21, gate1 16, desktop route probe 8 on fcf831e/b6fd650",
+  "desktop_tests": "50 passed",
+  "candidate_bundle_smoke": "52/52",
+  "portable_macos_arm64_smoke": "52/52"
+ },
+ "candidates": {
+  "desktop_uat": {
+   "ui": "http://127.0.0.1:18780",
+   "dta_console": "http://127.0.0.1:18767",
+   "bundle": "AGPilot0017/dist/candidate-s02/HDAI.app",
+   "state": ".uat-s02/desktop-state",
+   "launcher": "Research-Hub/evidence/b01-s02/int01-r1/uat_desktop_stack.py"
+  },
+  "server_pi_isolated": {
+   "gateway": "hd2lab-gw-int03-cand rel-70eb0c3",
+   "agtools": "hd2lab-int05-agtools :18006 agtools-320cd1d",
+   "agcore": "hd2lab-int05-agcore :18200 agcore-fcf831e",
+   "browser_access": "BLOCKED (not behind nginx)"
+  }
+ },
+ "portable": null
+}

@@ -1,0 +1,116 @@
+{
+  "unit": "U2.3",
+  "passed": 15,
+  "total": 15,
+  "llm_calls": 0,
+  "gateway": "scripted stub (no provider)",
+  "results": [
+    {
+      "check": "three uploads parsed (two share the name report.pdf)",
+      "pass": true,
+      "ids": [
+        "att-doc_c6d411028cc2",
+        "att-doc_a44ba1a0b430",
+        "att-doc_fd97ab0161a3"
+      ]
+    },
+    {
+      "check": "inventory lists both report.pdf ids without resent ids",
+      "pass": true,
+      "status": "completed"
+    },
+    {
+      "check": "inventory is metadata only (no body text reached the model)",
+      "pass": true
+    },
+    {
+      "check": "other conversation's attachment is not in the inventory",
+      "pass": true
+    },
+    {
+      "check": "doc_id enum offered to the model = this conversation's attachments",
+      "pass": true,
+      "enum": [
+        "att-doc_c6d411028cc2",
+        "att-doc_a44ba1a0b430"
+      ]
+    },
+    {
+      "check": "no tool call made by the system for a plain chat",
+      "pass": true,
+      "traces": []
+    },
+    {
+      "check": "model reads an inventory attachment by id",
+      "pass": true,
+      "status": "completed",
+      "traces": [
+        [
+          "document.get_outline",
+          "completed",
+          null
+        ]
+      ]
+    },
+    {
+      "check": "tool output came from the chosen id only",
+      "pass": true,
+      "tool_out": "[{\"role\": \"tool\", \"content\": \"{\\\"document_id\\\": \\\"att-doc_a44ba1a0b430\\\", \\\"status\\\": \\\"completed\\\", \\\"sections\\\": [{\\\"section_id\\\": \\\"sec_001\\\", \\\"parent_id\\\": null, \\\"title\\\": \\\"U23 marker BRAVO second report\\\", \\\"level\\\": 1, \\\"source\\\": {\\\"type\\\": \\\"pdf\\\", \\\"page\\\": 1, \\\"slide\\\": null, \\\"slide_st"
+    },
+    {
+      "check": "document tools offered to the model",
+      "pass": true,
+      "tools": [
+        "document_get_outline",
+        "document_read_chunk",
+        "document_search"
+      ]
+    },
+    {
+      "check": "first call before detach succeeds, the call after detach is refused",
+      "pass": true,
+      "traces": [
+        [
+          "document.get_outline",
+          "completed",
+          null
+        ],
+        [
+          "document.get_outline",
+          "failed",
+          "stale_reference"
+        ]
+      ],
+      "last": "{\"error\": true, \"code\": \"stale_reference\", \"message\": \"stale_reference: attachment is not readable in this conversation\", \"retryable\": false, \"context\": {\"reason\": \"attachment_detached\", \"document_id\""
+    },
+    {
+      "check": "refusal names the reason, never empty content",
+      "pass": true,
+      "last": "{\"error\": true, \"code\": \"stale_reference\", \"message\": \"stale_reference: attachment is not readable in this conversation\", \"retryable\": false, \"context\": {\"reason\": \"attachment_detached\", \"document_id\""
+    },
+    {
+      "check": "detached attachment leaves the next run's inventory",
+      "pass": true
+    },
+    {
+      "check": "cross-conversation id is refused (no content of the other conversation)",
+      "pass": true,
+      "traces": [
+        [
+          "document.get_outline",
+          "failed",
+          "file_not_found"
+        ]
+      ]
+    },
+    {
+      "check": "deleted attachment leaves the inventory",
+      "pass": true
+    },
+    {
+      "check": "explicit deleted id -> 409 stale_reference before the run",
+      "pass": true,
+      "status": 409
+    }
+  ]
+}

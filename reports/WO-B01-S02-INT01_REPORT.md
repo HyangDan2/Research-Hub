@@ -140,3 +140,12 @@ Applying it means an AGCore change on a frozen SHA, so it needs a PO decision (ย
 - **Two retrieval paths.** Attachments are searched in AGTools (`POST /documents/{id}/search`, its own chunking). Workspace files use the AGCore index.
 - **HF02-B3.** The dormant bare `workspace_retrieve` in `grounded_synthesis.py` remains for S03.
 - **Attachment lifecycle.** The registry records `orphan_untracked`, but there is no TTL or GC job.
+
+---
+
+## 7. Follow-up (added 2026-12-11, WO-B01-S02-INT01-R1; the STOP record above is kept unchanged)
+The PO approved the HF for REG-01 and a pin commit for P-01. Results are in `reports/WO-B01-S02-INT01-R1_REPORT.md`:
+- **REG-01 CLOSED.** AGCore `fcf831e` (tag `b01-s02-u26-freeze-v2`).
+  - The applied fix is stricter than the ยง3.3 proposal: a tool whose schema takes a file target stays under DC-02 even when the call omitted the target, and a targetless retry must return a tool result.
+  - Full suite failset == 114 baseline (node ID and reason).
+- **P-01 CLOSED.** Desktop `b6fd650` (tag `b01-s02-desktop-freeze`) pins AGCore `fcf831e`, AGTools `320cd1d`, Frontend `497facc`, DTA `d3838bb`.
