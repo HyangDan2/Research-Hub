@@ -15,7 +15,12 @@
   gap: clamp(9px, 1vw, 14px);
   min-height: 0;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1.32fr) auto auto minmax(0, 1fr);
+  /* The archive row carries fixed chrome the list cannot shrink out of: the
+     panel head, the pagination strip, the benchmark shortcut and the 58px FAB
+     clearance on the body. With a bare `1fr`, a short viewport handed the list
+     only the leftovers — a 20–46px sliver of one clipped row at 1440×900
+     (D-11). The row now keeps a minimum that holds two whole rows. */
+  grid-template-rows: minmax(0, 1.32fr) auto auto minmax(320px, 1fr);
   grid-template-areas:
     "featured featured featured featured featured scorecard scorecard scorecard scorecard scorecard scorecard scorecard"
     "kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi kpi"
