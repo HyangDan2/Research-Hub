@@ -301,9 +301,27 @@ async function measureShell(page) {
       }
     }
 
+    /* Overview archive list (D-11): a flex child with `min-height: 0` inside a
+       starved panel collapses to a sliver without any text being "clipped" —
+       the box simply shrinks. Measure the box itself, not its text. */
+    const recentList = document.querySelector('.recent-list');
+    const recentRows = recentList ? [...recentList.querySelectorAll('[data-hf02-item]')] : [];
+    const recentBox = recentList?.getBoundingClientRect() ?? null;
+    const collection = {
+      recent: recentBox ? { height: Math.round(recentBox.height), rows: recentRows.length } : null,
+      fullyVisibleRows:
+        recentBox && recentRows.length
+          ? recentRows.filter((row) => {
+              const box = row.getBoundingClientRect();
+              return box.top >= recentBox.top - 0.5 && box.bottom <= recentBox.bottom + 0.5;
+            }).length
+          : 0,
+    };
+
     const doc = document.documentElement;
     const tokens = getComputedStyle(doc);
     return {
+      collection,
       inner: { width: window.innerWidth, height: window.innerHeight },
       doc: { scrollWidth: doc.scrollWidth, scrollHeight: doc.scrollHeight },
       bodyOverflow: getComputedStyle(document.body).overflow,
@@ -516,6 +534,18 @@ function viewportFailures(kindFilter) {
       failures.push(`${entry.viewport}/${entry.theme}: status bar outside viewport`);
     }
     if (shell.workspaceText < 200) failures.push(`${entry.viewport}/${entry.theme}: workspace text ${shell.workspaceText}`);
+    /* D-11: the Overview archive list must keep room for at least two whole
+       rows (40px each); a starved flex row collapses it to a 20–46px sliver. */
+    if (shell.collection?.recent && shell.collection.recent.height < 80) {
+      failures.push(
+        `${entry.viewport}/${entry.theme}: recent documents list collapsed to ${shell.collection.recent.height}px`
+      );
+    }
+    if (shell.collection?.recent && shell.collection.fullyVisibleRows < 2) {
+      failures.push(
+        `${entry.viewport}/${entry.theme}: recent documents list shows ${shell.collection.fullyVisibleRows} of ${shell.collection.recent.rows} rows in full`
+      );
+    }
     if (shell.theme !== entry.theme) failures.push(`${entry.viewport}/${entry.theme}: data-theme=${shell.theme}`);
     if (shell.fabTextOverlap.length > 0) {
       failures.push(
