@@ -19,6 +19,9 @@
 - [ ] **S02 진행 중 (2026-12-10~)** — Attachment / Workspace 참조 통합 및 PDF 읽기 오류 교정. Branch `feat/b01-s02`.
       - [x] Contract Lock Rev.1 + Incoming Inspection 제출 (Mid-Review). 구현은 PO 승인 후 U2.1부터.
       - [ ] PO 결정 P-1~P-6 (`docs/WO-B01-S02_CONTRACT_LOCK.md` §15).
+      - [x] (PO 2026-12-11 "OK, Freeze") **U2.6 동결** — in-scope PASS (SC-05 자연 복구 달성). AGCore `ff84c36`, RH `1c75224`.
+            인계: `reports/B01-S02_U2.6_HANDOFF.md`. S8(vision)·UAT PDF 원 결함은 NOT VERIFIED.
+      - [ ] (PO 판단) R-09 S7 no_text_layer 런 종료 상태(failed vs 제한 사항 포함 완료), R-10/R-11 정보성, UAT PDF 제공.
       - [ ] (S03 이월) AGTools Orphan 문서 GC, Attachment TTL. (+ Backlog HF02-B2 recovery, HF02-B4 conversation state)
 - [ ] S03 — RAG / Embedding / Index 호환성 검증. (+ HF02-R1 이월: AGCore `/internal/{route}/embedding-profile`이 DTA에 없음) 기존 엔진은 필요한 경우에만 개선. (+ Backlog HF02-B3 grounded synthesis)
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.
