@@ -1,6 +1,6 @@
 # WO-B01-S03-HF01 REV.01 — Embedding Provider Interoperability & Retrieval Policy Correction
 
-**Status: WP-01 to WP-05 done. Re-frozen as `b01-s03-hf01-freeze-v1`. STOPPED at the Final Gate.**
+**Status: ACCEPTED by the PO (ENGINEERING ACCEPT / FREEZE, 2026-12-12). `b01-s03-hf01-freeze-v1` is the S03 Final Engineering Baseline.** Decisions and the Deferred Verification list: `reports/WO-B01-S03_PO_CLOSURE_ORDER.md`.
 
 - No main merge and no production deployment.
 - Production Gateway route, settings and state were not changed (sha256 compare, §7).

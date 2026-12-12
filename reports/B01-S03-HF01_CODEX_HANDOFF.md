@@ -1,9 +1,56 @@
-# B01-S03 / S03-HF01 → Codex 핸드오프 (2026-12-12)
+# B01-S03 / S03-HF01 → Codex 핸드오프 (최종, 2026-12-12)
 
-**상태: WO-B01-S03-HF01 REV.01 완료, `b01-s03-hf01-freeze-v1`로 재동결, Final Gate에서 정지(STOPPED).**
-- PO 결정 대기 중이다. Final Gate 결정 전에는 새 구현을 하지 않는다.
-- Main 병합, Production 배포, S04 선행 구현 모두 하지 않은 상태이다.
+**상태: S03 ENGINEERING CLOSED.** PO CLOSURE ORDER로 ENGINEERING ACCEPT / FREEZE 판정을 받았다.
+- 최종 baseline: `b01-s03-hf01-freeze-v1`.
+- 판정 원문 기록: `reports/WO-B01-S03_PO_CLOSURE_ORDER.md`.
 - 상세 기록: `reports/WO-B01-S03-HF01_REPORT.md`, `reports/WO-B01-S03_CLOSURE_REPORT.md` §8–§9.
+
+| 영역 | 상태 |
+|---|---|
+| S03 Engineering | **CLOSED** |
+| S03 Components | **FROZEN** |
+| S03 Formal Closure | PO UAT / Deferred Verification Pending |
+| S04 Readiness | **AUTHORIZED** (read-only audit) ← **Codex의 다음 작업** |
+| S04 Implementation | HOLD |
+| Main Merge / Production Deployment | HOLD |
+
+## 0. Codex 다음 작업: S04 Readiness (read-only)
+- **범위.** 기존 Agent Harness, Skills, Rules, Hooks, MCP, Memory 구현에 대한 **Read-only Audit만** 허용된다. 기존 구현과 검증 증적을 먼저 조사한다.
+- **금지.** S04 제품 코드 선행 수정, 브랜치 생성 후 구현, S03 동결 컴포넌트 변경, 실제 provider 호출.
+- **산출물(6종).** Research-Hub에 작성한다.
+  1. S04 Existing Capability Inventory
+  2. Architecture / Contract Gap
+  3. Backlog Mapping (`TODO.md`의 S04~S06 항목과 기존 HOLD/Backlog 항목 대응)
+  4. Component별 개발 필요 범위 (AGCore / AGTools / DTA / Desktop / Frontend / Gateway)
+  5. S04 Kickoff Proposal
+  6. S04 Master Work Order Draft
+- **출발점.**
+  - S04 범위(`TODO.md`): Skills / Rules / Hooks / MCP / Memory, LLM 재계획과 과잉 실행 개선, Approval / Resume 검증.
+  - 조사 대상 repo는 AGCore `6853511`이 중심이다. 조사는 동결 SHA 기준으로 하고, working tree를 바꾸지 않는다.
+  - 기존 증적: `reports/` 아래 WO-R3x, B01-INT0x, S01/S02/S03 보고서, `evidence/`.
+- **완료 후.** 산출물을 Research-Hub에 커밋한 뒤 PO의 S04 Work Order를 기다린다. S04 구현은 HOLD이다.
+
+## 0-1. PO 최종 결정 (변경 금지)
+| 항목 | 결정 |
+|---|---|
+| NVIDIA nemotron-3.5-embed-8b | Supported Provider. Default Adoption **HOLD** |
+| NVIDIA threshold 0.30 | Diagnostic Candidate 유지 |
+| Nano / Local Hash | 기존 기본 정책 유지 |
+| NVIDIA revision | `REVISION_UNKNOWN` 유지 |
+| Re-index | 명시적 Re-index 정책 유지 |
+| Gateway `31b9de9` 운영 배포 | **HOLD** |
+| Desktop NVIDIA Real E2E | PO UAT Pending |
+
+추가 Calibration과 Revision 관리 기능 개발은 지시되지 않았다.
+
+## 0-2. Deferred Verification (NOT VERIFIED 유지, PASS 처리 금지)
+- S02 PO UAT
+- S03 PO UAT
+- Real LLM Agent Baseline / Final Comparison (C-5 Phase A/B)
+- Desktop NVIDIA credential과 Real Provider E2E (DTA → NVIDIA)
+- Server Browser-level E2E
+- NVIDIA Independent Calibration
+- HF01 최종 SHA에서 S02 전체 E2E(136) 미재실행
 
 ## 1. 작업 위치
 - **Workspace.** `~/AGWS/HDAI-R36-PRE`.
@@ -89,20 +136,14 @@
   - 보고서: `reports/b01-s03/HF01_PRELIMINARY_CALIBRATION_REPORT.md`.
 - **C-5 Agent baseline Phase A/B: NOT VERIFIED.** S03에서부터 이어지는 미검증 항목이다.
 
-## 6. PO 결정 대기 항목
-1. NVIDIA nemotron-3.5-embed-8b를 기본 모델로 채택할지 여부. 현재 운영 기본값은 Nano / Local Hash이다.
-2. NVIDIA calibrated policy 승격 여부.
-   - 독립 검증이 필요하다: 새 corpus 또는 확장 corpus, 그리고 더 많은 missing-info 문항.
-   - 승격 전까지 NVIDIA는 0.55 gate 때문에 evidence가 semantic-blind 상태이다.
-3. Revision 선언 정책. 이 정책이 없으면 재시작할 때마다 명시적 reindex가 필요하고, 448 passage 기준 외부 호출이 약 15회 든다.
-4. Gateway `31b9de9`를 공유 Gateway에 배포할지 여부. 배포는 별도 승인이 필요하다.
-5. Desktop NVIDIA credential 경로 검증. 키는 PO가 직접 입력한다.
-6. S03에서 이어진 항목들.
-   - LARGE_SINGLE instruct −2/32 정책.
-   - AGTools legacy endpoint 정리.
-   - `_grounded_step` 제거.
-   - GC 실제 삭제. 아직 승인되지 않았다.
-7. Pi `/home/pi/hf01-gw` 잔여물 정리.
+## 6. 남은 PO 항목 (Closure Order 이후)
+- 위 §0-2 Deferred Verification 전체.
+- S03에서 이어진 정책 항목. 모두 미결정이며 개발 지시는 없다.
+  - LARGE_SINGLE instruct −2/32 정책
+  - AGTools legacy endpoint 정리
+  - `_grounded_step` 제거
+  - GC 실제 삭제(미승인)
+- Pi `/home/pi/hf01-gw` 잔여물 정리. PO 승인이 있을 때만 한다.
 
 ## 7. 재현 레시피 (필요할 때만)
 - **Pi 접근.** ControlMaster 소켓으로만 접속한다.
