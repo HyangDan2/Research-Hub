@@ -99,3 +99,14 @@ External calls used in S03: **0 of 100** (cumulative). HTTP 429: none.
 | DTA scope guard vs `d3838bb` | PASS. Chat and credential handlers AST-identical |
 | S02 E2E regression on the final heads | **136/136** (plus 2 S03 parity checks) |
 | Candidate bundle smoke | **52/52** |
+
+## 6. Addendum: model comparison (Nano 0.6B vs NVIDIA 8B)
+See `reports/b01-s03/U3.6_NV_COMPARISON_RECORD.md` §3–§5 for the full tables (capability, latency, gated, ungated, NVIDIA-scale sweep).
+
+**Default-gate hybrid R@10 (SMALL / MEDIUM / LARGE / MULTI):**
+- Nano: 0.714 / 0.750 / 0.594 / 0.813.
+- NVIDIA: 0.571 / 0.500 / 0.750 / 0.625.
+
+**Key latency:** NVIDIA passage batch of 32 takes 2.4 s (p50); the full corpus takes 39 s.
+
+**External calls:** 19 of 100.

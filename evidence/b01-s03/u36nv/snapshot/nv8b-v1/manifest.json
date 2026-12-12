@@ -1,0 +1,64 @@
+{
+ "asymmetry_probe_cosine_query_vs_passage_same_text": 0.77462,
+ "by_role": {
+  "passage": 448,
+  "query": 69
+ },
+ "config": {
+  "boundary": "external (NVIDIA free endpoint), called from the Pi with the shared Gateway's deployed adapter",
+  "chunking": "AGCore r2w-chunker-v1, target 768 / max 1024 / overlap 96 (AGCore token estimate units)",
+  "corpus": "U3.0 corpus v1 (same passages as snapshot v1, verified by text SHA-256)",
+  "dimension": 4096,
+  "distance_metric": "cosine",
+  "model_id": "nvidia/nemotron-3.5-embed-8b",
+  "model_ref": "custom/nv43ba082fdf81 (shared Gateway registry, key_ref nvidia)",
+  "model_revision": "REVISION_UNKNOWN (GET /v1/models/{id} exposes no revision)",
+  "normalization": "l2 (measured: norms 0.99996..1.00002)",
+  "passage_prefix": null,
+  "provider": "Gateway 70eb0c3 embeddings.embed (deployed release b01-70eb0c3), not the HTTP route (no profile granted)",
+  "query_templates": {
+   "raw": null
+  },
+  "request": {
+   "batch": 32,
+   "gap_s": 2.0,
+   "input_type": {
+    "passage": "passage",
+    "query": "query"
+   }
+  }
+ },
+ "created_at": "2026-12-12T22:25:21+0900",
+ "files": {
+  "index.jsonl": "b362020f8130e12d8c1c4455b3eee9bc03f5450de6111d9d250837db20bb2aa0",
+  "vectors.f32": "88630a0d0a1a11c7ed08fb10387756969501735b5fae829b058e57ab2765e280"
+ },
+ "http429": false,
+ "model_metadata": {
+  "body": {
+   "created": 735790403,
+   "id": "nvidia/nemotron-3.5-embed-8b",
+   "object": "model",
+   "owned_by": "nvidia"
+  },
+  "status": 200
+ },
+ "provider_calls": 19,
+ "provider_latency_ms": {
+  "passage": {
+   "max": 3780.6,
+   "n": 15,
+   "p50": 2404.8,
+   "total_s": 39.0
+  },
+  "query": {
+   "max": 1295.0,
+   "n": 3,
+   "p50": 869.2,
+   "total_s": 2.8
+  }
+ },
+ "rows": 517,
+ "schema": "b01-s03-embedding-snapshot/v1",
+ "usage_prompt_tokens": 314679
+}

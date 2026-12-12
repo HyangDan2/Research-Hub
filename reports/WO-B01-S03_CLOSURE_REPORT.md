@@ -77,3 +77,27 @@ Date: 2026-12-12. Status: **U3.0–U3.6 complete. STOPPED at the Final Gate.**
 7. **`_grounded_step` and the ABSTAIN replacement code are now unreachable** (guarded). Removal is proposed for a later cleanup WO; it was not done here, to stay in scope.
 8. **GC actual deletion** remains unapproved (C-2). Only report mode exists.
 9. **No S03 portable ZIPs and no Windows verification** in this WO.
+
+## 8. Addendum (2026-12-12): Nano 0.6B vs NVIDIA nemotron-3.5-embed-8b
+Record: `reports/b01-s03/U3.6_NV_COMPARISON_RECORD.md`. Evidence: `evidence/b01-s03/u36nv/`.
+
+- **Shared Gateway (QA), read-only:**
+  - `custom/nv43ba082fdf81` is registered and has a PO model check: 4096-d, `input_type` required.
+  - No embedding profile exists and no route has an embedding assignment.
+  - The NVIDIA credential (`key_ref nvidia`) is reusable.
+  - Nothing on the shared Gateway was changed (state hashes identical).
+- **NVIDIA facts:**
+  - 19 external calls, no 429. L2-normalized; revision not exposed (`REVISION_UNKNOWN`).
+  - The full corpus embeds in 39 s against about 2,147 s on the Nano.
+  - Independent snapshot `nv8b-v1` and fingerprint; cross-fingerprint reads 0.
+- **Quality:**
+  - Under the default gate, NVIDIA is worse in 3 of 4 buckets (hybrid R@10 0.571 / 0.500 / 0.750 / 0.625 against Nano 0.714 / 0.750 / 0.594 / 0.813).
+  - The cause is the gate's absolute 0.55 similarity threshold: NVIDIA's top-1 cosine never exceeds 0.51.
+  - Ungated, NVIDIA ranks as well as or better than Nano (MRR higher in MEDIUM, LARGE and MULTI; equal in SMALL).
+  - On its own scale (sim 0.30) it beats Nano on SMALL, and on LARGE it is ahead with or without the gate, with fewer missing-information false acceptances.
+  - This is diagnostic only; the defaults are unchanged.
+- **Additional open PO items:**
+  - NVIDIA on the Server route is blocked by the frozen Gateway profile (no `input_types`).
+  - The evidence gate must be calibrated per model or fingerprint before any NVIDIA adoption.
+  - With `REVISION_UNKNOWN`, NVIDIA re-embeds after every restart (external quota).
+  - Desktop NVIDIA through DTA is compatible by contract but not verified live.
