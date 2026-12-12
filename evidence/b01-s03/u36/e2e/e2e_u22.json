@@ -1,0 +1,100 @@
+{
+  "unit": "U2.2",
+  "passed": 12,
+  "total": 12,
+  "llm_calls": 0,
+  "stub_chat_calls": 0,
+  "results": [
+    {
+      "check": "workspace file at revision 1",
+      "pass": true,
+      "file_id": "wf_503ef34ddccd"
+    },
+    {
+      "check": "bind conversation to workspace",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "check": "file moved to revision 2",
+      "pass": true
+    },
+    {
+      "check": "stale pin (selected rev 1, now rev 2) -> 409 revision_conflict before the run",
+      "pass": true,
+      "status": 409,
+      "detail": {
+        "code": "revision_conflict",
+        "message": "the file changed after it was selected",
+        "retryable": false,
+        "context": {
+          "file_id": "wf_503ef34ddccd",
+          "expected_revision": 1,
+          "current_revision": 2
+        }
+      }
+    },
+    {
+      "check": "pin without reference -> 400 invalid_request",
+      "pass": true,
+      "detail": {
+        "code": "invalid_request",
+        "message": "a pin must name a reference of this run",
+        "retryable": false,
+        "context": {
+          "reason": "pin_without_reference",
+          "id": "wf_503ef34ddccd"
+        }
+      }
+    },
+    {
+      "check": "conflicting pins -> 400 invalid_request",
+      "pass": true,
+      "detail": {
+        "code": "invalid_request",
+        "message": "the same reference is pinned twice",
+        "retryable": false,
+        "context": {
+          "reason": "conflicting_pins",
+          "id": "wf_503ef34ddccd"
+        }
+      }
+    },
+    {
+      "check": "pin on a file outside the scope -> 404 file_not_found",
+      "pass": true,
+      "detail": {
+        "code": "file_not_found",
+        "message": "pinned reference is not in this scope",
+        "retryable": false,
+        "context": {
+          "file_id": "wf_doesnotexist"
+        }
+      }
+    },
+    {
+      "check": "revision 0 rejected by the schema (422)",
+      "pass": true
+    },
+    {
+      "check": "more than 10 pins rejected by the schema (422)",
+      "pass": true
+    },
+    {
+      "check": "current pin passes pin admission (any later refusal is not a pin error)",
+      "pass": true,
+      "status": 503,
+      "detail": "provider_contract_unavailable"
+    },
+    {
+      "check": "another owner cannot use the pin (refused, no content)",
+      "pass": true,
+      "status": 404
+    },
+    {
+      "check": "no model chat call happened for any refused request",
+      "pass": true,
+      "chat_calls": 0
+    }
+  ]
+}

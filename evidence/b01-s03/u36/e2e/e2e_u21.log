@@ -1,0 +1,20 @@
+PASS bind conversation {"status": 200}
+PASS upload small PDF -> 202 registry row stored {"status": 202, "attachment": {"attachment_id": "att-doc_7da5fd63ed99", "display_name": "u21-small.pdf", "size_bytes": 848, "detected_type": "application/pdf", "sha256": "bfcb47eb4cbb600127c00edad6151bceb766623a8296b83b9b6f4ed8a75b7335", "upload_state": "stored", "parse_status": "queued", "lifecycle
+PASS upload 3 MiB PDF (> global 2 MiB JSON limit) accepted {"status": 202, "size": 3146922}
+PASS list refreshes parse_status to completed {"statuses": {"att-doc_7da5fd63ed99": "completed", "att-doc_e4674294d636": "completed"}}
+PASS read text while active {"status": 200}
+PASS detach {}
+PASS detached read refused (stale_reference 409) {"detail": {"code": "stale_reference", "message": "attachment is not readable in this conversation", "retryable": false, "context": {"reason": "attachment_detached", "attachment_id": "att-doc_7da5fd63ed99"}}}
+PASS run admission refuses detached attachment before any model call {"status": 409, "detail": {"code": "stale_reference", "message": "attachment is not readable in this conversation", "retryable": false, "context": {"reason": "attachment_revoked", "attachments": {"att-doc_7da5fd63ed99": "attachment_detached"}}}}
+PASS reactivate restores reads {}
+PASS other owner cannot delete (404 file_not_found) {}
+PASS AGTools holds the document before delete {"rows": {"jobs": 1, "document_chunks_fts": 1, "document_chunks_fts_trigram": 1, "document_chunk_vectors": 1, "semantic_documents": 0, "semantic_vectors": 0}}
+PASS delete -> 200, physical_delete completed with verification {"response": {"attachment": {"attachment_id": "att-doc_7da5fd63ed99", "display_name": "u21-small.pdf", "size_bytes": 848, "detected_type": "application/pdf", "sha256": "bfcb47eb4cbb600127c00edad6151bceb766623a8296b83b9b6f4ed8a75b7335", "upload_state": "stored", "parse_status": "deleted", "lifecycle"
+PASS independent check: directory gone, every owned row 0, tombstone content-free {"rows": {"jobs": 0, "document_chunks_fts": 0, "document_chunks_fts_trigram": 0, "document_chunk_vectors": 0, "semantic_documents": 0, "semantic_vectors": 0}, "tombstone": ["deleted", "", ""]}
+PASS other attachment untouched {}
+PASS deleted read refused {}
+PASS deleted cannot be reactivated {}
+PASS repeat delete idempotent {}
+PASS AGTools refuses the tombstone even for admin scope {}
+PASS tombstone kept for audit in include_deleted list {}
+19/19 passed; state /var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/b01s02-u21-p99j6zbw

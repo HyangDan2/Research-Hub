@@ -1,0 +1,319 @@
+{
+ "fc04_recovery_path": {
+  "status": "completed",
+  "final_answer": null,
+  "traces": [
+   [
+    "call_1",
+    "office.xlsx.analyze",
+    {
+     "file_ref": "wf_4db7ebc6ef6b",
+     "sheet": "2025"
+    },
+    "invalid_request"
+   ],
+   [
+    "call_2",
+    "office.xlsx.analyze",
+    {
+     "file_ref": "wf_4db7ebc6ef6b"
+    },
+    null
+   ],
+   [
+    "call_3",
+    "workspace.read_file",
+    {
+     "workspace_id": "ws_5796cb91ec31",
+     "file_id": "wf_4db7ebc6ef6b"
+    },
+    null
+   ]
+  ],
+  "tool_results_seen_by_model": [
+   {
+    "error": true,
+    "code": "invalid_request",
+    "message": "invalid_request: sheet '2025'",
+    "retryable": false,
+    "context": {
+     "upstream_status": 422,
+     "reason": "upstream_rejected"
+    },
+    "recovery": {
+     "hint": "change the arguments or report the failure",
+     "attempt": 1,
+     "hint_limit": 2,
+     "final": false,
+     "on_repeat": "one more hint, then the run stops"
+    }
+   },
+   {
+    "capability": "office.xlsx.analyze",
+    "ok": true,
+    "adapter": "runtime",
+    "untrusted": true,
+    "data": {
+     "sheet": "2026",
+     "row_count": 19,
+     "columns": [
+      "product",
+      "q1_price",
+      "q2_price",
+      "q3_price"
+     ],
+     "operations": [
+      "summary"
+     ],
+     "stats": {
+      "q1_price": {
+       "count": 19,
+       "sum": 2090.0,
+       "avg": 110.0,
+       "min": 101.0,
+       "max": 119.0
+      },
+      "q2_price": {
+       "count": 19,
+       "sum": 2280.0,
+       "avg": 120.0,
+       "min": 111.0,
+       "max": 129.0
+      },
+      "q3_price": {
+       "count": 19,
+       "sum": 2470.0,
+       "avg": 130.0,
+       "min": 121.0,
+       "max": 139.0
+      }
+     },
+     "empty": false
+    }
+   },
+   {
+    "status": "ok",
+    "tool": "workspace_read_file",
+    "side_effects": "none",
+    "duration_ms": 18,
+    "result": {
+     "file_id": "wf_4db7ebc6ef6b",
+     "path": "recovery_prices.xlsx",
+     "name": "recovery_prices.xlsx",
+     "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "revision": 1,
+     "revision_status": "current",
+     "content_hash": "sha256:686cd40d0dbe5c15510ac2566c5e45ffd194224be95dcf8bc8dca69aa54b924c",
+     "index_status": "INDEXING",
+     "reader_mode": "direct_parse",
+     "requested_mode": "auto",
+     "next_cursor": null,
+     "has_more": false,
+     "truncated": false,
+     "text": "sheet 2026 A1:D20\n\nsheet 2026 rows 1-20\n\n{\"rows\": [[\"product\", \"q1_price\", \"q2_price\", \"q3_price\"], [\"P-0001\", \"101\", \"111\", \"121\"], [\"P-0002\", \"102\", \"112\", \"122\"], [\"P-0003\", \"103\", \"113\", \"123\"], [\"P-0004\", \"104\", \"114\", \"124\"], [\"P-0005\", \"105\", \"115\", \"125\"], [\"P-0006\", \"106\", \"116\", \"126\"], [\"P-0007\", \"107\", \"117\", \"127\"], [\"P-0008\", \"108\", \"118\", \"128\"], [\"P-0009\", \"109\", \"119\", \"129\"], [\"P-0010\", \"110\", \"120\", \"130\"], [\"P-0011\", \"111\", \"121\", \"131\"], [\"P-0012\", \"112\", \"122\", \"132\"], [\"P-0013\", \"113\", \"123\", \"133\"], [\"P-0014\", \"114\", \"124\", \"134\"], [\"P-0015\", \"115\", \"125\", \"135\"], [\"P-0016\", \"116\", \"126\", \"136\"], [\"P-0017\", \"117\", \"127\", \"137\"], [\"P-0018\", \"118\", \"128\", \"138\"], [\"P-0019\", \"119\", \"129\", \"139\"]], \"header_rows\": 1, \"caption\": \"\", \"source_range\": \"2026!A1:D20\", \"truncated\": false}",
+     "pages": [],
+     "range": {
+      "unit": "pages",
+      "start": null,
+      "end": null
+     },
+     "total": {
+      "pages": 0
+     },
+     "citations": [
+      {
+       "citation_id": "cit_59320d8c2dfe96a1",
+       "document": {
+        "namespace": "agtools",
+        "document_id": "inline_686cd40d0dbe5c15",
+        "name": "recovery_prices.xlsx",
+        "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "revision": 1,
+        "content_hash": "sha256:686cd40d0dbe5c15510ac2566c5e45ffd194224be95dcf8bc8dca69aa54b924c",
+        "size_bytes": 5308,
+        "status": "current",
+        "index_state": null,
+        "version": null,
+        "metadata": {
+         "owner_id": "default_user",
+         "tenant_id": "default_tenant"
+        }
+       },
+       "locator": {
+        "kind": "sheet",
+        "page": null,
+        "slide": null,
+        "sheet": "2026",
+        "cell": null,
+        "range": null,
+        "section": null,
+        "paragraph": null,
+        "row": null,
+        "shape": null,
+        "image": null,
+        "char_start": null,
+        "char_end": null,
+        "path": null
+       },
+       "quote": "sheet 2026 rows 1-20",
+       "content_hash": "sha256:686cd40d0dbe5c15510ac2566c5e45ffd194224be95dcf8bc8dca69aa54b924c",
+       "revision_status": "current"
+      }
+     ],
+     "warnings": [],
+     "document_id": "wf_4db7ebc6ef6b",
+     "reader_status": "ok",
+     "error_code": null,
+     "locator": {
+      "unit": "sheet_rows",
+      "sheet": "2026",
+      "row_start": 1,
+      "row_end": 20,
+      "cell_range": "A1:D20"
+     },
+     "injection_suspected": 0
+    }
+   }
+  ],
+  "requests": 4
+ },
+ "fc04_recovery_other_tool": {
+  "status": "completed",
+  "codes": [
+   "invalid_request",
+   null
+  ],
+  "verdict": null
+ },
+ "fc04_loop_limit": {
+  "status": "failed",
+  "error": {
+   "code": "recovery_limit_exceeded",
+   "message": "같은 요청이 반복해서 실패하여 실행을 중단했습니다.",
+   "retryable": false,
+   "context": {
+    "tool": "office.xlsx.analyze",
+    "previous_code": "invalid_request",
+    "attempts": 3
+   }
+  },
+  "codes": [
+   "invalid_request",
+   "repeated_failure",
+   "recovery_limit_exceeded"
+  ],
+  "requests": 3
+ },
+ "fc03_docx": {
+  "chunk_sources": {
+   "chk_0001": {
+    "type": "docx",
+    "page": null,
+    "slide": null,
+    "slide_start": null,
+    "slide_end": null,
+    "sheet": null,
+    "row_start": null,
+    "row_end": null,
+    "line_start": null,
+    "line_end": null,
+    "paragraph_start": 2,
+    "paragraph_end": 3,
+    "paragraph_partial": true
+   },
+   "chk_0002": {
+    "type": "docx",
+    "page": null,
+    "slide": null,
+    "slide_start": null,
+    "slide_end": null,
+    "sheet": null,
+    "row_start": null,
+    "row_end": null,
+    "line_start": null,
+    "line_end": null,
+    "paragraph_start": 5,
+    "paragraph_end": 5,
+    "paragraph_partial": false
+   }
+  },
+  "locators": [
+   {
+    "unit": "sections",
+    "section_ids": [
+     "sec_001"
+    ],
+    "paragraph_start": 2,
+    "paragraph_end": 3,
+    "gaps": [
+     "non_paragraph_content"
+    ]
+   },
+   {
+    "unit": "sections",
+    "section_ids": [
+     "sec_002"
+    ],
+    "paragraph_start": 5,
+    "paragraph_end": 5
+   }
+  ]
+ },
+ "fc02_overrun": {
+  "status": "failed",
+  "error": {
+   "code": "dispatch_budget_exceeded",
+   "message": "승인된 호출·토큰 예산을 초과하여 실행을 중단했습니다.",
+   "retryable": false,
+   "context": {
+    "reason": "scenario_input_tokens_overrun",
+    "scope": "scenario",
+    "scenario": "SC-OVER",
+    "spent": 40000,
+    "cap": 30000,
+    "seq": 19,
+    "at": 1797060810.387956
+   }
+  },
+  "stub_requests": 1,
+  "dispatches": [
+   {
+    "seq": 19,
+    "scenario": "SC-OVER",
+    "at": 1797060810.381235,
+    "status": "settled",
+    "agcore_requests": 1,
+    "provider_requests": "not_observable_by_agcore",
+    "body_chars": 20059,
+    "estimated_input_tokens": 8024,
+    "reserved_output_tokens": 2048,
+    "charged_input_tokens": 40000,
+    "charged_output_tokens": 5,
+    "input_source": "provider_reported",
+    "output_source": "provider_reported",
+    "model_label": "stub-model",
+    "provider_id": null,
+    "overrun": {
+     "scope": "scenario",
+     "scenario": "SC-OVER",
+     "reason": "scenario_input_tokens_overrun",
+     "spent": 40000,
+     "cap": 30000,
+     "seq": 19,
+     "at": 1797060810.387956
+    }
+   }
+  ],
+  "halted_scenarios": {
+   "SC-OVER": {
+    "scope": "scenario",
+    "scenario": "SC-OVER",
+    "reason": "scenario_input_tokens_overrun",
+    "spent": 40000,
+    "cap": 30000,
+    "seq": 19,
+    "at": 1797060810.387956
+   }
+  }
+ }
+}

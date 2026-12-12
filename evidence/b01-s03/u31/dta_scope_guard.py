@@ -25,7 +25,7 @@ PROTECTED_FILES = ["provider_adapter/security.py", "provider_adapter/redaction.p
                    "provider_adapter/protocols/openai_compatible.py", "provider_adapter/protocols/ollama_native.py",
                    "provider_adapter/protocols/nvidia.py"]
 ALLOWED_FILES = {"provider_adapter/api.py", "provider_adapter/configuration.py",
-                 "tests/contract/test_s03_embedding_profile.py"}
+                 "tests/contract/test_s03_embedding_profile.py", "provider_adapter/web/index.html"}
 # definitions that may change (qualified by enclosing function/class)
 ALLOWED_NODES = {
     "provider_adapter/api.py": {"register_routes", "register_routes.embeddings", "register_routes.embedding_profile",

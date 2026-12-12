@@ -1,0 +1,107 @@
+{
+ "path": "AGCore -> DTA :18867 -> Nano",
+ "serial": true,
+ "embedder": {
+  "class": "GatewayEmbeddingProvider",
+  "model": "qwen3-embedding:0.6b",
+  "batch_size": 32,
+  "query_template": true,
+  "input_types": []
+ },
+ "index_build": {
+  "bucket": "SMALL",
+  "files": 6,
+  "chunks": 20,
+  "wall_s": 89.3,
+  "provider_requests": 7,
+  "provider_ms": [
+   10473.8,
+   14023.5,
+   8656.5,
+   22280.8,
+   4471.5,
+   15601.4,
+   12845.6
+  ],
+  "index_state": "active",
+  "index_key": "qwen3-embedding:0.6b:1024:fp-897a7966b8eeb486"
+ },
+ "query_embedding_ms": {
+  "samples": [
+   720.1,
+   204.7,
+   263.9,
+   282.4,
+   230.6,
+   251.8
+  ],
+  "p50": 257.9,
+  "max": 720.1
+ },
+ "e2e_search_ms": {
+  "cold_first": 743.5,
+  "warm_p50": 269.9,
+  "rows": [
+   {
+    "id": "SM-01",
+    "ms": 743.5,
+    "mode": "hybrid",
+    "degraded": false,
+    "n": 7
+   },
+   {
+    "id": "SM-02",
+    "ms": 219.7,
+    "mode": "hybrid",
+    "degraded": false,
+    "n": 10
+   },
+   {
+    "id": "SM-03",
+    "ms": 278.9,
+    "mode": "hybrid",
+    "degraded": false,
+    "n": 7
+   },
+   {
+    "id": "SM-04",
+    "ms": 301.2,
+    "mode": "hybrid",
+    "degraded": false,
+    "n": 8
+   },
+   {
+    "id": "SM-05",
+    "ms": 248.7,
+    "mode": "hybrid",
+    "degraded": false,
+    "n": 10
+   },
+   {
+    "id": "SM-06",
+    "ms": 269.9,
+    "mode": "hybrid",
+    "degraded": false,
+    "n": 8
+   }
+  ]
+ },
+ "cached_retrieval_ms": {
+  "p50": 13.0,
+  "max": 15.84,
+  "samples": [
+   15.84,
+   13.56,
+   13.11,
+   12.85,
+   9.79,
+   8.68
+  ]
+ },
+ "note": "cold = first search of a new retriever (vector cache build + query embedding); the Nano model load state is not controlled (it was just used for indexing, so the model was resident)",
+ "ledger": {
+  "lan": 13,
+  "external": 0,
+  "http429": false
+ }
+}

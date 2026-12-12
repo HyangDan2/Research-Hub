@@ -1,0 +1,11 @@
+PASS supervisor started DTA, AGTools, AGCore and the shell {"procs": ["agcore", "agtools", "dta", "shell"], "ports": {"ui": 18790, "agcore": 18792, "agtools": 18791, "dta": 18797}}
+PASS AGCore's model endpoint is the local DTA (no Gateway URL / socket) {"gateway_url": "http://127.0.0.1:18797", "route": "provider-adapter", "socket": "__no_provider_adapter_socket__"}
+PASS FIX-05 budget setting reaches AGCore on Desktop {}
+PASS no Gateway process is part of the Desktop chain (AGPilot0010 never started) {"processes": ["/opt/homebrew/Cellar/python@3.12/3.12.15_1/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m provider_adapter.cli --host 1", "/opt/homebrew/Cellar/python@3.12/3.12.15_1/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m uvicorn app.main:app --host 1", "/opt/homebrew/Cellar/python@3.12/3.12.15_1/Frameworks/Py
+PASS DTA runs standalone with its bundled engine; chat route has no assigned model (no provider configured) {"health": {"ready": false, "status": "running", "registered_models": 0, "configured_routes": 0, "routes": {"chat": {"assigned": false, "ready": false, "reason": "model_not_assigned"}, "embedding": {"assigned": false, "ready": false, "reason": "model_not_assigned"}, "reranking": {"assigned": false, "ready": false, "reason": "model_not_assigned"}}}}
+PASS AGCore's configured route contract endpoint is DTA's /internal/provider-adapter/limits; with no model assigned it returns no contract {"status": 409, "body": "{\"code\":\"model_not_assigned\",\"detail\":\"model_not_assigned\",\"error\":{\"code\":\"model_not_assigned\",\"message\":\"model_not_assigned\"},\"request_id\":\"cdx-068ac32d15cd95f1\",\"upstream_request_id\":null}"}
+PASS run admission therefore refuses fail-closed: 503 provider_contract_unavailable, no run started {"status": 503, "body": {"detail": "provider_contract_unavailable"}}
+PASS S03: DTA serves the embedding profile on AGCore's model gateway; unassigned route -> not_granted {"body": "{\"available\":false,\"state\":\"not_granted\"}"}
+PASS S03: no embedding request reached DTA (no route, no remote embedding) {}
+PASS zero chat dispatches (nothing reached DTA's chat endpoint; no provider exists) {"dispatches": []}
+10/10 passed; state /var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/b01s02-u26-desktop-xh6tpzvl

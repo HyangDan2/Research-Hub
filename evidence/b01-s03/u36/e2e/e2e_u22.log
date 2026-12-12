@@ -1,0 +1,13 @@
+PASS workspace file at revision 1 {"file_id": "wf_503ef34ddccd"}
+PASS bind conversation to workspace {"status": 200}
+PASS file moved to revision 2 {}
+PASS stale pin (selected rev 1, now rev 2) -> 409 revision_conflict before the run {"status": 409, "detail": {"code": "revision_conflict", "message": "the file changed after it was selected", "retryable": false, "context": {"file_id": "wf_503ef34ddccd", "expected_revision": 1, "current_revision": 2}}}
+PASS pin without reference -> 400 invalid_request {"detail": {"code": "invalid_request", "message": "a pin must name a reference of this run", "retryable": false, "context": {"reason": "pin_without_reference", "id": "wf_503ef34ddccd"}}}
+PASS conflicting pins -> 400 invalid_request {"detail": {"code": "invalid_request", "message": "the same reference is pinned twice", "retryable": false, "context": {"reason": "conflicting_pins", "id": "wf_503ef34ddccd"}}}
+PASS pin on a file outside the scope -> 404 file_not_found {"detail": {"code": "file_not_found", "message": "pinned reference is not in this scope", "retryable": false, "context": {"file_id": "wf_doesnotexist"}}}
+PASS revision 0 rejected by the schema (422) {}
+PASS more than 10 pins rejected by the schema (422) {}
+PASS current pin passes pin admission (any later refusal is not a pin error) {"status": 503, "detail": "provider_contract_unavailable"}
+PASS another owner cannot use the pin (refused, no content) {"status": 404}
+PASS no model chat call happened for any refused request {"chat_calls": 0}
+12/12 passed; stub chat calls 0; state /var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/b01s02-u22-vfgj01t3

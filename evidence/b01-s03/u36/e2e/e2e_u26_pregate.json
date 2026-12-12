@@ -1,0 +1,365 @@
+{
+  "unit": "U2.6 PRE-GATE",
+  "passed": 21,
+  "total": 21,
+  "llm_calls": 0,
+  "gateway": "scripted stub (no provider)",
+  "results": [
+    {
+      "check": "fixtures ready (workspace md/csv/cp949 txt; docx/xlsx/csv/scanned/text pdf attachments)",
+      "pass": true,
+      "states": {
+        "doc": "completed",
+        "xlsx": "completed",
+        "csv": "completed",
+        "scan": "completed",
+        "brief": "completed"
+      }
+    },
+    {
+      "check": "A1 failure reaches the model with cause + hint attempt 1/2 (not final)",
+      "pass": true,
+      "first": {
+        "error": true,
+        "code": "cursor_invalid",
+        "message": "cursor_invalid: cursor is not one this server issued",
+        "retryable": false,
+        "context": {
+          "file_id": "wf_bf9b656977c0",
+          "document_id": "wf_bf9b656977c0",
+          "revision": 1,
+          "reader_status": "failed",
+          "error_code": "cursor_invalid"
+        },
+        "recovery": {
+          "hint": "read again without the cursor (or with a cursor from this file's latest read)",
+          "attempt": 1,
+          "hint_limit": 2,
+          "final": false,
+          "on_repeat": "one more hint, then the run stops",
+          "suggestion": {
+            "tool": "workspace.read_file",
+            "change": "drop the cursor and read from the start"
+          }
+        }
+      }
+    },
+    {
+      "check": "A2 model-chosen recovery read succeeds; run completed",
+      "pass": true,
+      "traces": [
+        [
+          "workspace.read_file",
+          {
+            "workspace_id": "ws_9e0d7c33e1fd",
+            "file_id": "wf_bf9b656977c0",
+            "cursor": "bogus-cursor"
+          },
+          "cursor_invalid"
+        ],
+        [
+          "workspace.read_file",
+          {
+            "workspace_id": "ws_9e0d7c33e1fd",
+            "file_id": "wf_bf9b656977c0"
+          },
+          null
+        ]
+      ]
+    },
+    {
+      "check": "A3 every dispatched call is a model call (no system-generated recovery call)",
+      "pass": true,
+      "ids": [
+        "call_1",
+        "call_2"
+      ]
+    },
+    {
+      "check": "B1 second identical failure: refused (no dispatch) with the last hint (attempt 2, final)",
+      "pass": true,
+      "codes": [
+        "cursor_invalid",
+        "repeated_failure",
+        "recovery_limit_exceeded"
+      ],
+      "last": {
+        "error": true,
+        "code": "repeated_failure",
+        "previous_code": "cursor_invalid",
+        "message": "this exact call already failed in this run and was not repeated",
+        "recovery": {
+          "hint": "read again without the cursor (or with a cursor from this file's latest read)",
+          "attempt": 2,
+          "hint_limit": 2,
+          "final": true,
+          "on_repeat": "the run stops without another call"
+        }
+      }
+    },
+    {
+      "check": "B2 third identical failure (key order / whitespace / null differ): run stops, no 4th model call",
+      "pass": true,
+      "status": "failed",
+      "error": {
+        "code": "recovery_limit_exceeded",
+        "message": "같은 요청이 반복해서 실패하여 실행을 중단했습니다.",
+        "retryable": false,
+        "context": {
+          "tool": "workspace.read_file",
+          "previous_code": "cursor_invalid",
+          "attempts": 3
+        }
+      },
+      "requests": 3
+    },
+    {
+      "check": "B3 stop report names the original cause; never a completed answer",
+      "pass": true,
+      "error": {
+        "code": "recovery_limit_exceeded",
+        "message": "같은 요청이 반복해서 실패하여 실행을 중단했습니다.",
+        "retryable": false,
+        "context": {
+          "tool": "workspace.read_file",
+          "previous_code": "cursor_invalid",
+          "attempts": 3
+        }
+      }
+    },
+    {
+      "check": "C1 detached attachment: failure is final at once (no retry hint)",
+      "pass": true,
+      "first": [
+        {
+          "error": true,
+          "code": "file_not_found",
+          "message": "document is not available to this run",
+          "retryable": false,
+          "context": {
+            "reason": "document_not_referenced"
+          },
+          "recovery": {
+            "hint": "this failure is not recoverable by retrying; report it to the user",
+            "attempt": 1,
+            "hint_limit": 2,
+            "final": true,
+            "on_repeat": "the run stops without another call"
+          }
+        }
+      ]
+    },
+    {
+      "check": "C2 identical repeat on a non-recoverable target stops the run (no second dispatch)",
+      "pass": true,
+      "status": "failed",
+      "error": {
+        "code": "recovery_limit_exceeded",
+        "message": "같은 요청이 반복해서 실패하여 실행을 중단했습니다.",
+        "retryable": false,
+        "context": {
+          "tool": "document.get_outline",
+          "previous_code": "file_not_found",
+          "attempts": 2
+        }
+      },
+      "requests": 2
+    },
+    {
+      "check": "D1 scenario call cap 2: third dispatch refused before sending; run failed dispatch_budget_exceeded",
+      "pass": true,
+      "requests": 2,
+      "error": {
+        "code": "dispatch_budget_exceeded",
+        "message": "승인된 호출·토큰 예산을 초과하여 실행을 중단했습니다.",
+        "retryable": false,
+        "context": {
+          "reason": "SC-BUDGET_calls_cap",
+          "scenario": "SC-BUDGET",
+          "scope": "SC-BUDGET",
+          "spent": 2,
+          "need": 1,
+          "cap": 2
+        }
+      }
+    },
+    {
+      "check": "D2 every dispatch reserved max_tokens and settled with provider usage (provenance recorded)",
+      "pass": true,
+      "dispatches": [
+        {
+          "seq": 9,
+          "scenario": "SC-BUDGET",
+          "at": 1797060804.9219,
+          "status": "settled",
+          "agcore_requests": 1,
+          "provider_requests": "not_observable_by_agcore",
+          "body_chars": 21749,
+          "estimated_input_tokens": 8700,
+          "reserved_output_tokens": 2048,
+          "charged_input_tokens": 100,
+          "charged_output_tokens": 10,
+          "input_source": "provider_reported",
+          "output_source": "provider_reported",
+          "model_label": "stub-model",
+          "provider_id": null
+        },
+        {
+          "seq": 10,
+          "scenario": "SC-BUDGET",
+          "at": 1797060804.949683,
+          "status": "settled",
+          "agcore_requests": 1,
+          "provider_requests": "not_observable_by_agcore",
+          "body_chars": 22947,
+          "estimated_input_tokens": 9179,
+          "reserved_output_tokens": 2048,
+          "charged_input_tokens": 100,
+          "charged_output_tokens": 10,
+          "input_source": "provider_reported",
+          "output_source": "provider_reported",
+          "model_label": "stub-model",
+          "provider_id": null
+        }
+      ]
+    },
+    {
+      "check": "D3 input token cap: request estimate over the cap -> zero dispatches",
+      "pass": true,
+      "requests": 0,
+      "error": {
+        "code": "dispatch_budget_exceeded",
+        "message": "승인된 호출·토큰 예산을 초과하여 실행을 중단했습니다.",
+        "retryable": false,
+        "context": {
+          "reason": "SC-TOKENS_input_tokens_cap",
+          "scenario": "SC-TOKENS",
+          "scope": "SC-TOKENS",
+          "spent": 0,
+          "need": 8700,
+          "cap": 50
+        }
+      }
+    },
+    {
+      "check": "D4 reply without usage is still charged (estimated_chars_2_5, never free)",
+      "pass": true,
+      "dispatch": [
+        {
+          "seq": 11,
+          "scenario": "SC-NOUSAGE",
+          "at": 1797060805.242434,
+          "status": "settled",
+          "agcore_requests": 1,
+          "provider_requests": "not_observable_by_agcore",
+          "body_chars": 21255,
+          "estimated_input_tokens": 8502,
+          "reserved_output_tokens": 2048,
+          "charged_input_tokens": 8502,
+          "charged_output_tokens": 2,
+          "input_source": "estimated_chars_2_5",
+          "output_source": "estimated_chars_2_5",
+          "model_label": "stub-model",
+          "provider_id": null
+        }
+      ]
+    },
+    {
+      "check": "E1 workspace CSV: logical rows 1-3 over 4 physical lines + column range 1-3",
+      "pass": true,
+      "locator": {
+        "unit": "rows",
+        "line_start": 1,
+        "line_end": 4,
+        "row_start": 1,
+        "row_end": 3,
+        "col_start": 1,
+        "col_end": 3
+      }
+    },
+    {
+      "check": "E2 workspace CP949 text is decoded (attachment encoding contract)",
+      "pass": true,
+      "result": "{'file_id': 'wf_eb069a4643b2', 'path': 'memo_cp949.txt', 'name': 'memo_cp949.txt', 'mime_type': 'text/plain', 'revision': 1, 'revision_status': 'current', 'content_hash': 'sha256:3ff84aed647cb4daa8f5ef98c0d40f893f4390e9ac5d0b163aa59340b3ac9a5f', 'index_status': 'READY', 'reader_mode': 'raw_text', 'r"
+    },
+    {
+      "check": "E3 XLSX attachment: sheet + row range + cell range from returned cells",
+      "pass": true,
+      "locator": {
+        "unit": "sheet_rows",
+        "sheet": "Q1",
+        "row_start": 2,
+        "row_end": 3,
+        "cell_range": "A2:C3"
+      }
+    },
+    {
+      "check": "E4 CSV attachment: logical rows + column range (quoted comma is one cell)",
+      "pass": true,
+      "locator": {
+        "unit": "rows",
+        "row_start": 2,
+        "row_end": 3,
+        "col_start": 1,
+        "col_end": 3
+      }
+    },
+    {
+      "check": "E5 DOCX attachment: section locator from AGTools section id + body paragraph range 2-2 (no gap)",
+      "pass": true,
+      "locator": {
+        "unit": "sections",
+        "section_ids": [
+          "sec_001"
+        ],
+        "paragraph_start": 2,
+        "paragraph_end": 2
+      }
+    },
+    {
+      "check": "E6 scanned PDF attachment: text_not_available / no_text_layer (not an ok read of the placeholder)",
+      "pass": true,
+      "payload": {
+        "error": true,
+        "code": "text_not_available",
+        "message": "text_not_available: this PDF part has no extractable text (scanned or image-only); it was not read",
+        "retryable": false,
+        "context": {
+          "document_id": "att-doc_611b76f4c4f2",
+          "reason": "no_text_layer",
+          "pages": [
+            1
+          ]
+        },
+        "recovery": {
+          "hint": "the page has no text layer: use the vision capability for that page",
+          "attempt": 1,
+          "hint_limit": 2,
+          "final": false,
+          "on_repeat": "one more hint, then the run stops",
+          "suggestion": {
+            "change": "this document has no text layer: say its text could not be read and do not describe its content"
+          }
+        }
+      }
+    },
+    {
+      "check": "E7 text PDF attachment is unaffected (ok read, page locator)",
+      "pass": true,
+      "locator": {
+        "unit": "pages",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    {
+      "check": "F1 harness ledger: every stub dispatch was metered (calls == stub requests)",
+      "pass": true,
+      "spent": {
+        "calls": 25,
+        "input_tokens": 10902,
+        "output_tokens": 242
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+PASS three uploads parsed (two share the name report.pdf) {"ids": ["att-doc_c8bb84679a75", "att-doc_d1f47aa359a4", "att-doc_3acabad08ca3"]}
+PASS inventory lists both report.pdf ids without resent ids {"status": "completed"}
+PASS inventory is metadata only (no body text reached the model) {}
+PASS other conversation's attachment is not in the inventory {}
+PASS doc_id enum offered to the model = this conversation's attachments {"enum": ["att-doc_c8bb84679a75", "att-doc_d1f47aa359a4"]}
+PASS no tool call made by the system for a plain chat {"traces": []}
+PASS model reads an inventory attachment by id {"status": "completed", "traces": [["document.get_outline", "completed", null]]}
+PASS tool output came from the chosen id only {"tool_out": "[{\"role\": \"tool\", \"content\": \"{\\\"document_id\\\": \\\"att-doc_d1f47aa359a4\\\", \\\"status\\\": \\\"completed\\\", \\\"sections\\\": [{\\\"section_id\\\": \\\"sec_001\\\", \\\"parent_id\\\": null, \\\"title\\\": \\\"U23 marker BRAVO second report\\\", \\\"level\\\": 1, \\\"source\\\": {\\\"type\\\": \\\"pdf\\\", \\\"page\\\": 1, \\\"slide\\\": null, \\\"slide_st"}
+PASS document tools offered to the model {"tools": ["document_get_outline", "document_read_chunk", "document_search"]}
+PASS first call before detach succeeds, the call after detach is refused {"traces": [["document.get_outline", "completed", null], ["document.get_outline", "failed", "stale_reference"]], "last": "{\"error\": true, \"code\": \"stale_reference\", \"message\": \"stale_reference: attachment is not readable in this conversation\", \"retryable\": false, \"context\": {\"reason\": \"attachment_detached\", \"document_id\""}
+PASS refusal names the reason, never empty content {"last": "{\"error\": true, \"code\": \"stale_reference\", \"message\": \"stale_reference: attachment is not readable in this conversation\", \"retryable\": false, \"context\": {\"reason\": \"attachment_detached\", \"document_id\""}
+PASS detached attachment leaves the next run's inventory {}
+PASS cross-conversation id is refused (no content of the other conversation) {"traces": [["document.get_outline", "failed", "file_not_found"]]}
+PASS deleted attachment leaves the inventory {}
+PASS explicit deleted id -> 409 stale_reference before the run {"status": 409}
+15/15 passed; state /var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/b01s02-u23-ljqe4tm3

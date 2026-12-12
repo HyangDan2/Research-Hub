@@ -1,0 +1,324 @@
+{
+  "unit": "U2.6 GATE 1",
+  "passed": 16,
+  "total": 16,
+  "llm_calls": 0,
+  "gateway": "scripted stub (no provider)",
+  "results": [
+    {
+      "check": "Q0 fixtures ready (workspace recovery_prices.xlsx rev 1 with only sheet 2026; para.docx attachment)",
+      "pass": true,
+      "xlsx": {
+        "file_id": "wf_4db7ebc6ef6b",
+        "workspace_id": "ws_5796cb91ec31",
+        "parent_id": null,
+        "kind": "file",
+        "name": "recovery_prices.xlsx",
+        "path": "/recovery_prices.xlsx",
+        "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "size_bytes": 5308,
+        "content_hash": "sha256:686cd40d0dbe5c15510ac2566c5e45ffd194224be95dcf8bc8dca69aa54b924c",
+        "revision": 1,
+        "index_status": "PENDING",
+        "created_at": "2026-12-12T07:33:29.043Z",
+        "updated_at": "2026-12-12T07:33:29.043Z",
+        "storage_provider": "server_managed",
+        "content_origin": "blob",
+        "relative_path": null,
+        "synced_at": null,
+        "capabilities": {
+          "direct_read": "supported",
+          "text_index": "pending",
+          "vector_index": "pending",
+          "vision": "not_applicable",
+          "ocr": "not_applicable"
+        }
+      },
+      "docx": "completed"
+    },
+    {
+      "check": "Q1 step 1-4: model's read of missing sheet '2025' -> real AGTools refusal -> canonical invalid_request with AGTools' cause, retryable=false",
+      "pass": true,
+      "payload": {
+        "code": "invalid_request",
+        "message": "invalid_request: sheet '2025'",
+        "retryable": false,
+        "context": {
+          "upstream_status": 422,
+          "reason": "upstream_rejected"
+        }
+      }
+    },
+    {
+      "check": "Q2 step 5: recovery hint attempt 1/2, not final (the same request may be repeated once more at most)",
+      "pass": true,
+      "recovery": {
+        "hint": "change the arguments or report the failure",
+        "attempt": 1,
+        "hint_limit": 2,
+        "final": false,
+        "on_repeat": "one more hint, then the run stops"
+      }
+    },
+    {
+      "check": "Q3 step 6-7: model-chosen call without the sheet discovers the real sheet '2026'",
+      "pass": true,
+      "data": {
+        "sheet": "2026",
+        "row_count": 19,
+        "columns": [
+          "product",
+          "q1_price",
+          "q2_price",
+          "q3_price"
+        ],
+        "operations": [
+          "summary"
+        ],
+        "stats": {
+          "q1_price": {
+            "count": 19,
+            "sum": 2090.0,
+            "avg": 110.0,
+            "min": 101.0,
+            "max": 119.0
+          },
+          "q2_price": {
+            "count": 19,
+            "sum": 2280.0,
+            "avg": 120.0,
+            "min": 111.0,
+            "max": 129.0
+          },
+          "q3_price": {
+            "count": 19,
+            "sum": 2470.0,
+            "avg": 130.0,
+            "min": 121.0,
+            "max": 139.0
+          }
+        },
+        "empty": false
+      }
+    },
+    {
+      "check": "Q4 step 8-9: model-chosen re-read returns the real cells + locator sheet 2026 A1:D20 (rows 1-20)",
+      "pass": true,
+      "text": "sheet 2026 A1:D20\n\nsheet 2026 rows 1-20\n\n{\"rows\": [[\"product\", \"q1_price\", \"q2_price\", \"q3_price\"], [\"P-0001\", \"101\", \"111\", \"121\"], [\"P-0002\", \"102\", \"112\", \"1",
+      "locator": {
+        "unit": "sheet_rows",
+        "sheet": "2026",
+        "row_start": 1,
+        "row_end": 20,
+        "cell_range": "A1:D20"
+      }
+    },
+    {
+      "check": "Q5 step 10: run completed (delivery gate accepts the recovered read); 3 model calls, 0 system calls",
+      "pass": true,
+      "ids": [
+        "call_1",
+        "call_2",
+        "call_3"
+      ],
+      "status": "completed",
+      "verdict": null,
+      "error": null
+    },
+    {
+      "check": "Q6 recovery by another read tool on the same file also completes",
+      "pass": true,
+      "status": "completed",
+      "verdict": null
+    },
+    {
+      "check": "Q7 control: a successful read of a different file does not count as recovery (tool_failed_unrecovered)",
+      "pass": true,
+      "status": "failed",
+      "error": {
+        "code": "tool_failed_unrecovered",
+        "message": "invalid_request"
+      }
+    },
+    {
+      "check": "Q8 identical missing-sheet read x3: hint 1, hint 2 (final), then the run stops (no 4th dispatch)",
+      "pass": true,
+      "codes": [
+        "invalid_request",
+        "repeated_failure",
+        "recovery_limit_exceeded"
+      ],
+      "error": {
+        "code": "recovery_limit_exceeded",
+        "message": "같은 요청이 반복해서 실패하여 실행을 중단했습니다.",
+        "retryable": false,
+        "context": {
+          "tool": "office.xlsx.analyze",
+          "previous_code": "invalid_request",
+          "attempts": 3
+        }
+      },
+      "requests": 3
+    },
+    {
+      "check": "Q9 AGTools chunk sources carry body paragraph ranges (table flagged partial, never given a paragraph)",
+      "pass": true,
+      "sources": {
+        "chk_0001": {
+          "type": "docx",
+          "page": null,
+          "slide": null,
+          "slide_start": null,
+          "slide_end": null,
+          "sheet": null,
+          "row_start": null,
+          "row_end": null,
+          "line_start": null,
+          "line_end": null,
+          "paragraph_start": 2,
+          "paragraph_end": 3,
+          "paragraph_partial": true
+        },
+        "chk_0002": {
+          "type": "docx",
+          "page": null,
+          "slide": null,
+          "slide_start": null,
+          "slide_end": null,
+          "sheet": null,
+          "row_start": null,
+          "row_end": null,
+          "line_start": null,
+          "line_end": null,
+          "paragraph_start": 5,
+          "paragraph_end": 5,
+          "paragraph_partial": false
+        }
+      }
+    },
+    {
+      "check": "Q10 AGCore locator, chunk with a table: section + paragraphs 2-3 + non_paragraph_content gap",
+      "pass": true,
+      "locator": {
+        "unit": "sections",
+        "section_ids": [
+          "sec_001"
+        ],
+        "paragraph_start": 2,
+        "paragraph_end": 3,
+        "gaps": [
+          "non_paragraph_content"
+        ]
+      }
+    },
+    {
+      "check": "Q11 AGCore locator, plain chunk: paragraph 5 only, no gap; the cited text is paragraph 5's text",
+      "pass": true,
+      "locator": {
+        "unit": "sections",
+        "section_ids": [
+          "sec_002"
+        ],
+        "paragraph_start": 5,
+        "paragraph_end": 5
+      }
+    },
+    {
+      "check": "Q12 provider usage over the scenario cap: overrun recorded with numbers, run fails dispatch_budget_exceeded, the returned tool call is not executed",
+      "pass": true,
+      "error": {
+        "code": "dispatch_budget_exceeded",
+        "message": "승인된 호출·토큰 예산을 초과하여 실행을 중단했습니다.",
+        "retryable": false,
+        "context": {
+          "reason": "scenario_input_tokens_overrun",
+          "scope": "scenario",
+          "scenario": "SC-OVER",
+          "spent": 40000,
+          "cap": 30000,
+          "seq": 19,
+          "at": 1797060810.387956
+        }
+      },
+      "dispatch": [
+        {
+          "seq": 19,
+          "scenario": "SC-OVER",
+          "at": 1797060810.381235,
+          "status": "settled",
+          "agcore_requests": 1,
+          "provider_requests": "not_observable_by_agcore",
+          "body_chars": 20059,
+          "estimated_input_tokens": 8024,
+          "reserved_output_tokens": 2048,
+          "charged_input_tokens": 40000,
+          "charged_output_tokens": 5,
+          "input_source": "provider_reported",
+          "output_source": "provider_reported",
+          "model_label": "stub-model",
+          "provider_id": null,
+          "overrun": {
+            "scope": "scenario",
+            "scenario": "SC-OVER",
+            "reason": "scenario_input_tokens_overrun",
+            "spent": 40000,
+            "cap": 30000,
+            "seq": 19,
+            "at": 1797060810.387956
+          }
+        }
+      ]
+    },
+    {
+      "check": "Q13 halted scenario SC-OVER: zero further dispatches (scenario_halted)",
+      "pass": true,
+      "requests": 0,
+      "error": {
+        "code": "dispatch_budget_exceeded",
+        "message": "승인된 호출·토큰 예산을 초과하여 실행을 중단했습니다.",
+        "retryable": false,
+        "context": {
+          "reason": "scenario_halted",
+          "scenario": "SC-OVER",
+          "halted": {
+            "scope": "scenario",
+            "scenario": "SC-OVER",
+            "reason": "scenario_input_tokens_overrun",
+            "spent": 40000,
+            "cap": 30000,
+            "seq": 19,
+            "at": 1797060810.387956
+          }
+        }
+      }
+    },
+    {
+      "check": "Q13 halted scenario SC-OVER-R: zero further dispatches (scenario_halted)",
+      "pass": true,
+      "requests": 0,
+      "error": {
+        "code": "dispatch_budget_exceeded",
+        "message": "승인된 호출·토큰 예산을 초과하여 실행을 중단했습니다.",
+        "retryable": false,
+        "context": {
+          "reason": "scenario_halted",
+          "scenario": "SC-OVER-R",
+          "halted": {
+            "scope": "scenario",
+            "scenario": "SC-OVER",
+            "reason": "scenario_input_tokens_overrun",
+            "spent": 40000,
+            "cap": 30000,
+            "seq": 19,
+            "at": 1797060810.387956
+          }
+        }
+      }
+    },
+    {
+      "check": "Q14 every dispatch record separates AGCore requests from (unobservable) provider requests",
+      "pass": true,
+      "dispatches": 19
+    }
+  ]
+}
