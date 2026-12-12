@@ -44,7 +44,7 @@
       - [x] U3.1 Embedding Contract Parity (DTA profile route, AGCore role encoding) → U3.2 Fingerprint → U3.3 AGTools D1 → U3.4 B3 validator → U3.5 Orphan GC dry-run → U3.6 KPI → Final Gate.
       - [ ] (Pending, 별도) S02 UAT PDF 결함 검증; Server browser UAT BLOCKED (SSH forward/격리 포트만, 운영 nginx 변경 금지).
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.
-      - [ ] **S04 Readiness (AUTHORIZED, read-only audit, 제품 코드 수정 금지)** — 기존 Agent Harness / Skills / Rules / Hooks / MCP / Memory 구현과 검증 증적 우선 조사. 산출물: Existing Capability Inventory · Architecture/Contract Gap · Backlog Mapping · Component별 개발 범위 · S04 Kickoff Proposal · S04 Master Work Order Draft. 담당: Codex (`reports/B01-S03-HF01_CODEX_HANDOFF.md`).
+      - [x] **S04 Readiness (read-only audit 완료, 2026-12-12)** — 동결 SHA와 기존 증적 대조. [Capability Inventory](reports/b01-s04/01_EXISTING_CAPABILITY_INVENTORY.md) · [Architecture / Contract Gap](reports/b01-s04/02_ARCHITECTURE_CONTRACT_GAP.md) · [Backlog Mapping](reports/b01-s04/03_BACKLOG_MAPPING.md) · [Component별 범위](reports/b01-s04/04_COMPONENT_DEVELOPMENT_SCOPE.md) · [Kickoff Proposal](reports/b01-s04/05_KICKOFF_PROPOSAL.md) · [Master Work Order Draft](reports/b01-s04/06_MASTER_WORK_ORDER_DRAFT.md). PO Work Order 대기.
       - [ ] S04 Implementation — HOLD (PO 승인 전).
 - [ ] S05 — AGTools 기능 편입. 기존 Tool Discovery 유지.
       - [x] Workspace Tool Namespace 정상화는 HF02 FIX-03에서 선행 완료 (`workspace.<op>`, AGCore `1042037`).
