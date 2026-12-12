@@ -1,6 +1,6 @@
 # WO-B01-S03 Contract Lock (U3.0)
 
-Date: 2026-12-12. WO: WO-B01-S03 REV.01 (EXECUTION AUTHORIZED). Status: **DRAFT FOR PO CHECKPOINT**.
+Date: 2026-12-12. WO: WO-B01-S03 REV.01 (EXECUTION AUTHORIZED). Status: **LOCKED** (PO Checkpoint Decision 2026-12-12, reference RH `96e6c1b`: U3.0 ACCEPTED, U3.1–U3.6 AUTHORIZED).
 
 U3.1 to U3.6 implement this document. A change to a locked item needs PO approval.
 
@@ -250,12 +250,29 @@ A document whose creation time or reference state is unknown is **excluded**.
   - Runtime KPI is reported apart from offline evaluation.
   - A model change makes a new experiment group.
 
-## 10. PO checkpoint items
+## 10. PO checkpoint decisions (LOCKED 2026-12-12)
 | Id | Decision |
 |---|---|
-| C-1 | Default query template for the Nano route (from the U3.0 measurement) |
-| C-2 | `grace_period` 24 h, report-only |
-| C-3 | Fingerprint schema v1 and the index-key format (§4) |
-| C-4 | B3 = validator only; the prohibited paths (a) and (b) stay unreachable (§6) |
-| C-5 | Agent-level baseline (Direct Reading and Autonomous with a real chat LLM): needs a free chat route and a PO-entered credential in the isolated U3.0 DTA (`reports/B01-S03_U30_BASELINE_REPORT.md` §6) |
-| C-6 | Whether to adjust the evidence-gate defaults in S03 (the measured false no-answer rate is in the baseline report) or only report them |
+| C-1 | **APPROVED.** The Nano route `qwen-embedding` / `qwen3-embedding:0.6b` (1024-d, L2, cosine, revision = Ollama digest `ac6da0df…`) uses this query template by default: `Instruct: Given a question, retrieve passages from the documents that answer it\nQuery:{query}` (the `\n` is one newline). It is applied once, passages stay raw and no `input_type` is sent. The full template text is part of the fingerprint. The LARGE_SINGLE R@10 drop against the raw query is tracked in U3.6. There is no forced per-bucket query routing |
+| C-2 | **APPROVED.** `grace_period` 86,400 s (minimum 3,600 s), report-only, TTL auto-delete OFF. Every §7 protection is mandatory. Physical deletion is **not** approved |
+| C-3 | **APPROVED WITH GUARD** (see §4.1) |
+| C-4 | **APPROVED.** B3 is a deterministic validator only, and the prohibited paths (a) and (b) are blocked by an **explicit guard plus regression tests**, not by the old name mismatch. A failed validation is recorded through the existing evidence/delivery contract. A run with an invalid citation is not counted as a verified success. The LLM answer is never replaced. No evaluator LLM |
+| C-5 | **DEFERRED TO U3.6.** Phase A is the historical baseline on an isolated S02-frozen stack (AGCore `fcf831e`, AGTools `320cd1d`, DTA `d3838bb`). Phase B is S03 final, with the same model, configuration, questions, gold and rubric, compared per question (paired). The external cap is 100 in total. Without a credential the agent KPIs are reported as **NOT VERIFIED**. A mock or a structural estimate never stands in for them |
+| C-6 | **Product default kept** (coverage 0.5, similarity 0.55). A diagnostic sweep runs offline on snapshot v1: default gate, ungated, coverage/similarity sweep per mode and bucket, with calibration and held-out sets kept apart. It makes no provider call and changes no default. Recommendations go in the U3.6 closure report |
+
+### 4.1 Fingerprint guard (C-3)
+1. The full canonical fingerprint document and the full SHA256 are stored for every index key.
+2. Compatibility is decided on the **full** fingerprint, never on the truncated key alone.
+3. If the same truncated key is found with a different full fingerprint, it is a **collision**: fail closed (no vector search, `index_identity_collision`).
+4. `REVISION_UNKNOWN` never proves the model revision is the same.
+5. When the revision cannot be verified, existing persistent vectors are **not** reused automatically.
+6. A profile change, a dimension mismatch or a change of any vector-affecting setting causes the active identity to be re-validated.
+7. Parser and chunker behaviour carry versions, so a behaviour change changes the fingerprint.
+
+Mandatory tests: full-fingerprint mismatch, truncated-key collision, unknown model revision, profile/dimension drift, parser/chunking revision change.
+
+### 4.2 U3.1 guard (PO §7)
+- DTA chat and credential logic and Gateway `70eb0c3` stay frozen.
+- Only declared parameters are sent. No capability is guessed or injected.
+- An unsupported parameter is never stripped and retried silently.
+- STOP only if a profile field missing from the Gateway blocks a required contract.
