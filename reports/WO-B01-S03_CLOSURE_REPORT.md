@@ -101,3 +101,24 @@ Record: `reports/b01-s03/U3.6_NV_COMPARISON_RECORD.md`. Evidence: `evidence/b01-
   - The evidence gate must be calibrated per model or fingerprint before any NVIDIA adoption.
   - With `REVISION_UNKNOWN`, NVIDIA re-embeds after every restart (external quota).
   - Desktop NVIDIA through DTA is compatible by contract but not verified live.
+
+## 9. Addendum (2026-12-12): WO-B01-S03-HF01 REV.01 — re-freeze `b01-s03-hf01-freeze-v1`
+Full record: `reports/WO-B01-S03-HF01_REPORT.md`. Calibration: `reports/b01-s03/HF01_PRELIMINARY_CALIBRATION_REPORT.md` (PRELIMINARY DIAGNOSTIC — NOT FOR PRODUCTION PROMOTION).
+
+**Updated component manifest**
+| Component | Branch | SHA | Tag |
+|---|---|---|---|
+| Gateway | `feat/b01-s03-hf01` | `31b9de9` (base `70eb0c3`) | `b01-s03-hf01-freeze-v1`. Embedding profile only; **not deployed** |
+| DTA | `feat/b01-s03-hf01` | `e1e5858` | `b01-s03-hf01-freeze-v1` |
+| AGCore | `feat/b01-s03-hf01` | `6853511` | `b01-s03-hf01-freeze-v1` |
+| AGTools | `feat/b01-s03-hf01` | `7eeb4bc` | `b01-s03-hf01-freeze-v1` |
+| Desktop | `feat/b01-s03-hf01` | `d21acb3` (pins) | `b01-s03-hf01-freeze-v1` |
+
+- **Candidate.** `AGPilot0017/dist/candidate-s03-hf01/HDAI.app`, smoke 52/52. The `b01-s03-freeze-v1` tags and `candidate-s03` are unchanged.
+- **NVIDIA nemotron-3.5-embed-8b is now a supported semantic provider on the Server path.** Verified through an isolated HF01 Gateway candidate, on a test route granted in a state copy only; production state is unchanged.
+  - The operational default model is unchanged (Nano / Local Hash).
+  - The NVIDIA gate 0.30 is a diagnostic candidate only.
+- **Unknown-revision restarts** no longer re-embed automatically. The index waits in `reindex_required` (keyword-only) for an explicit reindex.
+- **NOT VERIFIED.** Desktop DTA → NVIDIA (no Desktop credential).
+- **External requests.** Cumulative S03: 30/100, no HTTP 429.
+- **STOPPED at the Final Gate.** NVIDIA default adoption is a separate PO decision.

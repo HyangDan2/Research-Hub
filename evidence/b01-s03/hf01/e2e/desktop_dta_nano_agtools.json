@@ -1,0 +1,178 @@
+{
+ "component": "agtools",
+ "target": "dta",
+ "route": "provider-adapter",
+ "ledger_before": {
+  "lan": 4,
+  "external": 19,
+  "http429": false
+ },
+ "expected_sends": 4,
+ "run_cap": 6,
+ "fixture": {
+  "workspace_passages": 3,
+  "attachment_passages": 2
+ },
+ "profile": {
+  "available": true,
+  "model": "qwen3-embedding:0.6b",
+  "model_config_id": "qwen-embedding",
+  "dimensions": 1024,
+  "input_types": [],
+  "input_type_required": null,
+  "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "revision_available": true,
+  "embedding_identity": {
+   "provider_id": "qwen-embedding",
+   "model_id": "qwen3-embedding:0.6b",
+   "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+   "dimension": 1024,
+   "normalization": "l2",
+   "distance_metric": "cosine",
+   "query_encoding_mode": null,
+   "document_encoding_mode": null,
+   "preprocessing_revision": null,
+   "chunk_policy_version": null,
+   "fingerprint": "sha256:915ee6f17908870ee763ac192d72b6aee903b04cb59e38df64b7afb8a974a9a3",
+   "namespace": null,
+   "storage_key": null,
+   "complete": false,
+   "missing": [
+    "query_encoding_mode",
+    "document_encoding_mode",
+    "preprocessing_revision",
+    "chunk_policy_version"
+   ],
+   "sources": {
+    "provider_id": "configuration",
+    "model_id": "configuration",
+    "dimension": "declared",
+    "model_revision": "declared",
+    "normalization": "declared",
+    "distance_metric": "declared",
+    "query_encoding_mode": "undeclared",
+    "document_encoding_mode": "undeclared",
+    "preprocessing_revision": "undeclared",
+    "chunk_policy_version": "undeclared"
+   }
+  },
+  "capability_source": "dta_embedding_route"
+ },
+ "status_after_build": {
+  "enabled": true,
+  "configured": true,
+  "model": "qwen3-embedding:0.6b",
+  "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "connection": "gateway",
+  "index_key": "qwen3-embedding:0.6b:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d:retrieval-v1:fp-942974c34b172a98",
+  "index_state": "active",
+  "reindex_reason": null,
+  "max_input_chars": 4000,
+  "truncated_inputs": 0,
+  "min_similarity": 0.0,
+  "indexed_documents": 1,
+  "pending_documents": 0,
+  "retrying_documents": 0
+ },
+ "search_1": {
+  "hits": 2,
+  "top_chunk": "doc_hf01_att_c0",
+  "hit": true,
+  "top_score": 0.7616
+ },
+ "after_restart": {
+  "index_key_changed": false,
+  "status": {
+   "enabled": true,
+   "configured": true,
+   "model": "qwen3-embedding:0.6b",
+   "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+   "connection": "gateway",
+   "index_key": "qwen3-embedding:0.6b:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d:retrieval-v1:fp-942974c34b172a98",
+   "index_state": "active",
+   "reindex_reason": null,
+   "max_input_chars": 4000,
+   "truncated_inputs": 0,
+   "min_similarity": 0.0,
+   "indexed_documents": 1,
+   "pending_documents": 0,
+   "retrying_documents": 0
+  },
+  "search": {
+   "hits": 2,
+   "top_chunk": "doc_hf01_att_c0",
+   "hit": true,
+   "top_score": 0.7616
+  },
+  "provider_calls": 1
+ },
+ "reindex_endpoint": {
+  "status": 200,
+  "index_state": "active"
+ },
+ "after_reindex": {
+  "status": {
+   "enabled": true,
+   "configured": true,
+   "model": "qwen3-embedding:0.6b",
+   "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+   "connection": "gateway",
+   "index_key": "qwen3-embedding:0.6b:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d:retrieval-v1:fp-942974c34b172a98",
+   "index_state": "active",
+   "reindex_reason": null,
+   "max_input_chars": 4000,
+   "truncated_inputs": 0,
+   "min_similarity": 0.0,
+   "indexed_documents": 1,
+   "pending_documents": 0,
+   "retrying_documents": 0
+  },
+  "search": {
+   "hits": 2,
+   "top_chunk": "doc_hf01_att_c0",
+   "hit": true,
+   "top_score": 0.7616
+  },
+  "idle_extra_calls": 0
+ },
+ "completed": true,
+ "wire": [
+  {
+   "purpose": "agtools.index_attachment",
+   "input_type": null,
+   "n_inputs": 2,
+   "model": "qwen3-embedding:0.6b",
+   "status": 200,
+   "latency_ms": 479.1
+  },
+  {
+   "purpose": "agtools.search",
+   "input_type": null,
+   "n_inputs": 1,
+   "model": "qwen3-embedding:0.6b",
+   "status": 200,
+   "latency_ms": 206.9
+  },
+  {
+   "purpose": "agtools.after_restart",
+   "input_type": null,
+   "n_inputs": 1,
+   "model": "qwen3-embedding:0.6b",
+   "status": 200,
+   "latency_ms": 191.3
+  },
+  {
+   "purpose": "agtools.search_after_reindex",
+   "input_type": null,
+   "n_inputs": 1,
+   "model": "qwen3-embedding:0.6b",
+   "status": 200,
+   "latency_ms": 195.5
+  }
+ ],
+ "ledger_after": {
+  "lan": 8,
+  "external": 19,
+  "http429": false
+ }
+}

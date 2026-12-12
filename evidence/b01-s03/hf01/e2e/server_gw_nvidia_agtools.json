@@ -1,0 +1,148 @@
+{
+ "component": "agtools",
+ "target": "gw",
+ "route": "hd2ai-beta-qa",
+ "ledger_before": {
+  "lan": 8,
+  "external": 25,
+  "http429": false
+ },
+ "expected_sends": 4,
+ "run_cap": 6,
+ "fixture": {
+  "workspace_passages": 3,
+  "attachment_passages": 2
+ },
+ "profile": {
+  "available": true,
+  "model": "custom/nv43ba082fdf81",
+  "model_config_id": "custom/nv43ba082fdf81",
+  "dimensions": 4096,
+  "input_types": [
+   "query",
+   "passage"
+  ],
+  "input_type_required": true,
+  "model_revision": "REVISION_UNKNOWN",
+  "revision_available": false,
+  "embedding_identity": "gateway:custom/nv43ba082fdf81->nvidia/nemotron-3.5-embed-8b@integrate.api.nvidia.com",
+  "capability_source": "gateway_embedding_profile"
+ },
+ "status_after_build": {
+  "enabled": true,
+  "configured": true,
+  "model": "custom/nv43ba082fdf81",
+  "model_revision": "REVISION_UNKNOWN",
+  "connection": "gateway",
+  "index_key": "custom/nv43ba082fdf81:REVISION_UNKNOWN:retrieval-v1:fp-555ff8f4504b6c4e",
+  "index_state": "active",
+  "reindex_reason": null,
+  "max_input_chars": 4000,
+  "truncated_inputs": 0,
+  "min_similarity": 0.0,
+  "indexed_documents": 1,
+  "pending_documents": 0,
+  "retrying_documents": 0
+ },
+ "search_1": {
+  "hits": 2,
+  "top_chunk": "doc_hf01_att_c0",
+  "hit": true,
+  "top_score": 0.6192
+ },
+ "after_restart": {
+  "index_key_changed": true,
+  "status": {
+   "enabled": true,
+   "configured": true,
+   "model": "custom/nv43ba082fdf81",
+   "model_revision": "REVISION_UNKNOWN",
+   "connection": "gateway",
+   "index_key": "custom/nv43ba082fdf81:REVISION_UNKNOWN:retrieval-v1:fp-113e9e6b54117442",
+   "index_state": "reindex_required",
+   "reindex_reason": "revision_unknown_restart",
+   "max_input_chars": 4000,
+   "truncated_inputs": 0,
+   "min_similarity": 0.0,
+   "indexed_documents": 0,
+   "pending_documents": 1,
+   "retrying_documents": 0
+  },
+  "search": {
+   "hits": 0,
+   "top_chunk": null,
+   "hit": false,
+   "top_score": null
+  },
+  "provider_calls": 0
+ },
+ "reindex_endpoint": {
+  "status": 200,
+  "index_state": "active"
+ },
+ "after_reindex": {
+  "status": {
+   "enabled": true,
+   "configured": true,
+   "model": "custom/nv43ba082fdf81",
+   "model_revision": "REVISION_UNKNOWN",
+   "connection": "gateway",
+   "index_key": "custom/nv43ba082fdf81:REVISION_UNKNOWN:retrieval-v1:fp-113e9e6b54117442",
+   "index_state": "active",
+   "reindex_reason": null,
+   "max_input_chars": 4000,
+   "truncated_inputs": 0,
+   "min_similarity": 0.0,
+   "indexed_documents": 1,
+   "pending_documents": 0,
+   "retrying_documents": 0
+  },
+  "search": {
+   "hits": 2,
+   "top_chunk": "doc_hf01_att_c0",
+   "hit": true,
+   "top_score": 0.6192
+  },
+  "idle_extra_calls": 0
+ },
+ "completed": true,
+ "wire": [
+  {
+   "purpose": "agtools.index_attachment",
+   "input_type": "passage",
+   "n_inputs": 2,
+   "model": "custom/nv43ba082fdf81",
+   "status": 200,
+   "latency_ms": 403.5
+  },
+  {
+   "purpose": "agtools.search",
+   "input_type": "query",
+   "n_inputs": 1,
+   "model": "custom/nv43ba082fdf81",
+   "status": 200,
+   "latency_ms": 382.6
+  },
+  {
+   "purpose": "agtools.explicit_reindex",
+   "input_type": "passage",
+   "n_inputs": 2,
+   "model": "custom/nv43ba082fdf81",
+   "status": 200,
+   "latency_ms": 432.5
+  },
+  {
+   "purpose": "agtools.search_after_reindex",
+   "input_type": "query",
+   "n_inputs": 1,
+   "model": "custom/nv43ba082fdf81",
+   "status": 200,
+   "latency_ms": 714.7
+  }
+ ],
+ "ledger_after": {
+  "lan": 8,
+  "external": 29,
+  "http429": false
+ }
+}

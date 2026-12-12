@@ -1,0 +1,57 @@
+python /Users/jaehyukshim/AGWS/HDAI-R36-PRE/.venv/bin/python
+app /Users/jaehyukshim/AGWS/HDAI-R36-PRE/AGPilot0017/dist/candidate-s03-hf01/HDAI.app/Contents/Resources
+work /private/var/folders/xv/j7750_315wqfd8n2j88y49_40000gn/T/hdai smoke 한글 b7blmt9_
+PASS pre: smoke ports free
+PASS platform recorded
+PASS W-AG-01 os.open byte-exact (non-Windows, shim inactive)
+PASS run 1: hdai start exit 0
+PASS run 1: hdai package and all components loaded from --app
+PASS services.json records pid + create_time for 4 services
+PASS status: running, 4/4 alive (no process killed by status)
+PASS duplicate start reuses the running stack (same PIDs)
+PASS DTA health 200
+PASS DTA operator console (Model Settings) page served
+PASS AGTools manifest reachable (200/401/403)
+PASS AGCore health 200
+PASS Shell health: shell/agcore/agtools/dta ok
+PASS frontend index served with desktop profile
+PASS desktop session authenticated (hdai-desktop)
+PASS allowed root lives under the smoke state dir (Korean + space path)
+PASS managed workspace created (Korean name)
+PASS upload binary file (Korean name) -> revision 1
+PASS stored content_hash == sha256 of sent bytes
+PASS W-AG-01 managed blob read back byte-exact (LF/CRLF/CR/0x1A/NUL)
+PASS overwrite keeps file_id, revision 1 -> 2
+PASS rename keeps file_id (identity)
+PASS session binding recorded (managed)
+PASS open-folder binds a Korean + space folder
+PASS folder listing sees the Korean file
+PASS folder file read back byte-exact (CRLF kept)
+PASS W-AG-01 folder write (base64) lands byte-exact on disk
+PASS folder text write keeps LF (no CRLF translation)
+PASS session binding recorded (folder)
+PASS agent catalogue reachable (no run started)
+PASS no non-loopback connections from services (no provider calls)
+PASS run 1: hdai stop exit 0
+PASS run 1: every service process and descendant gone
+PASS run 1: all 4 ports released
+PASS run 1: orphan processes referencing app/state = 0
+PASS run 1: status reports not running
+PASS run 2: hdai start exit 0
+PASS run 2: hdai package and all components loaded from --app
+PASS restart: released ports re-bound by the new run (no fallback port)
+PASS restart: both workspaces persisted
+PASS restart: file identity/name/revision persisted
+PASS restart: revision-2 content byte-exact
+PASS restart: session binding persisted
+PASS disconnect with source delete refused
+PASS normal disconnect deletes no source file
+PASS originals preserved byte-exact after disconnect
+PASS run 2: hdai stop exit 0
+PASS run 2: every service process and descendant gone
+PASS run 2: all 4 ports released
+PASS run 2: orphan processes referencing app/state = 0
+PASS run 2: status reports not running
+PASS user's own HDAI state dir untouched
+
+52/52 PASS  (result: Research-Hub/evidence/b01-s03/hf01/candidate_s03_hf01_smoke.json)

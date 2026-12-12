@@ -1,0 +1,168 @@
+{
+ "component": "agcore",
+ "target": "dta",
+ "route": "provider-adapter",
+ "ledger_before": {
+  "lan": 0,
+  "external": 19,
+  "http429": false
+ },
+ "expected_sends": 4,
+ "run_cap": 6,
+ "fixture": {
+  "workspace_passages": 3,
+  "attachment_passages": 2
+ },
+ "chunks": 1,
+ "embedder": {
+  "class": "GatewayEmbeddingProvider",
+  "available": true,
+  "model_id": "qwen3-embedding:0.6b",
+  "dimension": 1024,
+  "input_types": [],
+  "input_type_required": false,
+  "revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "process_local_identity": false,
+  "index_key": "qwen3-embedding:0.6b:1024:fp-897a7966b8eeb486"
+ },
+ "index_after_build": {
+  "index_key": "qwen3-embedding:0.6b:1024:fp-897a7966b8eeb486",
+  "fingerprint_sha256": "897a7966b8eeb4860af6c8919fd9465e560228a7c37938a25fa235d8d04910da",
+  "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "state": "active",
+  "chunks": 1,
+  "active_vectors": 1,
+  "missing_vectors": 0,
+  "stale": {},
+  "reindex_reason": null
+ },
+ "search_1": {
+  "mode_effective": "hybrid",
+  "degraded": false,
+  "reason": null,
+  "embedding": "ok",
+  "top": "출장 숙박비 상한은 1박 12만원이다. 출장비 정산은 귀임 후 30일 이내에 신청한다. 해외 출장 항공권은 이코노미석을 원칙으로 한다.",
+  "hit": true,
+  "vector_matched": true,
+  "evidence_policy": {
+   "policy_id": "product-default",
+   "policy_version": 1,
+   "calibration_status": "product_default",
+   "evidence_ref": "WO-R34 WP-04 product gate; S03 U3.6 (C-6 defaults kept)",
+   "candidates": []
+  }
+ },
+ "policy_resolved": {
+  "policy_id": "product-default",
+  "policy_version": 1,
+  "calibration_status": "product_default",
+  "min_term_coverage": 0.5,
+  "min_similarity": 0.55,
+  "evidence_ref": "WO-R34 WP-04 product gate; S03 U3.6 (C-6 defaults kept)",
+  "candidates": []
+ },
+ "after_restart": {
+  "index_key_changed": false,
+  "status": {
+   "index_key": "qwen3-embedding:0.6b:1024:fp-897a7966b8eeb486",
+   "fingerprint_sha256": "897a7966b8eeb4860af6c8919fd9465e560228a7c37938a25fa235d8d04910da",
+   "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+   "state": "active",
+   "chunks": 1,
+   "active_vectors": 1,
+   "missing_vectors": 0,
+   "stale": {},
+   "reindex_reason": null
+  },
+  "search": {
+   "mode_effective": "hybrid",
+   "degraded": false,
+   "reason": null,
+   "embedding": "ok",
+   "top": "출장 숙박비 상한은 1박 12만원이다. 출장비 정산은 귀임 후 30일 이내에 신청한다. 해외 출장 항공권은 이코노미석을 원칙으로 한다.",
+   "hit": true,
+   "vector_matched": true,
+   "evidence_policy": {
+    "policy_id": "product-default",
+    "policy_version": 1,
+    "calibration_status": "product_default",
+    "evidence_ref": "WO-R34 WP-04 product gate; S03 U3.6 (C-6 defaults kept)",
+    "candidates": []
+   }
+  },
+  "provider_calls": 1,
+  "vector_keys": {
+   "qwen3-embedding:0.6b:1024:fp-897a7966b8eeb486": 1
+  }
+ },
+ "after_reindex": {
+  "status": {
+   "index_key": "qwen3-embedding:0.6b:1024:fp-897a7966b8eeb486",
+   "fingerprint_sha256": "897a7966b8eeb4860af6c8919fd9465e560228a7c37938a25fa235d8d04910da",
+   "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+   "state": "active",
+   "chunks": 1,
+   "active_vectors": 1,
+   "missing_vectors": 0,
+   "stale": {},
+   "reindex_reason": null
+  },
+  "search": {
+   "mode_effective": "hybrid",
+   "degraded": false,
+   "reason": null,
+   "embedding": "ok",
+   "top": "출장 숙박비 상한은 1박 12만원이다. 출장비 정산은 귀임 후 30일 이내에 신청한다. 해외 출장 항공권은 이코노미석을 원칙으로 한다.",
+   "hit": true,
+   "vector_matched": true,
+   "evidence_policy": {
+    "policy_id": "product-default",
+    "policy_version": 1,
+    "calibration_status": "product_default",
+    "evidence_ref": "WO-R34 WP-04 product gate; S03 U3.6 (C-6 defaults kept)",
+    "candidates": []
+   }
+  },
+  "idle_extra_calls": 0
+ },
+ "completed": true,
+ "wire": [
+  {
+   "purpose": "agcore.index_workspace",
+   "input_type": null,
+   "n_inputs": 1,
+   "model": "qwen3-embedding:0.6b",
+   "status": 200,
+   "latency_ms": 3349.5
+  },
+  {
+   "purpose": "agcore.search",
+   "input_type": null,
+   "n_inputs": 1,
+   "model": "qwen3-embedding:0.6b",
+   "status": 200,
+   "latency_ms": 207.4
+  },
+  {
+   "purpose": "agcore.after_restart",
+   "input_type": null,
+   "n_inputs": 1,
+   "model": "qwen3-embedding:0.6b",
+   "status": 200,
+   "latency_ms": 212.4
+  },
+  {
+   "purpose": "agcore.search_after_reindex",
+   "input_type": null,
+   "n_inputs": 1,
+   "model": "qwen3-embedding:0.6b",
+   "status": 200,
+   "latency_ms": 210.3
+  }
+ ],
+ "ledger_after": {
+  "lan": 4,
+  "external": 19,
+  "http429": false
+ }
+}
