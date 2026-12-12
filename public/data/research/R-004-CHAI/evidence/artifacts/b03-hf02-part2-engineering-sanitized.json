@@ -1,0 +1,195 @@
+{
+  "wo": "WO-CHAI-B03-HF02 PART 2/2",
+  "repo": "HyangDan2/QBPilot0001",
+  "branch": "wo-chai-b03",
+  "baseline": "b62ed5f",
+  "commits": {
+    "d01_d02": "2daa660",
+    "fix03b_checks": "fe29166",
+    "fix05_06_07": "9a195b6",
+    "docs": "2cb86b5"
+  },
+  "mode": {
+    "llm": "MOCK_PASS (mock OpenAI-compatible model server)",
+    "runtime": "native LangGraph 1.2.25 + deepagents 0.7.46 + FastAPI host",
+    "mcp": "real stdio / Streamable HTTP / legacy SSE servers",
+    "store": "real LangGraph Store (sessions.sqlite3)",
+    "liveLLM": "NOT-RUN (no NVIDIA credentials; no paid fallback used)"
+  },
+  "suites": [
+    {
+      "id": "D01",
+      "status": "PASS",
+      "passed": 1,
+      "total": 1,
+      "detail": "subgraph text/tool isolated, task 910 chars preserved, approval+usage kept"
+    },
+    {
+      "id": "D01-restore",
+      "status": "PASS",
+      "passed": 1,
+      "total": 1,
+      "detail": "11 rows 28px, adjacent gap 4px, default open 0 after restore"
+    },
+    {
+      "id": "D02-race",
+      "status": "PASS",
+      "passed": 16,
+      "total": 16,
+      "detail": "atomic catalog, rollback, lock, single-flight, generation guard"
+    },
+    {
+      "id": "D02-server",
+      "status": "PASS",
+      "passed": 144,
+      "total": 144,
+      "detail": "144 concurrent restores, 500=0, errors=0, catalog consistent (3 tools x 6 threads), pending preserved"
+    },
+    {
+      "id": "FIX-03B-main",
+      "status": "PASS",
+      "passed": 13,
+      "total": 13,
+      "detail": "statuses normal/fallback/workspaceChange/folderGone/unregistered = 200/200/409/200/200; 21 concurrent restores; no row loss"
+    },
+    {
+      "id": "FIX-03B-isolated",
+      "status": "PASS",
+      "passed": 9,
+      "total": 9,
+      "detail": "restart 200/200, no provider 503, corrupt state 422, legacy 200/200"
+    },
+    {
+      "id": "FIX-03B-2tabs",
+      "status": "PASS",
+      "passed": 16,
+      "total": 16,
+      "detail": "8 rounds x 2 tabs; recovery/dialog/http500 = 0; one user message retained"
+    },
+    {
+      "id": "FIX-05",
+      "status": "PASS",
+      "passed": 35,
+      "total": 35,
+      "detail": "workspace namespaces chai.memories + chai.workspaces.<A|B>.memories; A/B isolation; legacy user memory unchanged"
+    },
+    {
+      "id": "FIX-06",
+      "status": "PASS",
+      "passed": 24,
+      "total": 24,
+      "detail": "parallel overlap 2.023s, failure statuses [error,success], cancel/residual 0, approval inherited, traversal blocked, no torn writes"
+    },
+    {
+      "id": "FIX-07",
+      "status": "PASS",
+      "passed": 40,
+      "total": 40,
+      "detail": "E01 12/12, E02 1/1 (FIX-06 reuse), E03 10/10, E04 10/10, E05 7/7"
+    },
+    {
+      "id": "UI-PART2",
+      "status": "PASS",
+      "passed": 23,
+      "total": 23,
+      "detail": "1440/1024/390/360 light/dark; UI-11 three recovery attempts 200, http500 0, recovery UI 0"
+    }
+  ],
+  "coverage": {
+    "E01": {
+      "status": "PASS",
+      "checks": 12,
+      "detail": "workspace source preserved (API+disk), workspace/user memory, skill registered, stdio MCP approval + ECHO, markdown artifact disk/API/download identical"
+    },
+    "E02": {
+      "status": "PASS",
+      "checks": 1,
+      "detail": "native delegation boundaries covered by FIX-06 24/24 (HF01 PART 1 evidence retained)"
+    },
+    "E03": {
+      "status": "PASS",
+      "checks": 10,
+      "detail": "host restart, new session, skill pinned reuse, prior artifact, history restore, memory modify/delete by scope, user memory kept, A never visible to B"
+    },
+    "E04": {
+      "status": "PASS",
+      "checks": 10,
+      "detail": "stdio+Streamable HTTP+SSE discovery; auth failure disconnected -> header fix AUTH-OK; closed port -> restart+refresh recovery; SSE ECHO:hello-sse; workspace override hides server; A/B assembled tool diff"
+    },
+    "E05": {
+      "status": "PASS",
+      "checks": 7,
+      "detail": "mid-run MCP failure run.error then host/next run healthy; restart recovery; embedding 503 keeps raw memory and recovers; sessions/artifacts/skills/user memory retained"
+    }
+  },
+  "d01": {
+    "streamedVsRestoredBefore": {
+      "stream": 500,
+      "restore": "up to 200000"
+    },
+    "after": {
+      "streamedChars": 8000,
+      "restoredChars": 8000,
+      "resultChars": 10010,
+      "resultTruncated": true,
+      "samePrefix": true,
+      "consistent": true
+    }
+  },
+  "d02": {
+    "before": {
+      "symptom": "GET /v1/threads/{id} 500",
+      "error": "sqlite3.IntegrityError: UNIQUE constraint failed: mcp_tool_catalog.thread_id, mcp_tool_catalog.tool",
+      "evidence": "hf02-evidence/logs/host-500-traceback.txt (113 lines)"
+    },
+    "after": {
+      "concurrentRestores": 144,
+      "http500": 0,
+      "errors": 0,
+      "catalogCounts": {
+        "c71a0e7bc56f41b2a13a57951f6c2771": 3,
+        "df919c5156d44e3481302d40eb5de47a": 3,
+        "af5e63834b5d4a51b922169f5f17d05d": 3,
+        "93d42c86c8fd469290aeaa0875006b0d": 3,
+        "4f5af62e5b644b1ba4f32a223568a7f4": 3,
+        "3f4b6f8db8694dfbaf1f83a1eab820e3": 3
+      },
+      "pendingPreserved": 1,
+      "raceChecks": "16/16"
+    }
+  },
+  "rcContractCheck": {
+    "wo": "WO-CHAI-B03-RC",
+    "mode": "MOCK_PASS",
+    "streamingRestore": {
+      "streamedChars": 8000,
+      "restoredChars": 8000,
+      "resultChars": 10010,
+      "resultTruncated": true,
+      "samePrefix": true,
+      "consistent": true
+    },
+    "generationRace": {
+      "assemblies": [
+        0,
+        1
+      ],
+      "firstGraph": "graph-0",
+      "secondGraph": "graph-1",
+      "cachedAfterChange": {},
+      "finalCached": {
+        "('mock', 4096, '', '', 't', ())": "graph-1"
+      },
+      "staleNotCached": true,
+      "nextRequestReassembled": true,
+      "nextRequestUsesNewGraph": true,
+      "pass": true
+    },
+    "fails": [],
+    "status": "PASS"
+  },
+  "liveLLM": "NOT-RUN (no NVIDIA credentials; no paid fallback)",
+  "windowsNativeUAT": "PENDING (PO actual machine)",
+  "finalAcceptance": "PENDING",
+  "note": "자동 검증은 MOCK_PASS이며 기능·회귀 검증이다. Intelligence Scorecard 값은 변경하지 않는다."
+}
