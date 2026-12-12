@@ -1,0 +1,99 @@
+{
+ "profile": {
+  "available": true,
+  "state": "granted",
+  "profile_id": "qwen-embedding",
+  "model": "qwen3-embedding:0.6b",
+  "dimensions": 1024,
+  "version": 2,
+  "max_batch": null,
+  "semantic": true,
+  "capability_source": "dta_embedding_route",
+  "model_config_id": "qwen-embedding",
+  "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "normalization": "l2",
+  "distance_metric": "cosine",
+  "input_types": [],
+  "query_template": "Instruct: Given a question, retrieve passages from the documents that answer it\nQuery:{query}",
+  "passage_template": null,
+  "dimension_source": "declared",
+  "embedding_identity": {
+   "provider_id": "qwen-embedding",
+   "model_id": "qwen3-embedding:0.6b",
+   "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+   "dimension": 1024,
+   "normalization": "l2",
+   "distance_metric": "cosine",
+   "query_encoding_mode": null,
+   "document_encoding_mode": null,
+   "preprocessing_revision": null,
+   "chunk_policy_version": null,
+   "fingerprint": "sha256:915ee6f17908870ee763ac192d72b6aee903b04cb59e38df64b7afb8a974a9a3",
+   "namespace": null,
+   "storage_key": null,
+   "complete": false,
+   "missing": [
+    "query_encoding_mode",
+    "document_encoding_mode",
+    "preprocessing_revision",
+    "chunk_policy_version"
+   ],
+   "sources": {
+    "provider_id": "configuration",
+    "model_id": "configuration",
+    "dimension": "declared",
+    "model_revision": "declared",
+    "normalization": "declared",
+    "distance_metric": "declared",
+    "query_encoding_mode": "undeclared",
+    "document_encoding_mode": "undeclared",
+    "preprocessing_revision": "undeclared",
+    "chunk_policy_version": "undeclared"
+   }
+  }
+ },
+ "embedder": {
+  "class": "GatewayEmbeddingProvider",
+  "available": true,
+  "model_id": "qwen3-embedding:0.6b",
+  "dimension": 1024,
+  "index_key": "qwen3-embedding:0.6b:1024",
+  "input_types": [],
+  "query_template": "Instruct: Given a question, retrieve passages from the documents that answer it\nQuery:{query}",
+  "profile_facts": {
+   "profile_id": "qwen-embedding",
+   "model_config_id": "qwen-embedding",
+   "model_revision": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+   "normalization": "l2",
+   "distance_metric": "cosine",
+   "version": 2,
+   "capability_source": "dta_embedding_route",
+   "dimension_source": "declared"
+  }
+ },
+ "parity": {
+  "passage_in_snapshot": true,
+  "query_in_snapshot": true,
+  "passage_cos": 1.0,
+  "query_cos": 1.0
+ },
+ "wire": [
+  {
+   "input_type": null,
+   "model": "qwen3-embedding:0.6b",
+   "prefix_applied_once": true,
+   "starts_with_instruct": false
+  },
+  {
+   "input_type": null,
+   "model": "qwen3-embedding:0.6b",
+   "prefix_applied_once": true,
+   "starts_with_instruct": true
+  }
+ ],
+ "ledger": {
+  "lan": 2,
+  "external": 0,
+  "http429": false
+ }
+}
