@@ -1,0 +1,46 @@
+{
+  "wo": "WO-CHAI-B04-0001",
+  "repo": "HyangDan2/QBPilot0001",
+  "branch": "wo-chai-b04",
+  "base": "67c18faa699acc34c666d7729c31ef66c3532d61",
+  "commit": "672c87224fd4c846d2f7981e8923ce7df6973510",
+  "mode": {
+    "llm": "NOT-RUN (NVIDIA_API_KEY/NVIDIA_BASE_URL/NVIDIA_MODEL absent; no paid fallback, no provider switch)",
+    "runtime": "contract-only: suite/scoring/run_b04 harness; no live A-D adapters provisioned",
+    "contract": "dataset 12 dimensions x 2 tasks (1 public + 1 holdout) = 24; holdout ratio 0.5",
+    "scoring": "fixture self-test 40 cases PASS (LLM not called)",
+    "liveIntelligence": "NOT-RUN; no 0-score substitution"
+  },
+  "stages": {
+    "S00": "baseline contract fixed: groups A-D, 12 dimensions, 24 tasks, 10 metrics, controls",
+    "S01": "OSS audit: Deep Agents 0.7.46 / Hermes 0.19.0 / Pi 1.8.0 / Mem0 2.2.1; Letta & LlamaIndex excluded",
+    "S02": "candidate matrix: KEEP 7 / ADOPT 1 / ADAPT 4 / EXPERIMENT 7 / REJECT 7"
+  },
+  "candidates": {
+    "ADOPT": ["CM-02 Pi-style structured checkpoint summary + reserve/keep token budget"],
+    "ADAPT": ["CM-03 incremental summary", "MR-02 memory prefetch gate", "SD-02 subagent lifecycle subset", "FR-02 error classification/retry"],
+    "EXPERIMENT": ["CM-04 tool-result offload", "MR-03 fact-level memory update", "MR-04 hybrid retrieval", "SK-02 skill index delta", "PL-02 tool disclosure/exclusion", "SD-03 resumable ledger", "SD-04 recovery hints"],
+    "REJECT": ["Hermes trajectory compressor module", "Mem0 package integration", "skill bundle/marketplace", "separate planner runtime", "workflow engine", "Letta runtime", "LlamaIndex"]
+  },
+  "cost": {
+    "phase0MeasurementPrepPd": "5-8",
+    "phase1Cm02Pd": "2-3",
+    "phase2AdaptPd": "7-9",
+    "phase3ExperimentAllPd": "19-26",
+    "newDependencies": 0
+  },
+  "historicalBaseline": {
+    "source": "R-004 PR-003",
+    "recomputed": false,
+    "composite": null
+  },
+  "integrity": {
+    "productCodeChanges": 0,
+    "changedPaths": ["docs/B04_*", "benchmarks/b04/*"],
+    "b03Candidate": "67c18fa unchanged",
+    "b03Tag": "v0.3.0-rc.1 -> 4636a9d210934512e791deb5e7873eebeb28c672 unchanged",
+    "releaseAssets": "no release/tag/draft mutation commands executed in this WO; Draft 479257201 was verified untouched in the prior B0.3 closure",
+    "paidRunner": false
+  },
+  "note": "Gate A only. S03 requires PO approval. No algorithm applied and no intelligence score produced."
+}

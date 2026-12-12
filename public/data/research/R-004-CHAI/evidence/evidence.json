@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "researchId": "R-004",
-  "updatedAt": "2026-12-12T07:00:00Z",
+  "updatedAt": "2026-12-12T09:30:00Z",
   "experiments": [
     {
       "id": "E-001",
@@ -156,6 +156,23 @@
       "configHash": null,
       "evaluatorVersion": "benchmarks/b03/e2e/* · mock OpenAI wire · native LangGraph/deepagents/SQLite/MCP · Linux x86_64",
       "executionEnvironment": "Linux x86_64 컨테이너 · Python 3.12 · Node 22 · 실제 FastAPI Host·LangGraph Store·MCP stdio/HTTP/SSE. LLM만 Mock이며 Live LLM·Windows 실기는 NOT-RUN/PENDING.",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-010",
+      "title": "CHAI B0.4 Gate A — Intelligence Baseline·OSS 알고리즘 감사·후보 선정 (계약 검증, Live NOT-RUN)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": "chai-b04-intel-0.1",
+      "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "modelRevision": null,
+      "agcoreRevision": "672c872",
+      "configHash": null,
+      "evaluatorVersion": "benchmarks/b04/* · 24 tasks · scoring fixtures 40 · Live NOT-RUN",
+      "executionEnvironment": "Linux x86_64 컨테이너 · Python 3.12 · contract-only harness. NVIDIA 자격증명 부재로 Live LLM NOT-RUN, 유료 대체 없음.",
       "result": {
         "status": "not-measured",
         "metrics": {}
@@ -536,6 +553,17 @@
       "verification": "verified",
       "reviewedAt": "2026-12-12T07:00:00Z",
       "reviewNote": "D01 1/1+복원 1/1, D02 16/16+동시복원 144 500=0, FIX-03B 13/9/16, FIX-05 35/35, FIX-06 24/24, FIX-07 40/40(E01–E05), UI 23/23, RC 계약 2/2. Live LLM·Windows 실기 미포함."
+    },
+    {
+      "id": "EV-035",
+      "experimentId": "E-010",
+      "label": "B0.4 Gate A 계약·후보 매트릭스(sanitized)",
+      "path": "artifacts/b04-gate-a-sanitized.json",
+      "sha256": "69743aa8e9742c2464ece440cc97287ba0d59ce942a07fd3064e2ce499ead114",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-12T09:30:00Z",
+      "reviewNote": "데이터셋 계약 PASS(12차원×2과업, holdout 0.5), 채점기 fixture 40 PASS, Live NOT-RUN(자격증명 부재). 후보 KEEP 7/ADOPT 1/ADAPT 4/EXPERIMENT 7/REJECT 7, 제품 코드 변경 0."
     }
   ]
 }
