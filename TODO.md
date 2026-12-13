@@ -45,7 +45,7 @@
       - [ ] (Pending, 별도) S02 UAT PDF 결함 검증; Server browser UAT BLOCKED (SSH forward/격리 포트만, 운영 nginx 변경 금지).
 - [ ] S04 — Skills / Rules / Hooks / MCP / Memory, LLM 재계획 및 과잉 실행 개선, Approval / Resume 검증.
       - [x] **S04 Readiness (PO ACCEPT, 2026-12-13 · read-only audit 완료)** — 동결 SHA와 기존 증적 대조. [Capability Inventory](reports/b01-s04/01_EXISTING_CAPABILITY_INVENTORY.md) · [Architecture / Contract Gap](reports/b01-s04/02_ARCHITECTURE_CONTRACT_GAP.md) · [Backlog Mapping](reports/b01-s04/03_BACKLOG_MAPPING.md) · [Component별 범위](reports/b01-s04/04_COMPONENT_DEVELOPMENT_SCOPE.md) · [Kickoff Proposal](reports/b01-s04/05_KICKOFF_PROPOSAL.md) · [Master Work Order Draft](reports/b01-s04/06_MASTER_WORK_ORDER_DRAFT.md) · [MCP Compliance Overlap Analysis](reports/b01-s04/07_MCP_COMPLIANCE_OVERLAP_ANALYSIS.md). Master Work Order REVIEW PENDING.
-      - [ ] S04 Implementation — HOLD (PO 승인 전).
+      - [ ] **WO-B01-S04-CORE** — Candidate 조립 및 자체 검증 제출. Engineering / Independent QA 최종 Gate BLOCKED (WP-01 범위). [Engineering Handoff](reports/b01-s04/core/README.md) · [Release Manifest 및 Gate](reports/b01-s04/core/release-manifest.json) · [Muse QA](reports/b01-s04/core/06_MUSE_QA_HANDOFF.md). PO UAT / Formal Acceptance PENDING. Main / Production HOLD.
 - [ ] S05 — AGTools 기능 편입. 기존 Tool Discovery 유지.
       - [x] Workspace Tool Namespace 정상화는 HF02 FIX-03에서 선행 완료 (`workspace.<op>`, AGCore `1042037`).
 - [ ] S06 — Artifact 전달 및 편집·재입력 방식 검토 (설계 미확정).
