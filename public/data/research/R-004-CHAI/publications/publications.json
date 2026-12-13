@@ -234,6 +234,63 @@
       "publishedAt": "2026-12-12",
       "createdAt": "2026-12-12T09:30:00Z",
       "updatedAt": "2026-12-12T09:30:00Z"
+    },
+    {
+      "id": "PR-013",
+      "revision": "0.1",
+      "date": "2026-12-13",
+      "publishedAt": "2026-12-13T14:40:00Z",
+      "createdAt": "2026-12-13T14:40:00Z",
+      "updatedAt": "2026-12-13T14:40:00Z",
+      "type": "protocol",
+      "title": "CHAI B0.4 S00 — Benchmark Contract & Dataset Protocol",
+      "summary": "B0.4 S00 평가 계약을 정의했다. 기존 12차원·24과업·10지표·40 fixture는 Capability Baseline으로 보존하고, 하네스가 제공하지 않는 Planning·Memory·Skill·Subagent·Compaction·Recovery를 겨냥한 Intelligence Diagnostic을 별도 축으로 추가한다. A pure LLM·B basic agent·C Deep Agents 0.7.46·D 동결 CHAI Host 67c18fa의 비교 조건과 실행 예산(LLM 24·도구 24·300초)을 고정했고, 채점기 self-test 40건 PASS다. NVIDIA 자격증명이 없어 Live는 NOT-RUN이며 0점으로 대체하지 않는다.",
+      "status": "published",
+      "file": "PR-013-CHAI-B04-S00-Contract.md",
+      "researchId": "R-004",
+      "benchmarkRunIds": [],
+      "evidenceIds": [
+        "EV-036"
+      ],
+      "supplementary": []
+    },
+    {
+      "id": "PR-014",
+      "revision": "0.1",
+      "date": "2026-12-13",
+      "publishedAt": "2026-12-13T14:40:00Z",
+      "createdAt": "2026-12-13T14:40:00Z",
+      "updatedAt": "2026-12-13T14:40:00Z",
+      "type": "technical-report",
+      "title": "CHAI B0.4 S03 — Benchmark Adapter Provisioning (A/B/C/D)",
+      "summary": "A PureLLM·B Basic Agent·C Native Deep Agents 0.7.46·D 실제 동결 CHAI Host 어댑터를 구현했다. 모든 LLM 호출은 공통 gateway를 통과해 Subagent·Compaction 호출까지 예산/Usage에 계수되고, 공통 도구 입출력 계약(echo·calc·word_count·recall_memory·read_file·ls·flaky_lookup)을 정의했다. D는 제품 실행 경로를 바꾸지 않고 env·평가용 MCP·워크스페이스 seed만 사용한다. Mock 전량(266 runs)에서 A/B/C/D 실행·실제 Host 기동·MCP 결선·seed 등록·압축 발생을 확인했고 FAIL 0이다. NVIDIA 자격증명 부재로 Live 성능/토큰은 NOT-RUN이며 Mock은 Intelligence 점수가 아니다.",
+      "status": "published",
+      "file": "PR-014-CHAI-B04-S03-Adapter-Provisioning.md",
+      "researchId": "R-004",
+      "benchmarkRunIds": [],
+      "evidenceIds": [
+        "EV-037"
+      ],
+      "supplementary": []
+    },
+    {
+      "id": "PR-015",
+      "revision": "0.1",
+      "date": "2026-12-13",
+      "publishedAt": "2026-12-13T14:40:00Z",
+      "createdAt": "2026-12-13T14:40:00Z",
+      "updatedAt": "2026-12-13T14:40:00Z",
+      "type": "technical-report",
+      "title": "CHAI B0.4 S03 — CM-02 Checkpoint Summary & Token Budget Experiment",
+      "summary": "CM-02(Pi 형식 구조화 체크포인트 요약 + 절대 Token Budget 최근 메시지 보존)를 실험 전용 opt-in으로 구현했다. 공식 SummarizationMiddleware의 summary_prompt·keep=('tokens',N)·trigger=('tokens',N)만 사용해 새 Dependency/Runtime/Middleware가 없고, 제품 기본값은 CM-01 그대로다. D0·D1·D1p·D1t 변형으로 두 축을 독립 검증했으며 Mock에서 네 변형 모두 실제 압축과 요약 호출 계수를 확인했다. Token Budget 축이 보존 prompt를 7674→5029로 줄였고(DG-CM-1, n=1), 요약 품질·제약 보존·정확도 비退化·토큰/시간 개선은 Live 비교 전 판정하지 않는다. 20% 절감은 가설이며 ADOPT 없음, 실패 시 CHAI_SUMMARY_STRATEGY=cm01로 즉시 원복한다.",
+      "status": "published",
+      "file": "PR-015-CHAI-B04-S03-CM02-Experiment.md",
+      "researchId": "R-004",
+      "benchmarkRunIds": [],
+      "evidenceIds": [
+        "EV-038"
+      ],
+      "supplementary": []
     }
   ]
 }

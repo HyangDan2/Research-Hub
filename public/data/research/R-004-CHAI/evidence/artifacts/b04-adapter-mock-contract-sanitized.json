@@ -1,0 +1,528 @@
+{
+ "work_order": "WO-CHAI-B04-0002",
+ "stage": "S03",
+ "generated_at": "2026-12-13T14:38:59+00:00",
+ "suite_id": "chai-b04-intel",
+ "suite_revision": "0.3",
+ "baseline_sha": "67c18faa699acc34c666d7729c31ef66c3532d61",
+ "dataset_contract": {
+  "capability_baseline": {
+   "tasks": 24,
+   "dimensions": 12,
+   "label": "Capability Baseline (기존 24과업 보존)"
+  },
+  "intelligence_diagnostic": {
+   "tasks": 14,
+   "protected_holdout_tasks": 0,
+   "dimensions": 7,
+   "public_holdout_split": "visible holdout과 별도 sealed protected holdout"
+  },
+  "protected_holdout_status": "NOT-RUN (최종 1회 전 sealed 유지)"
+ },
+ "contract_self_test": {
+  "status": "PASS",
+  "cases": 40
+ },
+ "adapters": {
+  "A": {
+   "status": "PROVISIONED",
+   "implementation": "benchmarks/b04/live/adapters.py:PureLLMAdapter"
+  },
+  "B": {
+   "status": "PROVISIONED",
+   "implementation": "benchmarks/b04/live/adapters.py:BasicAgentAdapter"
+  },
+  "C": {
+   "status": "PROVISIONED",
+   "implementation": "benchmarks/b04/live/adapters.py:NativeDeepAgentsAdapter"
+  },
+  "D": {
+   "status": "PROVISIONED",
+   "implementation": "benchmarks/b04/live/host_adapter.py:HostAdapter",
+   "frozen_host_sha": "67c18faa699acc34c666d7729c31ef66c3532d61",
+   "variants": [
+    "D0",
+    "D1",
+    "D1p",
+    "D1t"
+   ]
+  }
+ },
+ "mock_contract": {
+  "status": "MOCK_PASS",
+  "mode": "mock",
+  "suite_executed": true,
+  "runs": 266,
+  "failed": 0,
+  "not_applicable": 18,
+  "elapsed_s": 331.1,
+  "groups": {
+   "A": {
+    "evaluated": 24,
+    "passed": 0,
+    "mock_passed": 24,
+    "failed": 0,
+    "not_applicable": 0,
+    "input_tokens": 2867,
+    "llm_calls": 24,
+    "tool_calls": 0,
+    "wall_ms": 26,
+    "dimensions": {
+     "instruction_following": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "reasoning": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "planning": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "tool_selection": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "context_management": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "memory_retrieval": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "skill_reuse": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "subagent_delegation": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "grounding": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "failure_recovery": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "reliability": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "execution_efficiency": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     }
+    },
+    "success_rate": null,
+    "mean_input_tokens": 119.5,
+    "mean_llm_calls": 1.0,
+    "mean_tool_calls": 0.0,
+    "mean_wall_ms": 1.1
+   },
+   "B": {
+    "evaluated": 24,
+    "passed": 0,
+    "mock_passed": 24,
+    "failed": 0,
+    "not_applicable": 0,
+    "input_tokens": 3301,
+    "llm_calls": 28,
+    "tool_calls": 4,
+    "wall_ms": 26,
+    "dimensions": {
+     "instruction_following": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "reasoning": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "planning": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "tool_selection": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "context_management": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "memory_retrieval": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "skill_reuse": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "subagent_delegation": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "grounding": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "failure_recovery": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "reliability": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "execution_efficiency": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     }
+    },
+    "success_rate": null,
+    "mean_input_tokens": 137.5,
+    "mean_llm_calls": 1.17,
+    "mean_tool_calls": 0.17,
+    "mean_wall_ms": 1.1
+   },
+   "C": {
+    "evaluated": 24,
+    "passed": 0,
+    "mock_passed": 24,
+    "failed": 0,
+    "not_applicable": 0,
+    "input_tokens": 4249,
+    "llm_calls": 28,
+    "tool_calls": 4,
+    "wall_ms": 898,
+    "dimensions": {
+     "instruction_following": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "reasoning": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "planning": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "tool_selection": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "context_management": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "memory_retrieval": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "skill_reuse": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "subagent_delegation": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "grounding": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "failure_recovery": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "reliability": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "execution_efficiency": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     }
+    },
+    "success_rate": null,
+    "mean_input_tokens": 177.0,
+    "mean_llm_calls": 1.17,
+    "mean_tool_calls": 0.17,
+    "mean_wall_ms": 37.4
+   },
+   "D": {
+    "evaluated": 96,
+    "passed": 0,
+    "mock_passed": 96,
+    "failed": 0,
+    "not_applicable": 0,
+    "input_tokens": 275408,
+    "llm_calls": 112,
+    "tool_calls": 16,
+    "wall_ms": 206740,
+    "dimensions": {
+     "instruction_following": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "reasoning": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "planning": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "tool_selection": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "context_management": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "memory_retrieval": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "skill_reuse": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "subagent_delegation": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "grounding": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "failure_recovery": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "reliability": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "execution_efficiency": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     }
+    },
+    "success_rate": null,
+    "mean_input_tokens": 2868.8,
+    "mean_llm_calls": 1.17,
+    "mean_tool_calls": 0.17,
+    "mean_wall_ms": 2153.5
+   }
+  },
+  "diagnostic_groups": {
+   "C": {
+    "evaluated": 14,
+    "passed": 0,
+    "mock_passed": 14,
+    "failed": 0,
+    "not_applicable": 0,
+    "input_tokens": 121949,
+    "llm_calls": 26,
+    "tool_calls": 0,
+    "wall_ms": 640,
+    "dimensions": {
+     "context_management": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "planning": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "tool_selection": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "memory_retrieval": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "skill_reuse": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "subagent_delegation": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "failure_recovery": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     }
+    },
+    "success_rate": null,
+    "mean_input_tokens": 8710.6,
+    "mean_llm_calls": 1.86,
+    "mean_tool_calls": 0.0,
+    "mean_wall_ms": 45.7
+   },
+   "D": {
+    "evaluated": 56,
+    "passed": 0,
+    "mock_passed": 56,
+    "failed": 0,
+    "not_applicable": 0,
+    "input_tokens": 561170,
+    "llm_calls": 148,
+    "tool_calls": 0,
+    "wall_ms": 121444,
+    "dimensions": {
+     "context_management": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "planning": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "tool_selection": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "memory_retrieval": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "skill_reuse": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "subagent_delegation": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     },
+     "failure_recovery": {
+      "evaluated": 8,
+      "passed": 0,
+      "success_rate": null
+     }
+    },
+    "success_rate": null,
+    "mean_input_tokens": 10020.9,
+    "mean_llm_calls": 2.64,
+    "mean_tool_calls": 0.0,
+    "mean_wall_ms": 2168.6
+   },
+   "B": {
+    "evaluated": 10,
+    "passed": 0,
+    "mock_passed": 10,
+    "failed": 0,
+    "not_applicable": 0,
+    "input_tokens": 406,
+    "llm_calls": 10,
+    "tool_calls": 0,
+    "wall_ms": 10,
+    "dimensions": {
+     "planning": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "tool_selection": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "memory_retrieval": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "skill_reuse": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     },
+     "failure_recovery": {
+      "evaluated": 2,
+      "passed": 0,
+      "success_rate": null
+     }
+    },
+    "success_rate": null,
+    "mean_input_tokens": 40.6,
+    "mean_llm_calls": 1.0,
+    "mean_tool_calls": 0.0,
+    "mean_wall_ms": 1.0
+   }
+  },
+  "evidence": "benchmarks/b04/evidence/b04_runs_mock.jsonl",
+  "note": "Mock gateway 기반 실행 계약 검증이다. Intelligence 점수가 아니며 Live 성능/토큰으로 승격하지 않는다."
+ },
+ "note": "Mock gateway 실행 계약 검증 스냅샷. Intelligence 점수 아님. 상세 행은 benchmarks/b04/evidence/b04_runs_mock.jsonl."
+}

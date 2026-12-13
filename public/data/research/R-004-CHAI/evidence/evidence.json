@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "researchId": "R-004",
-  "updatedAt": "2026-12-12T09:30:00Z",
+  "updatedAt": "2026-12-13T14:40:00Z",
   "experiments": [
     {
       "id": "E-001",
@@ -173,6 +173,57 @@
       "configHash": null,
       "evaluatorVersion": "benchmarks/b04/* · 24 tasks · scoring fixtures 40 · Live NOT-RUN",
       "executionEnvironment": "Linux x86_64 컨테이너 · Python 3.12 · contract-only harness. NVIDIA 자격증명 부재로 Live LLM NOT-RUN, 유료 대체 없음.",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-011",
+      "title": "CHAI B0.4 S00 — 평가 계약·데이터셋·채점기 self-test (Live NOT-RUN)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": "chai-b04-intel-0.1",
+      "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": null,
+      "evaluatorVersion": "chai-b04-scorer-0.1",
+      "executionEnvironment": "repo benchmark runner (계약·fixture 검증만, Live NOT-RUN)",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-012",
+      "title": "CHAI B0.4 S03 — A/B/C/D 어댑터 provisioning·공통 gateway·Mock 실행 계약 (Live NOT-RUN)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": "chai-b04-intel-0.1",
+      "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "modelRevision": null,
+      "agcoreRevision": "67c18faa699acc34c666d7729c31ef66c3532d61",
+      "configHash": null,
+      "evaluatorVersion": "chai-b04-scorer-0.1",
+      "executionEnvironment": "Mock gateway + 실제 동결 CHAI Host 67c18fa (Live NOT-RUN)",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-013",
+      "title": "CHAI B0.4 S03 — CM-02 opt-in 체크포인트 요약·Token Budget 압축 관찰 (Mock, ADOPT 없음)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": "chai-b04-intel-0.1",
+      "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "modelRevision": null,
+      "agcoreRevision": "67c18faa699acc34c666d7729c31ef66c3532d61",
+      "configHash": null,
+      "evaluatorVersion": "chai-b04-scorer-0.1",
+      "executionEnvironment": "Mock gateway + 실제 동결 CHAI Host 67c18fa, 진단 임계 하향 (Live NOT-RUN)",
       "result": {
         "status": "not-measured",
         "metrics": {}
@@ -564,6 +615,39 @@
       "verification": "verified",
       "reviewedAt": "2026-12-12T09:30:00Z",
       "reviewNote": "데이터셋 계약 PASS(12차원×2과업, holdout 0.5), 채점기 fixture 40 PASS, Live NOT-RUN(자격증명 부재). 후보 KEEP 7/ADOPT 1/ADAPT 4/EXPERIMENT 7/REJECT 7, 제품 코드 변경 0."
+    },
+    {
+      "id": "EV-036",
+      "experimentId": "E-011",
+      "label": "B0.4 S00 계약·dataset·채점기 self-test 스냅샷 (sanitized)",
+      "path": "artifacts/b04-s00-contract-sanitized.json",
+      "sha256": "0c9edbb862f6eba8ff1da8707e371e45fbb00ac686daa5650c37feaf9eef8d1a",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-13T14:40:00Z",
+      "reviewNote": "24과업·12차원·10지표·40 fixture, self-test PASS. Live NOT-RUN. 지능 점수 아님."
+    },
+    {
+      "id": "EV-037",
+      "experimentId": "E-012",
+      "label": "B0.4 S03 A/B/C/D Mock 실행 계약 요약 (sanitized)",
+      "path": "artifacts/b04-adapter-mock-contract-sanitized.json",
+      "sha256": "f7ce1e452652ebf91279bc0d47eab2551f58fe4a00ff4647c53cd76a7d13c1c1",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-13T14:40:00Z",
+      "reviewNote": "266 runs MOCK_PASS/FAIL 0. A·B·C·D 4종 어댑터, 공통 gateway 예산, 실제 Host 기동·MCP·workspace seed 확인. Intelligence 점수 아님."
+    },
+    {
+      "id": "EV-038",
+      "experimentId": "E-013",
+      "label": "B0.4 S03 CM-02 Mock 압축 관찰 (sanitized)",
+      "path": "artifacts/b04-cm02-mock-observations-sanitized.json",
+      "sha256": "9b4383e9cac6f9ccb660efa3bca5c3af98ec638ed69d5ca49dece37841774798",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-13T14:40:00Z",
+      "reviewNote": "D0/D1/D1p/D1t 압축 발생·전후 prompt token·요약 호출 계수. n=1 Mock, 요약 품질/제약 보존 미검증, ADOPT 없음."
     }
   ]
 }
