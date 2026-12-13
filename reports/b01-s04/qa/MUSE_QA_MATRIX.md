@@ -1,0 +1,47 @@
+# Muse QA Matrix — QA-B01-S04-CORE-FINAL
+
+Candidate: HF02 tag `b01-s04-core-hf02-qa1` → `db9a71a50f56092b64b1483650b7eb2d49f54431`; AGCore `b34bca0196d765d3f08ea2e79b1891623b827b99`; MCPilot0001 v0.1.0-alpha; MCP 2025-11-25. Date 2026-12-13. Independent execution at final candidate BLOCKED (execution-risk check, no bypass); verdicts below separate independent / inherited / engineering evidence.
+
+## QA-00~09
+
+| QA | Scope | Verdict | Basis |
+|---|---|---|---|
+| QA-00 | Incoming inspection, pins, hashes, diff scope | PASS (inspection) | Tag=assembly=desktop pin; AGCore parent chain incl. HF01; pins verified; asset download/checksum NOT RUN |
+| QA-01 | S04 core regression contracts | BLOCKED | Prior Muse PASS inherited (0ba5451); re-run at b34bca0 NOT RUN |
+| QA-02 | HF01 persistent evidence | BLOCKED | `test_b01_s04_hf01_evidence.py` exists at pin; independent run NOT RUN |
+| QA-03 | HF02 F04 output schema | BLOCKED | Static/evidence consistent; independent run NOT RUN |
+| QA-04 | HF02 F06 catalogue sync | BLOCKED | Static/evidence consistent; independent run NOT RUN |
+| QA-05 | MCPilot interop stdio+HTTP | PASS (evidence-conditional) | Real frozen server evidence reviewed; independent E2E re-execution NOT RUN |
+| QA-06 | Architecture & security | PASS (static) | Sole runner/registry/runtime/gate; no HF02 violations found |
+| QA-07 | Package & runtime | BLOCKED / NOT RUN | Eng claims inherited only; arm64 runtime NOT RUN |
+| QA-08 | Real provider | BLOCKED | No approved provider/credential; 0 calls |
+| QA-09 | Findings loop | OPEN | No P0/P1; P2×4 to Codex; blocker is execution access (PO decision) |
+
+## G01–G18 (MCP protocol compliance)
+
+Engineering claims all PASS. Independent evidence assessment:
+
+| G | Item | Independent verdict |
+|---|---|---|
+| G01 | Input schema preservation | PASS (evidence) |
+| G02 | Output schema preservation | PASS (evidence) |
+| G03 | Structured content validation | PASS (unit-fixture evidence only) |
+| G04 | Optional output schema compat | PASS (evidence) |
+| G05 | Tool error (isError) handling | PASS (unit-fixture evidence only) |
+| G06 | Attach module | PASS (evidence) |
+| G07 | Detach module | PASS (evidence) |
+| G08 | Schema change | PASS (conditional: detach+synthetic variant, not in-place) |
+| G09 | Connection handling | PASS (evidence) |
+| G10 | Empty catalogue | PASS (unit-fixture evidence only) |
+| G11 | Allowlist preservation | PASS (evidence) |
+| G12 | Atomic refresh | PASS (unit-fixture evidence only) |
+| G13 | Discovery failure / stale | PASS-weak (P2: recovery verified only to empty catalogue; matrix overstates) |
+| G14 | Legacy / listChanged-unsupported compat | PASS (evidence) |
+| G15 | Multi-server isolation | Unit PASS; real independent multi-server NOT RUN |
+| G16 | Native/AGTools registry preservation | NOT RUN (30+13 test + smoke claims not re-executed) |
+| G17 | Session/run consistency | PASS (evidence) |
+| G18 | MCPilot interoperability | PASS (evidence-conditional; sandboxed stdio NOT RUN, disconnect NOT RUN) |
+
+## Platform (engineering claims, inherited only)
+
+Windows x64 59/59, Linux x64 58/58, macOS arm64 58/58, Linux server 6/6 — claimed, tied to candidate indirectly via manifest hashes + CI narrative. Linux arm64 STATIC, runtime NOT RUN. Independent reproduction: NOT RUN.
