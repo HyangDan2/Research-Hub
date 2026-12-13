@@ -29,3 +29,7 @@ Candidate: tag `b01-s04-core-hf02-qa1` (`db9a71a50f56092b64b1483650b7eb2d49f5443
 - [ ] PO UAT pass/fail per scenario recorded with build SHA + package hash.
 - [ ] Formal Acceptance decision by PO (separate from QA verdict).
 - [ ] S05 / main merge / production remain HOLD until PO releases each explicitly.
+
+## Update 2026-12-13 23:16 KST
+
+PO approved QA execution resume; independent execution still BLOCKED by execution-risk check (0 tests run). UAT must not treat QA as PASS. Checklist scenarios unchanged.
