@@ -30,6 +30,21 @@ Research-Hub `6e63bd7`의 판정·TODO·보고서·증적과 아래 Git 객체�
 | CAP-07 | 재계획·과잉 실행 | `app/runtime/recovery.py`는 오류·반복·재시도 제한을 다루고 LangGraph가 결과를 모델에 돌려준다. Delivery Gate는 관련성 없는 성공으로 미해결 실패를 가릴 수 없게 한다. | S02 초기 SC-05는 0/2로 trigger 미발생. UI-S1B는 반복 차단 관찰. 후속 HF01의 S5-HF01은 실패 → 힌트 → 모델의 새 호출 → 동일 참고자료 content read를 관찰했다. 이 증거는 해당 평가군에 한정된다. |
 | CAP-08 | Approval / Resume | `app/api/agent.py::approve_agent_run`, `app/runtime/runner.py::resume_run`, `app/workflow/safety.py`에 사람 승인, scope·run·capability·args 바인딩, revision 확인, nonce 검사, 같은 run의 재개가 있다. Frontend `hd2ai-shared/agentClient.ts`에 승인 POST 클라이언트가 있다. 동결 Frontend의 `hd2ai-beta/src/App.tsx`에 있는 기존 Workflow 승인·재개 handler는 안내만 표시한다. | R36 B-10은 당시 HTTP 진입점의 pause → approve → resume을 관찰했다. `test_r35_fix002_a2_http_gate.py`는 현재 진입점에 맞춘 기존 테스트 출발점이다. `test_r3_workflow_acceptance.py`의 예전 workflow REST 증거는 역사적 증거다. |
 
+## Capability별 Runtime 도달성과 TO-BE
+
+여기서 도달성은 동결 소스의 제품 진입점 연결을 뜻한다. 활성 환경에서 해당 분기를 실측한 결과는 위 표의 증적과 SHA로 구분한다. TO-BE는 WO 검토용이다.
+
+| ID | AS-IS Runtime Reachability | TO-BE · 승인 후 계약 |
+|---|---|---|
+| CAP-01 Harness | 제품 HTTP → Omni → AgentRunner의 정적 연결 확인. R36 실행 증거는 과거 SHA에 귀속. | 같은 Entry, Registry, 실행·완료 권한으로 Server/Desktop parity 입증. |
+| CAP-02 Skills | `/skill` 명시 요청에서 scoped 본문·참조를 담을 수 있다. 일반 턴에는 관련 요약과 lazy `skill.load` 경로가 있다. | 명시 요청 또는 모델이 관련 Skill을 선택한 경우 scoped 본문만 제한 노출. 무관한 턴에는 Skill 본문 주입 0. |
+| CAP-03 Rules | 공유 Tool Runtime에서 effective Rules를 준비하고 dispatcher 경계에서 집행한다. 프로젝트 Rules는 workspace가 필요하다. | scope·우선순위·보호 정책과 오류 처리 검증. 필수 정책 누락으로 권한 확대 0. |
+| CAP-04 Hooks | 제품 진입점에서 session-start 연결 확인. 추가 Hook은 등록·scope·이벤트에 의존한다. | 등록된 handler만 범위 내 실행. 전파·실패 정책을 lifecycle fixture로 확인. |
+| CAP-05 MCP | 관리/API 및 registry 통합 경로가 있다. 서버 등록·가시성·권한이 조건이며 배포 연결은 미실측이다. | Reference Server와 B0.31-MCP 증거를 재사용하고 HDAI 제품 도달·결과 귀속만 검증. [중복 분석](07_MCP_COMPLIANCE_OVERLAP_ANALYSIS.md) |
+| CAP-06 Memory | 제품 runner가 활성 설정·scope·query를 사용해 관련 Memory를 선택하고 비어 있으면 삽입하지 않는다. | 관련 범위·버전·예산을 통과한 Memory만 선택 주입. 무관·미승인·삭제 항목은 주입 0. |
+| CAP-07 재계획 | 정규화된 오류와 제한이 model turn으로 이어진다. S02에서 자연 복구를 관찰했다. | Task Success와 token·dispatch·tool 효율을 같은 평가군에서 분리 비교. |
+| CAP-08 Approval/Resume | 백엔드 동일 run 경로는 연결되어 있다. 현 Frontend workflow 승인·재개 버튼에서 API 호출 연결은 확인되지 않았다. | 제품 UI와 HTTP/SSE를 동일 run에서 연결하고 승인 전·후·거부·중복·취소 부작용을 검증. |
+
 ## 증적 해석
 
 - R3.5 FIX001의 Frozen-12 / Confirm-4 실험은 AGCore `d8b79d62` 기준이다. 보고된 12/12·4/4를 S04 기준선이나 HF01 결과로 사용하지 않는다. 출처는 AGCore `6853511:docs/r35/R35_FIX001_REPORT.md`다.
