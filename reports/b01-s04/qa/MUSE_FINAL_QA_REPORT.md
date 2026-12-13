@@ -64,3 +64,69 @@ PO explicitly approved: "S04 HF02 체크아웃과 테스트 실행을 명시 승
 ## 2026-12-14 engineering evidence return · independent decision pending
 
 This addendum is by Codex. The Muse verdict above remains the latest independent decision. The [targeted review request](HANDOFF_S04_FINAL_QA_MUSE.md#targeted-re-verification-request--wo-b01-s04-hf02-close) returns [direct package and MCP evidence plus the G13 fixture result](../hf02/VERIFICATION_REPORT.md#wo-b01-s04-hf02-close--2026-12-14). QA-08 remains BLOCKED. Muse retains independent disposition of all returned evidence.
+
+## Closure qualification — WO-B01-S04-HF02-FINAL-QA (2026-12-14)
+
+Codex closure evidence (Research-Hub `bf30785`, VERIFICATION_REPORT finding follow-up) independently reviewed; no product-code checkout/run in Muse VM (execution-risk history), evidence review only. Candidate unchanged: tag `b01-s04-core-hf02-qa1` → Desktop `db9a71a`, AGCore `b34bca0`. Dev HEADs distinguished (Desktop `b824a2d` CI-only; AGCore test-only `32117a1`).
+
+### Targeted QA verdicts
+
+| QA | Verdict | Basis |
+|---|---|---|
+| QA-01 G13 recovery | PASS (evidence) | Test-only commit `32117a1` (direct child of `b34bca0`, verified via connector; single test hunk, no product code): failed refresh → dispatch refusal → recovery to populated different catalogue → new tool executes via OmniToolRuntime, published schema, exact result; empty-catalogue check retained. F-QA2-01 CLOSED. Verified tree ≠ release tree (test not in package); product code identical, no reassembly needed. |
+| QA-02 MCP interop & sandbox | PARTIAL | Linux x64 bwrap confinement PASS scope-limited (Actions 49122319390, exact pin claimed, r32 3 passed; Ubuntu 22.04 only). Sandboxed MCPilot stdio NOT RUN (macOS launch EPERM, honestly OPEN; interop PASS remains unsandboxed-conditional). Linux ARM64 runtime NOT RUN. Mock/real separated (real frozen server). |
+| QA-03 Live provider | BLOCKED | Desktop/Server 0 provider calls; no approved NVIDIA/LAN/free model + credential + ledger evidence. LLM task success NOT VERIFIED. |
+| QA-04 Regression classification | PASS (classification) | AGCore targeted `tests/test_b01_s04_*.py` 18 passed at exact pin (same with G13 assertions). Frontend baseline `497facc` 4/49 vs HF02 `038e79b` 9/49, identical 49 failset (SHA-256 `96e11f1b…`), 5 S04 tests pass → 49 are inherited tech debt, not S04 regression. F-QA2-03 triage CLOSED (debt remains). |
+| QA-05 Architecture integrity | PASS (inherited, unchanged) | Architecture snapshot unchanged; only test/harness commits after candidate; sole AgentRunner/LangGraph/UnifiedToolRegistry/OmniToolRuntime/Delivery Gate/F04/F06 contracts unchanged. No full re-audit per WO. |
+| QA-06 Release integrity | PASS (evidence-conditional) | Tag/manifest/pins consistent; release vs Research-Hub pins/manifest byte-identical; 5 asset SHA-256 match SHA256SUMS + GitHub digests (server streamed+hashed; ZIPs metadata digest, Muse independent checksum NOT RUN); sizes now recorded. HF01 rollback preserved. Evidence-only updates. New candidate assembly NOT required (test-only delta; reassembly would invalidate hashes/smoke). |
+
+### Finding closure matrix
+
+- BLOCKER-QA-EXEC: PARTIALLY RESOLVED — local engineering execution evidence returned (18 AGCore tests at exact pin); Muse independent execution still 0. Remaining mandatory items below keep overall BLOCKED.
+- F-QA2-01 G13 weak evidence: **PASS / CLOSED**.
+- F-QA2-02 Sandboxed stdio NOT RUN: **OPEN / NOT RUN** (mandatory if sandboxed interop is claimed; DEFERRED only by explicit PO exclusion).
+- F-QA2-03 Frontend 49 failures: **CLOSED as classification**; 49 inherited failures remain technical debt.
+- F-QA2-04 Confinement proof: **CLOSED for Linux x64**; macOS/Windows/ARM64 confinement OPEN.
+- P3 items: OPEN (disconnect/notification capture NOT RUN, manifest size field absent — sizes in report table, etc.). P0/P1 = 0.
+
+### Release evidence audit / remaining risk
+
+Verified target = release product code; added tests/harness live outside package. Residual: live provider unverified (mandatory for formal acceptance per closure doc), sandboxed stdio unverified, ARM64 runtime NOT RUN, Muse independent execution/checksum NOT RUN, frontend debt 49, P3 residuals.
+
+### S04 closure qualification & S05 readiness
+
+**Final Independent QA Verdict: BLOCKED** — mandatory verification incomplete (QA-03 live provider; QA-02 sandboxed stdio), PO decision required. Not FAIL: no product defect confirmed, P0/P1=0, architecture/release integrity maintained, unverified items explicitly separated. S04 is closure-ready except those mandatory items; S05 handoff is fit only after PO decides: (a) approve provider trial (approved NVIDIA/LAN/free model + credential + ledger; 429 stop) and supported-host sandboxed stdio run, then diff re-verify; or (b) explicitly DEFER provider/sandboxed-stdio/ARM64 with recorded acceptance, enabling PASS + PO UAT recommendation. Muse does not self-waive. **PO decision requested: S04 Formal Acceptance path and S05 entry.** QA verdict ≠ Formal Acceptance. S05 implementation, main merge, production remain HOLD until PO approval.
+
+## Final closure — PO DEFER decision (2026-12-14)
+
+PO decision 2026-12-14 07:46 KST: "provider/sandboxed-stdio/ARM64 DEFER 수용해, QA PASS로 종결해" — provider, sandboxed-stdio, and ARM64 are explicitly DEFERRED by PO acceptance.
+
+### Final Independent QA Verdict: PASS
+
+**S04 closure qualified; PO UAT recommended.** This supersedes the BLOCKED verdict above, solely on the basis of the PO DEFER decision for the three mandatory-open items. No unverified item is promoted to PASS:
+
+| Item | Final status |
+|---|---|
+| QA-01 G13 recovery | PASS (evidence) |
+| QA-02 MCP interop & sandbox | PASS for verified scope (bwrap Linux x64; unsandboxed interop evidence-conditional); sandboxed MCPilot stdio **DEFERRED by PO** (NOT RUN, not verified); Linux ARM64 runtime **DEFERRED by PO** (NOT RUN, not verified) |
+| QA-03 Live provider | **DEFERRED by PO** (0 calls; LLM task success NOT VERIFIED) |
+| QA-04 Regression classification | PASS (49 frontend failures = inherited tech debt) |
+| QA-05 Architecture integrity | PASS (inherited, unchanged) |
+| QA-06 Release integrity | PASS (evidence-conditional; no reassembly needed) |
+| **Overall** | **PASS** (P0/P1=0; mandatory findings closed or PO-deferred) |
+
+### DEFERRED items — impact and rationale
+
+- **Live provider (DEFERRED, not verified):** Desktop/Server real-provider execution and LLM task success remain unverified. Impact: provider-specific behavior, credential/limit handling, and end-to-end AgentRunner quality carry residual risk into S05/UAT. Rationale: no approved NVIDIA/LAN/free model + credential + ledger was secured; PO accepted deferral rather than blocking S04 closure. Re-verify when an approved provider is available (429 stop rule applies).
+- **Sandboxed MCPilot stdio (DEFERRED, not verified):** Interop PASS remains unsandboxed-conditional; bwrap confinement is proven on Linux x64 only. Impact: sandboxed product-path interop (macOS launch EPERM observed) is unproven. Rationale: supported-host run unavailable; PO accepted deferral. Re-verify on a supported host before claiming sandboxed interop.
+- **Linux ARM64 runtime (DEFERRED, not verified):** Static verification only; runtime NOT RUN. Impact: ARM64-specific runtime defects would surface only in deployment/UAT. Rationale: no ARM64 runtime environment; PO accepted deferral. Re-verify when environment is available.
+
+### Remaining risk & technical debt
+
+Note: Codex engineering evidence returned after the BLOCKED verdict claims Linux ARM64 Pi 5 smoke 58/58 and real sandboxed MCPilot on Linux (see addendum above / PO_UAT_CHECKLIST.md). That evidence was not independently dispositioned in this closure; PO DEFER stands and both items remain NOT VERIFIED by Muse until diff re-verification.
+
+Frontend 49 inherited failures (debt, not S04 regression); P3 residuals (disconnect/notification capture NOT RUN, manifest size field, etc.); Muse independent execution/checksum at final candidate NOT RUN (evidence-based verdict); deferred items above.
+
+### S05 readiness
+
+S04 handoff to S05 is fit with deferred items carried as explicit S05/UAT entry risks. **QA PASS ≠ Formal Acceptance.** PO decision requested: **S04 Formal Acceptance and S05 entry.** No S05 implementation, main merge, or production deployment before PO approval; HOLD maintained.

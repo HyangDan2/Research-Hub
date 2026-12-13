@@ -49,3 +49,33 @@ Windows x64 59/59, Linux x64 58/58, macOS arm64 58/58, Linux server 6/6 — clai
 ## Resume 2026-12-13 23:16 KST
 
 PO explicit execution approval received; checkout at AGCore b34bca0 again blocked by execution-risk check, stopped, no bypass. QA-01~04, QA-07 remain BLOCKED/NOT RUN; QA-05 evidence-conditional PASS, QA-06 static PASS, QA-08 BLOCKED unchanged. G01~G18 verdicts unchanged. Overall BLOCKED.
+
+## Closure qualification matrix — WO-B01-S04-HF02-FINAL-QA (2026-12-14)
+
+| QA | Verdict |
+|---|---|
+| QA-01 G13 recovery | PASS (evidence; test-only 32117a1, product code unchanged) |
+| QA-02 MCP/sandbox | PARTIAL (bwrap Linux x64 PASS; sandboxed stdio NOT RUN; ARM64 runtime NOT RUN) |
+| QA-03 Live provider | BLOCKED (0 calls, no approved provider/credential/ledger) |
+| QA-04 Regression classification | PASS (AGCore 18/18 at pin; Frontend 49 identical failset = inherited debt, S04 +5 pass) |
+| QA-05 Architecture integrity | PASS (inherited, unchanged) |
+| QA-06 Release integrity | PASS (evidence-conditional; no reassembly needed) |
+| **Overall** | **BLOCKED** (mandatory QA-03 + sandboxed stdio; PO decision required; P0/P1=0) |
+
+G13 upgraded PASS-weak → PASS (populated recovery + execution). Other G01–G18 unchanged. S05 readiness: fit only after PO deferral decision or provider/sandbox evidence. Formal Acceptance + S05 entry decision requested from PO. S05/main/production HOLD.
+
+## Final closure — PO DEFER decision (2026-12-14)
+
+PO explicitly DEFERRED provider / sandboxed-stdio / ARM64 ("provider/sandboxed-stdio/ARM64 DEFER 수용해, QA PASS로 종결해"). Deferred = NOT RUN / NOT VERIFIED, not PASS.
+
+| QA | Final verdict |
+|---|---|
+| QA-01 G13 recovery | PASS (evidence) |
+| QA-02 MCP/sandbox | PASS (verified scope); sandboxed stdio DEFERRED; ARM64 runtime DEFERRED |
+| QA-03 Live provider | DEFERRED (0 calls, NOT VERIFIED) |
+| QA-04 Regression classification | PASS |
+| QA-05 Architecture integrity | PASS (inherited, unchanged) |
+| QA-06 Release integrity | PASS (evidence-conditional) |
+| **Overall** | **PASS — S04 closure, PO UAT recommended (P0/P1=0)** |
+
+G13 PASS; other G01–G18 unchanged (G15 real multi-server NOT RUN, G16 NOT RUN, G18 sandboxed stdio DEFERRED). S05 readiness: fit with deferred items as entry risks. QA PASS ≠ Formal Acceptance; PO Formal Acceptance + S05 entry decision requested. S05/main/production HOLD.

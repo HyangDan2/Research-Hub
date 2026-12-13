@@ -33,3 +33,23 @@ All findings OPEN pending Codex correction/evidence or PO execution-access decis
 ## Resume 2026-12-13 23:16 KST
 
 BLOCKER-QA-EXEC remains OPEN: PO explicit approval given, execution-risk check blocked checkout again, no bypass/retry. Resolution: official execution path or local-engineer evidence return. All P2/P3 unchanged OPEN.
+
+## Finding closure — WO-B01-S04-HF02-FINAL-QA (2026-12-14)
+
+- BLOCKER-QA-EXEC: PARTIALLY RESOLVED (local execution evidence returned; Muse independent execution still 0).
+- F-QA2-01: PASS / CLOSED (G13 populated recovery, test-only 32117a1).
+- F-QA2-02: OPEN / NOT RUN (sandboxed MCPilot stdio; macOS EPERM launch failure; mandatory unless PO explicitly defers).
+- F-QA2-03: CLOSED as classification (49 = inherited debt, identical failset; debt remains).
+- F-QA2-04: CLOSED Linux x64 scope (bwrap r32 3 passed); other platforms OPEN.
+- QA-03 live provider: BLOCKED (mandatory for formal acceptance unless PO defers).
+- ARM64 runtime: NOT RUN. P3: OPEN. P0/P1 = 0.
+- Overall verdict BLOCKED; PO Formal Acceptance / S05 entry decision requested. No self-waiver.
+
+## Final closure — PO DEFER decision (2026-12-14)
+
+- F-QA2-02 Sandboxed stdio: **DEFERRED by PO** (NOT RUN, not verified; re-verify on supported host).
+- QA-03 Live provider: **DEFERRED by PO** (0 calls, NOT VERIFIED; re-verify with approved provider, 429 stop).
+- ARM64 runtime: **DEFERRED by PO** (NOT RUN, static only).
+- BLOCKER-QA-EXEC: closed for closure purposes via returned local execution evidence + PO deferral; Muse independent execution remains 0 and is recorded as such.
+- F-QA2-01 CLOSED, F-QA2-03 CLOSED as classification (49 debt remains), F-QA2-04 CLOSED Linux x64 (other platforms OPEN/DEFERRED scope). P3 OPEN. **P0/P1=0.**
+- **Overall verdict: PASS** (S04 closure + PO UAT recommendation), superseding BLOCKED solely via PO DEFER. QA PASS ≠ Formal Acceptance; PO Formal Acceptance + S05 entry decision requested. S05/main/production HOLD.
