@@ -14,7 +14,7 @@
 | G10 Empty Catalogue | PASS | Complete empty snapshot removed only that server's entries |
 | G11 Allowlist | PASS | Undeclared tools omitted despite presence on the server. Manager refuses execution |
 | G12 Atomic Synchronization | PASS | Malformed snapshots did not leak partial registrations. Notification bursts and paginated retrieval verified |
-| G13 Discovery Failure | PASS | Stale snapshot hidden and execution blocked. A later valid snapshot restored the server |
+| G13 Discovery Failure | PASS | Original fixture verified stale-state denial and recovery to an empty snapshot. Follow-up adds a populated snapshot and successful execution through OmniToolRuntime. [G13 evidence and Muse status](VERIFICATION_REPORT.md#qa-b01-s04-core-final-finding-follow-up) |
 | G14 Legacy Server | PASS | Real legacy stdio fixture without `listChanged` initialized, listed and executed |
 | G15 Multi-Server | PASS | Independent server and Native catalogue entries survived changes and faults |
 | G16 Native / AGTools | PASS | 30 AGCore and 13 AGTools checks, plus final package Desktop and Linux Server smoke |
