@@ -1,10 +1,10 @@
 # WO-B01-S04-CORE-HF01 · Muse Remote QA Handoff
 
-**S04 Engineering BLOCKED · Independent QA entry points below.** B02의 B0.31-MCP F04/F06 정본 대조와 B03의 승인된 실 Provider 검증이 남아 있다. PO UAT와 Formal Acceptance는 PENDING이다. Main Merge, Production Deployment 및 S05 Adaptive는 HOLD다.
+**S04 Engineering BLOCKED · 공식 Independent QA Gate BLOCKED.** Muse가 독립 검증을 시작할 수 있도록 후보와 재현 절차를 제공한다. B02의 B0.31-MCP F04/F06 정본 대조와 B03의 승인된 실 Provider 검증이 남아 있다. PO UAT와 Formal Acceptance는 PENDING이다. Main Merge, Production Deployment 및 S05 Adaptive는 HOLD다.
 
 ## GitHub Candidate 재현
 
-후보 패키지는 **비공개 Desktop 저장소**의 QA prerelease에서 받는다. Muse VM에는 GitHub 저장소 읽기 권한과 GitHub 인증이 필요하다. 기존 SD Archive 없이 소스, 스크립트 및 체크섬을 모두 GitHub에서 가져올 수 있다. [Private QA Candidate](https://github.com/HyangDan2/AGPilot0017/releases/tag/b01-s04-core-hf01-qa1)
+후보 패키지는 **비공개 Desktop 저장소**의 QA prerelease에서 받는다. Muse VM에는 GitHub 저장소 읽기 권한과 GitHub 인증이 필요하다. 기존 SD Archive 없이 소스, 스크립트 및 체크섬을 모두 GitHub에서 가져올 수 있다. [Private QA Candidate](https://github.com/HyangDan2/AGPilot0017/releases/tag/b01-s04-core-hf01-qa1) · [Release Manifest](release-manifest.json)
 
 | 구성요소 | 원격 브랜치 | 조립 SHA |
 | --- | --- | --- |
@@ -26,11 +26,13 @@ python3 "$qa/fetch_candidate_sources.py" ./candidate-sources
 
 ### Desktop
 
-1. 대상 플랫폼 ZIP과 `SHA256SUMS`를 내려받아 SHA256을 대조한 뒤 새 디렉터리에 푼다. Unix에서는 `unzip`으로 실행 권한 및 symlink를 보존한다. [Package Assets](https://github.com/HyangDan2/AGPilot0017/releases/tag/b01-s04-core-hf01-qa1)
-2. 번들 README의 launcher를 사용한다. 격리 QA에서는 macOS/Linux의 `runtime/bin/python3.12` 또는 Windows의 `runtime/python.exe`로 아래 smoke script를 실행한다. 스크립트가 새 상태 디렉터리, 로컬 포트, 네 서비스의 종료 및 재시작을 검증한다. [Desktop Smoke Fixture](https://github.com/HyangDan2/AGPilot0017/blob/5762512bc30afcfc9909b9ca9ec6794bdc30a3af/scripts/smoke_b01.py)
+1. 대상 플랫폼 ZIP과 `SHA256SUMS`를 내려받아 SHA256을 대조한 뒤 새 디렉터리에 푼다. Unix에서는 `unzip`으로 실행 권한 및 symlink를 보존한다. [Package Assets](https://github.com/HyangDan2/AGPilot0017/releases/tag/b01-s04-core-hf01-qa1) · [SHA256SUMS](https://github.com/HyangDan2/AGPilot0017/releases/download/b01-s04-core-hf01-qa1/SHA256SUMS)
+2. 번들 README의 launcher를 사용한다. 격리 QA에서는 macOS/Linux의 `runtime/bin/python3.12` 또는 Windows의 `runtime/python.exe`로 아래 smoke script를 실행한다. 릴리스에 별도로 올린 QA fixture가 새 상태 디렉터리, 로컬 포트, 네 서비스의 종료 및 재시작을 검증한다. 이 fixture에는 인증된 Workspace 바인딩을 먼저 생성하는 교정이 들어 있다. [Desktop Smoke Fixture](https://github.com/HyangDan2/AGPilot0017/releases/download/b01-s04-core-hf01-qa1/smoke_b01.py) · [Fixture Source](https://github.com/HyangDan2/AGPilot0017/blob/a454d6a2ade1bb91ccf736c218f142a018ddd318/scripts/smoke_b01.py)
+
+   Windows에서는 로그가 한글 경로를 출력하므로 먼저 PowerShell에서 `$env:PYTHONUTF8 = "1"`을 설정한다.
 
    ```sh
-   <packaged-python> <candidate-sources>/AGPilot0017/scripts/smoke_b01.py \
+   <packaged-python> <downloaded-qa-dir>/smoke_b01.py \
      --app <extracted-package>/app --out desktop-smoke.json
    ```
 
@@ -45,7 +47,7 @@ python3 "$qa/../core/smoke_server_candidate.py" ./hd2ai-server \
   --out server-smoke.json
 ```
 
-Server 후보는 소스 및 빌드된 Frontend를 포함한다. 배포용 Python 환경은 각 컴포넌트 `requirements.lock`으로 분리한다. 공용 AGCore/AGTools 검사 환경을 사용하는 위 smoke는 loopback 서비스 세 개, 비인가 요청 차단, 프로세스 정리를 점검한다. Frontend 서브패스는 `/admin/hd2ai-beta/`다. [Server Assembly](../core/assemble_server_candidate.sh) · [Server Smoke](../core/smoke_server_candidate.py) · [Original UAT](../core/07_PO_UAT_GUIDE.md)
+Server 후보는 소스 및 빌드된 Frontend를 포함한다. Server tarball을 다시 만들 때는 macOS 메타데이터를 포함하지 않는 `python3 -m tarfile -c HD2AI-Server-B01-S04-Core-HF01.tar.gz hd2ai-server`를 사용한다. 배포용 Python 환경은 각 컴포넌트 `requirements.lock`으로 분리한다. 공용 AGCore/AGTools 검사 환경을 사용하는 위 smoke는 loopback 서비스 세 개, 비인가 요청 차단, 프로세스 정리를 점검한다. Frontend 서브패스는 `/admin/hd2ai-beta/`다. [Server Assembly](../core/assemble_server_candidate.sh) · [Server Smoke](../core/smoke_server_candidate.py) · [Original UAT](../core/07_PO_UAT_GUIDE.md)
 
 ### Dependency Locks / Rollback
 
@@ -70,17 +72,21 @@ Server 후보는 소스 및 빌드된 Frontend를 포함한다. 배포용 Python
 
 ## B04 · Engineering Evidence
 
-GitHub에서 모든 Remote Pin을 검증하고 새 sibling checkout으로 가져왔다. 아래 검증 행은 실행 결과와 보류 항목을 구분한다.
+GitHub에서 모든 Remote Pin을 검증하고 새 sibling checkout으로 가져왔다. Engineering 검증 증적과 fixture는 후보 릴리스에서 받을 수 있다. [Engineering Verification](https://github.com/HyangDan2/AGPilot0017/releases/download/b01-s04-core-hf01-qa1/engineering-verification.json)
 
 | 검증 | 결과 |
 | --- | --- |
 | Remote Pin checkout | 7개 pin 확인 · 6개 저장소 |
-| AGCore HF01, Attachment, Approval/Resume 자체 검증 | 25 passed |
+| AGCore HF01, Attachment, Approval/Resume 및 변경 영향 | 71 passed. 동일 baseline 실패 1건 제외 |
 | AGTools 원본 복원 및 변경 영향 | 20 passed |
 | Server 루프백 기동 (macOS/arm64 개발 호스트) | 6/6 PASS, provider 0 |
 | Frontend 산출물 서브패스 검사 | 2/2 asset 경로 PASS |
-| Windows/Linux 실행 및 패키지 배치 | 진행 중 · [Engineering workflow](https://github.com/HyangDan2/AGPilot0017/actions/workflows/s04-hf01-smoke.yml) |
+| Desktop macOS/arm64 패키지 실제 기동 | 58/58 PASS. PDF 원본 재기동 후 검증 포함 |
+| Desktop Linux x64 패키지 실제 기동 | 58/58 PASS · [Linux engineering evidence](https://github.com/HyangDan2/AGPilot0017/actions/runs/49108474135) |
+| Linux x64 Server 루프백 실제 기동 | 6/6 PASS · [Linux engineering evidence](https://github.com/HyangDan2/AGPilot0017/actions/runs/49108474135) |
+| Desktop Linux ARM64 | STATIC VERIFIED · RUNTIME NOT VERIFIED |
+| Desktop Windows x64 패키지 실제 기동 | 59/59 PASS. PDF 원본 재기동 후 검증 포함 · [Windows engineering evidence](https://github.com/HyangDan2/AGPilot0017/actions/runs/49108474135) |
 
-기존 `test_run_endpoint_uses_archive_and_records_reply`의 execution mode replay 상태 차이는 S04 Core SHA `0ba5451`에서 같은 방식으로 재현됐다. 기존 `test_r34_content_first.py`의 제거된 모듈 import는 baseline과 동일하다. 이전 S02/S03 Deferred Verification과 Failset 114는 기존 기록을 따른다.
+기존 `test_run_endpoint_uses_archive_and_records_reply`의 execution mode replay 상태 차이는 S04 Core SHA `0ba5451`에서 같은 방식으로 재현됐다. 기존 `test_r34_content_first.py`의 제거된 모듈 import는 baseline과 동일하다. 이전 S02/S03 Deferred Verification과 Failset 114는 기존 기록을 따른다. 공유 디스크에서 발생한 fixture timeout과 로컬 디스크 I/O 오류는 격리 재실행에서 재현되지 않았다. 최초 GitHub Actions 재현에서 발견한 Windows ZIP 추출·UTF-8 콘솔과 Linux Server tar의 macOS 메타데이터 문제는 교정 후 동일 후보의 실제 런타임 검증을 통과했다.
 
-<!-- HF01-EVIDENCE -->
+**B04 인계 완료.** 비공개 릴리스의 Desktop ZIP 4종 및 Server tarball의 SHA256을 GitHub 업로드 digest와 대조했다. Desktop 조립 SHA와 원격 검증용 브랜치 HEAD는 분리된다. [QA workflow commit](https://github.com/HyangDan2/AGPilot0017/commit/4c20b0d29019c85eafc478de960d431b20ccc2b3)
