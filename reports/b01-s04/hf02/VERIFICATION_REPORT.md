@@ -15,7 +15,17 @@ The loopback interoperability test uses the existing fixture-only stdio opt-in b
 
 ## Candidate smoke
 
-Results are recorded against the HF02 candidate pins. HF01 platform evidence remains attributed to HF01. Linux ARM64 is built for static validation unless executed separately. Runtime checks use loopback and make zero provider requests.
+| Candidate runtime | Result |
+| --- | --- |
+| Desktop Windows x64 | 59/59 PASS |
+| Desktop Linux x64 | 58/58 PASS |
+| Desktop macOS arm64 | 58/58 PASS |
+| Server Linux x64 | 6/6 PASS |
+| Desktop Linux ARM64 | STATIC VERIFIED / RUNTIME NOT VERIFIED |
+
+Windows and Linux package outputs are attached to [CI 49112923573](https://github.com/HyangDan2/AGPilot0017/actions/runs/49112923573). The macOS package also ran the complete MCPilot E2E using its bundled Python and AGCore tree. Two local macOS startup attempts under concurrent removable-drive writes timed out at unchanged AGTools startup. The same HF02 package passed after build writes finished. The Server frontend build completed on the release pin, and its two subpath checks were executed separately after a host temporary-file write failure.
+
+Targeted regression passed 30 AGCore and 13 AGTools tests, including HF01 offloading/exact restoration, Attachment original, progressive discovery and Approval/Resume. A first concurrently executed run timed out in two existing fixture polls, which passed on rerun. Sandbox checks passed 31 cases. The remaining macOS sandbox Python-launch case failed identically on exact HF01 baseline `9022c7f`, with `sandbox-exec` refusing the host interpreter. Two historical R3 suites still reference Workflow API symbols that were already absent at HF01. No prior failset or deferred verification is promoted here.
 
 ## Real Provider
 

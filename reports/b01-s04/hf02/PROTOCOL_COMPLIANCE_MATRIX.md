@@ -17,7 +17,7 @@
 | G13 Discovery Failure | PASS | Stale snapshot hidden and execution blocked. A later valid snapshot restored the server |
 | G14 Legacy Server | PASS | Real legacy stdio fixture without `listChanged` initialized, listed and executed |
 | G15 Multi-Server | PASS | Independent server and Native catalogue entries survived changes and faults |
-| G16 Native / AGTools | PENDING | Candidate runtime and targeted regression evidence |
+| G16 Native / AGTools | PASS | 30 AGCore and 13 AGTools checks, plus final package Desktop and Linux Server smoke |
 | G17 Session / Run | PASS | Frozen-server same-session lifecycle, scope isolation and stale approval rejection before dispatch |
 | G18 MCPilot Interop | PASS | Frozen release v0.1.0-alpha, protocol 2025-11-25, actual stdio and Streamable HTTP. Official TypeScript SDK independently confirmed wire schemas and result |
 
