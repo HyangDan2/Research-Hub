@@ -10,4 +10,4 @@
 - `PYTHONPATH="$PWD/server/components/agcore" <번들 Python> mcp_uat.py prepare`로 격리 fixture를 만든다. Supervisor를 종료·다시 시작한 뒤 `venv/bin/python mcp_uat.py register`로 두 transport를 등록한다. 실행 중 `kill -TERM "$(cat state/supervisor.pid)"`로 일괄 종료한다.
 - Provider 구성은 `PYTHONPATH="$PWD/server/components/gateway" <번들 Python> provider_uat.py nvidia` 또는 `lan`으로 진행한다. 이 구성 도구는 모델 호출을 수행하지 않는다. LAN에는 기존 허용된 Ollama 호스트의 URL을 입력한 뒤 Gateway UI에서 모델 ID를 선택한다.
 
-증적 · 익명 Beta 접근은 로그인으로 이동했고, 위조 identity와 잘못된 CSRF 요청은 거부됐다. 인증 후 frozen assets, Workspace/Canvas, Gateway의 접근이 가능했다. Chromium의 SSO 로그인과 Beta 렌더를 검사했고, 두 MCP transport의 허용 도구 discovery를 확인했다. 포트 노출과 격리 종료·재시작을 확인했다. 자격 증명과 런타임 로그는 Git에 보관하지 않는다. [UAT 체크리스트](../PO_UAT_CHECKLIST.md)
+증적 · 익명 Beta 접근은 로그인으로 이동했고, 위조 identity와 잘못된 CSRF 요청은 거부됐다. 인증 후 frozen assets, Workspace/Canvas, Gateway의 접근이 가능했다. Chromium의 SSO 로그인과 Beta 렌더를 검사했고, 두 MCP transport의 허용 도구 discovery와 합성 첨부 CRLF 원본 복원을 확인했다. AGTools의 소유자 및 tenant는 브라우저 입력을 제거하고 서버에서 설정한다. 포트 노출과 격리 종료·재시작을 확인했다. 검증용 SSO DB를 보존하고 PO용 신규 격리 DB와 별도 로그인 파일을 준비했다. 자격 증명과 런타임 로그는 Git에 보관하지 않는다. [UAT 체크리스트](../PO_UAT_CHECKLIST.md)

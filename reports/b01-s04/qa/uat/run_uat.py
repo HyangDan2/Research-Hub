@@ -107,20 +107,29 @@ http {{
             proxy_set_header X-Service-Token "";
             proxy_pass http://127.0.0.1:19442/;
         }}
-        location ~ ^/admin/(?:hd2ai-beta|agtools)/documents(?<suffix>/.*)?$ {{
+        location = /admin/hd2ai-beta/documents {{
             auth_request /_hd2lab_auth;
             auth_request_set $doc_subject $upstream_http_x_hd2lab_user;
-            proxy_set_header X-HD2Lab-User $doc_subject;
-            proxy_set_header X-Service-Token {document_token};
-            proxy_set_header Authorization "";
+            limit_except POST {{ deny all; }}
+            proxy_set_header X-Owner-Id $doc_subject;
+            proxy_set_header X-Tenant-Id default_tenant;
+            proxy_set_header X-Access-Scope private;
+            proxy_set_header X-Service-Token "";
+            proxy_set_header Authorization "Bearer {document_token}";
             proxy_set_header Cookie "";
-            proxy_pass http://127.0.0.1:19441/api/v1/documents$suffix$is_args$args;
+            proxy_pass http://127.0.0.1:19441/api/v1/documents;
         }}
-        location ^~ /admin/agtools/ {{
+        location ^~ /admin/hd2ai-beta/documents/ {{
             auth_request /_hd2lab_auth;
-            proxy_set_header X-Service-Token {document_token};
-            proxy_set_header Authorization "";
-            proxy_pass http://127.0.0.1:19441/;
+            auth_request_set $doc_subject $upstream_http_x_hd2lab_user;
+            limit_except GET POST {{ deny all; }}
+            proxy_set_header X-Owner-Id $doc_subject;
+            proxy_set_header X-Tenant-Id default_tenant;
+            proxy_set_header X-Access-Scope private;
+            proxy_set_header X-Service-Token "";
+            proxy_set_header Authorization "Bearer {document_token}";
+            proxy_set_header Cookie "";
+            proxy_pass http://127.0.0.1:19441/api/v1/documents/;
         }}
         location ^~ /admin/hd2ai-beta/api/v1/ {{
             auth_request /_hd2lab_auth;
