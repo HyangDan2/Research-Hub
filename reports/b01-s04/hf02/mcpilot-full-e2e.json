@@ -1,0 +1,180 @@
+{
+  "transports": {
+    "stdio": {
+      "protocol": "2025-11-25",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "wire": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"message\":\"Reference: HF02 fixture\"}"
+          }
+        ],
+        "structuredContent": {
+          "message": "Reference: HF02 fixture"
+        }
+      },
+      "updatedInputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "updatedOutputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "http": {
+      "protocol": "2025-11-25",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "wire": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"message\":\"Reference: HF02 fixture\"}"
+          }
+        ],
+        "structuredContent": {
+          "message": "Reference: HF02 fixture"
+        }
+      },
+      "updatedInputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "updatedOutputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "before": [
+    "math.calculate",
+    "mcp.http.calculator_add",
+    "mcp.stdio.calculator_add",
+    "system.echo",
+    "system.evidence_restore",
+    "system.get_datetime",
+    "system.task_plan_update",
+    "catalog.discover"
+  ],
+  "attach": [
+    "math.calculate",
+    "mcp.http.calculator_add",
+    "mcp.http.reference_echo",
+    "mcp.stdio.calculator_add",
+    "mcp.stdio.reference_echo",
+    "system.echo",
+    "system.evidence_restore",
+    "system.get_datetime",
+    "system.task_plan_update",
+    "catalog.discover"
+  ],
+  "detach": [
+    "math.calculate",
+    "mcp.http.calculator_add",
+    "mcp.stdio.calculator_add",
+    "system.echo",
+    "system.evidence_restore",
+    "system.get_datetime",
+    "system.task_plan_update",
+    "catalog.discover"
+  ],
+  "notification_refresh": true,
+  "schema_update": true,
+  "stale_loaded_schema_blocked": true,
+  "stale_approval_blocked": true,
+  "stdio_process_preserved": true,
+  "http_session_preserved": true,
+  "removed_call_blocked": true,
+  "cross_tenant_hidden": true,
+  "official_sdk": true,
+  "stdio_sandbox_applied": null,
+  "legacy_server": {
+    "listChanged": false,
+    "echo": "PASS"
+  }
+}
