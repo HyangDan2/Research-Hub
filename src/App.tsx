@@ -21,7 +21,7 @@ export default function App() {
      (/benchmarks/R-004); a workspace that merges tracks may not claim one status. */
   const location = useLocation();
   const benchmarkStatus = (() => {
-    if (state.status !== 'ready') return undefined;
+    if (location.pathname === '/mission' || state.status !== 'ready') return undefined;
     const { bundles, bundleById } = state.dataset;
     const scoped = bundleById.get(location.pathname.split('/')[2] ?? '');
     if (scoped) return scoped.benchmark.status;
@@ -38,7 +38,7 @@ export default function App() {
           </a>
           <AppHeader />
           <main className="app-workspace" id="workspace" tabIndex={-1}>
-            {state.status === 'ready' ? <AppRoutes /> : <DataStateView state={state} />}
+            {state.status === 'ready' || location.pathname === '/mission' ? <AppRoutes /> : <DataStateView state={state} />}
           </main>
           <StatusBar manifest={state.status === 'ready' ? state.dataset.manifest : undefined} benchmarkStatus={benchmarkStatus} />
         </div>

@@ -132,10 +132,10 @@ describe('application shell renders against the published dataset', () => {
     expect(text).toContain('Beyond Dimensions.');
   });
 
-  it('renders the six workspace tabs', async () => {
+  it('renders the seven workspace tabs', async () => {
     await render();
     const tabs = Array.from(container.querySelectorAll('.nav-tab')).map((node) => node.textContent);
-    expect(tabs).toEqual(['Overview', 'Research', 'Benchmarks', 'Publications', 'Evidence', 'Roadmap']);
+    expect(tabs).toEqual(['Overview', 'Research', 'Benchmarks', 'Publications', 'Evidence', 'Roadmap', 'Mission Control']);
   });
 
   it('keeps the official brand lockup and a theme slot for the runtime', async () => {

@@ -577,7 +577,7 @@ function viewportFailures(kindFilter) {
     if (!shell.nav.visible && !shell.nav.menuButton) {
       failures.push(`${entry.viewport}/${entry.theme}: no navigation affordance`);
     }
-    if (shell.nav.visible && shell.nav.tabs !== 6) {
+    if (shell.nav.visible && shell.nav.tabs !== 7) {
       failures.push(`${entry.viewport}/${entry.theme}: ${shell.nav.tabs} nav tabs`);
     }
   }
@@ -864,10 +864,10 @@ for (const route of ROUTES) {
   }
 }
 
-await record('QA-10', 'Navigation — 6개 Workspace 정상 전환', async () => {
+await record('QA-10', 'Navigation — 7개 Workspace 정상 전환', async () => {
   const { context, page } = await open('#/overview', { width: 1440, height: 900 });
   const visited = [];
-  for (const item of ['Overview', 'Research', 'Benchmarks', 'Publications', 'Evidence', 'Roadmap']) {
+  for (const item of ['Overview', 'Research', 'Benchmarks', 'Publications', 'Evidence', 'Roadmap', 'Mission Control']) {
     await page.click(`.nav-tab:has-text("${item}")`);
     await page.waitForTimeout(350);
     const state = await page.evaluate(() => ({
@@ -879,10 +879,11 @@ await record('QA-10', 'Navigation — 6개 Workspace 정상 전환', async () =>
     visited.push({ item, ...state });
     assert(state.current === item, `${item}: current tab is "${state.current}"`);
     assert(!state.error, `${item}: data error state`);
-    assert(state.text > 200, `${item}: empty workspace`);
+    if (item === 'Mission Control') await page.getByRole('button', { name: '스냅샷 불러오기' }).waitFor();
+    else assert(state.text > 200, `${item}: empty workspace`);
   }
   const hashes = new Set(visited.map((entry) => entry.hash));
-  assert(hashes.size === 6, `workspaces share hashes: ${[...hashes].join(', ')}`);
+  assert(hashes.size === 7, `workspaces share hashes: ${[...hashes].join(', ')}`);
   await context.close();
 
   const routeProblems = [];
@@ -901,7 +902,7 @@ await record('QA-10', 'Navigation — 6개 Workspace 정상 전환', async () =>
   assert(routeProblems.length === 0, routeProblems.join(' / '));
 
   return {
-    detail: `Header tabs switch all six workspaces without a page load, and each workspace renders without clipping or overflow at 1440×900, 390×844, 1366×768 and 320×568 (${routeResults.length} route renders).`,
+    detail: `Header tabs switch all seven workspaces without a page load, and each workspace renders without clipping or overflow at 1440×900, 390×844, 1366×768 and 320×568 (${routeResults.length} route renders).`,
     data: visited,
   };
 });
@@ -938,7 +939,7 @@ await record('QA-18', 'Deep Link — 직접 접근 및 새로고침 정상', asy
     await context.close();
   }
   return {
-    detail: 'All six documented hash URLs open directly and keep the same workspace after F5 (no server rewrite needed on the Pages subpath).',
+    detail: 'All documented hash URLs open directly and keep the same workspace after F5 (no server rewrite needed on the Pages subpath).',
     data: results,
   };
 });
@@ -1095,7 +1096,7 @@ await record('QA-19', 'Accessibility — Keyboard Navigation 및 Focus', async (
     order.push(item);
   }
   const navTexts = order.filter((item) => item.className.includes('nav-tab')).map((item) => item.text);
-  assert(navTexts.length === 6, `tab order reached ${navTexts.length} nav tabs: ${navTexts.join(', ')}`);
+  assert(navTexts.length === 7, `tab order reached ${navTexts.length} nav tabs: ${navTexts.join(', ')}`);
   assert(
     order.some((item) => !/none/.test(item.outline)),
     'no visible focus outline on keyboard focus'
@@ -1140,7 +1141,7 @@ await record('QA-19', 'Accessibility — Keyboard Navigation 및 Focus', async (
     items: [...document.querySelectorAll('.drawer-item')].map((node) => node.textContent.trim()),
     expanded: document.querySelector('.menu-button')?.getAttribute('aria-expanded'),
   }));
-  assert(drawer.open && drawer.items.length === 6, `drawer items: ${drawer.items.join(', ')}`);
+  assert(drawer.open && drawer.items.length === 7 && drawer.items.includes("Mission Control"), `drawer items: ${drawer.items.join(', ')}`);
   await mobile.page.keyboard.press('Escape');
   await mobile.page.waitForTimeout(300);
   const drawerClosed = await mobile.page.evaluate(() => ({
@@ -1152,7 +1153,7 @@ await record('QA-19', 'Accessibility — Keyboard Navigation 및 Focus', async (
 
   return {
     detail:
-      'Skip link is the first tab stop, all six nav tabs are reachable with visible focus outlines, Enter activates navigation, the Conditions dialog and the mobile drawer open from the keyboard and close on Escape.',
+      'Skip link is the first tab stop, all seven nav tabs are reachable with visible focus outlines, Enter activates navigation, the Conditions dialog and the mobile drawer open from the keyboard and close on Escape.',
     data: { firstFocus, navTexts, afterEnter, modal: { modalOpen, modalClosed }, drawer, drawerClosed },
   };
 });
