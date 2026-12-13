@@ -48,6 +48,7 @@
       - [ ] **WO-B01-S04-CORE** — Candidate 조립 및 자체 검증 제출. Engineering / Independent QA 최종 Gate BLOCKED (WP-01 범위). [Engineering Handoff](reports/b01-s04/core/README.md) · [Release Manifest 및 Gate](reports/b01-s04/core/release-manifest.json) · [Muse QA](reports/b01-s04/core/06_MUSE_QA_HANDOFF.md). PO UAT / Formal Acceptance PENDING. Main / Production HOLD.
       - [ ] **WO-B01-S04-CORE-HF01** — 대용량 Tool Result 영속 복원과 관리형 Attachment 원본 다운로드 경로 교정. HF01은 rollback 형상이다. F04/F06 Engineering 교정은 아래 HF02 기록을 따르며 승인된 실 Provider 시험은 BLOCKED다. Muse용 GitHub 재현 경로와 후보 증적은 [Remote QA Handoff](reports/b01-s04/qa/QA_HANDOFF.md)를 사용한다.
       - [x] **WO-B01-S04-CORE-HF02** — WO-B0.31-MCP F04/F06를 **HDAI B0.1 S04 Core HF02**에 편입해 Engineering 교정을 완료했다. 전체 S04 실 Provider 검증과 Muse 독립 QA는 BLOCKED다. [Finding 교정 증적](reports/b01-s04/hf02/VERIFICATION_REPORT.md#qa-b01-s04-core-final-finding-follow-up). [검증 매트릭스](reports/b01-s04/hf02/PROTOCOL_COMPLIANCE_MATRIX.md) · [Muse 인계](reports/b01-s04/hf02/CLOSURE_REPORT.md).
+      - [ ] **WO-B01-S04-HF02-CLOSE** — Pi ARM64 58/58, Linux bwrap MCPilot 및 G13 증적 정리 완료. Muse 독립 판정 및 Desktop·Server 실 Provider 검증 대기로 Formal Closure BLOCKED. [종결 및 S05 인계](reports/b01-s04/hf02/CLOSURE_REPORT.md#wo-b01-s04-hf02-close--engineering-disposition).
 - [ ] S05 — AGTools 기능 편입. 기존 Tool Discovery 유지.
       - [x] Workspace Tool Namespace 정상화는 HF02 FIX-03에서 선행 완료 (`workspace.<op>`, AGCore `1042037`).
 - [ ] S06 — Artifact 전달 및 편집·재입력 방식 검토 (설계 미확정).

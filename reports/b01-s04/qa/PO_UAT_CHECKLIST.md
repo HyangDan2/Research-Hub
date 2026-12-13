@@ -17,12 +17,12 @@ Candidate: tag `b01-s04-core-hf02-qa1` (`db9a71a50f56092b64b1483650b7eb2d49f5443
 11. Skill/workflow authoring: draft→validate→activate→restore; protected rule refusal.
 12. Disconnect/reconnect: catalogue recovers; stale tools not callable during discovery failure.
 
-## Known limitations to confirm acceptance
+## Current engineering evidence and pending checks
 
-- Real LLM provider quality NOT VERIFIED (BLOCKED, no approved credential).
-- Linux arm64 runtime NOT RUN (static only).
-- Sandboxed stdio interop NOT RUN; G13 recovery evidence weak (P2).
-- Independent QA execution at final candidate BLOCKED pending PO execution-access decision or local-engineer evidence.
+- Desktop and Server real-provider quality remains BLOCKED. Use the approved model, candidate credential and existing Ledger before running. Stop at the first HTTP 429.
+- Linux arm64 Desktop tagged ZIP ran on Raspberry Pi 5 with 58/58 engineering smoke checks. Record the user's own UAT platform separately.
+- Real sandboxed MCPilot ran on Linux with the documented Node inline Wasm bounds option. The G13 populated recovery fixture passed. [Verification evidence and launch conditions](../hf02/VERIFICATION_REPORT.md#wo-b01-s04-hf02-close--2026-12-14)
+- The local engineer returned targeted evidence. Muse's independent verdict remains BLOCKED pending review.
 
 ## Sign-off
 

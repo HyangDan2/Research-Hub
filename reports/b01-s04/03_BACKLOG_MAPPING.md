@@ -31,3 +31,9 @@
 | Server Browser-level E2E | PO가 승인한 검증 환경 |
 | NVIDIA Independent Calibration | 별도 PO 판단 |
 | HF01 최종 SHA의 S02 전체 E2E 136 | 해당 SHA에서 미재실행 상태 보존 |
+
+## S04 HF02 기술부채
+
+| 항목 | 관찰된 영향 | 판정과 후속 범위 |
+|---|---|---|
+| F-QA2-03 · Frontend 기존 실패 49건 | 제거된 Workflow 클라이언트 경로를 참조하는 hook 실패 48건과 deferred polling 한 건이 기존 회귀 신호를 흐린다. 동결 기준선과 HF02의 실패 이름과 유형은 동일하며 S04의 새 5건은 통과했다. | 별도 Frontend 기술부채로 추적한다. 후속 정리는 영향을 받는 기존 계약과 제품 진입점을 대조한 뒤 별도 범위로 판단한다. Muse의 Finding 판정과 PO의 이월 승인은 대기 중이다. [동일 failset 증적](hf02/VERIFICATION_REPORT.md#qa-b01-s04-core-final-finding-follow-up) |

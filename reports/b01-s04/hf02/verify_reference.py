@@ -64,9 +64,11 @@ def staged_catalogue(frozen, scratch):
     return target, module_id
 
 
-async def exercise(frozen, sdk, scratch, fixture_unsandboxed):
+async def exercise(frozen, sdk, scratch, fixture_unsandboxed, node_inline_wasm_bounds=False):
     frozen, variant_id = staged_catalogue(frozen, scratch)
     node = Path(shutil.which("node")).resolve()
+    # Inline Wasm bounds checks avoid V8's large virtual reservation under RLIMIT_AS.
+    node_options = ("--disable-wasm-trap-handler",) if node_inline_wasm_bounds else ()
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
@@ -109,7 +111,7 @@ async def exercise(frozen, sdk, scratch, fixture_unsandboxed):
                   tool_policies={"calculator_add": "read_only", "reference_echo": "read_only"},
                   timeout_seconds=6, max_retries=0)
     manager.register_server(MCPServerConfig(
-        server_id="stdio", transport="stdio", command_or_url=shlex.join((str(node), str(launcher))),
+        server_id="stdio", transport="stdio", command_or_url=shlex.join((str(node), *node_options, str(launcher))),
         command_allowlist=(node.name,), trusted_bin_dirs=(str(node.parent),), script_roots=(str(scratch),),
         working_dir=str(scratch), allow_unsandboxed_stdio=fixture_unsandboxed,
         sandbox_allow_network=True, **shared,
@@ -148,6 +150,18 @@ async def exercise(frozen, sdk, scratch, fixture_unsandboxed):
             original_pid = clients["stdio"].pid
             original_session = clients["http"].session_id
             assert original_session
+            received = {server: 0 for server in clients}
+
+            def count_notifications(server, callback):
+                def on_list_changed():
+                    received[server] += 1
+                    callback()
+                return on_list_changed
+
+            for server, client in clients.items():
+                callback = client.session.on_list_changed
+                assert callback is not None
+                client.session.on_list_changed = count_notifications(server, callback)
             tool_name = "mcp.stdio.calculator_add"
             inputs = runtime.discover_catalog({"name": tool_name})
             assert inputs["output_schema"] is not None
@@ -157,6 +171,7 @@ async def exercise(frozen, sdk, scratch, fixture_unsandboxed):
             (await control.post(f"{root}/api/modules/external-reference/attach", json={**pin, "configuration": {}})).raise_for_status()
             await until(lambda: all(manager.catalogue_current(server) and registry.get(f"mcp.{server}.reference_echo")
                                    for server in clients))
+            assert all(count > 0 for count in received.values())
             attached = runtime.tool_names()
             proof = {}
             for server in clients:
@@ -255,12 +270,34 @@ try {
             assert clients["stdio"].pid == original_pid and clients["http"].session_id == original_session
             assert not manager.servers(ExecutionContext(tenant_id="other", owner_id="fixture", service_id="qa"))
             assert all(result["protocol"] == "2025-11-25" for result in proof.values())
+            await manager.close("http")
+            assert clients["http"].session_id is None
+            http_health = await manager.health_check("http")
+            assert not http_health.healthy and http_health.detail == "closed"
+            await manager.close("stdio")
+            stdio_health = await manager.health_check("stdio")
+            assert not stdio_health.healthy and stdio_health.detail == "closed"
+            assert clients["stdio"].pid is None and not clients["stdio"].running
+            assert clients["stdio"].returncode is not None
+            try:
+                _, writer = await asyncio.wait_for(asyncio.open_connection("127.0.0.1", port), timeout=2)
+            except ConnectionRefusedError:
+                pass
+            else:
+                writer.close()
+                await writer.wait_closed()
+                raise AssertionError("the fixture HTTP listener survived stdio teardown")
+            assert not any(name.startswith(("mcp.stdio.", "mcp.http.")) for name in runtime.tool_names())
             return {"transports": proof, "before": before, "attach": attached, "detach": detached,
+                    "list_changed_notifications_observed": received,
+                    "disconnect": {"http_session_cleared": True, "stdio_process_stopped": True,
+                                   "catalogue_hidden": True, "loopback_listener_closed": True},
                     "notification_refresh": True, "schema_update": True, "stale_loaded_schema_blocked": True,
                     "stale_approval_blocked": True, "stdio_process_preserved": True, "http_session_preserved": True,
                     "removed_call_blocked": True, "allowlist_call_blocked": True,
                     "cross_tenant_hidden": True, "official_sdk": bool(sdk),
-                    "stdio_sandbox_applied": clients["stdio"].applied_sandbox}
+                    "stdio_sandbox_applied": clients["stdio"].applied_sandbox,
+                    "node_inline_wasm_bounds": node_inline_wasm_bounds}
         finally:
             await manager.close_all()
 
@@ -272,10 +309,13 @@ def main():
     parser.add_argument("--legacy-fixture", type=Path, help="AGCore tests/fixtures/mcp_stdio_server.py")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--fixture-unsandboxed", action="store_true", help="opt in on the isolated QA host")
+    parser.add_argument("--node-inline-wasm-bounds", action="store_true",
+                        help="use inline Wasm bounds checks with a constrained Node address space")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="mcp-hf02-") as path:
         scratch = Path(path).resolve()
-        result = asyncio.run(exercise(args.frozen.resolve(), args.sdk, scratch, args.fixture_unsandboxed))
+        result = asyncio.run(exercise(args.frozen.resolve(), args.sdk, scratch, args.fixture_unsandboxed,
+                                      node_inline_wasm_bounds=args.node_inline_wasm_bounds))
         if args.legacy_fixture:
             result["legacy_server"] = asyncio.run(legacy(args.legacy_fixture, scratch, args.fixture_unsandboxed))
     args.out.write_text(json.dumps(result, indent=2) + "\n")

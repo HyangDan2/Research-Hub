@@ -226,3 +226,9 @@ NOT RUN (transferred to local engineer): QA-01 S04 regression at pin; QA-02 HF01
 - Pin tag SHA `db9a71a…` in every record; Desktop branch HEAD is not the candidate.
 
 STOP after evidence return. Final verdict and PO UAT readiness are Muse's to issue, Formal Acceptance is the PO's.
+
+## Targeted re-verification request · WO-B01-S04-HF02-CLOSE
+
+**To Muse · QA-B01-S04-CORE-FINAL.** Please judge the frozen HF02 candidate and the remaining findings using the [engineering evidence](../hf02/VERIFICATION_REPORT.md#wo-b01-s04-hf02-close--2026-12-14) and [structured return](../hf02/closure-evidence.json). Returned local-engineer execution includes Pi Linux arm64 58/58, real sandboxed MCPilot on Pi and an Ubuntu ARM64 VM with four captured notifications per transport and explicit teardown, and the populated G13 recovery fixture on test-only commit `32117a1`. Review the Node Wasm startup failure and the explicit inline bounds option separately from the successful sandbox result. Use the tagged Desktop SHA and the frozen AGCore pin for the product disposition.
+
+Please issue finding-by-finding verdicts, P0/P1 count, QA-07 platform scope, the actual/mock/static evidence distinction and PO UAT readiness. Use the prior PASS evidence for unaffected scope and review only the remaining gaps. Frontend's 49 baseline failures are recorded separately as technical debt. Real Provider QA remains BLOCKED with zero calls. Record the independent disposition in [MUSE_FINAL_QA_REPORT.md](MUSE_FINAL_QA_REPORT.md) and the [matrix](MUSE_QA_MATRIX.md); Overall BLOCKED remains the latest Muse verdict until that decision is recorded.

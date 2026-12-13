@@ -13,3 +13,16 @@ Rollback은 HF02 격리 환경을 중지하고 보존된 HF01 후보 `b01-s04-co
 F04와 F06은 PASS다. G01–G18과 최종 Candidate 인계를 완료하여 MCP Compliance Engineering은 COMPLETE이며 Muse의 HF02 독립 QA는 READY다.
 
 전체 S04 Engineering과 전체 S04 공식 Independent QA Gate는 기존 실 Provider 검증 미완료로 BLOCKED다. PO UAT 및 Formal Acceptance는 PENDING이다. S05 Adaptive, Main Merge 및 Production Deployment는 HOLD다.
+
+## WO-B01-S04-HF02-CLOSE · Engineering disposition
+
+**Formal Closure BLOCKED.** The frozen HF02 candidate and all five package hashes are verified. The Raspberry Pi ARM64 package passed 58/58, sandboxed MCPilot completed on two Linux ARM64 hosts with the documented Node launch option, and the updated G13 fixture passed. No new P0/P1 was found in this scope; the last Muse verdict reported P0/P1 = 0. [Final verification and evidence](VERIFICATION_REPORT.md#wo-b01-s04-hf02-close--2026-12-14)
+
+Two mandatory gates remain. Muse must issue the independent verdict on the returned evidence. Desktop and Server real-provider verification still requires an approved model ID, candidate credential and confirmed Ledger allowance. PO UAT materials are ready for review; UAT execution and Formal Acceptance remain PENDING. [Muse review request](../qa/HANDOFF_S04_FINAL_QA_MUSE.md#targeted-re-verification-request--wo-b01-s04-hf02-close) · [PO UAT checklist](../qa/PO_UAT_CHECKLIST.md)
+
+### S05 Engineering Handoff
+
+- Start from frozen HF02 `b01-s04-core-hf02-qa1`, Desktop tag SHA `db9a71a50f56092b64b1483650b7eb2d49f54431`, and exact [component pins](component-pins.json). Rollback uses `b01-s04-core-hf01-qa1` and its own state/credentials.
+- Inherit the single Agent entry, AgentRunner, LangGraph runtime, Registry/Spec, Omni runtime, Propose → Validate → Execute, EvidenceTracker, Delivery Gate, canonical errors and fail-closed contract. Reuse existing Tool Discovery for S05's AGTools integration. [Architecture snapshot](../core/03_ARCHITECTURE_AND_IMPLEMENTATION.md)
+- Carry the isolated execution commands, evidence and known compatibility conditions into S05 readiness. Keep the 49-test Frontend baseline debt on the backlog. Any further legacy Workflow remediation or optional verification transfer requires its own scope and PO decision. [Backlog](../03_BACKLOG_MAPPING.md)
+- Request S04 Formal Acceptance and S05 authorization together after the mandatory verification gates and Muse's PASS. S05 engineering, main merge and production deployment remain HOLD. Release, rollback and operating state remain under separate PO decisions.

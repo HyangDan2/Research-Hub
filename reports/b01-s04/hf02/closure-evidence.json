@@ -1,0 +1,502 @@
+{
+  "work_order": "WO-B01-S04-HF02-CLOSE",
+  "date_kst": "2026-12-14",
+  "scope": "local engineering execution returned to Muse; independent verdict pending",
+  "candidate": {
+    "tag": "b01-s04-core-hf02-qa1",
+    "desktop": "db9a71a50f56092b64b1483650b7eb2d49f54431",
+    "agcore": "b34bca0196d765d3f08ea2e79b1891623b827b99",
+    "release_manifest_sha256": "c55e58b66461ee434b5d27af09d37a02d57d69f1f7e3c659b3638b5a8a4af508"
+  },
+  "packages": [
+    {
+      "name": "HDAI-B0.1-win-x64.zip",
+      "sha256": "8c436ba2ec625e1b435f94e9c8ce12d6bdd7ddb22408f2a034679b2e525ad125",
+      "bytes": 181757595,
+      "verification": "GitHub release bytes hashed against manifest and SHA256SUMS"
+    },
+    {
+      "name": "HDAI-B0.1-macos-arm64.zip",
+      "sha256": "e7c2c10a2fb22e4dd6f97eed77f4c36d16add992766add53c691f8f9e03733b3",
+      "bytes": 191557837,
+      "verification": "GitHub release bytes hashed against manifest and SHA256SUMS"
+    },
+    {
+      "name": "HDAI-B0.1-linux-x64.zip",
+      "sha256": "bd2cff6f01781b6b0c90f17ae0e82b13a8d6c6f622ef52ffd560fd8ac5e1c384",
+      "bytes": 225712999,
+      "verification": "GitHub release bytes hashed against manifest and SHA256SUMS"
+    },
+    {
+      "name": "HDAI-B0.1-linux-arm64.zip",
+      "sha256": "0ed6bafc4c544837af0a0b2ff344fd08de2791f9e2879821a9293a1f95df2b2a",
+      "bytes": 214513521,
+      "verification": "GitHub release bytes hashed against manifest and SHA256SUMS"
+    },
+    {
+      "name": "HD2AI-Server-B01-S04-Core-HF02.tar.gz",
+      "sha256": "d8dff611cb4725465c7940dd8cd63ca7eb2d308bbc3563a4a6c377725adfa980",
+      "bytes": 10389234,
+      "verification": "GitHub release bytes hashed against manifest and SHA256SUMS"
+    }
+  ],
+  "arm64_desktop_smoke": {
+    "host": "Raspberry Pi 5, Debian 12",
+    "kernel": "6.12.109+rpt-rpi-2712",
+    "python": "3.12.16",
+    "package": "HDAI-B0.1-linux-arm64.zip",
+    "summary": "58/58 PASS",
+    "checks": [
+      {
+        "check": "pre: smoke ports free",
+        "result": "PASS"
+      },
+      {
+        "check": "platform recorded",
+        "result": "PASS"
+      },
+      {
+        "check": "W-AG-01 os.open byte-exact (non-Windows, shim inactive)",
+        "result": "PASS"
+      },
+      {
+        "check": "run 1: hdai start exit 0",
+        "result": "PASS"
+      },
+      {
+        "check": "run 1: hdai package and all components loaded from --app",
+        "result": "PASS"
+      },
+      {
+        "check": "services.json records pid + create_time for 4 services",
+        "result": "PASS"
+      },
+      {
+        "check": "status: running, 4/4 alive (no process killed by status)",
+        "result": "PASS"
+      },
+      {
+        "check": "duplicate start reuses the running stack (same PIDs)",
+        "result": "PASS"
+      },
+      {
+        "check": "DTA health 200",
+        "result": "PASS"
+      },
+      {
+        "check": "DTA operator console (Model Settings) page served",
+        "result": "PASS"
+      },
+      {
+        "check": "AGTools manifest reachable (200/401/403)",
+        "result": "PASS"
+      },
+      {
+        "check": "AGCore health 200",
+        "result": "PASS"
+      },
+      {
+        "check": "Shell health: shell/agcore/agtools/dta ok",
+        "result": "PASS"
+      },
+      {
+        "check": "frontend index served with desktop profile",
+        "result": "PASS"
+      },
+      {
+        "check": "desktop session authenticated (hdai-desktop)",
+        "result": "PASS"
+      },
+      {
+        "check": "allowed root lives under the smoke state dir (Korean + space path)",
+        "result": "PASS"
+      },
+      {
+        "check": "managed workspace created (Korean name)",
+        "result": "PASS"
+      },
+      {
+        "check": "upload binary file (Korean name) -> revision 1",
+        "result": "PASS"
+      },
+      {
+        "check": "stored content_hash == sha256 of sent bytes",
+        "result": "PASS"
+      },
+      {
+        "check": "W-AG-01 managed blob read back byte-exact (LF/CRLF/CR/0x1A/NUL)",
+        "result": "PASS"
+      },
+      {
+        "check": "overwrite keeps file_id, revision 1 -> 2",
+        "result": "PASS"
+      },
+      {
+        "check": "rename keeps file_id (identity)",
+        "result": "PASS"
+      },
+      {
+        "check": "session binding recorded (managed)",
+        "result": "PASS"
+      },
+      {
+        "check": "HF01 authenticated conversation bound to managed workspace",
+        "result": "PASS"
+      },
+      {
+        "check": "HF01 managed attachment accepted",
+        "result": "PASS"
+      },
+      {
+        "check": "open-folder binds a Korean + space folder",
+        "result": "PASS"
+      },
+      {
+        "check": "folder listing sees the Korean file",
+        "result": "PASS"
+      },
+      {
+        "check": "folder file read back byte-exact (CRLF kept)",
+        "result": "PASS"
+      },
+      {
+        "check": "W-AG-01 folder write (base64) lands byte-exact on disk",
+        "result": "PASS"
+      },
+      {
+        "check": "folder text write keeps LF (no CRLF translation)",
+        "result": "PASS"
+      },
+      {
+        "check": "session binding recorded (folder)",
+        "result": "PASS"
+      },
+      {
+        "check": "agent catalogue reachable (no run started)",
+        "result": "PASS"
+      },
+      {
+        "check": "no non-loopback connections from services (no provider calls)",
+        "result": "PASS"
+      },
+      {
+        "check": "run 1: hdai stop exit 0",
+        "result": "PASS"
+      },
+      {
+        "check": "run 1: every service process and descendant gone",
+        "result": "PASS"
+      },
+      {
+        "check": "run 1: all 4 ports released",
+        "result": "PASS"
+      },
+      {
+        "check": "run 1: orphan processes referencing app/state = 0",
+        "result": "PASS"
+      },
+      {
+        "check": "run 1: status reports not running",
+        "result": "PASS"
+      },
+      {
+        "check": "run 2: hdai start exit 0",
+        "result": "PASS"
+      },
+      {
+        "check": "run 2: hdai package and all components loaded from --app",
+        "result": "PASS"
+      },
+      {
+        "check": "restart: released ports re-bound by the new run (no fallback port)",
+        "result": "PASS"
+      },
+      {
+        "check": "restart: both workspaces persisted",
+        "result": "PASS"
+      },
+      {
+        "check": "restart: file identity/name/revision persisted",
+        "result": "PASS"
+      },
+      {
+        "check": "restart: revision-2 content byte-exact",
+        "result": "PASS"
+      },
+      {
+        "check": "restart: session binding persisted",
+        "result": "PASS"
+      },
+      {
+        "check": "HF01 restart: managed attachment original byte-exact",
+        "result": "PASS"
+      },
+      {
+        "check": "HF01 stale attachment revision refused",
+        "result": "PASS"
+      },
+      {
+        "check": "HF01 managed attachment detached",
+        "result": "PASS"
+      },
+      {
+        "check": "HF01 detached original refused",
+        "result": "PASS"
+      },
+      {
+        "check": "disconnect with source delete refused",
+        "result": "PASS"
+      },
+      {
+        "check": "normal disconnect deletes no source file",
+        "result": "PASS"
+      },
+      {
+        "check": "originals preserved byte-exact after disconnect",
+        "result": "PASS"
+      },
+      {
+        "check": "run 2: hdai stop exit 0",
+        "result": "PASS"
+      },
+      {
+        "check": "run 2: every service process and descendant gone",
+        "result": "PASS"
+      },
+      {
+        "check": "run 2: all 4 ports released",
+        "result": "PASS"
+      },
+      {
+        "check": "run 2: orphan processes referencing app/state = 0",
+        "result": "PASS"
+      },
+      {
+        "check": "run 2: status reports not running",
+        "result": "PASS"
+      },
+      {
+        "check": "user's own HDAI state dir untouched",
+        "result": "PASS"
+      }
+    ]
+  },
+  "mcpilot": {
+    "tag": "v0.1.0-alpha",
+    "artifact": "multi.tgz",
+    "sha256": "d8e71dd6573f7396f0a87f57ad79085cd8742966a2684a23b429fe33a4db0ec8",
+    "hosts": [
+      {
+        "name": "Raspberry Pi 5, Debian 12 ARM64",
+        "bwrap": "0.8.0"
+      },
+      {
+        "name": "Ubuntu 22.04.5 ARM64 VM",
+        "bwrap": "0.6.1"
+      }
+    ],
+    "node": "22.23.4",
+    "python": "3.12.16",
+    "default_node_result": "Wasm address-space allocation failed on both hosts before MCP initialization",
+    "successful_run_result_identical_on_both_hosts_sha256": "d6b164c1d6843924fc943111be8039204fa37358b9e5715901229d19250f77ed",
+    "result": {
+      "transports": {
+        "stdio": {
+          "protocol": "2025-11-25",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "wire": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"message\":\"Reference: HF02 fixture\"}"
+              }
+            ],
+            "structuredContent": {
+              "message": "Reference: HF02 fixture"
+            }
+          },
+          "updatedInputSchema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "updatedOutputSchema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "http": {
+          "protocol": "2025-11-25",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "wire": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"message\":\"Reference: HF02 fixture\"}"
+              }
+            ],
+            "structuredContent": {
+              "message": "Reference: HF02 fixture"
+            }
+          },
+          "updatedInputSchema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "updatedOutputSchema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "before": [
+        "math.calculate",
+        "mcp.http.calculator_add",
+        "mcp.stdio.calculator_add",
+        "system.echo",
+        "system.evidence_restore",
+        "system.get_datetime",
+        "system.task_plan_update",
+        "catalog.discover"
+      ],
+      "attach": [
+        "math.calculate",
+        "mcp.http.calculator_add",
+        "mcp.http.reference_echo",
+        "mcp.stdio.calculator_add",
+        "mcp.stdio.reference_echo",
+        "system.echo",
+        "system.evidence_restore",
+        "system.get_datetime",
+        "system.task_plan_update",
+        "catalog.discover"
+      ],
+      "detach": [
+        "math.calculate",
+        "mcp.http.calculator_add",
+        "mcp.stdio.calculator_add",
+        "system.echo",
+        "system.evidence_restore",
+        "system.get_datetime",
+        "system.task_plan_update",
+        "catalog.discover"
+      ],
+      "list_changed_notifications_observed": {
+        "stdio": 4,
+        "http": 4
+      },
+      "disconnect": {
+        "http_session_cleared": true,
+        "stdio_process_stopped": true,
+        "catalogue_hidden": true,
+        "loopback_listener_closed": true
+      },
+      "notification_refresh": true,
+      "schema_update": true,
+      "stale_loaded_schema_blocked": true,
+      "stale_approval_blocked": true,
+      "stdio_process_preserved": true,
+      "http_session_preserved": true,
+      "removed_call_blocked": true,
+      "allowlist_call_blocked": true,
+      "cross_tenant_hidden": true,
+      "official_sdk": false,
+      "stdio_sandbox_applied": "bwrap",
+      "node_inline_wasm_bounds": true
+    }
+  },
+  "g13": {
+    "type": "protocol fixture on frozen product runtime",
+    "test_commit": "32117a181d5a06dde118714fe63c1170ab2cee4d",
+    "test_case": "test_f06_snapshot_remove_empty_failure_recovery_and_multi_server_isolation",
+    "result": "1 passed"
+  },
+  "real_provider": {
+    "desktop": "BLOCKED",
+    "server": "BLOCKED",
+    "model_calls": 0
+  }
+}
