@@ -130,3 +130,12 @@ Frontend 49 inherited failures (debt, not S04 regression); P3 residuals (disconn
 ### S05 readiness
 
 S04 handoff to S05 is fit with deferred items carried as explicit S05/UAT entry risks. **QA PASS ≠ Formal Acceptance.** PO decision requested: **S04 Formal Acceptance and S05 entry.** No S05 implementation, main merge, or production deployment before PO approval; HOLD maintained.
+
+## PO Formal Acceptance & S05 entry authorization (2026-12-14)
+
+PO decision 2026-12-14 08:12 KST: "S04 Formal Acceptance 승인해, S05 진입해" — **S04 Formal Acceptance APPROVED** and **S05 entry AUTHORIZED**.
+
+- Basis: Final Independent QA Verdict PASS (commit `a900100`), P0/P1=0, PO UAT recommended.
+- DEFER items remain **unverified, not PASS**: live provider (0 calls, LLM task success NOT VERIFIED), sandboxed MCPilot stdio (NOT RUN), Linux ARM64 runtime (NOT RUN). They carry into S05/UAT as explicit entry risks and require diff re-verification before any claim.
+- S05 implementation does not start under this record; it awaits a separate S05 work order.
+- Main merge and production deployment remain **HOLD** unless PO separately orders.
