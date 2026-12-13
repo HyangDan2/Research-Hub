@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "researchId": "R-004",
-  "updatedAt": "2026-12-13T14:40:00Z",
+  "updatedAt": "2026-12-13T23:55:00Z",
   "experiments": [
     {
       "id": "E-001",
@@ -223,7 +223,24 @@
       "agcoreRevision": "67c18faa699acc34c666d7729c31ef66c3532d61",
       "configHash": null,
       "evaluatorVersion": "chai-b04-scorer-0.1",
-      "executionEnvironment": "Mock gateway + 실제 동결 CHAI Host 67c18fa, 진단 임계 하향 (Live NOT-RUN)",
+      "executionEnvironment": "Mock gateway + B0.4 작업 트리 apps/host (S03; 격리 frozen export는 HF01부터), 진단 임계 하향 (Live NOT-RUN)",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-014",
+      "title": "CHAI B0.4 HF01 — Benchmark Integrity 교정 및 Live 준비 (Mock 계약, Live NOT-RUN)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": "chai-b04-intel-0.1-hf01",
+      "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "modelRevision": null,
+      "agcoreRevision": "7673440f93495d0b458415e020e3d2367e1ba189",
+      "configHash": null,
+      "evaluatorVersion": "chai-b04-scorer-0.1",
+      "executionEnvironment": "Mock gateway + DF(frozen 67c18fa export) / D0,D1*(working tree), Live NOT-RUN",
       "result": {
         "status": "not-measured",
         "metrics": {}
@@ -648,6 +665,39 @@
       "verification": "verified",
       "reviewedAt": "2026-12-13T14:40:00Z",
       "reviewNote": "D0/D1/D1p/D1t 압축 발생·전후 prompt token·요약 호출 계수. n=1 Mock, 요약 품질/제약 보존 미검증, ADOPT 없음."
+    },
+    {
+      "id": "EV-039",
+      "experimentId": "E-014",
+      "label": "B0.4 HF01 무결성 교정·Mock 계약 요약 (sanitized)",
+      "path": "artifacts/b04-hf01-integrity-sanitized.json",
+      "sha256": "800cfbec5f38c7885c43bbdbc2e9d0634ef50b0571f98267e7d9189df412ce1d",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-13T23:55:00Z",
+      "reviewNote": "FIX-01~07 반영. tests 41 OK, Mock 342/324/18/FAIL0, Controlled 5/5 압축, Production D0만 압축, DF source 분리, Live NOT-RUN."
+    },
+    {
+      "id": "EV-040",
+      "experimentId": "E-014",
+      "label": "B0.4 HF01 D 변형·압축 프로파일 설정 행렬 (sanitized)",
+      "path": "artifacts/b04-hf01-config-matrix-sanitized.json",
+      "sha256": "ba377f9f8cc021de63a74768ac005d5d054db4c439bc1324b923aac8e712c057",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-13T23:55:00Z",
+      "reviewNote": "default/controlled axis PASS, production POLICY. ablation baseline 8192, controlled 공통 3000, keep<trigger 3/3 PASS."
+    },
+    {
+      "id": "EV-041",
+      "experimentId": "E-014",
+      "label": "B0.4 HF01 Live 준비·Stage·체크포인트 매니페스트 (sanitized)",
+      "path": "artifacts/b04-hf01-live-readiness-sanitized.json",
+      "sha256": "173b215ad2214c25ab2e8cb529d603d8e061a2588579e321733abc04b9c08a1e",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-13T23:55:00Z",
+      "reviewNote": "PREFLIGHT 기본, smoke 15·baseline 288·cm02 5/5·holdout 0. 자격증명 미제공 READY_FOR_CREDENTIALS."
     }
   ]
 }

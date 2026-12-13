@@ -1,0 +1,407 @@
+{
+  "work_order": "WO-CHAI-B04-0002-HF01",
+  "purpose": "FIX-03 Independent Ablation Variables — D 변형 설정 행렬(실제 제품 해석 반영)",
+  "baseline_sha": "67c18faa699acc34c666d7729c31ef66c3532d61",
+  "frozen_sha_constant": "67c18faa699acc34c666d7729c31ef66c3532d61",
+  "trigger_note": "CM-02 제품 규칙은 CHAI_SUMMARY_TRIGGER_TOKENS=8000(production-default)을 context-reserve로 해석한다. 따라서 ablation baseline은 명시값 8192를 쓰고, production_policy는 제품 설정 그대로 기록한다.",
+  "axes_definition": {
+    "D0": {
+      "prompt": "default",
+      "keep": "messages",
+      "trigger": "baseline"
+    },
+    "D1p": {
+      "prompt": "checkpoint",
+      "keep": "messages",
+      "trigger": "baseline"
+    },
+    "D1t": {
+      "prompt": "default",
+      "keep": "tokens",
+      "trigger": "baseline"
+    },
+    "D1r": {
+      "prompt": "default",
+      "keep": "messages",
+      "trigger": "reserve"
+    },
+    "D1": {
+      "prompt": "checkpoint",
+      "keep": "tokens",
+      "trigger": "reserve"
+    }
+  },
+  "profiles": {
+    "default": {
+      "records": [
+        {
+          "variant": "D0",
+          "frozen": false,
+          "strategy": "cm01",
+          "prompt": "default",
+          "keep_mode": "messages",
+          "keep_tokens": null,
+          "keep_messages": 4,
+          "trigger": "baseline",
+          "trigger_tokens": 8192,
+          "reserve_tokens": null,
+          "window": 131072,
+          "profile": "default"
+        },
+        {
+          "variant": "D1p",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "checkpoint",
+          "keep_mode": "messages",
+          "keep_tokens": null,
+          "keep_messages": 4,
+          "trigger": "baseline",
+          "trigger_tokens": 8192,
+          "reserve_tokens": null,
+          "window": 131072,
+          "profile": "default"
+        },
+        {
+          "variant": "D1t",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "default",
+          "keep_mode": "tokens",
+          "keep_tokens": 6000,
+          "keep_messages": 4,
+          "trigger": "baseline",
+          "trigger_tokens": 8192,
+          "reserve_tokens": null,
+          "window": 131072,
+          "profile": "default"
+        },
+        {
+          "variant": "D1r",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "default",
+          "keep_mode": "messages",
+          "keep_tokens": null,
+          "keep_messages": 4,
+          "trigger": "reserve",
+          "trigger_tokens": 114688,
+          "reserve_tokens": 16384,
+          "window": 131072,
+          "profile": "default"
+        },
+        {
+          "variant": "D1",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "checkpoint",
+          "keep_mode": "tokens",
+          "keep_tokens": 20000,
+          "keep_messages": 4,
+          "trigger": "reserve",
+          "trigger_tokens": 114688,
+          "reserve_tokens": 16384,
+          "window": 131072,
+          "profile": "default"
+        },
+        {
+          "variant": "DF",
+          "frozen": true,
+          "strategy": "frozen-candidate",
+          "prompt": "product-default",
+          "keep_mode": "product-default",
+          "keep_tokens": null,
+          "keep_messages": null,
+          "trigger": "product-default",
+          "trigger_tokens": 8000,
+          "reserve_tokens": null,
+          "window": 131072,
+          "profile": "default"
+        }
+      ],
+      "keep_below_trigger": {
+        "status": "PASS",
+        "failures": []
+      },
+      "axis_separation": {
+        "status": "PASS",
+        "profile": "default",
+        "checks": [
+          {
+            "variant": "D1p",
+            "single_axis": true,
+            "trigger_changed": false
+          },
+          {
+            "variant": "D1t",
+            "single_axis": true,
+            "trigger_changed": false
+          },
+          {
+            "variant": "D1r",
+            "single_axis": true,
+            "trigger_changed": false
+          },
+          {
+            "variant": "D1",
+            "single_axis": null,
+            "composite": true
+          }
+        ],
+        "note": "Controlled 프로파일에서는 trigger 공통화로 D1r의 trigger 축이 고정된다."
+      }
+    },
+    "controlled_compaction": {
+      "records": [
+        {
+          "variant": "D0",
+          "frozen": false,
+          "strategy": "cm01",
+          "prompt": "default",
+          "keep_mode": "messages",
+          "keep_tokens": null,
+          "keep_messages": 4,
+          "trigger": "controlled",
+          "trigger_tokens": 3000,
+          "reserve_tokens": null,
+          "window": 16384,
+          "profile": "controlled_compaction"
+        },
+        {
+          "variant": "D1p",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "checkpoint",
+          "keep_mode": "messages",
+          "keep_tokens": null,
+          "keep_messages": 4,
+          "trigger": "controlled",
+          "trigger_tokens": 3000,
+          "reserve_tokens": null,
+          "window": 16384,
+          "profile": "controlled_compaction"
+        },
+        {
+          "variant": "D1t",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "default",
+          "keep_mode": "tokens",
+          "keep_tokens": 1200,
+          "keep_messages": 4,
+          "trigger": "controlled",
+          "trigger_tokens": 3000,
+          "reserve_tokens": null,
+          "window": 16384,
+          "profile": "controlled_compaction"
+        },
+        {
+          "variant": "D1r",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "default",
+          "keep_mode": "messages",
+          "keep_tokens": null,
+          "keep_messages": 4,
+          "trigger": "controlled",
+          "trigger_tokens": 3000,
+          "reserve_tokens": null,
+          "window": 16384,
+          "profile": "controlled_compaction"
+        },
+        {
+          "variant": "D1",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "checkpoint",
+          "keep_mode": "tokens",
+          "keep_tokens": 1200,
+          "keep_messages": 4,
+          "trigger": "controlled",
+          "trigger_tokens": 3000,
+          "reserve_tokens": null,
+          "window": 16384,
+          "profile": "controlled_compaction"
+        },
+        {
+          "variant": "DF",
+          "frozen": true,
+          "strategy": "frozen-candidate",
+          "prompt": "product-default",
+          "keep_mode": "product-default",
+          "keep_tokens": null,
+          "keep_messages": null,
+          "trigger": "product-default",
+          "trigger_tokens": 8000,
+          "reserve_tokens": null,
+          "window": 131072,
+          "profile": "controlled_compaction"
+        }
+      ],
+      "keep_below_trigger": {
+        "status": "PASS",
+        "failures": []
+      },
+      "axis_separation": {
+        "status": "PASS",
+        "profile": "controlled_compaction",
+        "checks": [
+          {
+            "variant": "D1p",
+            "single_axis": true,
+            "trigger_changed": false
+          },
+          {
+            "variant": "D1t",
+            "single_axis": true,
+            "trigger_changed": false
+          },
+          {
+            "variant": "D1r",
+            "single_axis": null,
+            "prompt_keep_fixed": true,
+            "note": "Controlled trigger 공통화로 trigger 축 고정"
+          },
+          {
+            "variant": "D1",
+            "single_axis": null,
+            "composite": true
+          }
+        ],
+        "note": "Controlled 프로파일에서는 trigger 공통화로 D1r의 trigger 축이 고정된다."
+      }
+    },
+    "production_policy": {
+      "records": [
+        {
+          "variant": "D0",
+          "frozen": false,
+          "strategy": "cm01",
+          "prompt": "default",
+          "keep_mode": "messages",
+          "keep_tokens": null,
+          "keep_messages": 4,
+          "trigger": "baseline",
+          "trigger_tokens": 8000,
+          "reserve_tokens": null,
+          "window": 131072,
+          "profile": "production_policy"
+        },
+        {
+          "variant": "D1p",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "checkpoint",
+          "keep_mode": "messages",
+          "keep_tokens": null,
+          "keep_messages": 4,
+          "trigger": "reserve(product-default 8000→context-reserve)",
+          "trigger_tokens": 114688,
+          "reserve_tokens": 16384,
+          "window": 131072,
+          "profile": "production_policy"
+        },
+        {
+          "variant": "D1t",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "default",
+          "keep_mode": "tokens",
+          "keep_tokens": 6000,
+          "keep_messages": 4,
+          "trigger": "reserve(product-default 8000→context-reserve)",
+          "trigger_tokens": 114688,
+          "reserve_tokens": 16384,
+          "window": 131072,
+          "profile": "production_policy"
+        },
+        {
+          "variant": "D1r",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "default",
+          "keep_mode": "messages",
+          "keep_tokens": null,
+          "keep_messages": 4,
+          "trigger": "reserve",
+          "trigger_tokens": 114688,
+          "reserve_tokens": 16384,
+          "window": 131072,
+          "profile": "production_policy"
+        },
+        {
+          "variant": "D1",
+          "frozen": false,
+          "strategy": "cm02",
+          "prompt": "checkpoint",
+          "keep_mode": "tokens",
+          "keep_tokens": 20000,
+          "keep_messages": 4,
+          "trigger": "reserve",
+          "trigger_tokens": 114688,
+          "reserve_tokens": 16384,
+          "window": 131072,
+          "profile": "production_policy"
+        },
+        {
+          "variant": "DF",
+          "frozen": true,
+          "strategy": "frozen-candidate",
+          "prompt": "product-default",
+          "keep_mode": "product-default",
+          "keep_tokens": null,
+          "keep_messages": null,
+          "trigger": "product-default",
+          "trigger_tokens": 8000,
+          "reserve_tokens": null,
+          "window": 131072,
+          "profile": "production_policy"
+        }
+      ],
+      "keep_below_trigger": {
+        "status": "PASS",
+        "failures": []
+      },
+      "axis_separation": {
+        "status": "POLICY",
+        "profile": "production_policy",
+        "checks": [
+          {
+            "variant": "D1p",
+            "single_axis": null,
+            "prompt_keep_only": true,
+            "trigger_policy": true,
+            "note": "CM-02 product rule: 8000→context-reserve"
+          },
+          {
+            "variant": "D1t",
+            "single_axis": null,
+            "prompt_keep_only": true,
+            "trigger_policy": true,
+            "note": "CM-02 product rule: 8000→context-reserve"
+          },
+          {
+            "variant": "D1r",
+            "single_axis": true,
+            "trigger_changed": false
+          },
+          {
+            "variant": "D1",
+            "single_axis": null,
+            "composite": true
+          }
+        ],
+        "note": "production_policy는 제품 정책 비교이며 단일 축 ablation이 아니다."
+      }
+    }
+  },
+  "single_axis_rules": {
+    "D1p": "D0 대비 prompt만 checkpoint로 변경(keep=messages 유지)",
+    "D1t": "D0 대비 keep만 tokens로 변경(prompt=default 유지), keep_tokens=6000 < trigger",
+    "D1r": "D0 대비 trigger만 reserve로 변경(prompt/keep 유지)",
+    "D1": "복합: checkpoint + tokens + reserve",
+    "DF": "B0.3 Candidate 67c18fa export 별도 기준선. D0/D1 비교에 합산하지 않음",
+    "controlled_trigger": "controlled_compaction은 전 변형 공통 trigger=3000/window=16384로 trigger 축을 고정한다.",
+    "production_policy": "production_policy는 제품 정책 비교이며 CM-02에서 8000→context-reserve로 해석되어 단일 축 ablation이 아니다(status=POLICY)."
+  }
+}
