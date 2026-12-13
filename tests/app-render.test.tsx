@@ -7,7 +7,19 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { DataProvider } from '../src/app/DataProvider';
+import { PAGE_SIZE } from '../src/lib/pagination';
 
+
+/** 공개 문서 인덱스를 트랙 순서대로 합친다 (DATA_CONTRACT §6·§10). */
+function mergedPublications(): Array<{ id: string; updatedAt: string }> {
+  return ['R-001-HDAI', 'R-004-CHAI'].flatMap((dir) => {
+    const file = path.join(process.cwd(), 'public/data/research', dir, 'publications/publications.json');
+    const index = JSON.parse(readFileSync(file, 'utf8')) as {
+      publications: Array<{ id: string; date: string; updatedAt?: string }>;
+    };
+    return index.publications.map((item) => ({ id: item.id, updatedAt: item.updatedAt ?? item.date }));
+  });
+}
 
 function rootPath(url: string): string | null {
   let pathname: string;
@@ -148,9 +160,21 @@ describe('application shell renders against the published dataset', () => {
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     await settle();
-    const text = container.textContent ?? '';
-    expect(text).toContain('HDAI Research Protocol');
+
+    /* 목록은 두 트랙을 합쳐 최신순으로 PAGE_SIZE개씩 그리고(HF02·PAGINATION),
+       id 없는 /publications는 그 첫 문서, 즉 최신 문서를 reader에 연다. */
+    const documents = mergedPublications();
+    const items = Array.from(
+      container.querySelectorAll('[data-hf02-collection="publications"] [data-hf02-item]'),
+    );
+    expect(items.length).toBe(Math.min(PAGE_SIZE, documents.length));
+    const dates = items.map((node) => node.getAttribute('data-updated') ?? '');
+    expect(dates).toEqual([...dates].sort((left, right) => Date.parse(right) - Date.parse(left)));
+
+    const newestId = items[0].getAttribute('data-id');
+    expect(container.querySelector(`.reader__panel[aria-label="${newestId} document"]`)).not.toBeNull();
     expect(container.querySelector('.reader__scroll')).not.toBeNull();
+    expect(container.textContent ?? '').toContain(`${documents.length} document(s) across 2 track(s)`);
   });
 
   it('renders the research workspace without an id in the URL', async () => {
