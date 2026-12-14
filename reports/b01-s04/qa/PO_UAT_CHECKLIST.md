@@ -92,3 +92,7 @@ QA PASS ≠ Formal Acceptance. PO decision requested: S04 Formal Acceptance + S0
 ### Engineering update · PO Freeze & Parallel Advance
 
 The current PO Directive authorizes S05 design in parallel. Formal Acceptance and real Provider execution retain their own gates. Pi ARM64 and Linux sandboxed MCPilot have Engineering runtime evidence, with Muse's targeted independent disposition pending. [Engineering evidence](../hf02/closure-evidence.json)
+
+## DEFER re-judgment update (2026-12-14)
+
+PO accepted the DEFER disposition ("재판정 수용해, QA 문서 업데이트해"). Linux ARM64 runtime and Linux sandboxed MCPilot stdio are now **PASS (evidence-conditional)** per independently re-checked `closure-evidence.json` (Pi 5 58/58; bwrap stdio+HTTP lifecycle with `--node-inline-wasm-bounds` condition; macOS EPERM OPEN). Live provider remains **DEFERRED / NOT VERIFIED** (0 calls) and is the sole remaining DEFER entry risk. QA PASS and Formal Acceptance unchanged.

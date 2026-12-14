@@ -53,3 +53,10 @@ BLOCKER-QA-EXEC remains OPEN: PO explicit approval given, execution-risk check b
 - BLOCKER-QA-EXEC: closed for closure purposes via returned local execution evidence + PO deferral; Muse independent execution remains 0 and is recorded as such.
 - F-QA2-01 CLOSED, F-QA2-03 CLOSED as classification (49 debt remains), F-QA2-04 CLOSED Linux x64 (other platforms OPEN/DEFERRED scope). P3 OPEN. **P0/P1=0.**
 - **Overall verdict: PASS** (S04 closure + PO UAT recommendation), superseding BLOCKED solely via PO DEFER. QA PASS ≠ Formal Acceptance; PO Formal Acceptance + S05 entry decision requested. S05/main/production HOLD.
+
+## DEFER re-judgment (2026-12-14, PO-accepted)
+
+- F-QA2-02 Sandboxed stdio: **CLOSED for Linux scope — PASS (evidence-conditional)** per structured closure evidence (bwrap Pi 0.8.0 + Ubuntu 22.04/aarch64 0.6.1; `--node-inline-wasm-bounds` condition attached; default-flag Wasm failure disclosed). **macOS sandboxed launch EPERM remains OPEN (P3).**
+- ARM64 runtime: **CLOSED — PASS (evidence-conditional)** (Pi 5 tagged ZIP 58/58; smoke scope).
+- QA-03 Live provider: **DEFERRED, NOT VERIFIED** (0 calls; unchanged; re-verify with approved provider, 429 stop).
+- Muse independent execution remains 0; evidence-conditional labeling retained. **P0/P1=0. Overall PASS unchanged.**

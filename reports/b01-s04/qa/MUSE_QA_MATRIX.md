@@ -79,3 +79,14 @@ PO explicitly DEFERRED provider / sandboxed-stdio / ARM64 ("provider/sandboxed-s
 | **Overall** | **PASS — S04 closure, PO UAT recommended (P0/P1=0)** |
 
 G13 PASS; other G01–G18 unchanged (G15 real multi-server NOT RUN, G16 NOT RUN, G18 sandboxed stdio DEFERRED). S05 readiness: fit with deferred items as entry risks. QA PASS ≠ Formal Acceptance; PO Formal Acceptance + S05 entry decision requested. S05/main/production HOLD.
+
+## DEFER re-judgment (2026-12-14, PO-accepted)
+
+PO accepted the disposition draft ("재판정 수용해, QA 문서 업데이트해"). Structured `closure-evidence.json` independently re-checked against VERIFICATION_REPORT text (pins, hashes, 58/58 ARM64 checks, MCP lifecycle, provider 0 calls — all match). QA PASS / Formal Acceptance unchanged.
+
+| Item | Re-judged status |
+|---|---|
+| Linux ARM64 runtime | **PASS (evidence-conditional)** — Pi 5 tagged ZIP 58/58 smoke; Muse independent execution 0 |
+| Sandboxed MCPilot stdio (Linux) | **PASS (evidence-conditional, Linux scope)** — bwrap Pi 0.8.0 + Ubuntu 22.04/aarch64 0.6.1, stdio+HTTP lifecycle, 4 notifications/transport/host; `--node-inline-wasm-bounds` fixture condition attached; macOS EPERM OPEN (P3) |
+| Live provider | **DEFERRED, NOT VERIFIED** — 0 calls, unchanged; sole remaining DEFER entry risk for S05 |
+| Overall | **PASS (unchanged)** |
