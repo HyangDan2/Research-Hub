@@ -1,6 +1,6 @@
 # WO-B01-S04-NATIVE-HF01 — S05 Forward-Port Handoff (for Codex)
 
-> **Governance Note**: Per WO-B01-S04-NATIVE-HF01 §16, zero S05 branches (`feat/b01-s05-adaptive`) were modified during S04 maintenance. Forward-port the commits below into S05 **after Muse QA signs off on `b01-s04-native-hf01-qa1`**.
+> **Governance Note**: Per WO-B01-S04-NATIVE-HF01 REV.03 §14 & QA2 Item #10, zero S05 branches (`feat/b01-s05-adaptive`) were modified during S04 maintenance. Forward-port approval baseline is **`b01-s04-native-hf01-qa2` (final Muse QA-verified state)** — NOT `qa1` — and applies only **after Muse Independent QA signs off**.
 
 ## Commits to Forward-Port (Cherry-Pick / Merge)
 

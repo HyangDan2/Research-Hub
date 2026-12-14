@@ -72,3 +72,23 @@ Captured directly from `POST /api/v1/agent/runs` via headless Chrome against the
 | 5 | Workflow JSON Fallback (전환 이유 + 기본값 보존 + 실행 완료) | `screenshots/05_workflow_json_fallback.png` |
 | 6 | Skill / Workflow Manager (Dark Theme 2-Pane) | `screenshots/06_skill_workflow_manager_dark.png` |
 | 7 | Mobile / 좁은 화면 (390×844 Drill-down 메뉴) | `screenshots/07_mobile_narrow_view.png` |
+
+
+---
+
+## 5. Engineering 10-Point Deep Audit & Real-Backend Self-Verification (Distinct from Muse Independent QA)
+
+> **Distinction**: The results below are **Antigravity Engineering Self-Verification**; **Muse Independent QA** remains separate and authoritative for final `PO UAT READY` sign-off.
+
+| # | Focus Area | Engineering Self-Verification Result |
+|---|---|---|
+| 1 | Native Workspace `global:rw` vs Agent Isolation | **PASS (Real AGCore)**: Opened `project_a` (`read_only=False`) under `home:<home>:global:rw`; verified `../secret.txt` traversal blocked, symlink escape blocked, and protected `state_dir` metadata store blocked fail-closed. |
+| 2 | UI-16 Real Backend Workflow Execution | **PASS (Real AGCore + Chrome E2E)**: Real `workflow_guidance()` resolved `exp-analysis` with `expected_content_hash` and `inputs` (`topic`, `filters`), matching the exact Chrome E2E `POST /api/v1/agent/runs` payload. |
+| 3 | Additional User Instruction (`message`) Non-Drop | **PASS (Code + Real AGCore)**: `app/workflow/omni.py:368-380` injects `workflow_guidance` as system guidance + `tools.approval_required` while `req.message` remains intact as the `role="user"` turn message. |
+| 4 | Same-Workspace Session Switch Revalidation | **FIXED & PASS (`AGPilot0011` `feat/b01-s04-native`)**: Added `[activeId, workspaceSkills, workspaceWorkflows]` revalidation effect in `App.tsx` so switching between sessions inside the same workspace immediately revalidates stored Skill/Workflow selections. |
+| 5 | Definition Revision Change Input Reconciliation | **FIXED & PASS (`composer-selection.test.mjs`)**: Added `reconcileWorkflowRevision()` to drop removed keys, keep still-declared values, and populate new defaults on revision/hash change. |
+| 6 | Admission Failure & Retry Draft/Selection/Input Preservation | **FIXED & PASS (`App.tsx`)**: Preserved `workflow` on `notice.retry` and restored `selectionSnapshot` + original draft on both 429 (`ChatAdmissionLimit`) and generic send/admission failure. |
+| 7 | JSON Fallback Backend Validation Integrity | **PASS (Real AGCore)**: `resolve_inputs()` & `workflow_guidance()` rejected `unknown_input`, `missing_required_input`, and stale `expected_content_hash` fail-closed. |
+| 8 | Real Authoring Lifecycle (Save/Activate/Restore/Import/Export) | **PASS (Real AGCore)**: Verified `preview_item` -> `save_item` v1 -> `set_item_enabled(True)` -> `save_item` v2 -> `export_bundle` -> `import_bundle` on `server_mounted_folder`, plus `restore_item` rollback on `server_managed` (note: zero-copy `server_mounted_folder` keeps only current disk revision without blob history). |
+| 9 | Visual Acceptance Screenshots (7 states) | **PASS**: All 7 PNGs verified in `Research-Hub/reports/b01-s04/native-hf01/screenshots/`. |
+| 10 | S05 Forward-Port Baseline Alignment | **UPDATED**: `04_S05_FORWARD_PORT_HANDOFF.md` updated to anchor S05 Forward-port approval strictly on `b01-s04-native-hf01-qa2` post-Muse sign-off. |
