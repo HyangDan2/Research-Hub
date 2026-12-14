@@ -1,0 +1,45 @@
+{
+  "id": "b01-s05-reference-cost-rev01",
+  "status": "frozen_before_measurement",
+  "unit": "reference_cost_unit",
+  "coefficient_source": "REV.01 engineering reference weights selected before testing. One reference cost unit equals one metered model input token in this model. Ratios are synthetic accounting weights, not vendor pricing, currency or measured performance.",
+  "llm": {
+    "metering_boundary": "Provider dispatch usage, including the root, children, discovery/schema context, replans, failed and retried dispatches and evaluation model calls",
+    "input_token": 1,
+    "output_token": 4
+  },
+  "tool": {
+    "dispatch_including_failed": 25,
+    "execution_millisecond": 0.02
+  },
+  "runtime": {
+    "exclusive_active_cpu_millisecond": 0.04,
+    "exclusive_peak_memory_mib_second": 0.002,
+    "metering_boundary": "Harness-only CPU and sampled incremental memory over harness lifetime, excluding provider, tool handlers and learning preparation already charged elsewhere"
+  },
+  "learning": {
+    "denominator_warm_uses": 3,
+    "cold_setup_charge_fraction": 1,
+    "components": [
+      "experience_analysis",
+      "candidate_extraction",
+      "candidate_evaluation",
+      "promotion"
+    ],
+    "metering_boundary": "Sum all LLM/tool/runtime inputs of preparation exactly once, charging all in a cold result or one third per warm use"
+  },
+  "missing_metering": "null; no efficiency pass for any cohort with an unmetered cost component",
+  "currency_actual": "reported separately if captured, null if unavailable",
+  "raw_metrics": [
+    "provider_dispatches",
+    "input_tokens",
+    "output_tokens",
+    "tool_dispatches",
+    "failed_tool_dispatches",
+    "tool_execution_milliseconds",
+    "elapsed_milliseconds",
+    "active_cpu_milliseconds",
+    "peak_incremental_memory_mib",
+    "candidate_preparation_reference_cost"
+  ]
+}
