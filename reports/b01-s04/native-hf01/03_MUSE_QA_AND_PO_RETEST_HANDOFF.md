@@ -2,7 +2,7 @@
 
 ## 1. Muse Independent QA Handoff
 
-- **Candidate Tag**: `b01-s04-native-hf01-qa1`
+- **Candidate Tag**: `b01-s04-native-hf01-qa2` (preserves `b01-s04-native-hf01-qa1` & `b01-s04-native-qa1`)
 - **Baseline Preserved**: `b01-s04-native-qa1` (unmodified)
 - **Rollback Baselines Preserved**: `b01-s04-uat-hf01-qa1`, `b01-s04-core-hf02-qa1`, `b01-s04-core-hf01-qa1`
 - **S05 Isolation**: Zero commits made to any `feat/b01-s05-adaptive` branch.
@@ -11,8 +11,8 @@
 1. **DTA (`CDXPilot0007 @ ed8dfdc8`)**: `pytest -q` (114 tests incl. `test_b01_s04_native_hf01_vision.py`)
 2. **AGTools (`AGPilot0006 @ 33561cd8`)**: `pytest tests/test_auth.py tests/test_knowledge_vision.py tests/test_knowledge_vision_runtime.py tests/test_api.py tests/test_b01_s04_native_hf01.py -q`
 3. **AGCore (`AGPilot0005 @ 1c851cd1`)**: `pytest tests/test_b01_s04_native_hf01.py tests/test_b01_s01_u11_workspace_crud.py tests/test_b01_s02_u21_attachment_registry.py tests/test_b01_s02_u23_attachment_reference.py tests/test_b01_s03_hf01_retrieval_policy.py tests/test_b01_s03_u34_b3_validator.py tests/test_gateway_adapter.py tests/test_r2_workspace_am01_folder.py tests/test_r2_workspace_indexing.py tests/test_r2_workspace_retrieval.py -q`
-4. **Frontend (`AGPilot0011 @ 779054ae`)**: `cd hd2ai-beta && node --test tests/host-adapter.test.mjs tests/timeline.test.mjs && npx tsc -b && npx vite build`
-5. **Desktop (`AGPilot0017 @ 46483e12`)**: `python -m hdai.cli check-contract && pytest tests/test_upstream_compatibility.py tests/test_shell_contract_r1.py -q`
+4. **Frontend (`AGPilot0011 @ 2bde59b7`)**: `cd hd2ai-beta && node --test tests/host-adapter.test.mjs tests/timeline.test.mjs tests/composer-selection.test.mjs && npx tsc -b && npx vite build`
+5. **Desktop (`AGPilot0017 @ 34a4f383`)**: `python -m hdai.cli check-contract && pytest tests/test_upstream_compatibility.py tests/test_shell_contract_r1.py -q`
 
 ## 2. PO UAT Retest Guide (Windows 11 Closed-Network / Corporate PC)
 
@@ -40,3 +40,7 @@
 7. **UAT-011 / 013 (Safe Response & Timeout) & UAT-009 (Compact Timeline)**:
    - Verify tool executions collapse into a single transparent line showing latest status, count, and elapsed time, expanding cleanly on click.
    - On budget/time exhaustion, verify the response terminates cleanly as `partial` with zero `<think>` / internal reasoning monologue in the final answer.
+8. **UAT-015 / WP-09 (Integrated Skill / Workflow UX & Composer Contract)**:
+   - Verify no standalone `스킬 · 워크플로` button appears above Composer.
+   - Click `+` → `스킬 >` / `워크플로 >` → select a Skill (verify `[스킬: <name> ×]` chip, no auto-run) and switch to a Workflow (verify mutual exclusion, Input Popover, empty-message submit when required inputs are filled, and JSON Fallback for complex `json` inputs).
+   - Open `스킬 관리` / `워크플로 관리` from the `+` submenu and verify the 2-pane Manager (`일반 편집` / `고급 편집기` / `AI로 수정` / `버전 기록` / `가져오기·내보내기`).
