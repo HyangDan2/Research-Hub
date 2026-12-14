@@ -1,10 +1,11 @@
 {
   "evidence_type": "engineering_fixtures_only",
+  "candidate": "b01-s05-adaptive-rev01-qa2",
   "agcore": {
-    "sha": "dfd0c21154c73e12a526b9dbaf7d49f7efd20ad1",
-    "tests": 28,
+    "sha": "744f18aded569061a12fb8fb986eefe3799dad89",
+    "tests": 34,
     "failures": 0,
-    "junit_sha256": "b9c656ce33c7544bda2eafbf6dd4661c7b6bf73ae11ef9a2d1ba8e9597a2495a"
+    "junit_sha256": "b38966c6f4c0aefa65152f15bd5f1853e2e338c6786ef00fc5035c2f879b2893"
   },
   "frontend": {
     "sha": "d8e565dd56f39abba3543ef86d05fe72c7c59785",
@@ -20,8 +21,19 @@
       320
     ]
   },
+  "migration_rollback": {
+    "verdict": "PASS",
+    "s04_baseline": "b01-s04-core-hf02-qa1",
+    "s05_candidate": "b01-s05-adaptive-rev01-qa2",
+    "cross_tenant_blocked_http": [404, 404, 404],
+    "unknown_effect_preserved_in_backup": true,
+    "s04_rollback_manifest_exact_match": true,
+    "evidence_sha256": "c84627aa4bcca2c5b565ab6a3e5fb6a4c1d29d448dcaec879c31ce6328991098"
+  },
   "provider": {
     "status": "BLOCKED",
+    "po_uat_runner_ready": true,
+    "dry_run_pairs": 48,
     "external_calls": 0,
     "task_success": null,
     "accuracy": null,
@@ -33,16 +45,16 @@
     "macos_arm64": {
       "passed": 58,
       "total": 58,
-      "evidence_sha256": "deb2d3f1a47f20849ccc9328e357520dfc42a05e32cf63df717218448211fd88"
+      "evidence_sha256": "f5995dee79cd8794a3f8b2c8ea10b9184f557b629f519aa1f2df6c7bd4bd28d8"
     },
     "server_local": {
       "passed": 6,
       "total": 6,
       "evidence_sha256": "6eb545eabb4cf19a77593106a717d2613b68d8cf24eb881e504efaf197c9fff7"
     },
-    "windows_x64": "NOT RUN",
-    "linux_x64": "NOT RUN",
-    "linux_arm64": "NOT RUN",
+    "windows_x64": "BLOCKED",
+    "linux_x64": "BLOCKED",
+    "linux_arm64": "BLOCKED",
     "external_provider_calls": 0
   }
 }
