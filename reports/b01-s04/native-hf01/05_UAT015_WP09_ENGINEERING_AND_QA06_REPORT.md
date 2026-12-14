@@ -92,3 +92,27 @@ Captured directly from `POST /api/v1/agent/runs` via headless Chrome against the
 | 8 | Real Authoring Lifecycle (Save/Activate/Restore/Import/Export) | **PASS (Real AGCore)**: Verified `preview_item` -> `save_item` v1 -> `set_item_enabled(True)` -> `save_item` v2 -> `export_bundle` -> `import_bundle` on `server_mounted_folder`, plus `restore_item` rollback on `server_managed` (note: zero-copy `server_mounted_folder` keeps only current disk revision without blob history). |
 | 9 | Visual Acceptance Screenshots (7 states) | **PASS**: All 7 PNGs verified in `Research-Hub/reports/b01-s04/native-hf01/screenshots/`. |
 | 10 | S05 Forward-Port Baseline Alignment | **UPDATED**: `04_S05_FORWARD_PORT_HANDOFF.md` updated to anchor S05 Forward-port approval strictly on `b01-s04-native-hf01-qa2` post-Muse sign-off. |
+
+
+---
+
+## 6. Final QA3 Closure — Residual Risk Resolution & Deferred Verification (`b01-s04-native-hf01-qa3`)
+
+- **Final Integrated Release**: `b01-s04-native-hf01-qa3` (`AGPilot0011 @ c05d341a`, `AGPilot0017 @ b5862d15`)
+- **Package Smoke & Provenance**: `HDAI-B0.1-win-x64.zip` (`184,367,954` bytes, `HDAI.exe` 8.09 MB, SHA256 `b11c56356162e8214a218335915a28834aa8c4b6f719f11c3b5a66c0e2448605`, `shasum -a 256 -c` PASS, internal `release-manifest.json` & `assembly-provenance.json` verified).
+
+### Residual Risks #1 ~ #7 Closure
+1. **#1 Native Workspace 최소 권한 & 미승인 경로 차단**: PASS (Real AGCore `AllowedRootPolicy` + `PathSafety`: `../` 탈출, symlink 탈출, 보호 메타데이터 디렉터리 차단 확인).
+2. **#2 실제 Workflow 실행 → Terminal Event E2E**: PASS (Real `AGPilot0005` `AgentRunner.create_run()` + `start_run()` + `OmniBridge.prepare_run()`: `run.started` → `step.started` → `model.started` → `answer.delta` → `model.completed` → `step.completed` → `run.completed`, `workflow_guidance_injected=true`, `user_message_preserved=true`).
+3. **#3 Revision 변경 시 Advanced JSON Editor 입력값 보존**: FIXED & PASS (`c05d341` — `reconcileWorkflowRevision()` parses existing `workflowJsonText` in JSON/fallback mode, keeps still-declared keys, merges new defaults, and preserves raw unparseable in-progress JSON text without wiping; unit test PASS `12/12`).
+4. **#4 Admission 실패 및 수동 재시도 시 정합성**: PASS (`4a7d1e8` — `notice.retry.workflow` preserved, Draft + `selectionSnapshot` restored on both 429 and generic failures).
+5. **#5 Native `server_mounted_folder` Revision Restore 지원 범위 및 UI 표시**: FIXED & PASS (`c05d341` — `WorkspaceAuthoring` receives `storageMode={workspace.root?.storage_provider}`; when `server_mounted_folder`, displays explicit zero-copy single-revision notice instead of failing with `file_not_found`).
+6. **#6 Session Isolation Regression**: PASS (`composer-selection.test.mjs` 12/12 + per-session `composerSelections[sessionKey]` & `[activeId]` revalidation).
+7. **#7 Unsupported Capabilities & Deferred Verification (Not Promoted to PASS)**:
+
+| Item | Status | Notes |
+|---|---|---|
+| Historical revision rollback on zero-copy `server_mounted_folder` | **UNSUPPORTED (By Design)** | Explicitly communicated in Manager UI; supported on `server_managed` workspaces. |
+| macOS ARM64 Native Binary (`hdai-desktop`) | **DEFERRED / NOT REBUILT** | Host lacks local Rust toolchain; Windows x64 `HDAI.exe` built & tested in CI `49320391245`. |
+| Closed-network corporate PC live UAT (DeepSeek, Qwen 8B Embedding, Vision VLM, Windows WebView2 DTA window, corporate proxy/ACL) | **DEFERRED TO PO UAT** | Ready for live PO UAT on `b01-s04-native-hf01-qa3`. |
+| Muse Independent QA Sign-off | **PENDING MUSE** | Engineering self-verification complete; final `PO UAT READY` verdict owned by Muse. |
