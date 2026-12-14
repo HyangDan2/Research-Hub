@@ -1,9 +1,14 @@
-# WO-B01-S04-NATIVE-HF01 — Muse Independent QA Handoff & PO Retest Guide
+# WO-B01-S04-NATIVE-HF01 — Muse Final QA Handoff & PO UAT Retest Guide (`qa3`)
 
-## 1. Muse Independent QA Handoff
+## 1. Muse Single-Pass Final QA Handoff (PO Closure Amendment)
 
-- **Candidate Tag**: `b01-s04-native-hf01-qa2` (preserves `b01-s04-native-hf01-qa1` & `b01-s04-native-qa1`)
-- **Baseline Preserved**: `b01-s04-native-qa1` (unmodified)
+- **Final Candidate Tag**: `b01-s04-native-hf01-qa3` (preserves `b01-s04-native-hf01-qa2`, `b01-s04-native-hf01-qa1`, and `b01-s04-native-qa1`)
+- **Release URL**: https://github.com/HyangDan2/AGPilot0017/releases/tag/b01-s04-native-hf01-qa3
+- **Package Asset**: `HDAI-B0.1-win-x64.zip` (`184,367,954` bytes, SHA256: `b11c56356162e8214a218335915a28834aa8c4b6f719f11c3b5a66c0e2448605`)
+- **Closure Policy**:
+  - Muse performs **one final QA pass** on the frozen `b01-s04-native-hf01-qa3` candidate.
+  - **No infinite fix/reverify loop**: any remaining FAIL is recorded as-is (never promoted to PASS) and routed to `06_DEFERRED_FINDING_REGISTER.md` (next Hotfix or S05 Backlog) according to severity (P0/P1/P2/P3/NOT RUN/BLOCKED).
+  - Feature development and additional UX changes on the S04 track are **frozen / closed**.
 - **Rollback Baselines Preserved**: `b01-s04-uat-hf01-qa1`, `b01-s04-core-hf02-qa1`, `b01-s04-core-hf01-qa1`
 - **S05 Isolation**: Zero commits made to any `feat/b01-s05-adaptive` branch.
 
@@ -11,8 +16,8 @@
 1. **DTA (`CDXPilot0007 @ ed8dfdc8`)**: `pytest -q` (114 tests incl. `test_b01_s04_native_hf01_vision.py`)
 2. **AGTools (`AGPilot0006 @ 33561cd8`)**: `pytest tests/test_auth.py tests/test_knowledge_vision.py tests/test_knowledge_vision_runtime.py tests/test_api.py tests/test_b01_s04_native_hf01.py -q`
 3. **AGCore (`AGPilot0005 @ 1c851cd1`)**: `pytest tests/test_b01_s04_native_hf01.py tests/test_b01_s01_u11_workspace_crud.py tests/test_b01_s02_u21_attachment_registry.py tests/test_b01_s02_u23_attachment_reference.py tests/test_b01_s03_hf01_retrieval_policy.py tests/test_b01_s03_u34_b3_validator.py tests/test_gateway_adapter.py tests/test_r2_workspace_am01_folder.py tests/test_r2_workspace_indexing.py tests/test_r2_workspace_retrieval.py -q`
-4. **Frontend (`AGPilot0011 @ 2bde59b7`)**: `cd hd2ai-beta && node --test tests/host-adapter.test.mjs tests/timeline.test.mjs tests/composer-selection.test.mjs && npx tsc -b && npx vite build`
-5. **Desktop (`AGPilot0017 @ 34a4f383`)**: `python -m hdai.cli check-contract && pytest tests/test_upstream_compatibility.py tests/test_shell_contract_r1.py -q`
+4. **Frontend (`AGPilot0011 @ c05d341a`)**: `cd hd2ai-beta && node --test tests/host-adapter.test.mjs tests/timeline.test.mjs tests/composer-selection.test.mjs && npx tsc -b && npx vite build`
+5. **Desktop (`AGPilot0017 @ b5862d15`)**: `python -m hdai.cli check-contract && pytest tests/test_upstream_compatibility.py tests/test_shell_contract_r1.py -q`
 
 ## 2. PO UAT Retest Guide (Windows 11 Closed-Network / Corporate PC)
 
