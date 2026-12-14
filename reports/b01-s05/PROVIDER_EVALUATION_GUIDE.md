@@ -1,7 +1,8 @@
 # WO-B01-S05-ADAPTIVE · Real Provider Evaluation Guide
 
 - Work Order: `WO-B01-S05-ENG-CLOSE-01` (WP-05)
-- Candidate: `b01-s05-adaptive-rev01-qa2` (Baseline: `b01-s04-core-hf02-qa1`)
+- Candidate: `b01-s05-adaptive-rev01-qa3` (Baseline: `b01-s04-core-hf02-qa1`)
+- Runtime Dependencies: **Python 3.9+ stdlib only** (zero third-party packages required; closes F-QA-05)
 - Status: **READY FOR PO UAT / PROVIDER EXECUTION BLOCKED PENDING PO AUTH**
 - External Provider Calls Made by Engineering: **0**
 - Performance / 15% Repeat Cost Target: **NOT VERIFIED**
@@ -36,8 +37,19 @@
 
 ### Step 3 — Existing Quota / Ledger Verification
 1. Inspect the active provider RPM/TPM limits and current remaining Ledger balance before running any calls.
-2. Save a read-only JSON snapshot (e.g. `ledger-snapshot.json`) recording timestamp, provider, model ID, RPM/TPM cap, and remaining quota. Do **not** modify or reset the Ledger.
-3. Verify the batch cap does not exceed the lowest of: `180` root runs, `1,600` model dispatches, or remaining Ledger quota.
+2. Save a read-only JSON snapshot (e.g. `ledger-snapshot.json`) with required fields validated fail-closed by `run_provider_eval.py`:
+   ```json
+   {
+     "provider": "<APPROVED_PROVIDER>",
+     "model": "<APPROVED_MODEL_ID>",
+     "captured_at": "2026-12-15T00:00:00Z",
+     "rpm_limit": 15,
+     "tpm_limit": 250000,
+     "remaining_requests": 180
+   }
+   ```
+   Do **not** modify or reset the Ledger. Missing/invalid fields or provider/model mismatch exits with code `2` and `0` calls.
+3. Verify the batch cap does not exceed the lowest of: `180` root runs, `1,600` model dispatches, or `remaining_requests`.
 
 ---
 
@@ -61,15 +73,18 @@ Frozen in [`EVALUATION_CONTRACT.md`](EVALUATION_CONTRACT.md) and encoded in [`ru
 
 ## 4. Execution Commands
 
-### 4.1 Dry-Run Verification (0 External Calls)
+### 4.1 Dry-Run & Loopback Metering Self-Test (0 External Calls, Bare Python Stdlib)
 ```bash
-python3 reports/b01-s05/run_provider_eval.py \
-  --dry-run \
-  --out /tmp/s05-eval-dryrun.json
-
+python3 reports/b01-s05/run_provider_eval.py --dry-run --out /tmp/s05-eval-dryrun.json
 python3 reports/b01-s05/evaluate.py /tmp/s05-eval-dryrun.json
+
+# Verify complete CPU/memory/cold-warm preparation metering + upload 429 halt (0 external calls)
+python3 reports/b01-s05/run_provider_eval.py --self-test --out /tmp/s05-eval-selftest.json
+python3 reports/b01-s05/evaluate.py /tmp/s05-eval-selftest.json
 ```
-Expected result: `DRY RUN PASS: 0 external calls, 48 frozen pairs ready`, and `evaluate.py` prints `"global_acceptance": "NOT VERIFIED"`.
+Expected result:
+- `--dry-run`: `DRY RUN PASS: 0 external calls, 48 frozen pairs ready`, `evaluate.py` → `"global_acceptance": "NOT VERIFIED"`.
+- `--self-test`: `96 metered trials, upload_429_halt=True, 0 external calls`; `evaluate.py` produces finite non-null `reference_cost_per_success` for all 8 cohort/condition groups (`missing_pairs: []`) while keeping `performance_status: "NOT VERIFIED"` and `global_acceptance: "NOT VERIFIED"`.
 
 ### 4.2 Fail-Closed Guard Verification (0 External Calls)
 Running `run_provider_eval.py` without `--confirm-po-auth`, `--provider`, `--model`, and `--ledger-snapshot` exits with code `2` and makes `0` external calls.

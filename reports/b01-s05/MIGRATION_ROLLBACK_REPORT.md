@@ -25,8 +25,13 @@ During the initial WP-03 run against baseline `b01-s05-adaptive-rev01-qa1`, cros
 
 ---
 
-## 3. Operational Rollback Contract
+## 3. Operational Rollback Contract (F-QA-01 System-Enforced)
 
-1. Stop S05 services cleanly and archive the full S05 state directory (retaining `workflow_ledger.db` for independent reconciliation of any `UNKNOWN` effects — never mark external effects cancelled by DB rollback).
-2. Restore the pre-migration S04 HF02 state snapshot and verify file count & SHA-256 manifest.
-3. Restart S04 HF02 (`b01-s04-core-hf02-qa1`); `b01-s04-core-hf01-qa1` and `b01-s05-adaptive-rev01-qa1` also remain preserved as fallback candidates.
+1. Stop S05 services cleanly and archive the full S05 state directory (retaining `workflow_ledger.db` for audit).
+2. Restore the pre-migration S04 HF02 state snapshot to the rollback target directory and verify file count & SHA-256 manifest.
+3. **Mandatory Pre-Rollback UNKNOWN Gate (`app/workflow/rollback_guard.py`)**:
+   - Run `python -m app.workflow.rollback_guard --s05-ledger <s05_backup>/workflow_ledger.db --s04-ledger <s04_restored>/workflow_ledger.db`.
+   - If any unresolved (`claimed` or `uncertain`) S05 effects exist, the guard **fails closed (exit 2, `unresolved_unknown_effects`)** until operators either reconcile them or explicitly invoke `--carry-forward-unknown`.
+   - With `--carry-forward-unknown`, the guard atomically writes BOTH the original S05 `uncertain` row and an exact **S04-strict `uncertain` fence row** (`step_id = "<tool>:<args_digest[:12]>"`, `idempotency_key = "<run_id>:<tool>:<args_digest>"`) into `<s04_restored>/workflow_ledger.db`.
+   - **Verified directly against the real packaged S04 HF02 binary (`b34bca01`)**: re-issuing the same logical operation under S04 HF02 is **system-blocked** with `duplicate_side_effect_blocked` and **0 side-effect executions** (`called=[]`), while pre-migration S04 ledger records remain intact.
+4. Restart S04 HF02 (`b01-s04-core-hf02-qa1`); `b01-s05-adaptive-rev01-qa2`, `b01-s05-adaptive-rev01-qa1`, and `b01-s04-core-hf01-qa1` also remain preserved as fallback candidates.
