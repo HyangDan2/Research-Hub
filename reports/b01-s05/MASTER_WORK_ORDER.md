@@ -76,3 +76,7 @@ REV.01로 순차 위임, 검증된 read-only 병렬 위임, Workflow-guided Exec
 Codex는 Phase 0 이후 A 위임·증적, B Workflow·복구, C 지속 학습, D 통합·평가, E 후보 조립 순서로 작업한다. 독립된 부분은 병행할 수 있다. 미승인 구조·권한 변경은 영향 경로만 HOLD한다. 기존 S04 Verification Track은 별도로 유지한다.
 
 최종 납품에는 Capability Delta Final Report, Architecture Contract Diff, Delegation/Workflow/Learning/Frontend/Migration·Rollback 검증, Mandatory Safety Gate, 평가 보고 및 Cost Model·원시 지표, 후보 핀과 Release Candidate, Deferred Item Register, Muse QA Handoff, PO UAT Checklist를 포함한다. PASS는 반드시 검증 대상 SHA와 실제 증적에 연결한다.
+
+## 실행 결과
+
+[Engineering 검증](ENGINEERING_VERIFICATION.md) · [후보 Manifest](RELEASE_MANIFEST.json) · [Muse 독립 QA 인계](MUSE_QA_HANDOFF.md) · [PO UAT Checklist](PO_UAT_CHECKLIST.md)
