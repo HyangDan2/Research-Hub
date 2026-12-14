@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "researchId": "R-004",
-  "updatedAt": "2026-12-13T23:55:00Z",
+  "updatedAt": "2026-12-14T09:00:00Z",
   "experiments": [
     {
       "id": "E-001",
@@ -241,6 +241,23 @@
       "configHash": null,
       "evaluatorVersion": "chai-b04-scorer-0.1",
       "executionEnvironment": "Mock gateway + DF(frozen 67c18fa export) / D0,D1*(working tree), Live NOT-RUN",
+      "result": {
+        "status": "not-measured",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "E-015",
+      "title": "CHAI B0.3 UAT HF01 — Desktop Native 보정·Agent UX 완성 (기능·제품 검증, 지능 점수 아님)",
+      "status": "completed",
+      "benchmarkRunId": null,
+      "datasetRevision": null,
+      "modelId": null,
+      "modelRevision": null,
+      "agcoreRevision": null,
+      "configHash": null,
+      "evaluatorVersion": "b03_uat_hf01_visual.cjs + host attachment boundary checks",
+      "executionEnvironment": "Linux x86_64 container · actual FastAPI Host + actual Web bundle + actual SSE · mock LLM/embedding · Windows native NOT-RUN",
       "result": {
         "status": "not-measured",
         "metrics": {}
@@ -698,6 +715,39 @@
       "verification": "verified",
       "reviewedAt": "2026-12-13T23:55:00Z",
       "reviewNote": "PREFLIGHT 기본, smoke 15·baseline 288·cm02 5/5·holdout 0. 자격증명 미제공 READY_FOR_CREDENTIALS."
+    },
+    {
+      "id": "EV-042",
+      "experimentId": "E-015",
+      "label": "Gate V 판정·동결 (sanitized)",
+      "path": "artifacts/b03-uat-hf01-gate-v-sanitized.json",
+      "sha256": "1294b3a133803c6c9ef4ad16733f70515f04123fd0d1236e3f8af45ce97b1ac4",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-14T09:00:00Z",
+      "reviewNote": "자동 PASS, Windows Native/Live NOT-RUN, rc.1·b03·b04 freeze 유지, rc.2 미빌드."
+    },
+    {
+      "id": "EV-043",
+      "experimentId": "E-015",
+      "label": "FIX-01~07 상태 매트릭스 (sanitized)",
+      "path": "artifacts/b03-uat-hf01-fix-matrix-sanitized.json",
+      "sha256": "0e029e84c6ca01a7695c113ef419893ed6c5a45ecf6968a13b3204154ee8cef1",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-14T09:00:00Z",
+      "reviewNote": "PASS 6 / Native NOT-RUN 7 / FAIL 0. 기능·제품 보정이며 지능 점수 아님."
+    },
+    {
+      "id": "EV-044",
+      "experimentId": "E-015",
+      "label": "Mock UI 55 checks·viewport 결과 (sanitized)",
+      "path": "artifacts/b03-uat-hf01-visual-results-sanitized.json",
+      "sha256": "ef8f757e381882c69c286eff30378eb4074ac97b039424096cf2aa3ffe42cbdf",
+      "sanitized": true,
+      "verification": "verified",
+      "reviewedAt": "2026-12-14T09:00:00Z",
+      "reviewNote": "실제 Host/Web/SSE, Mock LLM/Embedding, Linux Chromium. Windows Native 아님."
     }
   ]
 }
