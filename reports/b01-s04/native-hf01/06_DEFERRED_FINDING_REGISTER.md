@@ -1,9 +1,16 @@
-# WO-B01-S04-NATIVE-HF01 — Deferred Finding Register & Engineering Closure
+# WO-B01-S04-NATIVE-HF01 — Deferred Finding Register & Final Engineering Closure
 
-- **Candidate**: `b01-s04-native-hf01-qa3`
-- **Closure Policy**: PO CLOSURE AMENDMENT — S04 NATIVE HF01 (2026-12-15)
-- **Engineering Track Status**: **CLOSED** (feature development & UX changes frozen; Main Merge / Production Deployment remain on **HOLD**)
-- **Muse Independent QA Status**: Single-pass Final QA pending / to append any remaining findings directly to this register without triggering an infinite fix loop.
+- **Candidate**: `b01-s04-native-hf01-qa3` (Frozen Baseline)
+- **Authority**: PO FINAL CLOSURE ORDER — HDAI B0.1 S04 (2026-12-15)
+- **Official Closure States**:
+  - `PO CONDITIONAL ACCEPT`
+  - `ENGINEERING CLOSED`
+  - `CANDIDATE FROZEN`
+  - `INDEPENDENT QA SINGLE-PASS` (actual results recorded as-is; no automatic S04 reopen)
+  - `PO UAT DEFERRED`
+  - `S05 HANDOFF AUTHORIZED`
+  - `MAIN MERGE HOLD`
+  - `PRODUCTION DEPLOYMENT HOLD`
 
 ---
 
@@ -51,3 +58,17 @@
 | PO UAT Guide & Muse Handoff | `03_MUSE_QA_AND_PO_RETEST_HANDOFF.md` | Finalized (`qa3` + single-pass policy) |
 | S05 Forward-port Manifest | `04_S05_FORWARD_PORT_HANDOFF.md` | Finalized (`qa3` verified SHAs) |
 | Engineering Reports & Visual Evidence | `01`, `02`, `05`, `screenshots/` (7 PNGs) | Finalized |
+
+---
+
+## 5. Final Local Workspace Snapshot at Engineering Session Closure (2026-12-15)
+
+| Repository | Branch | Frozen HEAD SHA | Working Tree State |
+|---|---|---|---|
+| `AGPilot0017` | `feat/b01-s04-native` | `b5862d1538cc501067ca833f3f444423ad48cd67` | Clean |
+| `AGPilot0011` | `feat/b01-s04-native` | `c05d341abb27e19373c1e92ae5e696770dfebf48` | Clean |
+| `AGPilot0005` | `fix/b01-s04-native-hf01` | `1c851cd16626952a69725ac071f0985d2babd5ff` | `M data/runtime_config.json` (local test runtime artifact; not committed, code frozen) |
+| `AGPilot0006` | `fix/b01-s04-native-hf01` | `33561cd897ad87b6172cea2a35cbdd754cc6103c` | Clean |
+| `CDXPilot0007` | `fix/b01-s04-native-hf01` | `ed8dfdc880b9818fadd744ee0b49c5afca055a3d` | Clean |
+| `AGPilot0010` | `fix/b01-uat-hf03.1` | `70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7` | Untracked local wheel build cache (`packages/hd2_inference_engine/build/`, `*.egg-info/`); source frozen |
+| `Research-Hub` | `feat/b01-s04-native` | Final closure commit on `feat/b01-s04-native` | Clean after closure push |

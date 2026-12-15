@@ -1,6 +1,9 @@
-# WO-B01-S04-NATIVE-HF01 — S05 Forward-Port Handoff (for Codex)
+# WO-B01-S04-NATIVE-HF01 — S05 Forward-Port Handoff (for S05 PO & Codex)
 
-> **Governance Note**: Per Final QA Closure Directive, zero S05 branches (`feat/b01-s05-adaptive`) were modified during S04 maintenance. Forward-port approval baseline is **`b01-s04-native-hf01-qa3` (final verified state)** and applies only **after Muse Independent QA sign-off**.
+> **Governance Note (PO FINAL CLOSURE ORDER — 2026-12-15)**:
+> - **Status**: `PO CONDITIONAL ACCEPT` · `ENGINEERING CLOSED` · `CANDIDATE FROZEN` · `S05 HANDOFF AUTHORIZED` · `MAIN MERGE HOLD` · `PRODUCTION DEPLOYMENT HOLD`.
+> - Zero S05 branches (`feat/b01-s05-adaptive`) were modified during S04 maintenance. Antigravity does **not** perform S05 integration directly; S05 integration and follow-up development ownership is transferred to **S05 PO & Codex**.
+> - **Verified vs Unverified Separation**: All commits below passed **Antigravity Engineering Self-Verification** (unit/contract/E2E/visual/package smoke). **Muse Independent QA** (`DEF-S04-004`, single-pass) and **Closed-Network PO UAT** (`DEF-S04-003`) are **DEFERRED / NOT VERIFIED** and must not be treated as independently signed off. Any residual limitations (`DEF-S04-001`~`DEF-S04-004`) are tracked in `06_DEFERRED_FINDING_REGISTER.md`.
 
 ## Commits to Forward-Port (Cherry-Pick / Merge)
 
