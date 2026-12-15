@@ -1,34 +1,28 @@
-# D-01 — UAT HF02 Baseline & Root Cause Analysis (Rev.02 — CLOSE-01)
+# D-01 — UAT HF02 Baseline & Root Cause Analysis (Rev.03 — CLOSE-02 + FIX-06)
 
-- **Work Order**: `WO-B01-S05-UAT-HF02 — REV.01 FINAL` + `WO-B01-S05-UAT-HF02-CLOSE-01`
-- **Previous Candidates**: `b01-s05-native-uat-hf01-qa1` (PO UAT: 11/18 PASS, 7/18 NG), `b01-s05-native-uat-hf02-qa1` (HOLD: prior `HDAI.exe` reused)
-- **Final Candidate**: `b01-s05-native-uat-hf02-qa2`
+- **Work Order**: `WO-B01-S05-UAT-HF02-CLOSE-02 — REV.01 FINAL` + `FIX-06`
+- **Previous Candidates**: `b01-s05-native-uat-hf02-qa2` (PO UAT REJECT)
+- **Target Candidate**: `b01-s05-native-uat-hf02-qa3`
 - **Working Branch**: `fix/b01-s05-agentic-uat-hf02`
 
-## 1. Exact Component Pins & Base Lineage
+## 1. Confirmed Root Causes (Phase 0 Trace)
 
-| Repository / Component | HF01 Base SHA | Authority | HF02-QA2 Target SHA |
+| Area | Symptom (PO UAT) | Verified Root Cause | Fix Applied |
 |---|---|---|---|
-| `AGPilot0005` (AGCore) | `e1edf173ec5a2589ca233644f06e5bf1c5f29137` | MODIFY | `2c31ef460f9451be7857f5cef1edd9c98f88b9f1` |
-| `AGPilot0011` (Frontend) | `9a87b1b21839e9866de44cad53f85c0971a37307` | MODIFY | `5f4baf5ff20363b1beb62c50b48697bdff139892` |
-| `AGPilot0017` (Desktop) | `4383f6c6df28fe31575d1d6dc45473879dc61c1a` | MODIFY | `00cb0825f0644e283e5793dea9723b0920858b83` |
-| `AGPilot0006` (AGTools) | `33561cd897ad87b6172cea2a35cbdd754cc6103c` | UNCHANGED PIN | `33561cd897ad87b6172cea2a35cbdd754cc6103c` |
-| `CDXPilot0007` (DTA) | `ed8dfdc880b9818fadd744ee0b49c5afca055a3d` | UNCHANGED PIN | `ed8dfdc880b9818fadd744ee0b49c5afca055a3d` |
-| `AGPilot0010` (Gateway) | `31b9de901a7ddb31392923a7e2dec0eef1c8f046` | FREEZE | `31b9de901a7ddb31392923a7e2dec0eef1c8f046` |
-| `AGPilot0010` (Inference Engine) | `70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7` | NO-TOUCH | `70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7` |
-| `MCPilot0001` | `580b088289cb643c2c27407f3e4f58dd3593afc6` | NO-TOUCH | `580b088289cb643c2c27407f3e4f58dd3593afc6` |
+| **FIX-01 (Tauri v2 ACL)** | `Command <name> not allowed by ACL` on Native folder/file pickers | `src-tauri/build.rs` only called `tauri_build::build()` without `AppManifest::new().commands(...)` and `capabilities/default.json` only listed `"core:default"`. In Tauri v2 (`2.13.1`), remote loopback origins (`http://127.0.0.1:*`, `http://localhost:*`) require explicit per-command `allow-*` permissions. | Registered all 10 `HDAI_COMMANDS` in `build.rs` `AppManifest`, granted exact 10 `allow-hdai-*` permissions in `capabilities/default.json` (`windows: ["main"]`, loopback only), added `UCT07` drift guard, compiled on `windows-latest` (Run `49527088149`). |
+| **FIX-02 (Workspace Parity)** | Common capability mismatch between Workspace & Non-workspace | Audited actual Provider-bound `OmniToolRuntime.definitions()` JSON (see §2 below): common tools (`math.calculate`, `system.*`, `document.*` session attachments) are identical; Workspace-only tools (`workspace.*`, `project.*`) are gated by `requires_workspace_context=True`. | Verified parity in `test_close02_workspace_capability_parity_and_constraint_diagnostics`; `project.*` tools now hide `workspace_id` via `context_inputs=("workspace_id",)`. |
+| **FIX-03 (Constraint Diagnostics)** | Generic `"실행 제약 조건에 의해 중단되었습니다."` | `langgraph_r1.py:981` hardcoded generic text ignoring `last_fallback_reason`; `graph.py` refunded 100% of token reservation when `raw.usage is None`. | Mapped `last_fallback_reason` via `_constraint_termination_message()` to accurate Korean diagnostics; `graph.py` now charges conservative token estimate when usage is omitted. |
+| **FIX-04 (Hello -> Yay Skill)** | Simple `Hello! -> Yay!` skill creation failed & hit termination | `project.memory_save`, `project.skill_draft_save`, `project.workflow_draft_save` exposed `workspace_id` in LLM schema without `context_inputs=("workspace_id",)`, forcing LLM to guess `workspace_id` -> validation/scope failure -> loop termination. | Added `context_inputs=("workspace_id",)` + `approval_required=True` to all 3 managed authoring specs so server-verified `workspace_id` is bound automatically and LLM cannot widen scope. |
+| **FIX-05 (Enterprise Approval)** | Writes executed without explicit per-action approval; Approval Card buried in scrollback | `app/workflow/omni.py:447` and `app/runtime/runner.py:2107` set `side_effects_require_approval=False`; `workspace.*` write tools had `approval_required=is_destructive`; `AgentRunResponse` omitted `pending_approval` for refresh restore. | Set `side_effects_require_approval=True` globally, marked all write/destructive tools `approval_required=True`, added redacted structured preview payload + `AgentRunResponse.pending_approval`, pinned `AgentApprovalCard` above Composer with refresh/reconnect restore. |
+| **FIX-06 (Premature Termination & Validator Recovery)** | Single bad tool-arg JSON or 2nd fallback terminated run; Adaptive budget too tight | `validator.py:357-389` terminated immediately on bad JSON args; `ag_policy.py::signature()` omitted tool arguments & execution condition so corrected args triggered `RETRY_LOOP_PREVENTED`; `max_fallback_depth=1`; `runner.py:1123` clamped product Adaptive runs to `min(8, max_steps)` calls / `32,000` tokens. | Added bounded `ActionType.RECOVER_TOOL_ARGS`, argument- & condition-aware `PolicyProposal.signature()`, `max_fallback_depth=3`, and separated product Adaptive budget (`max(max_steps, 16)` calls, `max(128_000, context_budget * 8)` tokens) from eval overrides. |
 
-## 2. Finding Register, Root Causes & Strict Evidence Tier
+## 2. Provider-Bound Tool Catalogue Diff (Non-workspace vs Workspace)
 
-Evidence tiers follow `WO-B01-S05-UAT-HF02-CLOSE-01 §3`: `SOURCE FIXED` -> `BINARY BUILT` -> `PACKAGE VERIFIED` -> `RUNTIME TESTED` -> `PO UAT REQUIRED`.
+Evaluated on identical `OmniToolRuntime.definitions()` (`service_id="hd2ai-beta"`, `caller_permission="write"`, same `UnifiedToolRegistry`):
 
-| ID | WP / Fix | Severity | Root Cause | Evidence Status |
+| Tool | Non-workspace | Workspace | Difference Reason | Verdict |
 |---|---|---|---|---|
-| HF02-F01 | WP-0 / FIX-01 | P1 | `capabilities/default.json` lacked `http://localhost:*`; `hdai_pick_folder` returned `Option<String>`; `WorkspaceFolderDialog.tsx` swallowed IPC errors; `hf02-qa1` had reused prior `HDAI.exe`. | `SOURCE FIXED`, `BINARY BUILT` (Run `49514703999`), `PACKAGE VERIFIED` (`HDAI.exe` sha256 `b2e8b4f3...`), `PO UAT REQUIRED` (Windows GUI) |
-| HF02-F02 | WP-0 / FIX-02, FIX-03 | P1 | Legacy Base64 JSON IPC & `hf02-qa1` single-shot full-file response with sequential handle IDs and no session/file-swap binding. | `SOURCE FIXED`, `BINARY BUILT` (Rust 9/9 PASS on `windows-latest`), `PACKAGE VERIFIED`, `PO UAT REQUIRED` (Windows GUI) |
-| HF02-F03 | WP-0 / FIX-04 | P1 | Synchronous `os.lstat` / `Path.resolve()` on UNC shares could block event loop or queue unbounded probes. | `SOURCE FIXED`, `PACKAGE VERIFIED`, `RUNTIME TESTED` (AGCore pytest 56/56 + macOS 58/58 + Server 6/6), `PO UAT REQUIRED` (Windows UNC) |
-| HF02-F04 | WP-1 | P1 | `.agcore/**` raw write protection lacked Managed Authoring Tools and structured guidance. | `SOURCE FIXED`, `PACKAGE VERIFIED`, `RUNTIME TESTED` (AGCore 56/56 + macOS 58/58), `PO UAT REQUIRED` |
-| HF02-F05 | WP-2 | P1 | S05 Adaptive defaulted to off; `admin-full` lacked `system.delegate` & versioned 1-time migration. | `SOURCE FIXED`, `PACKAGE VERIFIED`, `RUNTIME TESTED` (AGCore 56/56 + macOS 58/58 + Server 6/6), `PO UAT REQUIRED` |
-| HF02-F06 | WP-2 | P1 | `app/runtime/graph.py` leaked token reservation when `raw.usage is None`. | `SOURCE FIXED`, `PACKAGE VERIFIED`, `RUNTIME TESTED` (AGCore 56/56) |
-| HF02-F07 | WP-4 | P2 | `.modal-dialog` / `.sw-manager-modal` lacked explicit opaque Light/Dark theme surface. | `SOURCE FIXED`, `PACKAGE VERIFIED` (Frontend Vite Desktop/Server build), `PO UAT REQUIRED` (visual check) |
-| HF02-F08 | WP-4 | P2 | **Preservation vs Remediation distinction**: Skill/Workflow input persistence and long-running task recovery showed no new deterministic defect in HF01 frozen code; HF01 Recovery Freeze Gate preserved (except `graph.py` usage-refund fix in HF02-F06). Live Windows reproduction remains pending if observed in PO UAT. | `PRESERVED (HF01 Freeze)` / `PO UAT REQUIRED` |
+| `math.calculate`, `system.delegate`, `system.echo`, `system.evidence_restore`, `system.get_datetime`, `system.task_plan_update` | YES | YES | Common runtime capabilities | PARITY PASS |
+| `document.*` (Session Attachment readers via AGTools) | YES (when attached) | YES (when attached) | Session-scoped attachment contract | PARITY PASS |
+| `workspace.*` (14 tools) | NO | YES (`workspace_id` bound via `context_inputs`) | `requires_workspace_context=True` | EXPECTED SCOPE |
+| `project.memory_save`, `project.skill_draft_save`, `project.workflow_draft_save` | NO | YES (`workspace_id` bound via `context_inputs`) | `requires_workspace_context=True` | EXPECTED SCOPE |

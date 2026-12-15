@@ -1,29 +1,31 @@
 {
   "schema_version": 1,
-  "work_order": "WO-B01-S05-UAT-HF02-CLOSE-01",
-  "candidate": "b01-s05-native-uat-hf02-qa2",
+  "work_order": "WO-B01-S05-UAT-HF02-CLOSE-02-REV01 + FIX-06",
+  "candidate": "b01-s05-native-uat-hf02-qa3",
   "previous_candidates": [
     "b01-s05-adaptive-rev01-qa1",
     "b01-s05-adaptive-rev01-qa2",
     "b01-s05-adaptive-rev01-qa3",
     "b01-s05-native-uat-hf01-qa1",
-    "b01-s05-native-uat-hf02-qa1"
+    "b01-s05-native-uat-hf02-qa1",
+    "b01-s05-native-uat-hf02-qa2"
   ],
-  "assembly_sha": "00cb0825f0644e283e5793dea9723b0920858b83",
-  "disposition": "ENGINEERING CLOSED / WINDOWS BINARY BUILT / PERFORMANCE NOT VERIFIED",
+  "assembly_sha": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
+  "disposition": "WINDOWS_BINARY_BUILT / PACKAGE_VERIFIED / WINDOWS_GUI_PO_UAT_REQUIRED / PERFORMANCE_NOT_VERIFIED",
   "frozen_s04_core_baseline": "b01-s04-core-hf02-qa1",
   "frozen_s04_native_baseline": "b01-s04-native-hf01-qa3",
   "frozen_rollback": "b01-s04-core-hf01-qa1",
   "phase0_freeze": "ad94130008479a211bf939db06d77cc5481ab9fb",
-  "pins_sha256": "09d35a323df88ab219cfaab61ef263ee71b4f93fddce9bc33a2068bff697c357",
+  "pins_sha256": "8dcb46a4c2deaa525fa57d7d83b3b7ad8ff0a099aa11c81155cc742a4907e02b",
   "windows_native_binary": {
     "filename": "HDAI.exe",
-    "source_sha": "00cb0825f0644e283e5793dea9723b0920858b83",
+    "source_sha": "77fbf82414fded205e73b2f5fb25df0d539fcd8e",
+    "assembly_sha": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
     "workflow": "s04-native-windows",
-    "run_id": 49514703999,
+    "run_id": 49527088149,
     "runner": "windows-latest",
-    "bytes": 8310272,
-    "sha256": "b2e8b4f3c48878f20e999d2e9381429bd914475f6a2ac1f97a5bd932551a1ca8",
+    "bytes": 8398848,
+    "sha256": "9a9ed274c5b6083ad669e90ac31643f28f7c50d37a13ef5c50375dc68888a693",
     "verified_markers": [
       "hdai_pick_folder",
       "hdai_pick_files",
@@ -31,47 +33,49 @@
       "hdai_release_staged_file",
       "http://localhost:*",
       "http://127.0.0.1:*",
-      "Native file handle scope mismatch"
+      "allow-hdai-pick-folder",
+      "allow-hdai-pick-files",
+      "allow-hdai-read-staged-file-chunk"
     ]
   },
   "packages": {
     "HDAI-B0.1-win-x64.zip": {
-      "sha256": "a95bc7f2e6b7be92c0d9316479366d41a7d319a51935a088e2ecb5e86da2b1cd",
-      "bytes": 181769053,
-      "native_host": "Tauri v2 compiled on windows-latest (run 49514703999, HDAI.exe sha256=b2e8b4f3...)",
-      "archive_and_pins": "PASS",
-      "windows_ci_unit_and_uct": "PASS (Rust 9/9 + Python UCT 18/18 on windows-latest)",
-      "local_runtime": "BUILT / NOT TESTED (PO_UAT_REQUIRED)"
+      "sha256": "a38753e8964d06f071332ba77cc34ca5a63074d7ce02a99b45a14e122633a18e",
+      "bytes": 181787263,
+      "native_host": "Tauri v2 compiled on windows-latest with AppManifest + 10 allow-hdai-* ACL permissions (run 49527088149, HDAI.exe sha256=9a9ed274...)",
+      "archive_and_pins": "PACKAGE_VERIFIED",
+      "windows_ci_unit_and_uct": "PASS (Rust 9/9 + Python UCT 19/19 incl. UCT07 ACL drift guard)",
+      "local_runtime": "WINDOWS_BINARY_BUILT / IPC_RUNTIME_NOT_VERIFIED / PO_VERIFICATION_REQUIRED"
     },
     "HDAI-B0.1-macos-arm64.zip": {
-      "sha256": "8cd7a58a0db71a5e8a68da38a9c35168e40cb54ffcf872652e7789ff9b006b1c",
-      "bytes": 188991399,
-      "archive_and_pins": "PASS",
-      "local_runtime": "58/58 PASS"
+      "sha256": "3c1a191119132212a612a4f3f710897c597179e7aabb4513005cd0057426c25f",
+      "bytes": 188999071,
+      "archive_and_pins": "PACKAGE_VERIFIED",
+      "local_runtime": "ACTUAL_RUNTIME_TESTED (58/58 PASS)"
     },
     "HDAI-B0.1-linux-x64.zip": {
-      "sha256": "d9deeeb1382d731789f7987230f0cde8af85bc345e1abc8b56043860aef22c83",
-      "bytes": 223148237,
-      "archive_and_pins": "PASS",
+      "sha256": "2ded0e8e3cbffa33c08288967ce0db0f49e12cf3646a3af1b326a419ffe05767",
+      "bytes": 223155909,
+      "archive_and_pins": "PACKAGE_VERIFIED",
       "local_runtime": "BLOCKED"
     },
     "HDAI-B0.1-linux-arm64.zip": {
-      "sha256": "e55a27520cebe90b6fdf9e67bdc9a9f648f397ea7355eab44cb2e5515f534177",
-      "bytes": 211947089,
-      "archive_and_pins": "PASS",
+      "sha256": "0d9e714b0b35c17b64ee3c70a6ed9ae338d6690e4bd4048f6863aa28e4c4f74f",
+      "bytes": 211954761,
+      "archive_and_pins": "PACKAGE_VERIFIED",
       "local_runtime": "BLOCKED"
     },
     "HD2AI-Server-B01-S05-NATIVE-UAT-HF02.tar.gz": {
-      "sha256": "5f8810870ab4c5dca78825d57671d6c6a1daf7c357a25a83d948b8e7d5328528",
-      "bytes": 10452912,
-      "archive_and_pins": "PASS",
-      "local_runtime": "6/6 PASS"
+      "sha256": "40d5a8e6eabd8b022d701000d1134d09b6d0cfb910c0a8e7a68550e89c68238f",
+      "bytes": 10459412,
+      "archive_and_pins": "PACKAGE_VERIFIED",
+      "local_runtime": "ACTUAL_RUNTIME_TESTED (6/6 PASS)"
     }
   },
   "external_provider_calls": 0,
-  "provider_evaluation": "BLOCKED (PO_UAT_READY)",
+  "provider_evaluation": "NOT_VERIFIED (PO_UAT_REQUIRED)",
   "independent_qa": "PENDING_DIFF_AUDIT",
   "po_uat": "PENDING",
-  "formal_acceptance": "PENDING",
+  "formal_acceptance": "HOLD",
   "server_frontend_base_path": "/admin/hd2ai-beta/"
 }

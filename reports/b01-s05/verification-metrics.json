@@ -1,62 +1,58 @@
 {
   "evidence_type": "engineering_fixtures_ci_windows_build_and_local_packages",
-  "candidate": "b01-s05-native-uat-hf02-qa2",
+  "candidate": "b01-s05-native-uat-hf02-qa3",
   "agcore": {
-    "sha": "2c31ef460f9451be7857f5cef1edd9c98f88b9f1",
-    "tests": 56,
+    "sha": "6a5369a0dc1b83c89c8227448253ac1d7c583bdb",
+    "tests": 60,
     "failures": 0,
-    "junit_sha256": "876521f5a02fa50076991f73f4a78cb9c25aebc46931ad0830b53879c6b742b8"
+    "junit_sha256": "cdacf9b019bbdc90402d777235e8bab0f23acb8ffe5b987170c7fd0d8e041730"
   },
   "frontend": {
-    "sha": "5f4baf5ff20363b1beb62c50b48697bdff139892",
+    "sha": "8497c21c3863d2b1a46df56d7d272038c1292488",
     "desktop_build": "PASS",
     "server_beta_build": "PASS",
     "server_asset_prefix": "/admin/hd2ai-beta/assets/",
-    "legacy_base64_native_attachment_removed": true
+    "approval_card_pinned_above_composer": true,
+    "approval_refresh_restore_wired": true
   },
   "desktop": {
-    "sha": "00cb0825f0644e283e5793dea9723b0920858b83",
+    "sha": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
+    "windows_native_source_sha": "77fbf82414fded205e73b2f5fb25df0d539fcd8e",
     "windows_ci_workflow": "s04-native-windows",
-    "windows_ci_run_id": 49514703999,
+    "windows_ci_run_id": 49527088149,
     "windows_rust_tests": "9/9 PASS",
-    "windows_python_uct_tests": "18/18 PASS",
-    "windows_hdai_exe_sha256": "b2e8b4f3c48878f20e999d2e9381429bd914475f6a2ac1f97a5bd932551a1ca8",
-    "windows_hdai_exe_bytes": 8310272
+    "windows_python_uct_tests": "19/19 PASS",
+    "windows_hdai_exe_sha256": "9a9ed274c5b6083ad669e90ac31643f28f7c50d37a13ef5c50375dc68888a693",
+    "windows_hdai_exe_bytes": 8398848,
+    "tauri_acl_app_manifest_commands": 10
   },
-  "migration_rollback": {
-    "verdict": "PASS",
-    "s04_native_baseline": "1c851cd16626952a69725ac071f0985d2babd5ff",
-    "s05_candidate": "b01-s05-native-uat-hf02-qa2",
-    "s04_native_unknown_fence_system_enforced": true,
-    "s04_native_reexecution_count": 0,
-    "queue_restart_unattended_execution_count": 0,
-    "rollback_guard_fail_closed_missing_corrupt_schemaless": true,
-    "policy_migration_version": 2,
-    "policy_migration_idempotent_once": true
+  "enterprise_write_approval": {
+    "side_effects_require_approval_default": true,
+    "managed_authoring_context_inputs_bound": true,
+    "recoverable_tool_args_enabled": true,
+    "max_fallback_depth": 3
   },
   "provider": {
-    "status": "BLOCKED",
+    "status": "NOT_VERIFIED",
     "po_uat_runner_ready": true,
-    "stdlib_only_no_httpx": true,
     "external_calls": 0,
     "task_success": null,
     "accuracy": null,
     "reference_cost_per_success": null,
     "efficiency_gain": null
   },
-  "trials": [],
   "package_smoke": {
     "macos_arm64": {
       "passed": 58,
       "total": 58,
-      "evidence_sha256": "b3be667636232ccddfd092b989192b867d56d35338cfc4b41878662c665ecf5f"
+      "evidence_sha256": "11ce5d56682b8aa07a7af1cd72c0b06e60c2b72443fe36874e3d315da7ab09f0"
     },
     "server_local": {
       "passed": 6,
       "total": 6,
       "evidence_sha256": "6eb545eabb4cf19a77593106a717d2613b68d8cf24eb881e504efaf197c9fff7"
     },
-    "windows_x64": "BINARY_BUILT / PACKAGE_VERIFIED / NOT_TESTED_ON_LOCAL_WINDOWS (PO_UAT_REQUIRED)",
+    "windows_x64": "WINDOWS_BINARY_BUILT / PACKAGE_VERIFIED / IPC_RUNTIME_NOT_VERIFIED / PO_VERIFICATION_REQUIRED",
     "linux_x64": "PACKAGE_VERIFIED / RUNTIME_BLOCKED",
     "linux_arm64": "PACKAGE_VERIFIED / RUNTIME_BLOCKED",
     "external_provider_calls": 0
