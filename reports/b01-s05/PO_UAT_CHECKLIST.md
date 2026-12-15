@@ -1,6 +1,6 @@
 # WO-B01-S05-ADAPTIVE REV.01 · PO UAT Checklist
 
-상태 **PENDING**. 대상 후보 **`b01-s05-adaptive-rev01-qa2`** ([릴리스](https://github.com/HyangDan2/AGPilot0017/releases/tag/b01-s05-adaptive-rev01-qa2) · [Engineering 핀](component-pins.json) · [최종 Manifest](RELEASE_MANIFEST.json) · [실 Provider 평가 가이드](PROVIDER_EVALUATION_GUIDE.md)). 실행한 케이스만 판정한다. S04 UAT는 별도 Verification Track이다.
+상태 **PENDING**. 대상 후보 **`b01-s05-native-uat-hf01-qa1`** ([릴리스](https://github.com/HyangDan2/AGPilot0017/releases/tag/b01-s05-native-uat-hf01-qa1) · [Engineering 핀](component-pins.json) · [최종 Manifest](RELEASE_MANIFEST.json) · [실 Provider 평가 가이드](PROVIDER_EVALUATION_GUIDE.md) · [HF01 Closure 보고](UAT_HF01_VERIFICATION_AND_CLOSURE.md)). 실행한 케이스만 판정한다. S04 UAT는 별도 Verification Track이다.
 
 | 순서 | 작업 | 확인할 결과 |
 | --- | --- | --- |

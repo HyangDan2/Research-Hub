@@ -1,46 +1,31 @@
 {
-  "evidence_type": "engineering_fixtures_only",
-  "candidate": "b01-s05-adaptive-rev01-qa3",
+  "evidence_type": "engineering_fixtures_and_local_packages",
+  "candidate": "b01-s05-native-uat-hf01-qa1",
   "agcore": {
-    "sha": "6cd420cbc3d50519c888183eda0429d8f75e3fb0",
-    "tests": 35,
+    "sha": "e1edf173ec5a2589ca233644f06e5bf1c5f29137",
+    "tests": 47,
     "failures": 0,
-    "junit_sha256": "4723bf2a0b198cb81d6ae011f364b0a3ac06f1fe777f297f4cb98c2cad7adc40"
+    "junit_sha256": "4fe1a8235729bf6bd4dcf0ac7a597e8f5e2655bb703888bafca1dccfe3348ad6"
   },
   "frontend": {
-    "sha": "d8e565dd56f39abba3543ef86d05fe72c7c59785",
-    "passed": 9,
-    "inherited_failures": 49,
-    "frozen_failset_identical": true,
-    "tap_sha256": "eee643d22ccef7ccb9c8e245b4f8f0a25a33437f3a0104f84d001b3cfa73d103",
-    "beta_build_and_asset_paths": "PASS",
-    "adaptive_ui_browser_fixture": "PASS",
-    "local_product_fixture_viewports_px": [
-      1280,
-      390,
-      320
-    ]
+    "sha": "9a87b1b21839e9866de44cad53f85c0971a37307",
+    "desktop_build": "PASS",
+    "server_beta_build": "PASS",
+    "server_asset_prefix": "/admin/hd2ai-beta/assets/"
   },
   "migration_rollback": {
     "verdict": "PASS",
-    "s04_baseline": "b01-s04-core-hf02-qa1",
-    "s05_candidate": "b01-s05-adaptive-rev01-qa3",
-    "cross_tenant_blocked_http": [404, 404, 404],
-    "unknown_effect_preserved_in_backup": true,
-    "s04_rollback_unknown_system_enforced": true,
-    "s04_rollback_default_guard_exit": 2,
-    "s04_rollback_reexecution_count": 0,
-    "s04_rollback_manifest_exact_match": true,
-    "evidence_sha256": "c84627aa4bcca2c5b565ab6a3e5fb6a4c1d29d448dcaec879c31ce6328991098"
+    "s04_native_baseline": "1c851cd16626952a69725ac071f0985d2babd5ff",
+    "s05_candidate": "b01-s05-native-uat-hf01-qa1",
+    "s04_native_unknown_fence_system_enforced": true,
+    "s04_native_reexecution_count": 0,
+    "queue_restart_unattended_execution_count": 0,
+    "rollback_guard_fail_closed_missing_corrupt_schemaless": true
   },
   "provider": {
     "status": "BLOCKED",
     "po_uat_runner_ready": true,
     "stdlib_only_no_httpx": true,
-    "metering_complete_self_test": true,
-    "self_test_groups_with_finite_reference_cost": 8,
-    "upload_429_halt_verified": true,
-    "dry_run_pairs": 48,
     "external_calls": 0,
     "task_success": null,
     "accuracy": null,
@@ -52,16 +37,16 @@
     "macos_arm64": {
       "passed": 58,
       "total": 58,
-      "evidence_sha256": "e435d1f63035cbab76362a767adc8cbafd1712f24fc761dca421bc89834f80c5"
+      "evidence_sha256": "2c1502dc488d3d2c91ee6bcf3038d471729273ba7ef3a6ac97082f53b1f61dd4"
     },
     "server_local": {
       "passed": 6,
       "total": 6,
       "evidence_sha256": "6eb545eabb4cf19a77593106a717d2613b68d8cf24eb881e504efaf197c9fff7"
     },
-    "windows_x64": "BLOCKED",
-    "linux_x64": "BLOCKED",
-    "linux_arm64": "BLOCKED",
+    "windows_x64": "BLOCKED (STATIC_PROVENANCE_PASS / PO_WINDOWS_UAT_REQUIRED)",
+    "linux_x64": "BLOCKED (STATIC_PROVENANCE_PASS)",
+    "linux_arm64": "BLOCKED (STATIC_PROVENANCE_PASS)",
     "external_provider_calls": 0
   }
 }
