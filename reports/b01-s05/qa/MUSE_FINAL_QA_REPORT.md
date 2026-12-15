@@ -108,3 +108,31 @@ Gate update: G-A EVIDENCE-CONDITIONAL PASS; G-B EVIDENCE-CONDITIONAL PASS (direc
 REV.01 9-condition check: 1 Architecture ✓ (evidence-conditional); 2 Finding-4 direct execution ✗ BLOCKED; 3 Adaptive safety ✓ (fixture); 4 Migration/Rollback ✓ (evidence-conditional, F-QA-01 closed); 5 Static integrity ✓ (direct); 6 No new frontend regression ✓ (evidence-conditional); 7 Provider Kit ✓ (direct); 8 P0/P1=0 ✓; 9 Provider NOT VERIFIED / platforms BLOCKED ✓. 8/9 — CONDITIONAL PASS withheld solely on condition 2. Formal Acceptance / main merge / production deployment: HOLD (PO decision).
 
 Recommendation update: PO UAT (fixture/local scope) GO on QA3; Formal Acceptance HOLD pending PO decision on condition-2 route above, platform runtime evidence, and PO-authorized real Provider evaluation.
+
+---
+
+# HF02-QA2 Independent Diff Audit — WO-B01-S05-UAT-HF02-CLOSE-01 (2026-12-15 KST)
+
+- Candidate: `b01-s05-native-uat-hf02-qa2` (prerelease, target Desktop `00cb0825f0644e283e5793dea9723b0920858b83`)
+- Research-Hub: `fix/b01-s05-agentic-uat-hf02` @ `3b64678d2badd64f1719e046d4d8c4f38c293f08`
+- Pins: AGCore `2c31ef460f9451be7857f5cef1edd9c98f88b9f1`, Frontend `5f4baf5ff20363b1beb62c50b48697bdff139892`, Desktop `00cb0825f0644e283e5793dea9723b0920858b83`, AGTools `33561cd897ad87b6172cea2a35cbdd754cc6103c`, DTA `ed8dfdc880b9818fadd744ee0b49c5afca055a3d`, Gateway `31b9de901a7ddb31392923a7e2dec0eef1c8f046`, Engine `70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7`, MCPilot `580b088289cb643c2c27407f3e4f58dd3593afc6`
+
+## Overall: PARTIAL — QA PASS / CONDITIONAL PASS NOT declared. Open P0/P1 = 0, P2 = 1, P3 = 2.
+
+## Execution accounting (BLOCKED items first)
+- Muse independent executions: **1 direct script** executing candidate `rootfs.py` probe logic (contracts stubbed only): UNC classification, bounded local resolve, async probe, pending-cap `root_probe_busy`, timeout + inflight cleanup — all as designed. Plus independent static/digest verification (below).
+- Muse AGCore pytest / Rust / Windows GUI executions: **0 — BLOCKED/NOT RUN**. Cause: this VM has no pytest/pydantic/fastapi, no cargo/rustc, no Windows host; private release assets are not downloadable here (metadata/digests only). This is an environment limit, not a product defect. Options: (a) PO Windows UAT + local/CI raw evidence return → re-judge; (b) PO explicit DEFER of Windows GUI/UNC (records risk, not PASS); (c) keep PARTIAL. None converts engineering self-verification into independent PASS.
+- Provider calls: **0**. Performance **NOT VERIFIED**. No product code modified.
+
+## FIX disposition
+| Fix | Verdict | Basis |
+|---|---|---|
+| FIX-01 Windows binary | EVIDENCE-CONDITIONAL PASS (built/package); GUI NOT RUN | Release target = Desktop pin, prerelease, 8 assets; all 5 package sizes/SHA-256 in manifest match release asset digests (independently compared); pins asset digest = independently computed SSoT `component-pins.json` SHA-256 `09d35a32…c357` (2,856 B). CI run 49514703999 Rust 9/9 + UCT 18/18 and in-ZIP `HDAI.exe` markers (`b2e8b4f3…`, 8,310,272 B) are engineering evidence — binary itself not independently downloaded/inspected here. |
+| FIX-02 Handle security | EVIDENCE-CONDITIONAL PASS | Source at pin inspected: 32-byte `getrandom` CSPRNG `nfh_<64hex>`, non-empty session required, session+workspace binding with immediate revocation on mismatch, sequential offset/replay rejection, 300 s TTL, symlink rejection, canonical-path + identity + mtime + 50 MiB revalidation per chunk, single-use removal at EOF/error. Residuals F-HF02-02/03 (P3). |
+| FIX-03 Chunk transport | EVIDENCE-CONDITIONAL PASS | Rust clamp ≤1 MiB, `spawn_blocking`, raw `ipc::Response`; frontend 1 MiB loop, sequential offset, release on error, legacy `item.data`/`base64ToUint8Array`/`hdai_read_staged_file` absent in inspected sources. Base64 remains only for Save-As export, not attachment intake. |
+| FIX-04 UNC bounded I/O | PARTIAL | Async probe + semaphore cap 8 + dedup + 5 s timeout verified by direct execution; UNC resolve bounded. Residual F-HF02-01 (P2): mapped-drive and several resolve paths remain unbounded. Windows UNC runtime NOT RUN (PO UAT). |
+
+Evidence tiers are accepted as labelled: SOURCE FIXED / BINARY BUILT / PACKAGE VERIFIED are not runtime PASS; Windows GUI + UNC remain PO UAT REQUIRED; Linux x64/ARM64 runtime BLOCKED; macOS 58/58, Server 6/6, AGCore 56/56, Windows CI 9/9+18/18 are engineering evidence, distinguished from Muse execution.
+
+## Recommendation
+PO UAT GO (Windows GUI, UNC/disconnected drive, attachment picker). Formal Acceptance HOLD until PO UAT + F-HF02-01 disposition. Main/production HOLD.

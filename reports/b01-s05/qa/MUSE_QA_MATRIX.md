@@ -54,3 +54,15 @@ Gate update: G-A EVIDENCE-CONDITIONAL PASS; G-B EVIDENCE-CONDITIONAL PASS (direc
 REV.01 9-condition check: 1 Architecture ✓ (evidence-conditional); 2 Finding-4 direct execution ✗ BLOCKED; 3 Adaptive safety ✓ (fixture); 4 Migration/Rollback ✓ (evidence-conditional, F-QA-01 closed); 5 Static integrity ✓ (direct); 6 No new frontend regression ✓ (evidence-conditional); 7 Provider Kit ✓ (direct); 8 P0/P1=0 ✓; 9 Provider NOT VERIFIED / platforms BLOCKED ✓. 8/9 — CONDITIONAL PASS withheld solely on condition 2. Formal Acceptance / main merge / production deployment: HOLD (PO decision).
 
 Matrix update (QA3): QA-02/G-B EVIDENCE-CONDITIONAL PASS (Muse direct BLOCKED, engineering 35/35); QA-04 rollback/G-D EVIDENCE-CONDITIONAL PASS; QA-05/G-E PARTIAL (static PASS direct, Win/Linux x64/Linux ARM64 BLOCKED); QA-07 kit/G-G PASS (Muse direct, 6 executions); G-H NOT VERIFIED. Overall PARTIAL, 8/9 REV.01 conditions.
+
+---
+
+# HF02-QA2 Matrix (2026-12-15)
+| Item | Verdict | Muse execution | Engineering evidence |
+|---|---|---|---|
+| FIX-01 binary provenance | EVIDENCE-CONDITIONAL PASS / GUI NOT RUN | release+manifest digest match, pins SHA computed | CI 49514703999, in-ZIP markers |
+| FIX-02 handle security | EVIDENCE-CONDITIONAL PASS | source inspection at pin | Rust 9/9 |
+| FIX-03 chunk transport | EVIDENCE-CONDITIONAL PASS | source inspection, legacy markers absent | builds PASS |
+| FIX-04 UNC bounded | PARTIAL (F-HF02-01 P2) | direct rootfs probe script PASS | AGCore 56/56, macOS 58/58, Server 6/6 |
+| Provider performance | NOT VERIFIED | 0 calls | 0 calls |
+| Overall | PARTIAL, P0/P1=0 | 1 direct script | — |

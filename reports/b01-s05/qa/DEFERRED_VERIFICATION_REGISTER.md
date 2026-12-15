@@ -48,3 +48,12 @@ Gate update: G-A EVIDENCE-CONDITIONAL PASS; G-B EVIDENCE-CONDITIONAL PASS (direc
 REV.01 9-condition check: 1 Architecture ✓ (evidence-conditional); 2 Finding-4 direct execution ✗ BLOCKED; 3 Adaptive safety ✓ (fixture); 4 Migration/Rollback ✓ (evidence-conditional, F-QA-01 closed); 5 Static integrity ✓ (direct); 6 No new frontend regression ✓ (evidence-conditional); 7 Provider Kit ✓ (direct); 8 P0/P1=0 ✓; 9 Provider NOT VERIFIED / platforms BLOCKED ✓. 8/9 — CONDITIONAL PASS withheld solely on condition 2. Formal Acceptance / main merge / production deployment: HOLD (PO decision).
 
 Register update (QA3): D-04 route now unblocked on metering (F-QA-02 closed) — still NOT VERIFIED until PO-authorized run; D-06 CLOSED evidence-conditional (F-QA-01); D-07 CLOSED direct (F-QA-02); D-08 remains the sole CONDITIONAL-PASS blocker (Muse AGCore direct execution BLOCKED: no pytest/pydantic/fastapi in VM); D-01..03 platform runtimes BLOCKED unchanged; D-05 NOT VERIFIED unchanged. Nothing DEFERRED by Muse.
+
+---
+
+# HF02-QA2 Deferred / Blocked (2026-12-15)
+- Windows GUI runtime + UNC/disconnected drive: NOT RUN — PO UAT required. Environment cause: no Windows host here.
+- Linux x64 / Linux ARM64 runtime: BLOCKED (no hosts).
+- AGCore pytest / Rust tests independent re-run: BLOCKED (no pytest/pydantic/cargo in VM); engineering 56/56 and CI 9/9+18/18 reused, not promoted.
+- Real Provider performance: NOT VERIFIED, 0 calls.
+- F-HF02-01 (P2) bounded-resolve completion: correction or PO DEFER decision required before Formal Acceptance.

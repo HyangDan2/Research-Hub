@@ -46,3 +46,8 @@ Gate update: G-A EVIDENCE-CONDITIONAL PASS; G-B EVIDENCE-CONDITIONAL PASS (direc
 REV.01 9-condition check: 1 Architecture ✓ (evidence-conditional); 2 Finding-4 direct execution ✗ BLOCKED; 3 Adaptive safety ✓ (fixture); 4 Migration/Rollback ✓ (evidence-conditional, F-QA-01 closed); 5 Static integrity ✓ (direct); 6 No new frontend regression ✓ (evidence-conditional); 7 Provider Kit ✓ (direct); 8 P0/P1=0 ✓; 9 Provider NOT VERIFIED / platforms BLOCKED ✓. 8/9 — CONDITIONAL PASS withheld solely on condition 2. Formal Acceptance / main merge / production deployment: HOLD (PO decision).
 
 UAT update (QA3): PO UAT GO (fixture/local) on `b01-s05-adaptive-rev01-qa3`; verify SHA256SUMS, isolated data, guard CLI step mandatory in any rollback rehearsal (verify S05 ledger path exists first). Formal Acceptance HOLD: PO decision needed on (a) condition-2 route (local raw evidence vs explicit DEFER vs PARTIAL), (b) platform runtime evidence/risk, (c) PO-authorized Provider evaluation. Performance claims remain NOT VERIFIED.
+
+---
+
+# HF02-QA2 PO UAT Recommendation (2026-12-15)
+**PO UAT GO** for `b01-s05-native-uat-hf02-qa2` Windows package: folder picker, UNC + disconnected mapped drive (watch F-HF02-01 hang), attachment pick/chunk upload incl. >1 MiB and 50 MiB boundary, cancel/error release. **Formal Acceptance HOLD** until UAT result + F-HF02-01 disposition. Overall QA PARTIAL, P0/P1=0, provider NOT VERIFIED.

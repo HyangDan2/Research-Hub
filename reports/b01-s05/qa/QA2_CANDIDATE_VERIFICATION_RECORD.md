@@ -57,3 +57,8 @@ Gate update: G-A EVIDENCE-CONDITIONAL PASS; G-B EVIDENCE-CONDITIONAL PASS (direc
 REV.01 9-condition check: 1 Architecture ✓ (evidence-conditional); 2 Finding-4 direct execution ✗ BLOCKED; 3 Adaptive safety ✓ (fixture); 4 Migration/Rollback ✓ (evidence-conditional, F-QA-01 closed); 5 Static integrity ✓ (direct); 6 No new frontend regression ✓ (evidence-conditional); 7 Provider Kit ✓ (direct); 8 P0/P1=0 ✓; 9 Provider NOT VERIFIED / platforms BLOCKED ✓. 8/9 — CONDITIONAL PASS withheld solely on condition 2. Formal Acceptance / main merge / production deployment: HOLD (PO decision).
 
 QA3 record: tag target `179e6319`, prerelease, 8 assets; packages linux-arm64 212,693,311 `8360d3c7…`, linux-x64 223,893,890 `c5df1b44…`, macos-arm64 189,737,591 `d54ae68b…`, win-x64 179,939,120 `f7c5ec26…`, server 10,411,870 `d03c95cb…` — all match manifest at `7d88ab89`; component-pins asset 1,947 B `92677a68…` = SSoT byte-identical; RELEASE_MANIFEST asset 1,949 B `1034d05f…`; SHA256SUMS 471 B. Internal package inspection by Muse: NOT RUN (asset download unavailable here).
+
+---
+
+# HF02-QA2 Candidate Verification Record (2026-12-15)
+Candidate `b01-s05-native-uat-hf02-qa2`, target `00cb0825…`, prerelease, 8 assets. All 5 package size/SHA-256 manifest entries match release digests; `component-pins.json` 2,856 B SHA-256 `09d35a323df88ab219cfaab61ef263ee71b4f93fddce9bc33a2068bff697c357` independently computed from SSoT and matches release asset. Windows `HDAI.exe` in-ZIP provenance is engineering evidence (not independently downloaded). Overall PARTIAL; see final report HF02 section.

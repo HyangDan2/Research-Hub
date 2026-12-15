@@ -68,3 +68,12 @@ Gate update: G-A EVIDENCE-CONDITIONAL PASS; G-B EVIDENCE-CONDITIONAL PASS (direc
 REV.01 9-condition check: 1 Architecture ✓ (evidence-conditional); 2 Finding-4 direct execution ✗ BLOCKED; 3 Adaptive safety ✓ (fixture); 4 Migration/Rollback ✓ (evidence-conditional, F-QA-01 closed); 5 Static integrity ✓ (direct); 6 No new frontend regression ✓ (evidence-conditional); 7 Provider Kit ✓ (direct); 8 P0/P1=0 ✓; 9 Provider NOT VERIFIED / platforms BLOCKED ✓. 8/9 — CONDITIONAL PASS withheld solely on condition 2. Formal Acceptance / main merge / production deployment: HOLD (PO decision).
 
 Finding ledger update: F-QA-01..05 all CLOSED as above (F-QA-02/04/05 by Muse direct execution/verification; F-QA-01/03 evidence-conditional). No new P0/P1/P2. New P3 residuals: rollback-guard procedural wiring + missing-ledger fail-open (see F-QA-01). Open: P0=0, P1=0, P2=0, P3 residuals only.
+
+---
+
+# HF02-QA2 Findings (2026-12-15)
+
+- **F-HF02-01 (P2, OPEN)** FIX-04 bounded-resolve incomplete: `_bounded_resolve_lenient` only bounds UNC/extended-UNC; mapped network drives (`drive` kind) resolve unbounded on the calling thread, and `_expand` anchor, `assert_inside`, `_assert_metadata_separate`, protected-path init call `_resolve_lenient`/`.resolve()` directly. A disconnected mapped drive (or UNC allowed-root anchor) can still hang beyond the 5 s probe budget. Core UNC candidate path is bounded and direct-execution verified; hence P2 not P1. Correction: route all resolve calls through the bounded pool regardless of path kind.
+- **F-HF02-02 (P3, OPEN)** Frontend session fallback: `hostAdapter.ts pickFiles` substitutes predictable shared `'desktop-session'` when caller omits sessionId, weakening FIX-02 session binding to a known constant in that path. Handle entropy still protects guessing; require explicit session instead.
+- **F-HF02-03 (P3, OPEN)** Windows file identity snapshot = len + creation_time + last_write_time only (no volume serial / file index). A same-length swap preserving timestamps would pass identity check; canonical path + mtime checks mitigate. Unix path uses dev+ino.
+- Open P0/P1 = 0. Prior F-QA-01..05 dispositions unchanged by this audit.
