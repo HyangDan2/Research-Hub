@@ -1,4 +1,19 @@
-# PO UAT Checklist — `b01-s05-native-uat-hf02-qa4`
+# PO UAT Checklist — `b01-s05-native-uat-hf02-qa5`
+
+- **Candidate**: `b01-s05-native-uat-hf02-qa5` (Prerelease; QA1~QA4 불변 보존)
+- **Primary Package**: `HDAI-B0.1-win-x64.zip` (SHA-256 `da9f5710f13532ab86b466de2dd4159d65ce3bbc865017e90bffff36caa205e7`)
+- **Windows `HDAI.exe`**: QA3 Binary 재사용 (`9a9ed274…a693`, Native IPC 불변)
+- **QA4 대비 변경**: AGCore만 (F01 Evidence 복원, F02 Provider 계약, F03 활성화 승인 무결성). 아래 QA4 항목 A(G01~G11)는 그대로 유효하며 qa5 패키지로 수행. 추가 항목:
+
+- [ ] **G12 — 활성화 승인 전체 내용 표시 (F03)**: 참조 파일(`references/…`)이 있는 Skill을 Agent에게 만들고 활성화하도록 요청 → 활성화 Card에 SKILL.md와 **모든 참조 파일** 내용이 표시됨 → 승인 → 사용 가능.
+- [ ] **G13 — 승인 대기 중 변경 (F03)**: 활성화 Card가 떠 있는 동안 해당 Skill 폴더의 참조 파일을 직접 수정/추가 → 승인 → **활성화되지 않고**, Agent가 바뀐 내용으로 새 활성화 승인 Card를 다시 띄움.
+- [ ] **G14 — 소형 컨텍스트 Provider (F02)**: 입력 한도가 작은 Provider에서 도구가 많은 상태로 질문 → 탐색(Discovery)으로 도구를 찾아 사용하거나, 한도를 맞출 수 없으면 "provider input contract … not sent" 진단으로 종료 (한도 초과 요청 오류가 Provider에서 나오지 않음).
+
+---
+
+## 이전 Checklist (`qa4`)
+
+## PO UAT Checklist — `b01-s05-native-uat-hf02-qa4`
 
 - **Candidate**: `b01-s05-native-uat-hf02-qa4` (Prerelease; QA1/QA2/QA3 불변 보존)
 - **Primary Package**: `HDAI-B0.1-win-x64.zip` (SHA-256 `ecbc5513d74df4d087f43215f5b0244313a4ae8c6de6448a804cf7037e6da1eb`)

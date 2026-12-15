@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "work_order": "WO-B01-S05-UAT-HF02-CLOSE-03 REV.01 FINAL",
-  "candidate": "b01-s05-native-uat-hf02-qa4",
+  "work_order": "WO-B01-S05-UAT-HF02-CLOSE-04 REV.00",
+  "candidate": "b01-s05-native-uat-hf02-qa5",
   "previous_candidates": [
     "b01-s05-adaptive-rev01-qa1",
     "b01-s05-adaptive-rev01-qa2",
@@ -9,34 +9,34 @@
     "b01-s05-native-uat-hf01-qa1",
     "b01-s05-native-uat-hf02-qa1",
     "b01-s05-native-uat-hf02-qa2",
-    "b01-s05-native-uat-hf02-qa3"
+    "b01-s05-native-uat-hf02-qa3",
+    "b01-s05-native-uat-hf02-qa4"
   ],
-  "assembly_sha": "b7f57727ba5ad0634845c5def5371f4c9daa20f3",
-  "disposition": "ENGINEERING_COMPLETE / PACKAGE_VERIFIED / MACOS_PRODUCT_TESTED / WINDOWS_GUI_PO_UAT_REQUIRED / LIVE_PROVIDER_NOT_VERIFIED",
+  "assembly_sha": "482df4211dbd14fdbdaac6ef518bcb900fc11dfa",
+  "disposition": "AUDIT_FIXES_COMPLETE / PACKAGE_VERIFIED / MACOS_PRODUCT_TESTED / WINDOWS_GUI_PO_UAT_REQUIRED / LIVE_PROVIDER_NOT_VERIFIED",
   "frozen_s04_core_baseline": "b01-s04-core-hf02-qa1",
   "frozen_s04_native_baseline": "b01-s04-native-hf01-qa3",
   "frozen_rollback": "b01-s04-core-hf01-qa1",
   "phase0_freeze": "ad94130008479a211bf939db06d77cc5481ab9fb",
-  "pins_sha256": "639d2eaec53e20479600d5e874e617c4dd5b0e760fdfd76129e5ae8b7b50efe6",
+  "pins_sha256": "d2649adc77d04b23082c76263d5bf7d66a2bbcdb1056425a9cef623947fb258b",
   "sha_record": {
     "agcore": {
-      "qa3_diff_baseline": "6a5369a0dc1b83c89c8227448253ac1d7c583bdb",
-      "working_head_at_takeover": "1fdcae1649e69505c13ee7efe3438f4c4ea7ef65",
-      "engineering_final": "a9a3216f5368d10124a0252f9bcf9381f469c97e"
+      "qa4_audit_baseline": "a9a3216f5368d10124a0252f9bcf9381f469c97e",
+      "engineering_final": "e2e011cb7fd7e0955b5f59be9146802ba27a1ef4"
     },
     "frontend": {
-      "qa3_diff_baseline": "8497c21c3863d2b1a46df56d7d272038c1292488",
-      "working_head_at_takeover": "8497c21c3863d2b1a46df56d7d272038c1292488",
-      "engineering_final": "5ab538048ba6232f685a488d295db548572f9666"
+      "qa4_audit_baseline": "5ab538048ba6232f685a488d295db548572f9666",
+      "engineering_final": "5ab538048ba6232f685a488d295db548572f9666",
+      "changed": false
     },
     "desktop": {
-      "qa3_diff_baseline": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
-      "working_head_at_takeover": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
-      "engineering_final": "b7f57727ba5ad0634845c5def5371f4c9daa20f3",
-      "src_tauri_diff_from_qa3": 0
+      "qa4_audit_baseline": "b7f57727ba5ad0634845c5def5371f4c9daa20f3",
+      "engineering_final": "482df4211dbd14fdbdaac6ef518bcb900fc11dfa",
+      "src_tauri_diff_from_qa4": 0,
+      "change": "pins only"
     },
     "research_hub": {
-      "qa3_diff_baseline": "686fc47c779b69b88ecf24d7a1d3c7e0ab3ef514"
+      "qa4_audit_baseline": "c930e5b"
     }
   },
   "windows_native_binary": {
@@ -59,48 +59,53 @@
       "allow-hdai-pick-files",
       "allow-hdai-read-staged-file-chunk"
     ],
-    "reused_from": "b01-s05-native-uat-hf02-qa3",
-    "reuse_basis": "src-tauri unchanged (empty diff b75508d..b7f5772); tauri.conf frontendDist=boot, frontend shipped as components/frontend"
+    "reused_from": "b01-s05-native-uat-hf02-qa3 (via qa4)",
+    "reuse_basis": "src-tauri unchanged (empty diff b75508d..482df42); tauri.conf frontendDist=boot"
   },
   "packages": {
     "HDAI-B0.1-win-x64.zip": {
-      "sha256": "ecbc5513d74df4d087f43215f5b0244313a4ae8c6de6448a804cf7037e6da1eb",
-      "bytes": 184663375,
+      "sha256": "da9f5710f13532ab86b466de2dd4159d65ce3bbc865017e90bffff36caa205e7",
+      "bytes": 184681305,
       "native_host": "QA3 HDAI.exe reused (src-tauri diff 0; frontendDist=boot)",
       "archive_and_pins": "PACKAGE_VERIFIED",
       "local_runtime": "WINDOWS_GUI_PO_UAT_REQUIRED"
     },
     "HDAI-B0.1-macos-arm64.zip": {
-      "sha256": "e3943006de894cf3b3c6c63391061055f252ff00d1970c06c63932186ef554e5",
-      "bytes": 191938069,
+      "sha256": "31b975c203d9e8f33551a4150b22153a6de0a3ad3f32eee2410012cef688d68d",
+      "bytes": 191955968,
       "archive_and_pins": "PACKAGE_VERIFIED",
-      "local_runtime": "ACTUAL_PRODUCT_TESTED (smoke 58/58, FIX-11 product E2E 13/13, in-app browser UI check)"
+      "local_runtime": "ACTUAL_PRODUCT_TESTED (smoke 58/58, FIX-11 product E2E 13/13)"
     },
     "HDAI-B0.1-linux-x64.zip": {
-      "sha256": "255933c152847f2e0ea4090914d6dcbb597fa2ac96d2964dbde9d0884be553c1",
-      "bytes": 226093837,
+      "sha256": "ad4b2060b90c492526510d0d32e4b35ba17daeda4969c11e2ac0bf138522767d",
+      "bytes": 226111832,
       "archive_and_pins": "PACKAGE_VERIFIED",
       "local_runtime": "BLOCKED (no host)"
     },
     "HDAI-B0.1-linux-arm64.zip": {
-      "sha256": "737c7f65c0ff09cedc8edca03a8183410c113e2bff457cb7d8dafd0ea71eb328",
-      "bytes": 214894049,
+      "sha256": "5b8d5392b1f8a49b228a113a46a51aaf16ad2c084852699642f7b43ec584d9fb",
+      "bytes": 214911994,
       "archive_and_pins": "PACKAGE_VERIFIED",
       "local_runtime": "BLOCKED (no host)"
     },
-    "HD2AI-Server-B01-S05-NATIVE-UAT-HF02-QA4.tar.gz": {
-      "sha256": "708347de534ba0abf574c0fde4ee8d4fc8db0a4844dba0283d397a661eb551a7",
-      "bytes": 10534912,
+    "HD2AI-Server-B01-S05-NATIVE-UAT-HF02-QA5.tar.gz": {
+      "sha256": "cc5bf4110ea17308539e3a8276a7f172355e4653acce90304291b349ccc7ee78",
+      "bytes": 10541990,
       "archive_and_pins": "PACKAGE_VERIFIED",
-      "local_runtime": "AGCORE_STARTUP_TESTED (health 200, unauthenticated run/workspaces 401, clean stop; same as QA3 server)"
+      "local_runtime": "AGCORE_STARTUP_TESTED (health 200, unauthenticated run/workspaces 401, clean stop)"
     }
   },
   "external_provider_calls": 0,
   "provider_evaluation": "NOT_RUN (PO_UAT_REQUIRED)",
-  "independent_qa": "PENDING_DIFF_AUDIT",
+  "independent_qa": "PENDING_DIFF_AUDIT (QA4 -> QA5)",
   "po_uat": "PENDING",
   "formal_acceptance": "HOLD",
   "main_merge": "HOLD",
   "production_deployment": "HOLD",
-  "server_frontend_base_path": "/admin/hd2ai-beta/"
+  "server_frontend_base_path": "/admin/hd2ai-beta/",
+  "audit_findings": {
+    "F01": "CONFIRMED_DEFECT_FIXED",
+    "F02": "CONFIRMED_DEFECT_FIXED",
+    "F03": "CONFIRMED_DEFECT_FIXED (P1: unapproved reference file activated on QA4)"
+  }
 }

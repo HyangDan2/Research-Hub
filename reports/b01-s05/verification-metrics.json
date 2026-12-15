@@ -1,64 +1,44 @@
 {
   "evidence_type": "engineering_unit_api_sse_integration_macos_product_and_packages",
-  "candidate": "b01-s05-native-uat-hf02-qa4",
-  "work_order": "WO-B01-S05-UAT-HF02-CLOSE-03 REV.01 FINAL",
+  "candidate": "b01-s05-native-uat-hf02-qa5",
+  "work_order": "WO-B01-S05-UAT-HF02-CLOSE-04 REV.00",
   "agcore": {
-    "sha": "a9a3216f5368d10124a0252f9bcf9381f469c97e",
+    "sha": "e2e011cb7fd7e0955b5f59be9146802ba27a1ef4",
+    "close04_tests": 13,
+    "close04_failures": 0,
+    "close04_failures_on_qa4_a9a3216": 12,
+    "close04_junit_sha256": "324fb677c3b82b88b2ac46343e2400424d422271b653e70107790f836c49be94",
     "close03_tests": 30,
     "close03_failures": 0,
-    "close03_junit_sha256": "baf87591f848463e06f8af86dce99ec5ac5da270ff9f677072db10c1d494de0e",
+    "hf02_tests": 13,
+    "hf02_failures": 0,
     "full_suite": {
+      "failed": 76,
+      "passed": 1073,
+      "skipped": 176,
+      "errors": 63,
+      "new_failures_vs_qa3_baseline_141_ids": 0,
+      "baseline_failures_fixed": 2
+    },
+    "qa4_full_suite": {
       "failed": 76,
       "passed": 1061,
       "skipped": 176,
-      "errors": 63,
-      "new_failures_vs_qa3": 0,
-      "baseline_failures_fixed": 2
-    },
-    "qa3_full_suite": {
-      "failed": 78,
-      "passed": 1029,
       "errors": 63
     }
   },
   "frontend": {
     "sha": "5ab538048ba6232f685a488d295db548572f9666",
-    "tsc": "PASS",
-    "new_failures_vs_qa3": 0,
-    "tests": {
-      "agent-client": "10/1 (qa3 9/1, 1 pre-existing)",
-      "close03-authoring-isolation": "2/0",
-      "close03-workspace-progress": "4/0",
-      "r2-integration": "18/3 (= qa3)"
-    }
+    "changed": false
   },
   "desktop": {
-    "sha": "b7f57727ba5ad0634845c5def5371f4c9daa20f3",
-    "src_tauri_diff_from_qa3": 0,
+    "sha": "482df4211dbd14fdbdaac6ef518bcb900fc11dfa",
+    "src_tauri_diff_from_qa4": 0,
     "windows_hdai_exe_sha256": "9a9ed274c5b6083ad669e90ac31643f28f7c50d37a13ef5c50375dc68888a693"
   },
   "macos_product": {
     "smoke_b01": "58/58",
-    "fix11_product_e2e": "13/13",
-    "fix11_product_e2e_detail": {
-      "files": 4800,
-      "admission_http_s": 0.0052,
-      "scan_complete_s": 31.8,
-      "foreground_p95_s": {
-        "status": 0.0146,
-        "write": 0.4627,
-        "list_root": 0.0058,
-        "health": 0.0032
-      },
-      "foreground_samples": 98,
-      "close_during_scan": {
-        "admission_s": 0.0065,
-        "after_close": 50,
-        "two_seconds_later": 50,
-        "scan_state": "cancelled"
-      }
-    },
-    "ui_check": "in-app browser: connect 4,800-file folder -> chip '파일 탐색 중 0/4800' within 1 s, composer enabled, explorer listed folders, progress to '완료 — 색인 4800/4800' at ~38 s"
+    "fix11_product_e2e": "13/13"
   },
   "server_package": {
     "agcore_health": 200,
@@ -66,99 +46,8 @@
     "unauthenticated_workspaces": 401,
     "clean_stop": true
   },
-  "performance": {
-    "conditions": {
-      "storage": "local APFS SSD (macOS, tmp dir)",
-      "file_size_bytes": 490,
-      "type": ".md text",
-      "embedding": "none (metadata scan; indexer not running)",
-      "network": "none",
-      "python": "3.12.16"
-    },
-    "qa3_blocking_admission_s": {
-      "100": 0.23,
-      "1000": 2.38,
-      "10000": 24.58
-    },
-    "fixture_background": [
-      {
-        "files": 100,
-        "background": true,
-        "admission_s": 0.003,
-        "first_file_visible_s": 0.0433,
-        "scan_complete_s": 0.3089,
-        "files_per_s": 323.8,
-        "list_files_p95_during_scan_s": 0.0341,
-        "warm_resync_s": 0.0059,
-        "changed_files": 1,
-        "incremental_resync_s": 0.0094,
-        "reprocessed_modified": 1,
-        "unchanged": 99
-      },
-      {
-        "files": 1000,
-        "background": true,
-        "admission_s": 0.0029,
-        "first_file_visible_s": 0.0358,
-        "scan_complete_s": 2.6981,
-        "files_per_s": 370.6,
-        "list_files_p95_during_scan_s": 0.3456,
-        "warm_resync_s": 0.03,
-        "changed_files": 10,
-        "incremental_resync_s": 0.0678,
-        "reprocessed_modified": 10,
-        "unchanged": 990
-      },
-      {
-        "files": 10000,
-        "background": true,
-        "admission_s": 0.0039,
-        "first_file_visible_s": 0.1881,
-        "scan_complete_s": 29.8295,
-        "files_per_s": 335.2,
-        "list_files_p95_during_scan_s": 3.0069,
-        "warm_resync_s": 0.4871,
-        "changed_files": 100,
-        "incremental_resync_s": 0.8542,
-        "reprocessed_modified": 100,
-        "unchanged": 9900
-      }
-    ],
-    "fixture_foreground": {
-      "admission_cold_100": {
-        "runs": 20,
-        "p50_s": 0.0041,
-        "p95_s": 0.0078,
-        "max_s": 0.0093
-      },
-      "admission_cold_1000": {
-        "runs": 20,
-        "p50_s": 0.0037,
-        "p95_s": 0.0098,
-        "max_s": 0.0264
-      },
-      "scan_10k": {
-        "admission_s": 0.0043,
-        "scan_complete_s": 25.32,
-        "files_rows": 10200,
-        "foreground_direct_read_unscanned_p95_s": 0.0289,
-        "foreground_lock_wait_p95_s": 0.0718,
-        "lock_wait_max_s": 0.1082,
-        "foreground_write_p95_s": 0.0096,
-        "samples": 200,
-        "fg_files_written": 200
-      },
-      "reopen_warm_10k_admission_s": 0.0019,
-      "reopen_warm_10k_scan_s": 0.642
-    },
-    "p95_target_local_admission_lt_1s": "MET (fixture 20 runs + macOS product HTTP)",
-    "not_measured": [
-      "Windows NTFS/Defender",
-      "network drive",
-      "live provider embedding"
-    ]
-  },
   "external_provider_calls": 0,
   "package_verification": "ALL_OK",
-  "generated_at": "2026-12-15T14:07:06+00:00"
+  "generated_at": "2026-12-15T15:10:29+00:00",
+  "performance": "unchanged from qa4 (CLOSE-04 touched no workspace/scan code); see qa4 verification-metrics.json"
 }

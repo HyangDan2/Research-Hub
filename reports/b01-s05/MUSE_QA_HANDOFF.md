@@ -1,4 +1,41 @@
-# Muse Independent QA Handoff — `b01-s05-native-uat-hf02-qa4`
+# Muse Independent QA Handoff — `b01-s05-native-uat-hf02-qa5`
+
+- **Work Order**: `WO-B01-S05-UAT-HF02-CLOSE-04 — REV.00` (Residual Risk Audit & Conditional Correction)
+- **Target Candidate**: `b01-s05-native-uat-hf02-qa5` (Prerelease on `HyangDan2/AGPilot0017`, target `482df4211dbd…`)
+- **Audit Mode**: **Single Diff-focused Independent QA** (QA4 → QA5 diff만; 과거 전체 QA 재실행 불요). Claude 결과는 자기 감사이며 독립 QA를 대체하지 않음.
+
+## 1. Exact Diff Scope (QA4 → QA5)
+
+| Repo | QA4 | QA5 | Focus |
+|---|---|---|---|
+| `AGPilot0005` AGCore | `a9a3216f5368d10124a0252f9bcf9381f469c97e` | `e2e011cb7fd7e0955b5f59be9146802ba27a1ef4` | `app/` 9 files +290/−29, 테스트 1 file (13) |
+| `AGPilot0011` Frontend | `5ab538048ba6232f685a488d295db548572f9666` | 동일 | 변경 없음 |
+| `AGPilot0017` Desktop | `b7f57727ba5ad0634845c5def5371f4c9daa20f3` | `482df4211dbd14fdbdaac6ef518bcb900fc11dfa` | Pin만; `src-tauri` diff 0 |
+
+Diff 명령: `git diff a9a3216..e2e011c` (AGCore), `git diff b7f5772..482df42` (Desktop).
+
+## 2. Recommended Diff-Audit Checks
+
+1. **F01** `tool_evidence.py::_guard_progress` — 보유 판정이 `evidence_prompt.restore_calls_in_prompt`(graph가 최종 Prompt에서 기록) 기준인지; 커버 범위 판정; `stalled > MAX_SAME_RANGE_RESTORES`에서만 `evidence_restore_no_progress`. `delivery_gate.py::_restore_stall_recovered`가 실제 진전(Prompt 보유 또는 같은 Reference의 이후 성공) 없이 완료를 인정하지 않는지 — `test_f01_bounded_restore_without_any_progress_still_fails_the_run`.
+2. **F02** `omni_tools.py::_catalog_enabled(for_authority=True)` — 권한 집합에만 `catalog.discover` 추가, 노출·실행은 Discovery 활성 시만. `graph.py` 최종 요청 검사 — Tool을 제거하지 않는지, 재압축이 System·현재 사용자 메시지를 보존하는지, 불가 시 미전송 + 정확한 진단. 예산 증액·가상 한도 없음.
+3. **F03** `runner.py` — `content_checksum`이 서버에서 Card 생성 시 계산되는지(모델 인자 아님), Card가 모든 파일 표시. `project.set_item_enabled`의 Lock 내 재검사, `managed_authoring.py`의 Binding 누락 Fail-closed와 Learning Candidate 우선 거부. `_managed_state`가 관리 Authoring 함수에만 적용되는지(일반 Workspace Read Pin 불변). `omni_tools.py` `not_applied` 분기가 Builtin에만 적용되는지. 모델이 넘기는 `configuration_checksum`은 사전 검사용일 뿐 승인 Binding을 대체하지 않음.
+4. **Package**: 5개 아카이브 SHA = `CHECKSUMS.sha256`; `component-pins.json` SHA-256 `d2649adc77d04b23082c76263d5bf7d66a2bbcdb1056425a9cef623947fb258b` (SSoT = Release = Server tar 내부); Win `HDAI.exe` = QA3 `9a9ed274…a693`; `external_provider_calls = 0`.
+
+## 3. Evidence
+
+- D-03 Rev.05 §1~§5 (판정·근본 원인·Before/After), `verification-metrics.json`, `RELEASE_MANIFEST.json`, `CHECKSUMS.sha256`, `component-pins.json` — Research-Hub `reports/b01-s05/`.
+- CLOSE-04 테스트: QA4 코드에서 12 FAIL / 1 PASS → QA5 13/13 PASS (JUnit `324fb677…be94`). 전체 회귀: 141 기준 ids 대비 신규 실패 0.
+
+## 4. Known Limits
+
+- 미검증: Windows GUI, Live Provider (PO UAT). Fixture PASS ≠ 실기 PASS.
+- Deferred: F04, F05, OS Event Watcher, Scan Cursor Resume.
+
+---
+
+## 이전 Handoff (`qa4`)
+
+## Muse Independent QA Handoff — `b01-s05-native-uat-hf02-qa4`
 
 - **Work Order**: `WO-B01-S05-UAT-HF02-CLOSE-03 — REV.01 FINAL`
 - **Target Candidate**: `b01-s05-native-uat-hf02-qa4` (Prerelease on `HyangDan2/AGPilot0017`, target `b7f57727ba5a…`)
