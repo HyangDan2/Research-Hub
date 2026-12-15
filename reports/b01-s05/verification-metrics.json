@@ -1,60 +1,164 @@
 {
-  "evidence_type": "engineering_fixtures_ci_windows_build_and_local_packages",
-  "candidate": "b01-s05-native-uat-hf02-qa3",
+  "evidence_type": "engineering_unit_api_sse_integration_macos_product_and_packages",
+  "candidate": "b01-s05-native-uat-hf02-qa4",
+  "work_order": "WO-B01-S05-UAT-HF02-CLOSE-03 REV.01 FINAL",
   "agcore": {
-    "sha": "6a5369a0dc1b83c89c8227448253ac1d7c583bdb",
-    "tests": 60,
-    "failures": 0,
-    "junit_sha256": "cdacf9b019bbdc90402d777235e8bab0f23acb8ffe5b987170c7fd0d8e041730"
+    "sha": "a9a3216f5368d10124a0252f9bcf9381f469c97e",
+    "close03_tests": 30,
+    "close03_failures": 0,
+    "close03_junit_sha256": "baf87591f848463e06f8af86dce99ec5ac5da270ff9f677072db10c1d494de0e",
+    "full_suite": {
+      "failed": 76,
+      "passed": 1061,
+      "skipped": 176,
+      "errors": 63,
+      "new_failures_vs_qa3": 0,
+      "baseline_failures_fixed": 2
+    },
+    "qa3_full_suite": {
+      "failed": 78,
+      "passed": 1029,
+      "errors": 63
+    }
   },
   "frontend": {
-    "sha": "8497c21c3863d2b1a46df56d7d272038c1292488",
-    "desktop_build": "PASS",
-    "server_beta_build": "PASS",
-    "server_asset_prefix": "/admin/hd2ai-beta/assets/",
-    "approval_card_pinned_above_composer": true,
-    "approval_refresh_restore_wired": true
+    "sha": "5ab538048ba6232f685a488d295db548572f9666",
+    "tsc": "PASS",
+    "new_failures_vs_qa3": 0,
+    "tests": {
+      "agent-client": "10/1 (qa3 9/1, 1 pre-existing)",
+      "close03-authoring-isolation": "2/0",
+      "close03-workspace-progress": "4/0",
+      "r2-integration": "18/3 (= qa3)"
+    }
   },
   "desktop": {
-    "sha": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
-    "windows_native_source_sha": "77fbf82414fded205e73b2f5fb25df0d539fcd8e",
-    "windows_ci_workflow": "s04-native-windows",
-    "windows_ci_run_id": 49527088149,
-    "windows_rust_tests": "9/9 PASS",
-    "windows_python_uct_tests": "19/19 PASS",
-    "windows_hdai_exe_sha256": "9a9ed274c5b6083ad669e90ac31643f28f7c50d37a13ef5c50375dc68888a693",
-    "windows_hdai_exe_bytes": 8398848,
-    "tauri_acl_app_manifest_commands": 10
+    "sha": "b7f57727ba5ad0634845c5def5371f4c9daa20f3",
+    "src_tauri_diff_from_qa3": 0,
+    "windows_hdai_exe_sha256": "9a9ed274c5b6083ad669e90ac31643f28f7c50d37a13ef5c50375dc68888a693"
   },
-  "enterprise_write_approval": {
-    "side_effects_require_approval_default": true,
-    "managed_authoring_context_inputs_bound": true,
-    "recoverable_tool_args_enabled": true,
-    "max_fallback_depth": 3
-  },
-  "provider": {
-    "status": "NOT_VERIFIED",
-    "po_uat_runner_ready": true,
-    "external_calls": 0,
-    "task_success": null,
-    "accuracy": null,
-    "reference_cost_per_success": null,
-    "efficiency_gain": null
-  },
-  "package_smoke": {
-    "macos_arm64": {
-      "passed": 58,
-      "total": 58,
-      "evidence_sha256": "11ce5d56682b8aa07a7af1cd72c0b06e60c2b72443fe36874e3d315da7ab09f0"
+  "macos_product": {
+    "smoke_b01": "58/58",
+    "fix11_product_e2e": "13/13",
+    "fix11_product_e2e_detail": {
+      "files": 4800,
+      "admission_http_s": 0.0052,
+      "scan_complete_s": 31.8,
+      "foreground_p95_s": {
+        "status": 0.0146,
+        "write": 0.4627,
+        "list_root": 0.0058,
+        "health": 0.0032
+      },
+      "foreground_samples": 98,
+      "close_during_scan": {
+        "admission_s": 0.0065,
+        "after_close": 50,
+        "two_seconds_later": 50,
+        "scan_state": "cancelled"
+      }
     },
-    "server_local": {
-      "passed": 6,
-      "total": 6,
-      "evidence_sha256": "6eb545eabb4cf19a77593106a717d2613b68d8cf24eb881e504efaf197c9fff7"
+    "ui_check": "in-app browser: connect 4,800-file folder -> chip '파일 탐색 중 0/4800' within 1 s, composer enabled, explorer listed folders, progress to '완료 — 색인 4800/4800' at ~38 s"
+  },
+  "server_package": {
+    "agcore_health": 200,
+    "unauthenticated_run": 401,
+    "unauthenticated_workspaces": 401,
+    "clean_stop": true
+  },
+  "performance": {
+    "conditions": {
+      "storage": "local APFS SSD (macOS, tmp dir)",
+      "file_size_bytes": 490,
+      "type": ".md text",
+      "embedding": "none (metadata scan; indexer not running)",
+      "network": "none",
+      "python": "3.12.16"
     },
-    "windows_x64": "WINDOWS_BINARY_BUILT / PACKAGE_VERIFIED / IPC_RUNTIME_NOT_VERIFIED / PO_VERIFICATION_REQUIRED",
-    "linux_x64": "PACKAGE_VERIFIED / RUNTIME_BLOCKED",
-    "linux_arm64": "PACKAGE_VERIFIED / RUNTIME_BLOCKED",
-    "external_provider_calls": 0
-  }
+    "qa3_blocking_admission_s": {
+      "100": 0.23,
+      "1000": 2.38,
+      "10000": 24.58
+    },
+    "fixture_background": [
+      {
+        "files": 100,
+        "background": true,
+        "admission_s": 0.003,
+        "first_file_visible_s": 0.0433,
+        "scan_complete_s": 0.3089,
+        "files_per_s": 323.8,
+        "list_files_p95_during_scan_s": 0.0341,
+        "warm_resync_s": 0.0059,
+        "changed_files": 1,
+        "incremental_resync_s": 0.0094,
+        "reprocessed_modified": 1,
+        "unchanged": 99
+      },
+      {
+        "files": 1000,
+        "background": true,
+        "admission_s": 0.0029,
+        "first_file_visible_s": 0.0358,
+        "scan_complete_s": 2.6981,
+        "files_per_s": 370.6,
+        "list_files_p95_during_scan_s": 0.3456,
+        "warm_resync_s": 0.03,
+        "changed_files": 10,
+        "incremental_resync_s": 0.0678,
+        "reprocessed_modified": 10,
+        "unchanged": 990
+      },
+      {
+        "files": 10000,
+        "background": true,
+        "admission_s": 0.0039,
+        "first_file_visible_s": 0.1881,
+        "scan_complete_s": 29.8295,
+        "files_per_s": 335.2,
+        "list_files_p95_during_scan_s": 3.0069,
+        "warm_resync_s": 0.4871,
+        "changed_files": 100,
+        "incremental_resync_s": 0.8542,
+        "reprocessed_modified": 100,
+        "unchanged": 9900
+      }
+    ],
+    "fixture_foreground": {
+      "admission_cold_100": {
+        "runs": 20,
+        "p50_s": 0.0041,
+        "p95_s": 0.0078,
+        "max_s": 0.0093
+      },
+      "admission_cold_1000": {
+        "runs": 20,
+        "p50_s": 0.0037,
+        "p95_s": 0.0098,
+        "max_s": 0.0264
+      },
+      "scan_10k": {
+        "admission_s": 0.0043,
+        "scan_complete_s": 25.32,
+        "files_rows": 10200,
+        "foreground_direct_read_unscanned_p95_s": 0.0289,
+        "foreground_lock_wait_p95_s": 0.0718,
+        "lock_wait_max_s": 0.1082,
+        "foreground_write_p95_s": 0.0096,
+        "samples": 200,
+        "fg_files_written": 200
+      },
+      "reopen_warm_10k_admission_s": 0.0019,
+      "reopen_warm_10k_scan_s": 0.642
+    },
+    "p95_target_local_admission_lt_1s": "MET (fixture 20 runs + macOS product HTTP)",
+    "not_measured": [
+      "Windows NTFS/Defender",
+      "network drive",
+      "live provider embedding"
+    ]
+  },
+  "external_provider_calls": 0,
+  "package_verification": "ALL_OK",
+  "generated_at": "2026-12-15T14:07:06+00:00"
 }

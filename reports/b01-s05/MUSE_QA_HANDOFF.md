@@ -1,10 +1,51 @@
-# Muse Independent QA Handoff — `b01-s05-native-uat-hf02-qa3`
+# Muse Independent QA Handoff — `b01-s05-native-uat-hf02-qa4`
+
+- **Work Order**: `WO-B01-S05-UAT-HF02-CLOSE-03 — REV.01 FINAL`
+- **Target Candidate**: `b01-s05-native-uat-hf02-qa4` (Prerelease on `HyangDan2/AGPilot0017`, target `b7f57727ba5a…`)
+- **Audit Mode**: **Single Diff-focused Independent QA** (QA3 → QA4 diff, package integrity; 과거 전체 QA 재실행 불요)
+- **Requested Disposition Rule**: WO §9.1 — 조건 6개 충족 시 `QA CONDITIONAL PASS (PO UAT READY)`. 조건부 PASS ≠ 제품 승인·Main Merge·Production.
+
+## 1. Exact Diff Scope (QA3 → QA4)
+
+| Repo | QA3 Diff Baseline | Working HEAD at Takeover | QA4 Final | Focus |
+|---|---|---|---|---|
+| `AGPilot0005` AGCore | `6a5369a0dc1b83c89c8227448253ac1d7c583bdb` | `1fdcae1649e69505c13ee7efe3438f4c4ea7ef65` (정책 커밋 `b5e3616`, `1fdcae1` 보존) | `a9a3216f5368d10124a0252f9bcf9381f469c97e` | `app/` 23 files +1,158/−225 |
+| `AGPilot0011` Frontend | `8497c21c3863d2b1a46df56d7d272038c1292488` | 동일 | `5ab538048ba6232f685a488d295db548572f9666` | 11 files +280/−25 |
+| `AGPilot0017` Desktop | `b75508d204fe3e5a74e52330b1632c3cfcaac773` | 동일 | `b7f57727ba5ad0634845c5def5371f4c9daa20f3` | Pin만 (`scripts/assemble_b01.sh`, `release-manifest.json`); `src-tauri` diff 0 |
+
+Diff 명령: `git diff 6a5369a0..a9a3216 -- app tests` (AGCore, 정책 문서 커밋 2개는 `1fdcae1`까지 포함됨), `git diff 8497c21..5ab5380` (FE), `git diff b75508d..b7f5772` (Desktop).
+
+## 2. Recommended Diff-Audit Checks
+
+1. **FIX-07** `app/schemas/events.py` SSE `id:` = JSON `event_id`; `event_bus.py::resume_pause()` Pause Marker 해제. FE `agentClient.ts`: 응답 유실 시 결정 재전송 없이 Run 상태 조회; 복원 Card Binding이 실시간 Card와 동일. Approval 검증(ID·Tool·Args Hash·Target·Revision·Scope·Expiry) 약화 없음 확인. 테스트: `test_fix07_*` 4건, FE `agcore-sse-contract` harness.
+2. **FIX-08** `tool_evidence.py::project(fits=…)` 압박 기반 Offload; `graph.py` Restore 안내 축소; `no_progress` 상한(>3); Non-workspace Attachment가 Workspace 권한을 얻지 않음. 테스트: `test_fix08_*` 5건.
+3. **FIX-09** Direct Exposure 기본값, `plan_exposure()`가 모델 호출 **이전** 결정·기록(숨은 Fallback 없음), Provider 한도 미확인 시 가상 한도 없음, 8,000 고정 상한 제거가 명시 제한을 무시하지 않음, 추정 Usage는 `usage_estimated_*`. 테스트: `test_fix09_*` 4건.
+4. **FIX-10** `project.item_activate`: `approval_required`·write·Workspace-bound·Human Principal·Content Hash Binding·Learning Candidate 제외, 기존 `ApprovalAuthority`/Ledger 재사용(별도 엔진 없음). Preflight가 승인·Ledger Claim **이전**에 Read-only로 실행되며 무효 초안이 효과를 내지 않음. Delivery Gate `_preflight_refused` 회복 판정이 실제 성공 없이 완료를 선언하지 않는지. Policy Migration v3가 기존 사용자 정책을 보존하는지. 테스트: `test_fix10_*` 6건, FE `close03-authoring-isolation`.
+5. **FIX-11** `sync.py` Lock 분리(Scan/Hash 무Lock, 50행 Batch Commit에서 Epoch·Lifecycle 재확인), Revision 일치 시에만 사전 Hash 적용, 삭제 3조건, `manager.py` Close/Disconnect 취소, 재시작 Reconciliation, `folder.stat_relative` 게이트(Symlink·Exclude·`.gitignore`), `rootfs.py` Single-flight(취소 shield), `tools.py` `index_coverage`. 테스트: `_fix11.py` 10건 + `test_fix11_chat_and_direct_read_while_admission_scan_runs`.
+6. **Package**: 5개 아카이브 SHA = `CHECKSUMS.sha256`; Desktop ZIP의 `app/assembly-provenance.json` Component SHA = `component-pins.json`; Server tar 내부 `component-pins.json` = SSoT = Release (SHA-256 `639d2eae…efe6`); Win `HDAI.exe` = QA3 `9a9ed274…a693`; `external_provider_calls = 0`.
+
+## 3. Evidence Locations
+
+- D-01 / D-02 / D-03 (Rev.04), `verification-metrics.json`, `RELEASE_MANIFEST.json`, `CHECKSUMS.sha256`, `component-pins.json` — Research-Hub `reports/b01-s05/`.
+- 회귀 기준: QA3 사전 실패 141 ids 대비 신규 실패 0 (AGCore 76F/1061P/176S/63E).
+
+## 4. Known Limits (Muse 판정 시 참고)
+
+- 미검증 필수 실기: Windows GUI, Live Provider — 환경 제약, PO UAT Checklist로 이관.
+- Deferrable(미착수, PO 서면 승인 필요): OS Event Watcher, Scan Cursor Resume, Throughput 최적화. Warm/Incremental Resync는 QA3보다 느림(Background, 비차단) — D-03 §4.
+- 10,000 파일 전체 재귀 Listing은 Scan 중 p95 3.0 s (UI는 폴더 단위 Listing 사용).
+
+---
+
+## 이전 Handoff (`qa3`)
+
+## Muse Independent QA Handoff — `b01-s05-native-uat-hf02-qa3`
 
 - **Work Order**: `WO-B01-S05-UAT-HF02-CLOSE-02 — REV.01 FINAL` + `FIX-06`
 - **Target Candidate**: `b01-s05-native-uat-hf02-qa3`
 - **Audit Mode**: **Single Diff-Focused Independent QA** (audit QA2 -> QA3 diffs & binary provenance; do not re-run full historical QA)
 
-## 1. Exact Diff Scope (QA2 -> QA3)
+### 1. Exact Diff Scope (QA2 -> QA3)
 
 | Repo | QA2 SHA | QA3 Target SHA | Focus |
 |---|---|---|---|
@@ -12,7 +53,7 @@
 | `AGPilot0011` (Frontend) | `5f4baf5ff20363b1beb62c50b48697bdff139892` | `8497c21c3863d2b1a46df56d7d272038c1292488` | FIX-05 (`agentClient.ts`, `AgentRunPanel.tsx` structured preview, `App.tsx` Composer-pinned Approval Card + `getAgentRun` refresh restore) |
 | `AGPilot0017` (Desktop) | `00cb0825f0644e283e5793dea9723b0920858b83` | `b75508d204fe3e5a74e52330b1632c3cfcaac773` (Windows EXE built at `77fbf824...`) | FIX-01 (`src-tauri/build.rs` `AppManifest`, `capabilities/default.json` 10 `allow-hdai-*`, `test_uct07` drift guard) |
 
-## 2. Recommended Muse Diff-Audit Checks
+### 2. Recommended Muse Diff-Audit Checks
 
 1. Verify `HDAI-B0.1-win-x64.zip` embeds `HDAI.exe` (`9a9ed274...`, Run `49527088149`) with `allow-hdai-*` permissions restricted to `windows: ["main"]` and loopback origins only.
 2. Verify `side_effects_require_approval=True` in both `omni.py` and `runner.py`, no approval bypass flag added to product code, and `test_b01_s04_control.py` update matches §9 Intentional Policy Change.
