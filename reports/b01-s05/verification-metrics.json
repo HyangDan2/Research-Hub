@@ -1,26 +1,32 @@
 {
-  "evidence_type": "engineering_fixtures_and_local_packages",
-  "candidate": "b01-s05-native-uat-hf02-qa1",
+  "evidence_type": "engineering_fixtures_ci_windows_build_and_local_packages",
+  "candidate": "b01-s05-native-uat-hf02-qa2",
   "agcore": {
-    "sha": "35410d99630aec2eb4f76d4c6383e0b3228c45db",
-    "tests": 53,
+    "sha": "2c31ef460f9451be7857f5cef1edd9c98f88b9f1",
+    "tests": 56,
     "failures": 0,
-    "junit_sha256": "2f6824c504a4bf8132c714b8f338fe6ed1076dd495eecfc8ae6f5f5e0aec41b1"
+    "junit_sha256": "876521f5a02fa50076991f73f4a78cb9c25aebc46931ad0830b53879c6b742b8"
   },
   "frontend": {
-    "sha": "53b12db29ab5ec421311c4154cddf67db6b76df6",
+    "sha": "5f4baf5ff20363b1beb62c50b48697bdff139892",
     "desktop_build": "PASS",
     "server_beta_build": "PASS",
-    "server_asset_prefix": "/admin/hd2ai-beta/assets/"
+    "server_asset_prefix": "/admin/hd2ai-beta/assets/",
+    "legacy_base64_native_attachment_removed": true
   },
   "desktop": {
-    "sha": "a0a46b49f6b0fe05dab31376bb48712305461a82",
-    "windows_rust_binary_rebuild": "REQUIRED_ON_WINDOWS_RUNNER (HDAI.exe preserved from b01-s04-native-hf01-qa3; frontend TauriHostAdapter backward-compatible)"
+    "sha": "00cb0825f0644e283e5793dea9723b0920858b83",
+    "windows_ci_workflow": "s04-native-windows",
+    "windows_ci_run_id": 49514703999,
+    "windows_rust_tests": "9/9 PASS",
+    "windows_python_uct_tests": "18/18 PASS",
+    "windows_hdai_exe_sha256": "b2e8b4f3c48878f20e999d2e9381429bd914475f6a2ac1f97a5bd932551a1ca8",
+    "windows_hdai_exe_bytes": 8310272
   },
   "migration_rollback": {
     "verdict": "PASS",
     "s04_native_baseline": "1c851cd16626952a69725ac071f0985d2babd5ff",
-    "s05_candidate": "b01-s05-native-uat-hf02-qa1",
+    "s05_candidate": "b01-s05-native-uat-hf02-qa2",
     "s04_native_unknown_fence_system_enforced": true,
     "s04_native_reexecution_count": 0,
     "queue_restart_unattended_execution_count": 0,
@@ -43,16 +49,16 @@
     "macos_arm64": {
       "passed": 58,
       "total": 58,
-      "evidence_sha256": "4e3beccfb77922d7e198cae0a2accf70a6a0f95f96140aba92e8952ad602331e"
+      "evidence_sha256": "b3be667636232ccddfd092b989192b867d56d35338cfc4b41878662c665ecf5f"
     },
     "server_local": {
       "passed": 6,
       "total": 6,
       "evidence_sha256": "6eb545eabb4cf19a77593106a717d2613b68d8cf24eb881e504efaf197c9fff7"
     },
-    "windows_x64": "BLOCKED (STATIC_PROVENANCE_PASS / PO_WINDOWS_UAT_REQUIRED)",
-    "linux_x64": "BLOCKED (STATIC_PROVENANCE_PASS)",
-    "linux_arm64": "BLOCKED (STATIC_PROVENANCE_PASS)",
+    "windows_x64": "BINARY_BUILT / PACKAGE_VERIFIED / NOT_TESTED_ON_LOCAL_WINDOWS (PO_UAT_REQUIRED)",
+    "linux_x64": "PACKAGE_VERIFIED / RUNTIME_BLOCKED",
+    "linux_arm64": "PACKAGE_VERIFIED / RUNTIME_BLOCKED",
     "external_provider_calls": 0
   }
 }

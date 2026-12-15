@@ -1,52 +1,44 @@
-# D-03 — UAT HF02 Verification & Engineering Closure
+# D-03 — UAT HF02 Verification & Engineering Closure (Rev.02 — CLOSE-01)
 
-- **Work Order**: `WO-B01-S05-UAT-HF02 — REV.01 FINAL`
-- **Candidate**: `b01-s05-native-uat-hf02-qa1`
-- **Assembly SHA**: `a0a46b49f6b0fe05dab31376bb48712305461a82`
-- **Engineering Disposition**: **ENGINEERING VERIFIED / PERFORMANCE NOT VERIFIED**
+- **Work Order**: `WO-B01-S05-UAT-HF02 — REV.01 FINAL` + `WO-B01-S05-UAT-HF02-CLOSE-01`
+- **Candidate**: `b01-s05-native-uat-hf02-qa2`
+- **Assembly SHA**: `00cb0825f0644e283e5793dea9723b0920858b83`
+- **Engineering Closure Disposition**: **ENGINEERING CLOSED / WINDOWS BINARY BUILT / PERFORMANCE NOT VERIFIED**
 - **Independent QA**: **PENDING (Muse Diff-Focused Audit)**
-- **Main Merge / Production Deployment**: **HOLD (PO Decision)**
+- **Main Merge / Production Deployment**: **HOLD (Human PO Decision)**
 
 ## 1. Engineering Verification Results
 
-| Verification Suite | Scope / Pin | Result | Raw Evidence SHA-256 |
+| Verification Suite | Environment / Pin | Status Tier | Result & Raw Evidence SHA-256 |
 |---|---|---|---|
-| AGCore Targeted + Regression (`pytest`) | `AGPilot0005` @ `35410d99630aec2eb4f76d4c6383e0b3228c45db` (`test_b01_s05*.py`, `test_b01_s04_native_hf01.py`, `test_b01_s04_authoring.py`, `test_b01_s04_control.py`, `test_b01_s04_hf02_mcp.py`) | **53/53 PASS** (0 failures, 3.45s) | `2f6824c504a4bf8132c714b8f338fe6ed1076dd495eecfc8ae6f5f5e0aec41b1` (`hf02_agcore_junit.xml`) |
-| Frontend Desktop & Server Build (`vite build`) | `AGPilot0011` @ `53b12db29ab5ec421311c4154cddf67db6b76df6` (`VITE_BASE_PATH=/` and `/admin/hd2ai-beta/`) | **PASS** (2,426 modules, verified `/admin/hd2ai-beta/assets/`) | Build verified in assembly |
-| Packaged macOS ARM64 Smoke (`smoke_b01.py`) | `HDAI-B0.1-macos-arm64.zip` | **58/58 PASS** (`provider_requests = 0`) | `4e3beccfb77922d7e198cae0a2accf70a6a0f95f96140aba92e8952ad602331e` (`hf02_macos_smoke.json`) |
-| Packaged Server Local Smoke (`smoke_server_candidate.py`) | `HD2AI-Server-B01-S05-NATIVE-UAT-HF02.tar.gz` | **6/6 PASS** (`provider_requests = 0`) | `6eb545eabb4cf19a77593106a717d2613b68d8cf24eb881e504efaf197c9fff7` (`hf02_server_smoke.json`) |
-| Static Package Integrity & Pin Byte-Identity | All 5 archives vs SSoT `component-pins.json` | **5/5 PASS** (zero CRC errors; `pins_sha256 = f90a6c7d90f8607a7203acc5bfe9c410e8ea97858d4c41ad679dc7a196babbeb`) | `f90a6c7d90f8607a7203acc5bfe9c410e8ea97858d4c41ad679dc7a196babbeb` |
-| External Provider Calls | All Engineering suites | **0 calls** (`PERFORMANCE NOT VERIFIED`) | Confirmed in smoke JSONs |
+| Windows Native Host Build & Rust Unit Tests (`s04-native-windows`, Run `49514703999`) | `windows-latest`, `AGPilot0017 @ 00cb0825...` | `BINARY BUILT` / `CI TESTED` | **Rust 9/9 PASS** + `cargo build --release` (`HDAI.exe` `8,310,272` bytes, SHA-256 `b2e8b4f3c48878f20e999d2e9381429bd914475f6a2ac1f97a5bd932551a1ca8`) |
+| Windows Python Bootstrap Contract & UCT (`s04-native-windows`, Run `49514703999`) | `windows-latest`, Python 3.12 | `CI TESTED` | **18/18 PASS** (`check-contract`, `test_upstream_compatibility.py`, `test_shell_contract_r1.py`) |
+| AGCore Targeted + Regression (`pytest`) | `AGPilot0005 @ 2c31ef46...` | `RUNTIME TESTED` | **56/56 PASS** (3.75s, JUnit SHA-256 `876521f5a02fa50076991f73f4a78cb9c25aebc46931ad0830b53879c6b742b8`) |
+| Frontend Typecheck & Production Build (`tsc -b && vite build`) | `AGPilot0011 @ 5f4baf5f...` | `PACKAGE VERIFIED` | **PASS** (Desktop `/` + Server `/admin/hd2ai-beta/`, legacy Base64 path removed) |
+| Packaged macOS ARM64 Smoke (`smoke_b01.py`) | `HDAI-B0.1-macos-arm64.zip` | `RUNTIME TESTED` | **58/58 PASS** (`provider_requests = 0`, SHA-256 `b3be667636232ccddfd092b989192b867d56d35338cfc4b41878662c665ecf5f`) |
+| Packaged Server Local Smoke (`smoke_server_candidate.py`) | `HD2AI-Server-B01-S05-NATIVE-UAT-HF02.tar.gz` | `RUNTIME TESTED` | **6/6 PASS** (`provider_requests = 0`, SHA-256 `6eb545eabb4cf19a77593106a717d2613b68d8cf24eb881e504efaf197c9fff7`) |
+| Static Integrity, Binary Provenance & Pin Byte-Identity | All 5 archives vs SSoT `component-pins.json` | `PACKAGE VERIFIED` | **5/5 PASS** (`pins_sha256 = 09d35a323df88ab219cfaab61ef263ee71b4f93fddce9bc33a2068bff697c357`; `HDAI.exe` markers verified inside ZIP) |
+| External Provider Calls | All Engineering suites | `NOT VERIFIED` | **0 calls** (PO-authenticated UAT required) |
 
-## 2. Finding Disposition Summary
+## 2. Mandatory Corrective Order Disposition (`WO-B01-S05-UAT-HF02-CLOSE-01`)
 
-| ID | Description | Disposition |
+| Correction | Requirement | Verified Status |
 |---|---|---|
-| HF02-F01 | Native folder IPC capability & error surfacing | **CLOSED (Engineering)** — Frontend & AGCore live in ZIP; Rust `main.rs` / `capabilities/default.json` committed at `a0a46b49` (Windows runner rebuild needed for new `HDAI.exe`) |
-| HF02-F02 | Opaque handle + binary `hdai_read_staged_file` (no Base64 IPC) | **CLOSED (Engineering)** — Rust & Frontend wired with backward compatibility for prior `HDAI.exe` |
-| HF02-F03 | Windows/UNC path classification & 5s bounded stat probe | **CLOSED (Engineering)** — Direct pytest PASS (`test_b01_s05_uat_hf02.py`) |
-| HF02-F04 | Managed Authoring Tools (`project.memory_save`, `project.skill_draft_save`, `project.workflow_draft_save`) + `.agcore` raw block preserved | **CLOSED (Engineering)** — Direct pytest PASS including negative security tests |
-| HF02-F05 | S05 Adaptive default activation (Desktop & Server) + 1-time idempotent Tool Policy Migration (`v2`) | **CLOSED (Engineering)** — Direct pytest PASS (`admin-full`, custom profile & manual disable preserved) |
-| HF02-F06 | Token reservation refund when provider omits `raw.usage` | **CLOSED (Engineering)** — Direct pytest PASS (`test_b01_s04_control.py` + `test_b01_s05*.py`) |
-| HF02-F07 | `.sw-manager-modal` / `.modal-dialog` opaque Light/Dark surface | **CLOSED (Engineering)** — CSS & Vite Desktop/Server build PASS |
-| HF02-F08 | Long-running task recovery / HF01 PASS preservation | **PRESERVED** — HF01 Recovery Freeze Gate respected; 53/53 AGCore + 58/58 macOS + 6/6 Server PASS |
+| **FIX-01** | Actual Windows Native `HDAI.exe` compiled with modified Rust & Tauri capability via unmodified `s04-native-windows` workflow | `SOURCE FIXED` -> `BINARY BUILT` (Run `49514703999`) -> `PACKAGE VERIFIED` (`HDAI.exe` SHA-256 `b2e8b4f3...`) -> `PO UAT REQUIRED` (Windows GUI runtime) |
+| **FIX-02** | CSPRNG 256-bit handle, session/workspace scope binding, single-use, 5-min TTL, symlink/path/file-swap guard | `SOURCE FIXED` -> `BINARY BUILT` (Windows Rust unit tests 9/9 PASS) -> `PACKAGE VERIFIED` -> `PO UAT REQUIRED` |
+| **FIX-03** | Legacy Base64 native attachment path removed; bounded 1 MiB chunked binary IPC (`hdai_read_staged_file_chunk` + `hdai_release_staged_file`) | `SOURCE FIXED` -> `BINARY BUILT` -> `PACKAGE VERIFIED` -> `PO UAT REQUIRED` |
+| **FIX-04** | Non-blocking `abounded_stat_probe()`, pending semaphore cap (`root_probe_busy`), bounded UNC `Path.resolve()`, off-loop `upload_file` workspace check | `SOURCE FIXED` -> `PACKAGE VERIFIED` -> `RUNTIME TESTED` (AGCore 56/56 + macOS 58/58 + Server 6/6) -> `PO UAT REQUIRED` (Windows UNC) |
 
-## 3. Actual Package Verification & Platform Status
+## 3. Actual Package Manifest & Platform Status
 
-| Package | SHA-256 | Bytes | Static / Pins | Local Runtime |
+| Package | SHA-256 | Bytes | Static / Binary | Runtime Status |
 |---|---|---|---|---|
-| `HDAI-B0.1-win-x64.zip` | `70a986f4d2a44de3410fd346481c0e0c188bb939d67b2acca6c3f306b573dcb4` | 181,736,044 | **PASS** | **BLOCKED (PO_WINDOWS_UAT_REQUIRED)** |
-| `HDAI-B0.1-macos-arm64.zip` | `683ed5ba53398bc29384f570da6a135a6a7d4f78e2b6aa8ba6c4b9995fa173a9` | 188,990,405 | **PASS** | **58/58 PASS** |
-| `HDAI-B0.1-linux-x64.zip` | `2d20703de53ab61ecfe86eaf988e91d64361defa532a200e681957aa7c0d762f` | 223,147,243 | **PASS** | **BLOCKED (No Linux x64 host)** |
-| `HDAI-B0.1-linux-arm64.zip` | `6fcbe92484d7047820a630711f95a15045d880ebd4583659180b909dd22712f1` | 211,946,095 | **PASS** | **BLOCKED (No Linux ARM64 host)** |
-| `HD2AI-Server-B01-S05-NATIVE-UAT-HF02.tar.gz` | `12deae6d08e9def86e396499d6ce45fe569b07abe4bfc1e38a67af8c2b89748c` | 10,451,796 | **PASS** | **6/6 PASS** |
+| `HDAI-B0.1-win-x64.zip` | `a95bc7f2e6b7be92c0d9316479366d41a7d319a51935a088e2ecb5e86da2b1cd` | 181,769,053 | **PACKAGE VERIFIED** (`HDAI.exe` `b2e8b4f3...`) | **BUILT / NOT TESTED (PO UAT REQUIRED)** (Windows CI Rust 9/9 + UCT 18/18 PASS; live Windows GUI/UNC UAT delegated to PO) |
+| `HDAI-B0.1-macos-arm64.zip` | `8cd7a58a0db71a5e8a68da38a9c35168e40cb54ffcf872652e7789ff9b006b1c` | 188,991,399 | **PACKAGE VERIFIED** | **RUNTIME TESTED (58/58 PASS)** |
+| `HDAI-B0.1-linux-x64.zip` | `d9deeeb1382d731789f7987230f0cde8af85bc345e1abc8b56043860aef22c83` | 223,148,237 | **PACKAGE VERIFIED** | **BLOCKED (No Linux x64 host)** |
+| `HDAI-B0.1-linux-arm64.zip` | `e55a27520cebe90b6fdf9e67bdc9a9f648f397ea7355eab44cb2e5515f534177` | 211,947,089 | **PACKAGE VERIFIED** | **BLOCKED (No Linux ARM64 host)** |
+| `HD2AI-Server-B01-S05-NATIVE-UAT-HF02.tar.gz` | `5f8810870ab4c5dca78825d57671d6c6a1daf7c357a25a83d948b8e7d5328528` | 10,452,912 | **PACKAGE VERIFIED** | **RUNTIME TESTED (6/6 PASS)** |
 
-## 4. Deferred & Environmental Constraints (BUILT vs TESTED)
+## 4. Final Engineering Closure Statement
 
-1. **Windows `HDAI.exe` Rust Rebuild**: Engineering host is macOS ARM64 (`Darwin arm64`) with no Windows cross-compiler and `gh` token lacks `workflow` scope. All Python (`AGCore`, `supervisor.py`), Frontend (`styles.css`, `WorkspaceFolderDialog.tsx`, `hostAdapter.ts`), Policy Migration, Managed Authoring, and Adaptive Activation fixes are **live immediately** in `HDAI-B0.1-win-x64.zip`. The Rust Tauri IPC delta (`hdai_read_staged_file` binary transport + `localhost` capability in `a0a46b49`) is committed on `fix/b01-s05-agentic-uat-hf02` and activates once compiled on a Windows runner; `TauriHostAdapter` remains backward-compatible with the bundled `HDAI.exe` (`crc=0x6f4fa5a6`) in the interim.
-2. **Real Provider Performance & Live Intelligence**: `external_provider_calls = 0`. Live delegation quality, workflow reuse gain, learning benefit, and 15% cost reduction target remain **NOT VERIFIED** until PO-authenticated UAT.
-3. **Linux x64 / Linux ARM64 Runtime**: Static integrity & pin byte-identity **PASS**; runtime smoke **BLOCKED** (no Linux runner available under Lean resource rules).
-
-## 5. Final Engineering Closure Statement
-
-Antigravity has completed `WO-B01-S05-UAT-HF02 — REV.01 FINAL` engineering implementation, targeted regression verification, and single-candidate assembly (`b01-s05-native-uat-hf02-qa1`). All prior S04/S05 releases are preserved untouched. Handing off to **Muse** for diff-focused Independent QA and to **Human PO** for on-premise Windows UAT.
+All 4 mandatory corrections (`FIX-01` ~ `FIX-04`) of `WO-B01-S05-UAT-HF02-CLOSE-01` are implemented, compiled on `windows-latest`, and packaged into `b01-s05-native-uat-hf02-qa2` with verified binary provenance and zero regressions. Previous candidate `b01-s05-native-uat-hf02-qa1` and all prior S04/S05 releases are preserved untouched. Ready for **Muse Diff-Focused Independent QA** and **Human PO Windows UAT**.
