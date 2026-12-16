@@ -1,0 +1,79 @@
+{
+  "id": "E21",
+  "title": "Workspace file length: NFC file, NFD file, docx",
+  "verdict": "PASS",
+  "duration_s": 2.2,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "nfc.md: reported == independent NFC count",
+      "result": "PASS",
+      "detail": {
+        "reported": [
+          1600,
+          1250
+        ],
+        "independent": [
+          1600,
+          1250
+        ]
+      }
+    },
+    {
+      "check": "nfc.md: bytes not reported as characters",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "nfd.md: reported == independent NFC count",
+      "result": "PASS",
+      "detail": {
+        "reported": [
+          1600,
+          1250
+        ],
+        "independent": [
+          1600,
+          1250
+        ]
+      }
+    },
+    {
+      "check": "nfd.md: bytes not reported as characters",
+      "result": "PASS",
+      "detail": null
+    }
+  ],
+  "data": {
+    "results": [
+      {
+        "file": "nfc.md",
+        "reported": [
+          1600,
+          1250
+        ],
+        "independent": [
+          1600,
+          1250
+        ],
+        "answer": "공백 포함 1600자, 공백 제외 1250자, 2950바이트",
+        "file_utf8_bytes": 2950
+      },
+      {
+        "file": "nfd.md",
+        "reported": [
+          1600,
+          1250
+        ],
+        "independent": [
+          1600,
+          1250
+        ],
+        "answer": "공백 포함 1600자, 공백 제외 1250자, 2950바이트",
+        "file_utf8_bytes": 5200
+      }
+    ],
+    "NOT RUN": "15MB docx variant (no 15MB docx in WS-S; Tier 3 corpus)"
+  },
+  "error": null
+}

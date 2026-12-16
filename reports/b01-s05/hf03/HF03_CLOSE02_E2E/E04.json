@@ -1,0 +1,317 @@
+{
+  "id": "E04",
+  "title": "after restart, add 5 new files (revision unknown)",
+  "verdict": "PASS",
+  "duration_s": 1.1,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "5 new files READY",
+      "result": "PASS",
+      "detail": {
+        "workspace_id": "ws_caa8f48bd6e1",
+        "files_total": 61,
+        "ready": 61,
+        "partial": 0,
+        "indexing": 0,
+        "pending": 0,
+        "failed": 0,
+        "stale": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "chunks_total": 81,
+        "embedder": {
+          "provider": "gateway",
+          "model_id": "stub-embed:e2e",
+          "dimension": 32,
+          "available": true,
+          "degraded_reason": null,
+          "index_key": "stub-embed:e2e:32:fp-c1520418b2d47d01",
+          "fingerprint_sha256": "c1520418b2d47d01a918ef60c820d63391e2e19d2bb139c18d78665bfd87044b",
+          "model_revision": "REVISION_UNKNOWN",
+          "index_state": "reindex_required",
+          "missing_vectors": 76,
+          "active_vectors": 5,
+          "stale_vectors": 76
+        },
+        "retrieval_modes": [
+          "keyword",
+          "vector",
+          "hybrid"
+        ],
+        "scan_state": "ready",
+        "files_discovered": 61,
+        "files_committed": 61,
+        "scan_partial": false,
+        "scan_error": null,
+        "keyword_only": 0,
+        "waiting_reason": null
+      }
+    },
+    {
+      "check": "new files embedded (active_vectors grew by their chunks)",
+      "result": "PASS",
+      "detail": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-c1520418b2d47d01",
+        "fingerprint_sha256": "c1520418b2d47d01a918ef60c820d63391e2e19d2bb139c18d78665bfd87044b",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "reindex_required",
+        "missing_vectors": 76,
+        "active_vectors": 5,
+        "stale_vectors": 76
+      }
+    },
+    {
+      "check": "old vectors still wait (missing_vectors = pre-restart chunks)",
+      "result": "PASS",
+      "detail": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-c1520418b2d47d01",
+        "fingerprint_sha256": "c1520418b2d47d01a918ef60c820d63391e2e19d2bb139c18d78665bfd87044b",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "reindex_required",
+        "missing_vectors": 76,
+        "active_vectors": 5,
+        "stale_vectors": 76
+      }
+    },
+    {
+      "check": "AD-4: search returns K2 vector hits for the new files",
+      "result": "PASS",
+      "detail": [
+        "new_0.md",
+        "new_1.md",
+        "new_2.md",
+        "new_3.md",
+        "new_4.md"
+      ]
+    },
+    {
+      "check": "AD-4: response says semantic search covers some files",
+      "result": "PASS",
+      "detail": {
+        "state": "partial",
+        "reindex_required": true,
+        "active_vectors": 5,
+        "missing_vectors": 76,
+        "message": "의미 검색은 일부 파일만 적용 중, 재색인 필요"
+      }
+    }
+  ],
+  "data": {
+    "before": {
+      "workspace_id": "ws_caa8f48bd6e1",
+      "files_total": 56,
+      "ready": 56,
+      "partial": 0,
+      "indexing": 0,
+      "pending": 0,
+      "failed": 0,
+      "stale": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "chunks_total": 76,
+      "embedder": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-c1520418b2d47d01",
+        "fingerprint_sha256": "c1520418b2d47d01a918ef60c820d63391e2e19d2bb139c18d78665bfd87044b",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "reindex_required",
+        "missing_vectors": 76,
+        "active_vectors": 0,
+        "stale_vectors": 76
+      },
+      "retrieval_modes": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "scan_state": "ready",
+      "files_discovered": 56,
+      "files_committed": 56,
+      "scan_partial": false,
+      "scan_error": null,
+      "keyword_only": 0,
+      "waiting_reason": null
+    },
+    "after": {
+      "workspace_id": "ws_caa8f48bd6e1",
+      "files_total": 61,
+      "ready": 61,
+      "partial": 0,
+      "indexing": 0,
+      "pending": 0,
+      "failed": 0,
+      "stale": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "chunks_total": 81,
+      "embedder": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-c1520418b2d47d01",
+        "fingerprint_sha256": "c1520418b2d47d01a918ef60c820d63391e2e19d2bb139c18d78665bfd87044b",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "reindex_required",
+        "missing_vectors": 76,
+        "active_vectors": 5,
+        "stale_vectors": 76
+      },
+      "retrieval_modes": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "scan_state": "ready",
+      "files_discovered": 61,
+      "files_committed": 61,
+      "scan_partial": false,
+      "scan_error": null,
+      "keyword_only": 0,
+      "waiting_reason": null
+    },
+    "embed_inputs": 5,
+    "search": {
+      "workspace_id": "ws_caa8f48bd6e1",
+      "query": "원격 근무 신청",
+      "mode_requested": "hybrid",
+      "mode_effective": "hybrid",
+      "degraded": false,
+      "degradation_reason": null,
+      "provider_status": {
+        "keyword": "ok",
+        "embedding": "partial_reindex_required"
+      },
+      "total_matches": 5,
+      "results": [
+        {
+          "chunk_id": "wc_1567f2a52058",
+          "file_id": "wf_5a25c67cc6a4",
+          "file_revision": 1,
+          "file_name": "new_0.md",
+          "page_number": null,
+          "section": null,
+          "excerpt": "신규 문서 0: 원격 근무 신청은 3일 전까지 한다. 코드 E04-0.",
+          "score": 0.991935,
+          "keyword_score": 1.0,
+          "vector_score": 0.798807,
+          "matched_by": [
+            "keyword",
+            "vector"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_c71d72db97e0",
+          "file_id": "wf_19205050818f",
+          "file_revision": 1,
+          "file_name": "new_4.md",
+          "page_number": null,
+          "section": null,
+          "excerpt": "신규 문서 4: 원격 근무 신청은 3일 전까지 한다. 코드 E04-4.",
+          "score": 0.969231,
+          "keyword_score": 1.0,
+          "vector_score": 0.818105,
+          "matched_by": [
+            "keyword",
+            "vector"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_3c27d5bd1acb",
+          "file_id": "wf_f6d40c399852",
+          "file_revision": 1,
+          "file_name": "new_1.md",
+          "page_number": null,
+          "section": null,
+          "excerpt": "신규 문서 1: 원격 근무 신청은 3일 전까지 한다. 코드 E04-1.",
+          "score": 0.961166,
+          "keyword_score": 1.0,
+          "vector_score": 0.788675,
+          "matched_by": [
+            "keyword",
+            "vector"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_751030648895",
+          "file_id": "wf_996c7931416b",
+          "file_revision": 1,
+          "file_name": "new_2.md",
+          "page_number": null,
+          "section": null,
+          "excerpt": "신규 문서 2: 원격 근무 신청은 3일 전까지 한다. 코드 E04-2.",
+          "score": 0.960689,
+          "keyword_score": 1.0,
+          "vector_score": 0.795541,
+          "matched_by": [
+            "keyword",
+            "vector"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_df116a23c3c3",
+          "file_id": "wf_3a0283abc4c8",
+          "file_revision": 1,
+          "file_name": "new_3.md",
+          "page_number": null,
+          "section": null,
+          "excerpt": "신규 문서 3: 원격 근무 신청은 3일 전까지 한다. 코드 E04-3.",
+          "score": 0.960689,
+          "keyword_score": 1.0,
+          "vector_score": 0.798807,
+          "matched_by": [
+            "keyword",
+            "vector"
+          ],
+          "term_coverage": 1.0
+        }
+      ],
+      "no_answer": false,
+      "evidence": {
+        "found": true,
+        "best_term_coverage": 1.0,
+        "best_similarity": 0.6362,
+        "min_term_coverage": 0.5,
+        "min_similarity": 0.55,
+        "basis": "terms",
+        "policy": {
+          "policy_id": "product-default",
+          "policy_version": 1,
+          "calibration_status": "uncalibrated_for_index",
+          "evidence_ref": "WO-R34 WP-04 product gate; S03 U3.6 (C-6 defaults kept)",
+          "candidates": []
+        },
+        "gated": true
+      },
+      "semantic": true,
+      "semantic_coverage": {
+        "state": "partial",
+        "reindex_required": true,
+        "active_vectors": 5,
+        "missing_vectors": 76,
+        "message": "의미 검색은 일부 파일만 적용 중, 재색인 필요"
+      }
+    }
+  },
+  "error": null
+}

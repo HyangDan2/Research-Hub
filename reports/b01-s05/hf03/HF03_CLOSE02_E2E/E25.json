@@ -1,0 +1,144 @@
+{
+  "id": "E25",
+  "title": "a tool answers approval_required mid-execution (harness probe tool)",
+  "verdict": "PASS",
+  "duration_s": 1.5,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "paused for approval",
+      "result": "PASS",
+      "detail": "awaiting_approval"
+    },
+    {
+      "check": "no failed trace while waiting",
+      "result": "PASS",
+      "detail": [
+        {
+          "step": 1,
+          "tool_name": "e2e.approval_probe",
+          "tool_call_id": "call_E25_0_95531",
+          "arguments": {
+            "name": "276816"
+          },
+          "status": "awaiting_approval",
+          "duration_ms": 0,
+          "result_size_bytes": null,
+          "tool_revision": "e3649521b6eadfd1128dd345b20ce901871a73c09f99bc3f182f89071bec76cb",
+          "error_code": "approval_required",
+          "error_message": "approval_required: needs approval"
+        }
+      ]
+    },
+    {
+      "check": "approve #1 accepted",
+      "result": "PASS",
+      "detail": {
+        "run_id": "run-fc735aeeb03b4853",
+        "status": "running",
+        "decision": "approve",
+        "stream_url": "/api/v1/agent/runs/run-fc735aeeb03b4853/events"
+      }
+    },
+    {
+      "check": "a single approval card",
+      "result": "PASS",
+      "detail": 1
+    },
+    {
+      "check": "executed exactly once after approval",
+      "result": "PASS",
+      "detail": [
+        {
+          "ts": 1797415795.5346181,
+          "name": "276816",
+          "result": "approval_required"
+        },
+        {
+          "ts": 1797415795.868441,
+          "name": "276816",
+          "result": "executed"
+        }
+      ]
+    },
+    {
+      "check": "completed",
+      "result": "PASS",
+      "detail": "completed"
+    }
+  ],
+  "data": {
+    "paused": {
+      "status": "awaiting_approval",
+      "traces": [
+        {
+          "step": 1,
+          "tool_name": "e2e.approval_probe",
+          "tool_call_id": "call_E25_0_95531",
+          "arguments": {
+            "name": "276816"
+          },
+          "status": "awaiting_approval",
+          "duration_ms": 0,
+          "result_size_bytes": null,
+          "tool_revision": "e3649521b6eadfd1128dd345b20ce901871a73c09f99bc3f182f89071bec76cb",
+          "error_code": "approval_required",
+          "error_message": "approval_required: needs approval"
+        }
+      ]
+    },
+    "cards": [
+      {
+        "approval_id": "apreq_add7d084115843b2befec39593c6e4b8",
+        "traces": [
+          {
+            "step": 1,
+            "tool_name": "e2e.approval_probe",
+            "tool_call_id": "call_E25_0_95531",
+            "arguments": {
+              "name": "276816"
+            },
+            "status": "awaiting_approval",
+            "duration_ms": 0,
+            "result_size_bytes": null,
+            "tool_revision": "e3649521b6eadfd1128dd345b20ce901871a73c09f99bc3f182f89071bec76cb",
+            "error_code": "approval_required",
+            "error_message": "approval_required: needs approval"
+          }
+        ]
+      }
+    ],
+    "run_id": "run-fc735aeeb03b4853",
+    "status": "completed",
+    "probe_calls": [
+      {
+        "ts": 1797415795.5346181,
+        "name": "276816",
+        "result": "approval_required"
+      },
+      {
+        "ts": 1797415795.868441,
+        "name": "276816",
+        "result": "executed"
+      }
+    ],
+    "traces": [
+      {
+        "step": 1,
+        "tool_name": "e2e.approval_probe",
+        "tool_call_id": "call_E25_0_95531",
+        "arguments": {
+          "name": "276816"
+        },
+        "status": "completed",
+        "duration_ms": 0,
+        "result_size_bytes": 34,
+        "tool_revision": "e3649521b6eadfd1128dd345b20ce901871a73c09f99bc3f182f89071bec76cb",
+        "error_code": null,
+        "error_message": null
+      }
+    ],
+    "note": "probe tool registered by the E2E launcher (boot_agcore.py), stands in for AGTools/MCP"
+  },
+  "error": null
+}

@@ -1,0 +1,295 @@
+{
+  "id": "E14",
+  "title": "40 MB PDF: parse+chunk <= 120 s, progress, queries answered meanwhile; PARTIAL + reason over a limit",
+  "verdict": "FAIL",
+  "duration_s": 20.2,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "PDF is >= 40 MB",
+      "result": "PASS",
+      "detail": 43457773
+    },
+    {
+      "check": "parse + chunk <= 120 s (chunks visible)",
+      "result": "PASS",
+      "detail": 9.7
+    },
+    {
+      "check": "embedding progress is visible (active_vectors grows in steps)",
+      "result": "FAIL",
+      "detail": [
+        0,
+        400
+      ]
+    },
+    {
+      "check": "a query during indexing is answered",
+      "result": "PASS",
+      "detail": [
+        {
+          "status": "completed",
+          "latency_s": 0.51
+        }
+      ]
+    },
+    {
+      "check": "ends READY, or PARTIAL/FAILED with a stated reason",
+      "result": "PASS",
+      "detail": {
+        "final": {
+          "t": 18.0,
+          "ready": 1,
+          "partial": 0,
+          "indexing": 0,
+          "pending": 0,
+          "failed": 0,
+          "chunks_total": 400,
+          "active_vectors": 400,
+          "missing_vectors": 0
+        },
+        "jobs": [
+          {
+            "state": "READY",
+            "error_code": null,
+            "error_detail": "{\"indexed_chunks\":400,\"extracted_chunks\":400}",
+            "started_at": "2026-12-16T10:23:51.864Z",
+            "finished_at": "2026-12-16T10:24:08.896Z"
+          }
+        ]
+      }
+    }
+  ],
+  "data": {
+    "pdf_bytes": 43457773,
+    "samples": [
+      {
+        "t": 0.0,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 0,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 0,
+        "active_vectors": 0,
+        "missing_vectors": 0
+      },
+      {
+        "t": 1.0,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 0,
+        "active_vectors": 0,
+        "missing_vectors": 0
+      },
+      {
+        "t": 2.5,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 0,
+        "active_vectors": 0,
+        "missing_vectors": 0
+      },
+      {
+        "t": 3.6,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 0,
+        "active_vectors": 0,
+        "missing_vectors": 0
+      },
+      {
+        "t": 4.6,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 0,
+        "active_vectors": 0,
+        "missing_vectors": 0
+      },
+      {
+        "t": 5.6,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 0,
+        "active_vectors": 0,
+        "missing_vectors": 0
+      },
+      {
+        "t": 6.6,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 0,
+        "active_vectors": 0,
+        "missing_vectors": 0
+      },
+      {
+        "t": 7.6,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 0,
+        "active_vectors": 0,
+        "missing_vectors": 0
+      },
+      {
+        "t": 8.6,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 0,
+        "active_vectors": 0,
+        "missing_vectors": 0
+      },
+      {
+        "t": 9.7,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 400,
+        "active_vectors": 0,
+        "missing_vectors": 400
+      },
+      {
+        "t": 10.7,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 400,
+        "active_vectors": 0,
+        "missing_vectors": 400
+      },
+      {
+        "t": 11.8,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 400,
+        "active_vectors": 0,
+        "missing_vectors": 400
+      },
+      {
+        "t": 12.8,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 400,
+        "active_vectors": 0,
+        "missing_vectors": 400
+      },
+      {
+        "t": 13.8,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 400,
+        "active_vectors": 0,
+        "missing_vectors": 400
+      },
+      {
+        "t": 14.9,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 400,
+        "active_vectors": 0,
+        "missing_vectors": 400
+      },
+      {
+        "t": 15.9,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 400,
+        "active_vectors": 0,
+        "missing_vectors": 400
+      },
+      {
+        "t": 16.9,
+        "ready": 0,
+        "partial": 0,
+        "indexing": 1,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 400,
+        "active_vectors": 0,
+        "missing_vectors": 400
+      },
+      {
+        "t": 18.0,
+        "ready": 1,
+        "partial": 0,
+        "indexing": 0,
+        "pending": 0,
+        "failed": 0,
+        "chunks_total": 400,
+        "active_vectors": 400,
+        "missing_vectors": 0
+      }
+    ],
+    "answers": [
+      {
+        "status": "completed",
+        "latency_s": 0.51
+      }
+    ],
+    "done_s": 18.0,
+    "jobs": [
+      {
+        "state": "READY",
+        "error_code": null,
+        "error_detail": "{\"indexed_chunks\":400,\"extracted_chunks\":400}",
+        "started_at": "2026-12-16T10:23:51.864Z",
+        "finished_at": "2026-12-16T10:24:08.896Z"
+      }
+    ],
+    "file_rows": [
+      {
+        "name": "big_policy.pdf",
+        "revision": 1,
+        "size_bytes": 43457773
+      }
+    ],
+    "chunks_first_seen_s": 9.7,
+    "vector_progress_values": [
+      0,
+      400
+    ]
+  },
+  "error": null
+}

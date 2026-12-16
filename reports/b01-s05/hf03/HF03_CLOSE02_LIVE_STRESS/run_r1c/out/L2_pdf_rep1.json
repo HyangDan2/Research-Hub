@@ -1,0 +1,239 @@
+{
+ "root_run_id": "run-attachment-11c105e8d9de4b9e",
+ "parent_run_id": null,
+ "children": [],
+ "workflow_status": null,
+ "learning_candidates": [
+  {
+   "proposal_id": "learned-s05-49d826b01edd7189",
+   "kind": "workflows",
+   "status": "EVALUATING",
+   "revision": "sha256:377493f51b4e0b42d8abe18638be27c638a048372e32a8e44d413178436831bf"
+  },
+  {
+   "proposal_id": "learned-s05-5065e13dc3b39335",
+   "kind": "skills",
+   "status": "EVALUATING",
+   "revision": "sha256:425656cff7d2a4be700b3683b01f614642f53591c1924fbf842ec1f829b65cab"
+  }
+ ],
+ "learning_pending": false,
+ "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+ "run_id": "run-attachment-11c105e8d9de4b9e",
+ "agent_id": "general-agent",
+ "session_id": "stress-att-11766f",
+ "status": "completed",
+ "canonical_outcome": "COMPLETED",
+ "termination_reason": null,
+ "pending_clarification": null,
+ "pending_approval": null,
+ "approval_decisions": [],
+ "format_verification": null,
+ "answer": "## 문서 요약\n\n첨부된 **감사보고서.pdf**는 총 14페이지(180장)로 구성된 내부 감사 기준 문서입니다. 각 장은 특정 업무 영역에 대한 세부 기준을 규정하며, 공통 항목으로 **기준 번호(P-XXX), 적용 대상, 한도(금액), 승인권자, 예외 보고 기한, 점검 주기, 위반 조치 단계, 관련 서식(P-FXXX), 보관 기간**이 포함됩니다.\n\n### 주요 내용 구조 (14페이지 전체)\n\n| 페이지 | 주요 장 | 대표 내용 |\n|--------|---------|-----------|\n| 1 | 1~14장 | 숙박비, 보안 점검, 장비 교체, 교육 일정, 품질 감사, 고객 응대, 예산 집행, 재해 복구, 채용 절차, 출장비 등 |\n| 2 | 15~27장 | 위 항목들의 반복 (기준 번호 P-015~P-027) |\n| 3 | 28~40장 | 재해 복구, 채용 절차 등 (P-028~P-040) |\n| 4 | 41~53장 | 숙박비, 보안 점검 등 (P-041~P-053) |\n| 5 | 54~67장 | 교육 일정, 품질 감사 등 (P-054~P-067) |\n| 6 | 68~80장 | 재해 복구, 채용 절차 등 (P-068~P-080) |\n| 7 | 81~93장 | 숙박비, 보안 점검 등 (P-081~P-093) |\n| 8 | 94~107장 | 교육 일정, 품질 감사 등 (P-094~P-107) |\n| 9 | 108~120장 | 재해 복구, 채용 절차 등 (P-108~P-120) |\n| 10 | 121~133장 | 숙박비, 보안 점검 등 (P-121~P-133) |\n| 11 | 134~147장 | 교육 일정, 품질 감사 등 (P-134~P-147) |\n| 12 | 148~160장 | 재해 복구, 채용 절차 등 (P-148~P-160) |\n| 13 | 161~173장 | 숙박비, 보안 점검 등 (P-161~P-173) |\n| 14 | 174~180장 | 교육 일정, 품질 감사, 고객 응대, 예산 집행, 재해 복구, 채용 절차, 출장비 (P-174~P-180) |\n\n### 공통 패턴\n- **적용 대상**: 지사, 연구소, 공장, 본사 순환\n- **승인권자**: 본부장, 대표, 팀장 순환\n- **위반 조치**: 1~5단계 순환\n- **보관 기간**: 1~10년 순환\n- 모든 장에서 \"예외는 사전 승인 후 N일 이내에 보고한다\", \"점검 결과는 분기마다 기록하고, 위반 시 X단계 조치를 따른다\", \"관련 서식은 P-FXXX이며, 보관 기간은 Y년이다\"라는 동일한 문구 구조를 따릅니다.\n\n---\n\n## 최종 확인 코드\n\n문서 마지막 장(14페이지, 180장 출장비 기준 이후)에 명시된 최종 확인 코드는:\n\n**DELTA-2619**",
+ "sources": [
+  {
+   "kind": "session_attachment",
+   "id": "att-doc_c22d14f9f78a",
+   "title": "감사보고서.pdf",
+   "status": "missing",
+   "reason": "ReferenceAvailability.AVAILABLE"
+  }
+ ],
+ "traces": [
+  {
+   "step": 1,
+   "tool_name": "document.get_outline",
+   "tool_call_id": "call-07dad143-b90f-44eb-a3cf-9abf6fb888c2",
+   "arguments": {
+    "doc_id": "att-doc_c22d14f9f78a",
+    "limit": 200
+   },
+   "status": "completed",
+   "duration_ms": 766,
+   "result_size_bytes": 5776,
+   "tool_revision": "d62c80cc96f2b2e6bd70d2bfeed3527a8feec5ce589ff67242835fcb2291b3e1",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 1,
+   "tool_name": "document.search",
+   "tool_call_id": "call-465ba780-f831-4481-b67c-ab69dfa84794",
+   "arguments": {
+    "doc_id": "att-doc_c22d14f9f78a",
+    "query": "최종 확인 코드",
+    "limit": 10
+   },
+   "status": "completed",
+   "duration_ms": 140,
+   "result_size_bytes": 10007,
+   "tool_revision": "743dd708e4e88200bc860dd5fa85908e1e49751527a2f53ad3306529eaff0974",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 2,
+   "tool_name": "document.read_chunk",
+   "tool_call_id": "call-824f268b-bdeb-4ba2-902f-4025354b8d76",
+   "arguments": {
+    "doc_id": "att-doc_c22d14f9f78a",
+    "chunk_id": "chk_0014"
+   },
+   "status": "completed",
+   "duration_ms": 31,
+   "result_size_bytes": 3441,
+   "tool_revision": "122203ad4347f40ae0b03748a5ef6e2a78811c4b9cad75bd5fd73035117cfd65",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 2,
+   "tool_name": "document.read_chunk",
+   "tool_call_id": "call-58ae870c-781f-4f6d-9ecf-07187443c8f1",
+   "arguments": {
+    "doc_id": "att-doc_c22d14f9f78a",
+    "chunk_id": "chk_0001"
+   },
+   "status": "completed",
+   "duration_ms": 28,
+   "result_size_bytes": 5811,
+   "tool_revision": "122203ad4347f40ae0b03748a5ef6e2a78811c4b9cad75bd5fd73035117cfd65",
+   "error_code": null,
+   "error_message": null
+  }
+ ],
+ "usage": {
+  "estimated_message_tokens": 18366,
+  "estimated_tool_schema_tokens": 33704,
+  "model_dispatches": 3,
+  "input_tokens": 52570,
+  "output_tokens": 1111,
+  "total_tokens": 53681,
+  "tool_proposals": 4,
+  "tool_dispatch_attempts": 4,
+  "tool_dispatches": 4,
+  "steps": 3,
+  "tool_calls": 4,
+  "duration_seconds": 17.19
+ },
+ "created_at": 1797423142.4834127,
+ "finished_at": 1797423159.6741157,
+ "error": null,
+ "requested_refs": [
+  "session_attachment:att-doc_c22d14f9f78a@1"
+ ],
+ "available_refs": [
+  "workspace_file:wf_70a17fee7e9b@1",
+  "workspace_file:wf_35afcc5ae4de@1",
+  "workspace_file:wf_680d2d19e2ec@1",
+  "session_attachment:att-doc_c22d14f9f78a@1"
+ ],
+ "unresolved_refs": [],
+ "missing_references": [],
+ "partial_reasons": {},
+ "evidence_coverage": {
+  "contract_version": "dk/v1",
+  "extension": "evidence-coverage",
+  "status": "covered",
+  "requested": 1,
+  "covered": 1,
+  "missing": 0,
+  "failed": 0,
+  "entries": [
+   {
+    "reference": {
+     "source_type": "session_attachment",
+     "document_id": "att-doc_c22d14f9f78a",
+     "file_id": "att-doc_c22d14f9f78a",
+     "name": "감사보고서.pdf",
+     "mime_type": "application/pdf",
+     "scope": {
+      "workspace_id": "ws_1129b1c9ea0a",
+      "conversation_id": "stress-att-11766f",
+      "session_id": "stress-att-11766f"
+     },
+     "revision": 1,
+     "analysis_target": "full",
+     "citation_ref": "session_attachment:att-doc_c22d14f9f78a@1",
+     "origin": "explicit",
+     "availability": "available",
+     "matched_by": [],
+     "metadata": {
+      "parse_status": "completed",
+      "size_bytes": 24066,
+      "source": "registry"
+     }
+    },
+    "status": "covered",
+    "tool_calls": 4,
+    "reads": 2,
+    "search_calls": 1,
+    "chunks": [
+     "chk_0014",
+     "chk_0003",
+     "chk_0006",
+     "chk_0004",
+     "chk_0005",
+     "chk_0012",
+     "chk_0010",
+     "chk_0011",
+     "chk_0008",
+     "chk_0013",
+     "chk_0001"
+    ],
+    "pages": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     8,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "citation_refs": [
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0014:p14",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0003:p3",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0006:p6",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0004:p4",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0005:p5",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0012:p12",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0010:p10",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0011:p11",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0008:p8",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0013:p13",
+     "session_attachment:att-doc_c22d14f9f78a@1#chk_0001:p1"
+    ],
+    "missing_reason": null,
+    "last_error_code": null
+   }
+  ],
+  "enrichment": {
+   "attempts": 0,
+   "limit": 2,
+   "attempted_refs": []
+  },
+  "budget": {
+   "contract_version": "dk/v1",
+   "extension": "synthesis-budget-reservation",
+   "reserved_tokens": 46530,
+   "evidence_tokens": 186122,
+   "total_input_budget_tokens": 232652
+  },
+  "missing_references": [],
+  "reasons": {}
+ },
+ "synthesis_budget": {
+  "contract_version": "dk/v1",
+  "extension": "synthesis-budget-reservation",
+  "reserved_tokens": 46530,
+  "evidence_tokens": 186122,
+  "total_input_budget_tokens": 232652
+ },
+ "task_state": null,
+ "_latency_s": 18.3,
+ "_conversation_id": "stress-att-11766f"
+}

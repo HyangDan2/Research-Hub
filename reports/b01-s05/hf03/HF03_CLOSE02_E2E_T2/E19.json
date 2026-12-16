@@ -1,0 +1,59 @@
+{
+  "id": "E19",
+  "title": "qa1-era custom admin-full policy: no silent re-add, warning shown",
+  "verdict": "PASS",
+  "duration_s": 23.6,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "custom profile not extended (no silent re-add)",
+      "result": "PASS",
+      "detail": [
+        "document.search",
+        "web.search",
+        "math.calculate"
+      ]
+    },
+    {
+      "check": "managed_tools_missing notice in /commands",
+      "result": "PASS",
+      "detail": [
+        {
+          "code": "managed_tools_missing",
+          "profile": "admin-full",
+          "tools": [
+            "project.memory_save",
+            "project.skill_draft_save",
+            "project.workflow_draft_save",
+            "project.item_activate"
+          ],
+          "message": "이 서비스의 도구 프로필에 스킬·워크플로·메모리 저장 도구가 포함되어 있지 않습니다. 관리 콘솔의 도구 정책에서 추가할 수 있습니다."
+        }
+      ]
+    }
+  ],
+  "data": {
+    "default_notices": [],
+    "notices": [
+      {
+        "code": "managed_tools_missing",
+        "profile": "admin-full",
+        "tools": [
+          "project.memory_save",
+          "project.skill_draft_save",
+          "project.workflow_draft_save",
+          "project.item_activate"
+        ],
+        "message": "이 서비스의 도구 프로필에 스킬·워크플로·메모리 저장 도구가 포함되어 있지 않습니다. 관리 콘솔의 도구 정책에서 추가할 수 있습니다."
+      }
+    ],
+    "stored_tools": [
+      "document.search",
+      "web.search",
+      "math.calculate"
+    ],
+    "migration_version": 5,
+    "UAT-DEFERRED": "console warning + add button in the GUI"
+  },
+  "error": null
+}

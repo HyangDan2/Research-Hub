@@ -1,0 +1,94 @@
+{
+  "id": "E10",
+  "title": "same name in two folders: a path picks one, a bare name asks",
+  "verdict": "FAIL",
+  "duration_s": 1.1,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "path names exactly 2025/A_보고서.pdf",
+      "result": "PASS",
+      "detail": [
+        "사용자가 지목한 파일: 2025/A_보고서.pdf (id=wf_116f7079b6dc). 이 질문의 검색·인용은 이 파일로 한정됩니다. 다른 파일은 사용자가 요청할 때만 읽고, 읽을 때는 이유를 밝히세요."
+      ]
+    },
+    {
+      "check": "retrieval cites only that file",
+      "result": "FAIL",
+      "detail": [
+        "2025/A_보고서.pdf",
+        "A_보고서.pdf",
+        "어느 파일을 말씀하시는지 알려 주세요: A_보고서.pdf"
+      ]
+    },
+    {
+      "check": "no other A_보고서 copy in the tool result",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "bare name with 3 copies -> asks, reads nothing",
+      "result": "PASS",
+      "detail": "어느 파일을 말씀하시는지 알려 주세요: A_보고서.pdf, A_보고서.pdf, A_보고서.pdf, A_보고서.pdf, 2024/A_보고서.pdf, 2025/A_보고서.pdf, a보고서.md"
+    }
+  ],
+  "data": {
+    "run_id": "run-97e71f546b1b4394",
+    "answer": "어느 파일을 말씀하시는지 알려 주세요: A_보고서.pdf, A_보고서.pdf, A_보고서.pdf, 2025/A_보고서.pdf",
+    "llm": [
+      {
+        "ts": 1797416271.017979,
+        "tag": "E10",
+        "step": 0,
+        "offered": [
+          "artifact_verify",
+          "docx_from_markdown",
+          "docx_to_markdown",
+          "e2e_approval_probe",
+          "math_calculate",
+          "office_docx_compare",
+          "office_pptx_generate",
+          "office_xlsx_analyze",
+          "project_item_activate",
+          "project_memory_save",
+          "project_skill_draft_save",
+          "project_workflow_draft_save",
+          "system_delegate",
+          "system_evidence_restore",
+          "system_get_datetime",
+          "text_measure",
+          "web_fetch",
+          "web_search",
+          "workspace_create_directory",
+          "workspace_create_document",
+          "workspace_create_file",
+          "workspace_delete_file",
+          "workspace_find_files",
+          "workspace_get_file_info",
+          "workspace_list_files",
+          "workspace_move_file",
+          "workspace_patch_file",
+          "workspace_read_file",
+          "workspace_retrieve",
+          "workspace_search_text",
+          "workspace_update_document",
+          "workspace_view_page",
+          "skill_load"
+        ],
+        "action": "say",
+        "tool": null,
+        "args": null,
+        "say": "어느 파일을 말씀하시는지 알려 주세요: A_보고서.pdf, A_보고서.pdf, A_보고서.pdf, 2025/A_보고서.pdf",
+        "system_notes": [
+          "[공용 도구] 직접 호출 가능한 도구: artifact.verify, document.get_outline, document.read_chunk, document.search, docx.from_markdown, docx.to_markdown, e2e.approval_probe, math.calculate, office.docx.compare, office.pptx.generate, office.xlsx.analyze, project.item_activate, project.memory_save, project.skill_draft",
+          "글자 수·분량 질문이나 'N자로 써 줘' 요청에는 text.measure를 사용하세요. 기본 글자 수는 공백 포함(chars_with_spaces)이며, 공백 제외 값은 함께 보여 주기만 하세요.",
+          "같은 이름의 자료가 여러 개입니다. 어느 것인지 불분명하면 사용자에게 확인하세요.",
+          "사용자가 지목한 파일: 2025/A_보고서.pdf (id=wf_116f7079b6dc). 이 질문의 검색·인용은 이 파일로 한정됩니다. 다른 파일은 사용자가 요청할 때만 읽고, 읽을 때는 이유를 밝히세요."
+        ],
+        "stream": false,
+        "last_tool_result": null
+      }
+    ]
+  },
+  "error": null
+}

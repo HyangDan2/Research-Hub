@@ -1,0 +1,101 @@
+{
+  "id": "E22",
+  "title": "approval card left 60 s, then approved (TTL 300 s)",
+  "verdict": "PASS",
+  "duration_s": 60.9,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "paused for approval",
+      "result": "PASS",
+      "detail": "awaiting_approval"
+    },
+    {
+      "check": "tool step is 'awaiting_approval' (not failed)",
+      "result": "PASS",
+      "detail": [
+        {
+          "step": 1,
+          "tool_name": "workspace.create_file",
+          "tool_call_id": "call_E22_0_34665",
+          "arguments": {
+            "workspace_id": "ws_caa8f48bd6e1",
+            "path": "out/e22-fc8cde.md",
+            "content": "E22 승인 테스트"
+          },
+          "status": "awaiting_approval",
+          "duration_ms": 0,
+          "result_size_bytes": null,
+          "tool_revision": "626d5c9c1a404028bd79aa0500c8a031f31aadcf280691ba1afadfdf0ee08e54",
+          "error_code": "approval_required",
+          "error_message": "approval_required: workspace.create_file: spec_approval_required"
+        }
+      ]
+    },
+    {
+      "check": "still awaiting after 60 s, no failure",
+      "result": "PASS",
+      "detail": "awaiting_approval"
+    },
+    {
+      "check": "no recovery hint while waiting",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "approve accepted",
+      "result": "PASS",
+      "detail": {
+        "run_id": "run-7e78d1b6013e433b",
+        "status": "running",
+        "decision": "approve",
+        "stream_url": "/api/v1/agent/runs/run-7e78d1b6013e433b/events"
+      }
+    },
+    {
+      "check": "completed after approval",
+      "result": "PASS",
+      "detail": "completed"
+    },
+    {
+      "check": "file written exactly once",
+      "result": "PASS",
+      "detail": "/private/tmp/claude-501/s/637245391197/scratchpad/close02/e2e/roots/WS-S/out/e22-fc8cde.md"
+    },
+    {
+      "check": "no run.failed event",
+      "result": "PASS",
+      "detail": null
+    }
+  ],
+  "data": {
+    "run_id": "run-7e78d1b6013e433b",
+    "status": "completed",
+    "traces": [
+      {
+        "step": 1,
+        "tool_name": "workspace.create_file",
+        "tool_call_id": "call_E22_0_34665",
+        "arguments": {
+          "workspace_id": "ws_caa8f48bd6e1",
+          "path": "out/e22-fc8cde.md",
+          "content": "E22 승인 테스트"
+        },
+        "status": "completed",
+        "duration_ms": 55,
+        "result_size_bytes": 1445,
+        "tool_revision": "626d5c9c1a404028bd79aa0500c8a031f31aadcf280691ba1afadfdf0ee08e54",
+        "error_code": null,
+        "error_message": null
+      }
+    ],
+    "approval_decisions": [
+      {
+        "approval_id": "apreq_320a343a5e834c0f8ba74b0d69903f27",
+        "decision": "approve",
+        "decided_at": 1797415795.02338
+      }
+    ]
+  },
+  "error": null
+}

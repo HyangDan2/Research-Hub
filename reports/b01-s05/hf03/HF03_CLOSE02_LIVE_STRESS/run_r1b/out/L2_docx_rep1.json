@@ -1,0 +1,166 @@
+{
+ "root_run_id": "run-attachment-8c2cde698141443d",
+ "parent_run_id": null,
+ "children": [],
+ "workflow_status": null,
+ "learning_candidates": [],
+ "learning_pending": false,
+ "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+ "run_id": "run-attachment-8c2cde698141443d",
+ "agent_id": "general-agent",
+ "session_id": "stress-att-efdca1",
+ "status": "partial",
+ "canonical_outcome": "PARTIAL",
+ "termination_reason": null,
+ "pending_clarification": null,
+ "pending_approval": null,
+ "approval_decisions": [],
+ "format_verification": null,
+ "answer": "이미 첨부된 운영매뉴얼.docx(id: att-doc_0dc3b43b66ab)를 `docx_to_markdown` 도구로 전체 읽어 요약과 최종 확인 코드를 확인드렸습니다. 추가로 읽지 않은 자료는 없습니다.",
+ "sources": [
+  {
+   "kind": "session_attachment",
+   "id": "att-doc_0dc3b43b66ab",
+   "title": "운영매뉴얼.docx",
+   "status": "missing",
+   "reason": "ReferenceAvailability.AVAILABLE"
+  }
+ ],
+ "traces": [
+  {
+   "step": 1,
+   "tool_name": "document.get_outline",
+   "tool_call_id": "call-7f407845-008f-445c-8b18-a198cedbeb38",
+   "arguments": {
+    "doc_id": "att-doc_0dc3b43b66ab"
+   },
+   "status": "completed",
+   "duration_ms": 34,
+   "result_size_bytes": 35443,
+   "tool_revision": "d62c80cc96f2b2e6bd70d2bfeed3527a8feec5ce589ff67242835fcb2291b3e1",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 1,
+   "tool_name": "docx.to_markdown",
+   "tool_call_id": "call-76012b75-7a7b-4de7-a8c4-f0326ac3fb6c",
+   "arguments": {
+    "doc_id": "att-doc_0dc3b43b66ab",
+    "max_chars": 100000
+   },
+   "status": "completed",
+   "duration_ms": 59,
+   "result_size_bytes": 58764,
+   "tool_revision": "87f82f02be3f27a299386aa854a453eb71ee491848b70d5b2baf8a66ceca9305",
+   "error_code": null,
+   "error_message": null
+  }
+ ],
+ "usage": {
+  "estimated_message_tokens": 101394,
+  "estimated_tool_schema_tokens": 45075,
+  "model_dispatches": 4,
+  "input_tokens": 147214,
+  "output_tokens": 652,
+  "total_tokens": 147866,
+  "tool_proposals": 2,
+  "tool_dispatch_attempts": 2,
+  "tool_dispatches": 2,
+  "steps": 2,
+  "tool_calls": 2,
+  "duration_seconds": 12.43
+ },
+ "created_at": 1797421464.2832277,
+ "finished_at": 1797421476.713968,
+ "error": null,
+ "requested_refs": [
+  "session_attachment:att-doc_0dc3b43b66ab@1"
+ ],
+ "available_refs": [
+  "workspace_file:wf_ff36faf72fd5@1",
+  "workspace_file:wf_934fb05d7bee@1",
+  "workspace_file:wf_9fb83d1dc688@1",
+  "session_attachment:att-doc_0dc3b43b66ab@1"
+ ],
+ "unresolved_refs": [],
+ "missing_references": [
+  "session_attachment:att-doc_0dc3b43b66ab@1"
+ ],
+ "partial_reasons": {
+  "session_attachment:att-doc_0dc3b43b66ab@1": "missing"
+ },
+ "evidence_coverage": {
+  "contract_version": "dk/v1",
+  "extension": "evidence-coverage",
+  "status": "missing",
+  "requested": 1,
+  "covered": 0,
+  "missing": 1,
+  "failed": 0,
+  "entries": [
+   {
+    "reference": {
+     "source_type": "session_attachment",
+     "document_id": "att-doc_0dc3b43b66ab",
+     "file_id": "att-doc_0dc3b43b66ab",
+     "name": "운영매뉴얼.docx",
+     "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "scope": {
+      "workspace_id": "ws_125ba49ec1d5",
+      "conversation_id": "stress-att-efdca1",
+      "session_id": "stress-att-efdca1"
+     },
+     "revision": 1,
+     "analysis_target": "full",
+     "citation_ref": "session_attachment:att-doc_0dc3b43b66ab@1",
+     "origin": "explicit",
+     "availability": "available",
+     "matched_by": [],
+     "metadata": {
+      "parse_status": "completed",
+      "size_bytes": 40018,
+      "source": "registry"
+     }
+    },
+    "status": "missing",
+    "tool_calls": 1,
+    "reads": 0,
+    "search_calls": 0,
+    "chunks": [],
+    "pages": [],
+    "citation_refs": [],
+    "missing_reason": null,
+    "last_error_code": null
+   }
+  ],
+  "enrichment": {
+   "attempts": 0,
+   "limit": 2,
+   "attempted_refs": []
+  },
+  "budget": {
+   "contract_version": "dk/v1",
+   "extension": "synthesis-budget-reservation",
+   "reserved_tokens": 46530,
+   "evidence_tokens": 186122,
+   "total_input_budget_tokens": 232652
+  },
+  "missing_references": [
+   "session_attachment:att-doc_0dc3b43b66ab@1"
+  ],
+  "reasons": {
+   "session_attachment:att-doc_0dc3b43b66ab@1": "missing"
+  }
+ },
+ "synthesis_budget": {
+  "contract_version": "dk/v1",
+  "extension": "synthesis-budget-reservation",
+  "reserved_tokens": 46530,
+  "evidence_tokens": 186122,
+  "total_input_budget_tokens": 232652
+ },
+ "task_state": null,
+ "_latency_s": 14.2,
+ "_conversation_id": "stress-att-efdca1"
+}

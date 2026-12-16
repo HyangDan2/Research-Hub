@@ -1,0 +1,34 @@
+PASS AGTools provider address = desktop dynamic port (not :8006) 
+PASS AGTools manifest sync succeeded at startup 
+PASS GET /commands 200 schema agcore.commands/2 
+PASS general chat: document.search registered and available 
+PASS general chat: document.get_outline registered and available 
+PASS general chat: document.read_chunk registered and available 
+PASS general chat: web.search registered and available 
+PASS general chat: web.fetch registered and available 
+PASS general chat: office.xlsx.analyze registered and available 
+PASS general chat: office.docx.compare registered and available 
+PASS general chat: office.pptx.generate registered and available 
+PASS general chat: docx.to_markdown registered and available 
+PASS general chat: docx.from_markdown registered and available 
+PASS general chat: workspace.read_file unavailable with reason workspace_context_required 
+PASS every unavailable tool carries a reason 
+PASS no input schemas leak into the catalogue 
+PASS /skills and /workflows selection commands present 
+PASS /web available (web.search synced) 
+PASS allowed_tools == available catalogue names 
+PASS dynamic carries errors field and no listing error 
+PASS general chat lists Global library workflows 
+PASS general chat lists Global skills 
+PASS F06: catalogue_status ok on the packaged product 
+PASS F04: every skill carries the runtime checksum 
+PASS F04: skill_conflicts reported (list) 
+PASS F02: catalogue resolves Library+Workspace rules 
+PASS open-folder 201 
+PASS workspace chat: workspace.read_file available 
+PASS workspace chat: catalogue_scope.workspace_bound 
+PASS F06: workspace catalogue_status ok 
+PASS raw /agent/agents uses the same auth gate as /commands (desktop local identity) 
+PASS raw /agent/agents through the authenticated shell is labelled 'registered' 
+PASS persona > 4000 chars rejected by the run contract (422) 
+{"pass": 33, "fail": 0}

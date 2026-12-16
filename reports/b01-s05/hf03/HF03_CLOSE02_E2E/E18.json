@@ -1,0 +1,117 @@
+{
+  "id": "E18",
+  "title": "Workspace chat: skill draft -> approve -> activate -> approve -> /skills -> /skill",
+  "verdict": "PASS",
+  "duration_s": 2.1,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "approve project.skill_draft_save accepted",
+      "result": "PASS",
+      "detail": {
+        "run_id": "run-f469a29804ba447c",
+        "status": "running",
+        "decision": "approve",
+        "stream_url": "/api/v1/agent/runs/run-f469a29804ba447c/events"
+      }
+    },
+    {
+      "check": "approve project.item_activate accepted",
+      "result": "PASS",
+      "detail": {
+        "run_id": "run-f469a29804ba447c",
+        "status": "running",
+        "decision": "approve",
+        "stream_url": "/api/v1/agent/runs/run-f469a29804ba447c/events"
+      }
+    },
+    {
+      "check": "approval cards: skill_draft_save then item_activate",
+      "result": "PASS",
+      "detail": [
+        "project.skill_draft_save",
+        "project.item_activate"
+      ]
+    },
+    {
+      "check": "run completed",
+      "result": "PASS",
+      "detail": "completed"
+    },
+    {
+      "check": "/skills lists yay-greeting immediately",
+      "result": "PASS",
+      "detail": [
+        "document-comparison",
+        "document-summary",
+        "presentation-generation",
+        "report-generation",
+        "spreadsheet-analysis",
+        "workspace-research",
+        "yay-greeting"
+      ]
+    },
+    {
+      "check": "/skill yay-greeting runs with the skill's instructions (answer 'Yay')",
+      "result": "PASS",
+      "detail": "Yay"
+    }
+  ],
+  "data": {
+    "run_id": "run-f469a29804ba447c",
+    "status": "completed",
+    "cards": [
+      "project.skill_draft_save",
+      "project.item_activate"
+    ],
+    "traces": [
+      {
+        "step": 1,
+        "tool_name": "project.skill_draft_save",
+        "tool_call_id": "call_E18_0_32426",
+        "arguments": {
+          "workspace_id": "ws_caa8f48bd6e1",
+          "skill_id": "yay-greeting",
+          "text": "---\nname: yay-greeting\nversion: 1.0.0\ndescription: 인사하면 Yay라고 답한다\n---\n사용자가 인사하면 'Yay'라고 답하세요.\n"
+        },
+        "status": "completed",
+        "duration_ms": 86,
+        "result_size_bytes": 494,
+        "tool_revision": "eb6365abe720fc6c76220ac093043fa84eba349ef97606ceab18fc94ae30d296",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "step": 2,
+        "tool_name": "project.item_activate",
+        "tool_call_id": "call_E18_1_32858",
+        "arguments": {
+          "workspace_id": "ws_caa8f48bd6e1",
+          "kind": "skills",
+          "item_id": "yay-greeting",
+          "enabled": true,
+          "expected_content_hash": "sha256:5c76827530720b1d443810d5f54401f6d9f26d3d6d9e90da9f2f902bed3289d1"
+        },
+        "status": "completed",
+        "duration_ms": 376,
+        "result_size_bytes": 289,
+        "tool_revision": "cb7512ff38e8d03ae4fdd599981d963d18906688116bf55cd8ac2bbdc1709157",
+        "error_code": null,
+        "error_message": null
+      }
+    ],
+    "catalogue_skills": [
+      "document-comparison",
+      "document-summary",
+      "presentation-generation",
+      "report-generation",
+      "spreadsheet-analysis",
+      "workspace-research",
+      "yay-greeting"
+    ],
+    "skill_run": "run-3c58590878ae4375",
+    "skill_answer": "Yay",
+    "UAT-DEFERRED": "natural-language understanding of the request (AD-1.1)"
+  },
+  "error": null
+}

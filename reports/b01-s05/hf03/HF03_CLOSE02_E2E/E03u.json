@@ -1,0 +1,308 @@
+{
+  "id": "E03u",
+  "title": "restart, reopen unchanged WS-S (revision unknown)",
+  "verdict": "PASS",
+  "duration_s": 16.1,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "re-embedding after restart = 0 (stub calls)",
+      "result": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "re-parse after restart = 0 (AGTools uploads)",
+      "result": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "reindex_required stated (reason revision_unknown_restart)",
+      "result": "PASS",
+      "detail": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-c1520418b2d47d01",
+        "fingerprint_sha256": "c1520418b2d47d01a918ef60c820d63391e2e19d2bb139c18d78665bfd87044b",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "reindex_required",
+        "missing_vectors": 76,
+        "active_vectors": 0,
+        "stale_vectors": 76
+      }
+    },
+    {
+      "check": "keyword search works",
+      "result": "PASS",
+      "detail": {
+        "mode_effective": "keyword",
+        "total_matches": 8,
+        "degradation_reason": "vector_index_empty",
+        "semantic_coverage": {
+          "state": "none",
+          "reindex_required": true,
+          "active_vectors": 0,
+          "missing_vectors": 76,
+          "message": "의미 검색 대기 중(키워드 검색), 재색인 필요"
+        }
+      }
+    },
+    {
+      "check": "scan ready <= 10 s",
+      "result": "PASS",
+      "detail": 0.008186101913452148
+    }
+  ],
+  "data": {
+    "before": {
+      "workspace_id": "ws_caa8f48bd6e1",
+      "files_total": 56,
+      "ready": 56,
+      "partial": 0,
+      "indexing": 0,
+      "pending": 0,
+      "failed": 0,
+      "stale": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "chunks_total": 76,
+      "embedder": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-fbcc31b025deeac0",
+        "fingerprint_sha256": "fbcc31b025deeac08266227f848a1475eca7f90799715d2c60686ba4537300ce",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "active",
+        "missing_vectors": 0,
+        "active_vectors": 76,
+        "stale_vectors": 0
+      },
+      "retrieval_modes": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "scan_state": "ready",
+      "files_discovered": 56,
+      "files_committed": 56,
+      "scan_partial": false,
+      "scan_error": null,
+      "keyword_only": 0,
+      "waiting_reason": null
+    },
+    "after": {
+      "workspace_id": "ws_caa8f48bd6e1",
+      "files_total": 56,
+      "ready": 56,
+      "partial": 0,
+      "indexing": 0,
+      "pending": 0,
+      "failed": 0,
+      "stale": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "chunks_total": 76,
+      "embedder": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-c1520418b2d47d01",
+        "fingerprint_sha256": "c1520418b2d47d01a918ef60c820d63391e2e19d2bb139c18d78665bfd87044b",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "reindex_required",
+        "missing_vectors": 76,
+        "active_vectors": 0,
+        "stale_vectors": 76
+      },
+      "retrieval_modes": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "scan_state": "ready",
+      "files_discovered": 56,
+      "files_committed": 56,
+      "scan_partial": false,
+      "scan_error": null,
+      "keyword_only": 0,
+      "waiting_reason": null
+    },
+    "scan_seconds": 0.01,
+    "search": {
+      "workspace_id": "ws_caa8f48bd6e1",
+      "query": "출장비 정산",
+      "mode_requested": "hybrid",
+      "mode_effective": "keyword",
+      "degraded": true,
+      "degradation_reason": "vector_index_empty",
+      "provider_status": {
+        "keyword": "ok",
+        "embedding": "reindex_required"
+      },
+      "total_matches": 8,
+      "results": [
+        {
+          "chunk_id": "wc_96d46e379353",
+          "file_id": "wf_e2b2673b95bf",
+          "file_revision": 1,
+          "file_name": "manual_3.docx",
+          "page_number": null,
+          "section": "1장 매뉴얼 3 절 0: 회",
+          "excerpt": "매뉴얼 3 절 0: 회의 운영 절차 매뉴얼 3 절 1: 채용 절차 절차 매뉴얼 3 절 2: 고객 응대 절차 매뉴얼 3 절 3: 품질 관리 절차 매뉴얼 3 절 4: 출장비 정산 절차",
+          "score": 1.0,
+          "keyword_score": 1.0,
+          "vector_score": null,
+          "matched_by": [
+            "keyword"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_3d063c3a3f8c",
+          "file_id": "wf_e2b2673b95bf",
+          "file_revision": 1,
+          "file_name": "manual_3.docx",
+          "page_number": null,
+          "section": "3장 매뉴얼 3 절 10:",
+          "excerpt": "매뉴얼 3 절 10: 회의 운영 절차 매뉴얼 3 절 11: 채용 절차 절차 매뉴얼 3 절 12: 고객 응대 절차 매뉴얼 3 절 13: 품질 관리 절차 매뉴얼 3 절 14: 출장비 정산 절차",
+          "score": 0.994494,
+          "keyword_score": 0.994494,
+          "vector_score": null,
+          "matched_by": [
+            "keyword"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_e2c17fe7c0ab",
+          "file_id": "wf_ae7d603bea33",
+          "file_revision": 1,
+          "file_name": "manual_0.docx",
+          "page_number": null,
+          "section": "1장 매뉴얼 0 절 0: 출",
+          "excerpt": "매뉴얼 0 절 0: 출장비 정산 절차 매뉴얼 0 절 1: 숙박비 상한 절차 매뉴얼 0 절 2: 보안 점검 절차 매뉴얼 0 절 3: 휴가 규정 절차 매뉴얼 0 절 4: 교육 계획 절차",
+          "score": 0.983924,
+          "keyword_score": 0.983924,
+          "vector_score": null,
+          "matched_by": [
+            "keyword"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_a4291c585b76",
+          "file_id": "wf_46fd263f4cd1",
+          "file_revision": 1,
+          "file_name": "manual_4.docx",
+          "page_number": null,
+          "section": "1장 매뉴얼 4 절 0: 고",
+          "excerpt": "매뉴얼 4 절 0: 고객 응대 절차 매뉴얼 4 절 1: 품질 관리 절차 매뉴얼 4 절 2: 출장비 정산 절차 매뉴얼 4 절 3: 숙박비 상한 절차 매뉴얼 4 절 4: 보안 점검 절차",
+          "score": 0.983924,
+          "keyword_score": 0.983924,
+          "vector_score": null,
+          "matched_by": [
+            "keyword"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_129d9075643a",
+          "file_id": "wf_9a254c9dc571",
+          "file_revision": 1,
+          "file_name": "manual_1.docx",
+          "page_number": null,
+          "section": "2장 매뉴얼 1 절 5: 채",
+          "excerpt": "매뉴얼 1 절 5: 채용 절차 절차 매뉴얼 1 절 6: 고객 응대 절차 매뉴얼 1 절 7: 품질 관리 절차 매뉴얼 1 절 8: 출장비 정산 절차 매뉴얼 1 절 9: 숙박비 상한 절차",
+          "score": 0.983924,
+          "keyword_score": 0.983924,
+          "vector_score": null,
+          "matched_by": [
+            "keyword"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_db3d83895ea5",
+          "file_id": "wf_618343cb2cbf",
+          "file_revision": 1,
+          "file_name": "manual_2.docx",
+          "page_number": null,
+          "section": "2장 매뉴얼 2 절 5: 품",
+          "excerpt": "매뉴얼 2 절 5: 품질 관리 절차 매뉴얼 2 절 6: 출장비 정산 절차 매뉴얼 2 절 7: 숙박비 상한 절차 매뉴얼 2 절 8: 보안 점검 절차 매뉴얼 2 절 9: 휴가 규정 절차",
+          "score": 0.978849,
+          "keyword_score": 0.978849,
+          "vector_score": null,
+          "matched_by": [
+            "keyword"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_d84507812147",
+          "file_id": "wf_ae7d603bea33",
+          "file_revision": 1,
+          "file_name": "manual_0.docx",
+          "page_number": null,
+          "section": "3장 매뉴얼 0 절 10:",
+          "excerpt": "매뉴얼 0 절 10: 출장비 정산 절차 매뉴얼 0 절 11: 숙박비 상한 절차 매뉴얼 0 절 12: 보안 점검 절차 매뉴얼 0 절 13: 휴가 규정 절차 매뉴얼 0 절 14: 교육 계획 절차",
+          "score": 0.978849,
+          "keyword_score": 0.978849,
+          "vector_score": null,
+          "matched_by": [
+            "keyword"
+          ],
+          "term_coverage": 1.0
+        },
+        {
+          "chunk_id": "wc_01dd66f9a8d4",
+          "file_id": "wf_46fd263f4cd1",
+          "file_revision": 1,
+          "file_name": "manual_4.docx",
+          "page_number": null,
+          "section": "3장 매뉴얼 4 절 10:",
+          "excerpt": "매뉴얼 4 절 10: 고객 응대 절차 매뉴얼 4 절 11: 품질 관리 절차 매뉴얼 4 절 12: 출장비 정산 절차 매뉴얼 4 절 13: 숙박비 상한 절차 매뉴얼 4 절 14: 보안 점검 절차",
+          "score": 0.978849,
+          "keyword_score": 0.978849,
+          "vector_score": null,
+          "matched_by": [
+            "keyword"
+          ],
+          "term_coverage": 1.0
+        }
+      ],
+      "no_answer": false,
+      "evidence": {
+        "found": true,
+        "best_term_coverage": 1.0,
+        "best_similarity": null,
+        "min_term_coverage": 0.5,
+        "min_similarity": null,
+        "basis": "terms",
+        "policy": {
+          "policy_id": "product-default",
+          "policy_version": 1,
+          "calibration_status": "product_default",
+          "evidence_ref": "WO-R34 WP-04 product gate; S03 U3.6 (C-6 defaults kept)",
+          "candidates": []
+        },
+        "gated": true
+      },
+      "semantic": false,
+      "semantic_coverage": {
+        "state": "none",
+        "reindex_required": true,
+        "active_vectors": 0,
+        "missing_vectors": 76,
+        "message": "의미 검색 대기 중(키워드 검색), 재색인 필요"
+      }
+    }
+  },
+  "error": null
+}

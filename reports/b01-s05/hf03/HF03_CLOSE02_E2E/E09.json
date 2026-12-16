@@ -1,0 +1,135 @@
+{
+  "id": "E09",
+  "title": "\"A 보고서\" with several candidates (WS-S): ask, never widen",
+  "verdict": "PASS",
+  "duration_s": 0.4,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "candidates note injected (several files)",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "no tool call / no file read",
+      "result": "PASS",
+      "detail": [
+        {
+          "ts": 1797415731.1947331,
+          "tag": "E09",
+          "step": 0,
+          "offered": [
+            "artifact_verify",
+            "docx_from_markdown",
+            "docx_to_markdown",
+            "e2e_approval_probe",
+            "math_calculate",
+            "office_docx_compare",
+            "office_pptx_generate",
+            "office_xlsx_analyze",
+            "project_item_activate",
+            "project_memory_save",
+            "project_skill_draft_save",
+            "project_workflow_draft_save",
+            "system_delegate",
+            "system_evidence_restore",
+            "system_get_datetime",
+            "text_measure",
+            "web_fetch",
+            "web_search",
+            "workspace_create_directory",
+            "workspace_create_document",
+            "workspace_create_file",
+            "workspace_delete_file",
+            "workspace_find_files",
+            "workspace_get_file_info",
+            "workspace_list_files",
+            "workspace_move_file",
+            "workspace_patch_file",
+            "workspace_read_file",
+            "workspace_retrieve",
+            "workspace_search_text",
+            "workspace_update_document",
+            "workspace_view_page",
+            "skill_load"
+          ],
+          "action": "say",
+          "tool": null,
+          "args": null,
+          "say": "어느 파일을 말씀하시는지 알려 주세요: A_보고서.pdf, 2025/A_보고서.pdf, 2024/A_보고서.pdf, a보고서.md",
+          "system_notes": [
+            "[공용 도구] 직접 호출 가능한 도구: artifact.verify, document.get_outline, document.read_chunk, document.search, docx.from_markdown, docx.to_markdown, e2e.approval_probe, math.calculate, office.docx.compare, office.pptx.generate, office.xlsx.analyze, project.item_activate, project.memory_save, project.skill_draft",
+            "글자 수·분량 질문이나 'N자로 써 줘' 요청에는 text.measure를 사용하세요. 기본 글자 수는 공백 포함(chars_with_spaces)이며, 공백 제외 값은 함께 보여 주기만 하세요.",
+            "메시지의 파일 이름에 해당하는 파일이 여러 개입니다: A_보고서.pdf (id=wf_48deaf0226c5), 2025/A_보고서.pdf (id=wf_fadced0be94a), 2024/A_보고서.pdf (id=wf_fe737f8d1622), a보고서.md (id=wf_01c91fd718ed). 범위를 넓혀 모두 읽지 말고, 어느 파일인지 사용자에게 먼저 물어보세요."
+          ],
+          "stream": false,
+          "last_tool_result": null
+        }
+      ]
+    },
+    {
+      "check": "answer asks which file",
+      "result": "PASS",
+      "detail": "어느 파일을 말씀하시는지 알려 주세요: A_보고서.pdf, 2025/A_보고서.pdf, 2024/A_보고서.pdf, a보고서.md"
+    }
+  ],
+  "data": {
+    "run_id": "run-bf922607ac7a46eb",
+    "status": "completed",
+    "answer": "어느 파일을 말씀하시는지 알려 주세요: A_보고서.pdf, 2025/A_보고서.pdf, 2024/A_보고서.pdf, a보고서.md",
+    "llm": [
+      {
+        "ts": 1797415731.1947331,
+        "tag": "E09",
+        "step": 0,
+        "offered": [
+          "artifact_verify",
+          "docx_from_markdown",
+          "docx_to_markdown",
+          "e2e_approval_probe",
+          "math_calculate",
+          "office_docx_compare",
+          "office_pptx_generate",
+          "office_xlsx_analyze",
+          "project_item_activate",
+          "project_memory_save",
+          "project_skill_draft_save",
+          "project_workflow_draft_save",
+          "system_delegate",
+          "system_evidence_restore",
+          "system_get_datetime",
+          "text_measure",
+          "web_fetch",
+          "web_search",
+          "workspace_create_directory",
+          "workspace_create_document",
+          "workspace_create_file",
+          "workspace_delete_file",
+          "workspace_find_files",
+          "workspace_get_file_info",
+          "workspace_list_files",
+          "workspace_move_file",
+          "workspace_patch_file",
+          "workspace_read_file",
+          "workspace_retrieve",
+          "workspace_search_text",
+          "workspace_update_document",
+          "workspace_view_page",
+          "skill_load"
+        ],
+        "action": "say",
+        "tool": null,
+        "args": null,
+        "say": "어느 파일을 말씀하시는지 알려 주세요: A_보고서.pdf, 2025/A_보고서.pdf, 2024/A_보고서.pdf, a보고서.md",
+        "system_notes": [
+          "[공용 도구] 직접 호출 가능한 도구: artifact.verify, document.get_outline, document.read_chunk, document.search, docx.from_markdown, docx.to_markdown, e2e.approval_probe, math.calculate, office.docx.compare, office.pptx.generate, office.xlsx.analyze, project.item_activate, project.memory_save, project.skill_draft",
+          "글자 수·분량 질문이나 'N자로 써 줘' 요청에는 text.measure를 사용하세요. 기본 글자 수는 공백 포함(chars_with_spaces)이며, 공백 제외 값은 함께 보여 주기만 하세요.",
+          "메시지의 파일 이름에 해당하는 파일이 여러 개입니다: A_보고서.pdf (id=wf_48deaf0226c5), 2025/A_보고서.pdf (id=wf_fadced0be94a), 2024/A_보고서.pdf (id=wf_fe737f8d1622), a보고서.md (id=wf_01c91fd718ed). 범위를 넓혀 모두 읽지 말고, 어느 파일인지 사용자에게 먼저 물어보세요."
+        ],
+        "stream": false,
+        "last_tool_result": null
+      }
+    ]
+  },
+  "error": null
+}

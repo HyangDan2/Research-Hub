@@ -1,0 +1,105 @@
+{
+  "id": "E01",
+  "title": "WS-L first open",
+  "verdict": "PASS",
+  "duration_s": 48.2,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "file list <= 3 s",
+      "result": "PASS",
+      "detail": 0.2745370864868164
+    },
+    {
+      "check": "metadata scan <= 20 s",
+      "result": "PASS",
+      "detail": 8.048003911972046
+    },
+    {
+      "check": "API stays responsive during indexing (status p95 <= 300 ms)",
+      "result": "PASS",
+      "detail": 23
+    }
+  ],
+  "data": {
+    "open_s": 0.01,
+    "first_file_list_s": 0.27,
+    "scan_ready_s": 8.05,
+    "status_latency_ms_during_scan": [
+      7,
+      7,
+      13,
+      11,
+      8,
+      12,
+      20,
+      16,
+      15,
+      10,
+      26,
+      22,
+      25,
+      16,
+      17,
+      7,
+      13,
+      13,
+      10,
+      22,
+      7,
+      32,
+      8,
+      12,
+      13,
+      12,
+      13,
+      19,
+      8,
+      13
+    ],
+    "status_latency_ms_p95_during_index": 23,
+    "status_latency_ms_max_during_index": 33,
+    "full_index_s": 47.8,
+    "final": {
+      "workspace_id": "ws_ce8fd448e566",
+      "files_total": 2000,
+      "ready": 2000,
+      "partial": 0,
+      "indexing": 0,
+      "pending": 0,
+      "failed": 0,
+      "stale": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "chunks_total": 2400,
+      "embedder": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-7f49fbd3b046f08b",
+        "fingerprint_sha256": "7f49fbd3b046f08b616c419f1532ef0c87f1e911c1d62dfd21e18352b861e5ce",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "active",
+        "missing_vectors": 0,
+        "active_vectors": 2400,
+        "stale_vectors": 0
+      },
+      "retrieval_modes": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "scan_state": "ready",
+      "files_discovered": 2000,
+      "files_committed": 2000,
+      "scan_partial": false,
+      "scan_error": null,
+      "keyword_only": 0,
+      "waiting_reason": null
+    },
+    "note": "UI click latency is a GUI measure: UAT-DEFERRED; the status API latency stands in here"
+  },
+  "error": null
+}

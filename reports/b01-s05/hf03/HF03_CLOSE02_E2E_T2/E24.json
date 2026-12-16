@@ -1,0 +1,64 @@
+{
+  "id": "E24",
+  "title": "approval waiting: other conversation & back / deny / steer / restart",
+  "verdict": "PASS",
+  "duration_s": 3.2,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "back from another conversation: card still there",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "deny -> cancelled (not failed)",
+      "result": "PASS",
+      "detail": "cancelled"
+    },
+    {
+      "check": "steer invalidates the pending approval",
+      "result": "PASS",
+      "detail": {
+        "run_id": "run-003072dffd6d46ff",
+        "steering_id": "steer_a87e823aa4ec4e0ab7bc75aa865e71cb",
+        "status": "queued",
+        "approval_invalidated": true,
+        "invalidated_approval_id": "apreq_0477d093733e450580a8dfe17b5f37ae"
+      }
+    },
+    {
+      "check": "restart: explicit not-resumable reason (not failed)",
+      "result": "PASS",
+      "detail": {
+        "run_id": "run-21b5eaa3e7044ecd",
+        "status": "needs_input",
+        "reason": "approval_expired_not_resumable",
+        "message": "이 요청은 다시 실행할 수 없어요. 새로 요청해 주세요.",
+        "pending_approval": null
+      }
+    }
+  ],
+  "data": {
+    "steer": {
+      "status": 202,
+      "body": {
+        "run_id": "run-003072dffd6d46ff",
+        "steering_id": "steer_a87e823aa4ec4e0ab7bc75aa865e71cb",
+        "status": "queued",
+        "approval_invalidated": true,
+        "invalidated_approval_id": "apreq_0477d093733e450580a8dfe17b5f37ae"
+      }
+    },
+    "after_restart_renew": {
+      "status": 410,
+      "body": {
+        "run_id": "run-21b5eaa3e7044ecd",
+        "status": "needs_input",
+        "reason": "approval_expired_not_resumable",
+        "message": "이 요청은 다시 실행할 수 없어요. 새로 요청해 주세요.",
+        "pending_approval": null
+      }
+    }
+  },
+  "error": null
+}

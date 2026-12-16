@@ -1,0 +1,99 @@
+{
+ "root_run_id": "run-2d814a601de04ae5",
+ "parent_run_id": null,
+ "children": [],
+ "workflow_status": null,
+ "learning_candidates": [
+  {
+   "proposal_id": "learned-s05-1e20a645c50ef5e2",
+   "kind": "workflows",
+   "status": "EVALUATING",
+   "revision": "sha256:cad18a8ec399148a214fae1c58c336153731a107ed33ad0bf15322f310a64182"
+  },
+  {
+   "proposal_id": "learned-s05-5888f48abbb28fdb",
+   "kind": "skills",
+   "status": "EVALUATING",
+   "revision": "sha256:93cfcaf93c027979aed21b7fa3547afff6775307933fdcab59ffa68c8ef0b6cc"
+  }
+ ],
+ "learning_pending": false,
+ "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+ "run_id": "run-2d814a601de04ae5",
+ "agent_id": "general-agent",
+ "session_id": null,
+ "status": "completed",
+ "canonical_outcome": "COMPLETED",
+ "termination_reason": null,
+ "pending_clarification": null,
+ "pending_approval": null,
+ "approval_decisions": [],
+ "format_verification": null,
+ "answer": "규정집_150k.md에서 512만원 한도를 가진 항목은 다음과 같습니다.\n\n- **장**: 376장 (고객 응대 기준)\n- **기준 번호**: B-376\n- **한도**: 512만원\n- **승인권자**: 본부장\n- **적용 대상**: 본사\n- **예외 보고**: 사전 승인 후 6일 이내\n- **위반 조치**: 2단계 조치\n- **관련 서식**: B-F376\n- **보관 기간**: 7년",
+ "sources": [],
+ "traces": [
+  {
+   "step": 1,
+   "tool_name": "workspace.read_file",
+   "tool_call_id": "call-1197b8c2-d861-4aeb-8fef-a443f147986d",
+   "arguments": {
+    "path": "규정집_150k.md",
+    "max_tokens": 6000
+   },
+   "status": "completed",
+   "duration_ms": 45,
+   "result_size_bytes": 19039,
+   "tool_revision": "c0fb9d13a464ad83c98c699f17e18231e2a6c1f22fb3cb023633edeb69cb0259",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 2,
+   "tool_name": "workspace.search_text",
+   "tool_call_id": "call-33b6accd-250a-4adc-afc4-856e78cf0f9e",
+   "arguments": {
+    "query": "512만원",
+    "file_ids": [
+     "wf_70a17fee7e9b"
+    ]
+   },
+   "status": "completed",
+   "duration_ms": 61,
+   "result_size_bytes": 967,
+   "tool_revision": "1983fcd3373c3739a8ee74652790c948baba795194a35ec6e955280abfb845b3",
+   "error_code": null,
+   "error_message": null
+  }
+ ],
+ "usage": {
+  "estimated_message_tokens": 16939,
+  "estimated_tool_schema_tokens": 31286,
+  "model_dispatches": 3,
+  "input_tokens": 48971,
+  "output_tokens": 241,
+  "total_tokens": 49212,
+  "tool_proposals": 2,
+  "tool_dispatch_attempts": 2,
+  "tool_dispatches": 2,
+  "steps": 3,
+  "tool_calls": 2,
+  "duration_seconds": 6.42
+ },
+ "created_at": 1797423250.3513799,
+ "finished_at": 1797423256.77344,
+ "error": null,
+ "requested_refs": [],
+ "available_refs": [
+  "workspace_file:wf_70a17fee7e9b@1",
+  "workspace_file:wf_35afcc5ae4de@1",
+  "workspace_file:wf_680d2d19e2ec@1"
+ ],
+ "unresolved_refs": [],
+ "missing_references": [],
+ "partial_reasons": {},
+ "evidence_coverage": null,
+ "synthesis_budget": null,
+ "task_state": null,
+ "_latency_s": 8.1,
+ "_conversation_id": "stress-l4-e2c468"
+}

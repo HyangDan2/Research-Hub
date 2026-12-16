@@ -1,0 +1,138 @@
+{
+  "id": "E06",
+  "title": "10 questions while indexing (~30%), stub embedding delay 2 s",
+  "verdict": "PASS",
+  "duration_s": 36.4,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "10/10 answered, turn errors 0",
+      "result": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "p95 <= 8 s (stub delay 2 s)",
+      "result": "PASS",
+      "detail": 2.59
+    },
+    {
+      "check": "answers state progress / partial results",
+      "result": "PASS",
+      "detail": [
+        "이 워크스페이스에는 A 보고서 회의록.docx, A_보고서_부록.pdf, B_보고서.pdf, manual_0.docx, manual_2.docx 등이 있습니다. (색인 진행 중: 24/55개 색인, 일부 결과만 반영)",
+        "이 워크스페이스에는 A 보고서 회의록.docx, B_보고서.pdf, note_00.md, note_01.txt, note_02.md 등이 있습니다. (색인 진행 중: 28/55개 색인, 일부 결과만 반영)",
+        "이 워크스페이스에는 A 보고서 회의록.docx, B_보고서.pdf, note_01.txt, note_02.md, note_03.txt 등이 있습니다. (색인 진행 중: 32/55개 색인, 일부 결과만 반영)"
+      ]
+    }
+  ],
+  "data": {
+    "start_progress": {
+      "fraction": 0.364,
+      "status": {
+        "workspace_id": "ws_441357db2989",
+        "files_total": 55,
+        "ready": 20,
+        "partial": 0,
+        "indexing": 4,
+        "pending": 31,
+        "failed": 0,
+        "stale": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "chunks_total": 44,
+        "embedder": {
+          "provider": "gateway",
+          "model_id": "stub-embed:e2e",
+          "dimension": 32,
+          "available": true,
+          "degraded_reason": "index_building",
+          "index_key": "stub-embed:e2e:32:fp-03b11c1bc87d1355",
+          "fingerprint_sha256": "03b11c1bc87d1355d4a9b25a72e939c8ca1f8bb4e4306eeffd9f52f0ba8a6d4a",
+          "model_revision": "REVISION_UNKNOWN",
+          "index_state": "building",
+          "missing_vectors": 6,
+          "active_vectors": 38,
+          "stale_vectors": 0
+        },
+        "retrieval_modes": [
+          "keyword",
+          "vector",
+          "hybrid"
+        ],
+        "scan_state": "ready",
+        "files_discovered": 55,
+        "files_committed": 55,
+        "scan_partial": false,
+        "scan_error": null,
+        "keyword_only": 0,
+        "waiting_reason": null
+      }
+    },
+    "latencies_s": [
+      2.59,
+      2.56,
+      2.56,
+      2.57,
+      2.57,
+      2.56,
+      2.58,
+      2.55,
+      2.56,
+      2.57
+    ],
+    "p95_s": 2.59,
+    "answers": [
+      {
+        "run": "run-b8277ee39d3e49a9",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 A 보고서 회의록.docx, A_보고서_부록.pdf, B_보고서.pdf, manual_0.docx, manual_2.docx 등이 있습니다. (색인 진행 중: 24/55개 색인, 일부 결과만 반영)"
+      },
+      {
+        "run": "run-e722568d134044e5",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 A 보고서 회의록.docx, B_보고서.pdf, note_00.md, note_01.txt, note_02.md 등이 있습니다. (색인 진행 중: 28/55개 색인, 일부 결과만 반영)"
+      },
+      {
+        "run": "run-381d823d19aa4ae5",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 A 보고서 회의록.docx, B_보고서.pdf, note_01.txt, note_02.md, note_03.txt 등이 있습니다. (색인 진행 중: 32/55개 색인, 일부 결과만 반영)"
+      },
+      {
+        "run": "run-a1e0ddc0849944d3",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 B_보고서.pdf, note_01.txt, note_02.md, note_03.txt, note_04.md 등이 있습니다. (색인 진행 중: 36/55개 색인, 일부 결과만 반영)"
+      },
+      {
+        "run": "run-6fa7c3c7d40d45f5",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 B_보고서.pdf, note_02.md, note_03.txt, note_04.md, note_07.txt 등이 있습니다. (색인 진행 중: 40/55개 색인, 일부 결과만 반영)"
+      },
+      {
+        "run": "run-b00ec41229f44c6a",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 B_보고서.pdf, note_02.md, note_03.txt, note_04.md, note_07.txt 등이 있습니다. (색인 진행 중: 44/55개 색인, 일부 결과만 반영)"
+      },
+      {
+        "run": "run-d950cb588d824edc",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 B_보고서.pdf, note_02.md, note_03.txt, note_04.md, note_13.txt 등이 있습니다. (색인 진행 중: 48/55개 색인, 일부 결과만 반영)"
+      },
+      {
+        "run": "run-27227ae90a31469c",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 B_보고서.pdf, note_02.md, note_03.txt, note_04.md, note_13.txt 등이 있습니다. (색인 진행 중: 52/55개 색인, 일부 결과만 반영)"
+      },
+      {
+        "run": "run-028858d8c30f4a6e",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 B_보고서.pdf, note_02.md, note_03.txt, note_04.md, note_13.txt 등이 있습니다."
+      },
+      {
+        "run": "run-b812cf249b64412c",
+        "status": "completed",
+        "answer": "이 워크스페이스에는 B_보고서.pdf, note_02.md, note_03.txt, note_04.md, note_13.txt 등이 있습니다."
+      }
+    ]
+  },
+  "error": null
+}

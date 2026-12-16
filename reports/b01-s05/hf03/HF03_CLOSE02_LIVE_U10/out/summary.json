@@ -1,0 +1,480 @@
+{
+ "workspace": "ws_4ec893974fe8",
+ "index": {
+  "files_total": 4,
+  "ready": 4,
+  "chunks_total": 18
+ },
+ "runs": [
+  {
+   "rep": 1,
+   "scenario": "S1_single",
+   "status": "completed",
+   "latency_s": 12.3,
+   "read_calls": 1,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [
+    [
+     1,
+     "workspace.read_file",
+     {
+      "path": "출장비_규정.md"
+     }
+    ]
+   ],
+   "answer_head": "출장비_규정.md는 총 24개 조항으로 구성된 국내 출장비 한도 규정입니다.\n\n### 주요 내용 요약\n\n| 구분 | 내용 |\n|------|------|\n| **제1조 ~ 제24조** | 국내 출장 숙박비 한도 및 일비 |\n| **해외 출장** | 각 조항별로 별표 1 ~ 별표 24에 따름 |\n\n### 국내 출장비 한도 (조항별)\n\n| 조항 | 숙박비 (1박) | 일비 |\n|------|-------------|------|\n| 제1조 | 85,000원 | 21,000원 |\n| 제2조 | 90,000원 | 22,000원 |\n| 제3",
+   "usage": {
+    "estimated_message_tokens": 4102,
+    "estimated_tool_schema_tokens": 21544,
+    "model_dispatches": 2,
+    "input_tokens": 25951,
+    "output_tokens": 932,
+    "total_tokens": 26883,
+    "tool_proposals": 1,
+    "tool_dispatch_attempts": 1,
+    "tool_dispatches": 1,
+    "steps": 2,
+    "tool_calls": 1,
+    "duration_seconds": 10.72
+   },
+   "error": null
+  },
+  {
+   "rep": 1,
+   "scenario": "S2_long",
+   "status": "completed",
+   "latency_s": 31.7,
+   "read_calls": 1,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [
+    [
+     1,
+     "workspace.read_file",
+     {
+      "file_id": "wf_21f0b7cb82a0",
+      "max_tokens": 32000
+     }
+    ]
+   ],
+   "answer_head": "# 긴_매뉴얼.md 요약\n\n전체 파일을 읽어 확인한 결과, 이 문서는 **매우 반복적인 구조**를 가진 장비 운영 매뉴얼입니다.\n\n## 문서 개요\n- **제목**: 장비 운영 매뉴얼\n- **파일**: 긴_매뉴얼.md (id: wf_21f0b7cb82a0, revision 1)\n- **전체 분량**: 약 19,559자 (181줄)\n- **구성**: 1장부터 60장까지, 총 60개의 장\n\n## 각 장의 내용\n모든 장(1장~60장)이 동일한 패턴으로 구성되어 있습니다:\n\n| 항목 | 내용 |\n|------|------|\n| 장 제목 | ",
+   "usage": {
+    "estimated_message_tokens": 17498,
+    "estimated_tool_schema_tokens": 22108,
+    "model_dispatches": 2,
+    "input_tokens": 36531,
+    "output_tokens": 444,
+    "total_tokens": 36975,
+    "tool_proposals": 1,
+    "tool_dispatch_attempts": 1,
+    "tool_dispatches": 1,
+    "steps": 2,
+    "tool_calls": 1,
+    "duration_seconds": 31.05
+   },
+   "error": null
+  },
+  {
+   "rep": 1,
+   "scenario": "S3_followup",
+   "status": "completed",
+   "latency_s": 7.6,
+   "read_calls": 0,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [],
+   "answer_head": "출장비_규정.md에서 숙박비 한도만 정리하면 다음과 같습니다.\n\n| 조항 | 숙박비 한도 (1박) |\n|------|------------------|\n| 제1조 | 85,000원 |\n| 제2조 | 90,000원 |\n| 제3조 | 95,000원 |\n| 제4조 | 100,000원 |\n| 제5조 | 105,000원 |\n| 제6조 | 110,000원 |\n| 제7조 | 115,000원 |\n| 제8조 | 120,000원 |\n| 제9조 | 125,000원 |\n| 제10조 | 130,000원 |\n| 제11조 | 135,000원 |\n| 제12조 ",
+   "usage": {
+    "estimated_message_tokens": 1974,
+    "estimated_tool_schema_tokens": 10794,
+    "model_dispatches": 1,
+    "input_tokens": 13056,
+    "output_tokens": 467,
+    "total_tokens": 13523,
+    "tool_proposals": 0,
+    "steps": 1,
+    "tool_calls": 0,
+    "duration_seconds": 6.36
+   },
+   "error": null
+  },
+  {
+   "rep": 1,
+   "scenario": "S4_generic",
+   "status": "completed",
+   "latency_s": 7.6,
+   "read_calls": 3,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [
+    [
+     1,
+     "workspace.list_files",
+     {
+      "path": ".",
+      "recursive": true,
+      "limit": 100
+     }
+    ],
+    [
+     1,
+     "workspace.search_text",
+     {
+      "query": "회의록",
+      "max_files": 20
+     }
+    ],
+    [
+     2,
+     "workspace.read_file",
+     {
+      "path": "회의록_2025-01.md"
+     }
+    ],
+    [
+     2,
+     "workspace.read_file",
+     {
+      "path": "회의록_2025-02.md"
+     }
+    ]
+   ],
+   "answer_head": "워크스페이스에서 발견한 회의록 파일 2개를 요약해 드립니다.\n\n---\n\n### 📋 회의록 요약\n\n| 파일 | 회의명 | 안건 | 결정 |\n|------|--------|------|------|\n| `회의록_2025-01.md` | 2025-01 회의록 | 예산 01 | 출장비 기준 유지 |\n| `회의록_2025-02.md` | 2025-02 회의록 | 예산 02 | 출장비 기준 유지 |\n\n**내용 상세:**\n\n- **2025-01 회의록**: 안건은 \"예산 01\"이었으며, 결정 사항은 \"출장비 기준 유지\"였습니다.\n- **2025",
+   "usage": {
+    "estimated_message_tokens": 7816,
+    "estimated_tool_schema_tokens": 33355,
+    "model_dispatches": 3,
+    "input_tokens": 41576,
+    "output_tokens": 450,
+    "total_tokens": 42026,
+    "tool_proposals": 4,
+    "tool_dispatch_attempts": 4,
+    "tool_dispatches": 4,
+    "steps": 3,
+    "tool_calls": 4,
+    "duration_seconds": 6.16
+   },
+   "error": null
+  },
+  {
+   "rep": 2,
+   "scenario": "S1_single",
+   "status": "completed",
+   "latency_s": 15.1,
+   "read_calls": 1,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [
+    [
+     1,
+     "workspace.read_file",
+     {
+      "path": "출장비_규정.md"
+     }
+    ]
+   ],
+   "answer_head": "출장비_규정.md 파일을 읽었습니다. 내용은 다음과 같습니다.\n\n## 요약\n\n이 문서는 **국내 출장 숙박비 및 일비 한도**를 직급(제1조~제24조)에 따라 단계적으로 규정한 규정입니다.\n\n### 주요 내용\n\n| 구분 | 내용 |\n|------|------|\n| **적용 범위** | 국내 출장 숙박비·일비 한도 |\n| **조문 구성** | 제1조 ~ 제24조 (총 24개 조항) |\n| **해외 출장** | 각 조마다 별표 1~별표 24에 따름 (별표 내용은 본 문서에 미포함) |\n\n### 국내 출장 한도 추이\n\n| 조항 | 숙박비",
+   "usage": {
+    "estimated_message_tokens": 4288,
+    "estimated_tool_schema_tokens": 22618,
+    "model_dispatches": 2,
+    "input_tokens": 25952,
+    "output_tokens": 1021,
+    "total_tokens": 26973,
+    "tool_proposals": 1,
+    "tool_dispatch_attempts": 1,
+    "tool_dispatches": 1,
+    "steps": 2,
+    "tool_calls": 1,
+    "duration_seconds": 13.56
+   },
+   "error": null
+  },
+  {
+   "rep": 2,
+   "scenario": "S2_long",
+   "status": "completed",
+   "latency_s": 9.1,
+   "read_calls": 2,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [
+    [
+     1,
+     "workspace.read_file",
+     {
+      "file_id": "wf_21f0b7cb82a0"
+     }
+    ],
+    [
+     2,
+     "workspace.read_file",
+     {
+      "file_id": "wf_21f0b7cb82a0",
+      "offset_chars": 6000,
+      "max_tokens": 32000
+     }
+    ]
+   ],
+   "answer_head": "# 긴_매뉴얼.md 요약\n\n전체 파일은 **19,559자**이며, 제목은 **\"장비 운영 매뉴얼\"**입니다.\n\n## 전체 구조\n\n매뉴얼은 **1장부터 60장까지**로 구성되어 있으며, 각 장은 동일한 패턴을 반복합니다:\n\n- **장 제목**: `## N장 장비 점검 절차 N` (N = 1~60)\n- **내용**: `점검 항목 N-1: 전원, 냉각, 로그 확인 후 기록한다. 이상 시 담당자에게 보고한다.` (각 장당 약 6회 반복)\n\n## 핵심 내용 (모든 장 동일)\n\n모든 장의 점검 항목은 동일하게 다음과 같은 절차를 명시합니다:\n",
+   "usage": {
+    "estimated_message_tokens": 24229,
+    "estimated_tool_schema_tokens": 33764,
+    "model_dispatches": 3,
+    "input_tokens": 53283,
+    "output_tokens": 427,
+    "total_tokens": 53710,
+    "tool_proposals": 2,
+    "tool_dispatch_attempts": 2,
+    "tool_dispatches": 2,
+    "steps": 3,
+    "tool_calls": 2,
+    "duration_seconds": 7.9
+   },
+   "error": null
+  },
+  {
+   "rep": 2,
+   "scenario": "S3_followup",
+   "status": "completed",
+   "latency_s": 6.1,
+   "read_calls": 0,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [],
+   "answer_head": "출장비_규정.md에서 숙박비 한도만 정리해 드립니다.\n\n| 조항 | 숙박비 한도 (1박) |\n|------|------------------|\n| 제1조 | 85,000원 |\n| 제2조 | 90,000원 |\n| 제3조 | 95,000원 |\n| 제4조 | 100,000원 |\n| 제5조 | 105,000원 |\n| 제6조 | 110,000원 |\n| 제7조 | 115,000원 |\n| 제8조 | 120,000원 |\n| 제9조 | 125,000원 |\n| 제10조 | 130,000원 |\n| 제11조 | 135,000원 |\n| 제12조 | 140",
+   "usage": {
+    "estimated_message_tokens": 2132,
+    "estimated_tool_schema_tokens": 10827,
+    "model_dispatches": 1,
+    "input_tokens": 13145,
+    "output_tokens": 465,
+    "total_tokens": 13610,
+    "tool_proposals": 0,
+    "steps": 1,
+    "tool_calls": 0,
+    "duration_seconds": 4.95
+   },
+   "error": null
+  },
+  {
+   "rep": 2,
+   "scenario": "S4_generic",
+   "status": "completed",
+   "latency_s": 7.6,
+   "read_calls": 2,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [
+    [
+     1,
+     "workspace.find_files",
+     {
+      "query": "회의록",
+      "limit": 20
+     }
+    ],
+    [
+     1,
+     "workspace.list_files",
+     {
+      "recursive": true,
+      "limit": 100
+     }
+    ],
+    [
+     2,
+     "workspace.read_file",
+     {
+      "path": "/회의록_2025-01.md"
+     }
+    ],
+    [
+     2,
+     "workspace.read_file",
+     {
+      "path": "/회의록_2025-02.md"
+     }
+    ]
+   ],
+   "answer_head": "워크스페이스에서 발견한 회의록 파일 2개의 내용을 요약해 드립니다.\n\n---\n\n### 📋 회의록 요약\n\n#### 1. 2025-01 회의록 (`회의록_2025-01.md`)\n- **안건**: 예산 01\n- **결정**: 출장비 기준 유지\n\n#### 2. 2025-02 회의록 (`회의록_2025-02.md`)\n- **안건**: 예산 02\n- **결정**: 출장비 기준 유지\n\n---\n\n**공통 사항**: 두 회의 모두 안건은 \"예산\"이었으며, 결정 사항은 모두 \"출장비 기준 유지\"로 동일합니다.\n\n각 회의록 파일은 매우 간결하게 작성되",
+   "usage": {
+    "estimated_message_tokens": 7874,
+    "estimated_tool_schema_tokens": 33360,
+    "model_dispatches": 3,
+    "input_tokens": 41634,
+    "output_tokens": 411,
+    "total_tokens": 42045,
+    "tool_proposals": 4,
+    "tool_dispatch_attempts": 4,
+    "tool_dispatches": 4,
+    "steps": 3,
+    "tool_calls": 4,
+    "duration_seconds": 6.17
+   },
+   "error": null
+  },
+  {
+   "rep": 3,
+   "scenario": "S1_single",
+   "status": "completed",
+   "latency_s": 10.6,
+   "read_calls": 1,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [
+    [
+     1,
+     "workspace.read_file",
+     {
+      "path": "출장비_규정.md"
+     }
+    ]
+   ],
+   "answer_head": "# 출장비 규정 요약\n\n본 문서는 **국내 출장 숙박비 및 일비 한도**를 직급/직책별로 규정한 규정입니다. 총 24개 조항으로 구성되어 있으며, 각 조항은 다음과 같은 패턴을 따릅니다.\n\n## 주요 내용\n\n| 구분 | 숙박비 한도(1박) | 일비 |\n|------|------------------|------|\n| 제1조 | 85,000원 | 21,000원 |\n| 제2조 | 90,000원 | 22,000원 |\n| 제3조 | 95,000원 | 23,000원 |\n| 제4조 | 100,000원 | 24,000원 |\n| 제5조 | 105",
+   "usage": {
+    "estimated_message_tokens": 4288,
+    "estimated_tool_schema_tokens": 22618,
+    "model_dispatches": 2,
+    "input_tokens": 25951,
+    "output_tokens": 920,
+    "total_tokens": 26871,
+    "tool_proposals": 1,
+    "tool_dispatch_attempts": 1,
+    "tool_dispatches": 1,
+    "steps": 2,
+    "tool_calls": 1,
+    "duration_seconds": 9.12
+   },
+   "error": null
+  },
+  {
+   "rep": 3,
+   "scenario": "S2_long",
+   "status": "completed",
+   "latency_s": 10.6,
+   "read_calls": 2,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [
+    [
+     1,
+     "workspace.read_file",
+     {
+      "path": "긴_매뉴얼.md",
+      "workspace_id": "ws_4ec893974fe8"
+     }
+    ],
+    [
+     2,
+     "workspace.read_file",
+     {
+      "path": "긴_매뉴얼.md",
+      "workspace_id": "ws_4ec893974fe8",
+      "offset_chars": 6000,
+      "max_tokens": 32000
+     }
+    ]
+   ],
+   "answer_head": "전체 내용을 읽었습니다. 파일은 총 19,559자로, 1장부터 60장까지 동일한 구조로 반복됩니다.\n\n---\n\n## 긴_매뉴얼.md 요약\n\n**문서명:** 장비 운영 매뉴얼  \n**파일:** 긴_매뉴얼.md (id: wf_21f0b7cb82a0, 전체 19,559자)\n\n### 전체 구조\n본 문서는 **1장부터 60장까지** 총 60개의 장으로 구성되어 있으며, 각 장은 동일한 제목 패턴과 동일한 점검 항목을 반복합니다.\n\n### 각 장의 공통 내용\n모든 장(1장~60장)은 다음과 같은 동일한 내용으로 구성됩니다:\n\n- **장 제목:",
+   "usage": {
+    "estimated_message_tokens": 24308,
+    "estimated_tool_schema_tokens": 33764,
+    "model_dispatches": 3,
+    "input_tokens": 53361,
+    "output_tokens": 545,
+    "total_tokens": 53906,
+    "tool_proposals": 2,
+    "tool_dispatch_attempts": 2,
+    "tool_dispatches": 2,
+    "steps": 3,
+    "tool_calls": 2,
+    "duration_seconds": 10.15
+   },
+   "error": null
+  },
+  {
+   "rep": 3,
+   "scenario": "S3_followup",
+   "status": "completed",
+   "latency_s": 6.1,
+   "read_calls": 0,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [],
+   "answer_head": "# 숙박비 한도 (1박 기준)\n\n| 조항 | 숙박비 한도 |\n|------|-------------|\n| 제1조 | 85,000원 |\n| 제2조 | 90,000원 |\n| 제3조 | 95,000원 |\n| 제4조 | 100,000원 |\n| 제5조 | 105,000원 |\n| 제6조 | 110,000원 |\n| 제7조 | 115,000원 |\n| 제8조 | 120,000원 |\n| 제9조 | 125,000원 |\n| 제10조 | 130,000원 |\n| 제11조 | 135,000원 |\n| 제12조 | 140,000원 |\n| 제13조 | 145,00",
+   "usage": {
+    "estimated_message_tokens": 1998,
+    "estimated_tool_schema_tokens": 10826,
+    "model_dispatches": 1,
+    "input_tokens": 13044,
+    "output_tokens": 490,
+    "total_tokens": 13534,
+    "tool_proposals": 0,
+    "steps": 1,
+    "tool_calls": 0,
+    "duration_seconds": 4.99
+   },
+   "error": null
+  },
+  {
+   "rep": 3,
+   "scenario": "S4_generic",
+   "status": "completed",
+   "latency_s": 6.1,
+   "read_calls": 2,
+   "duplicate_reads": 0,
+   "duplicates": [],
+   "tools": [
+    [
+     1,
+     "workspace.find_files",
+     {
+      "query": "회의록",
+      "limit": 20
+     }
+    ],
+    [
+     1,
+     "workspace.list_files",
+     {
+      "recursive": true,
+      "limit": 50
+     }
+    ],
+    [
+     2,
+     "workspace.read_file",
+     {
+      "path": "/회의록_2025-01.md"
+     }
+    ],
+    [
+     2,
+     "workspace.read_file",
+     {
+      "path": "/회의록_2025-02.md"
+     }
+    ]
+   ],
+   "answer_head": "워크스페이스에서 발견한 회의록 파일 2개의 내용을 요약해 드립니다.\n\n---\n\n## 회의록 요약\n\n### 1. 2025-01 회의록 (`회의록_2025-01.md`)\n- **안건**: 예산 01\n- **결정**: 출장비 기준 유지\n\n### 2. 2025-02 회의록 (`회의록_2025-02.md`)\n- **안건**: 예산 02\n- **결정**: 출장비 기준 유지\n\n---\n\n**공통 사항**: 두 회의 모두 안건은 예산 관련이었으며, 결정 사항은 동일하게 \"출장비 기준 유지\"였습니다.\n\n파일 내용이 각각 43자 정도로 매우 간결합니다",
+   "usage": {
+    "estimated_message_tokens": 7879,
+    "estimated_tool_schema_tokens": 33387,
+    "model_dispatches": 3,
+    "input_tokens": 41634,
+    "output_tokens": 395,
+    "total_tokens": 42029,
+    "tool_proposals": 4,
+    "tool_dispatch_attempts": 4,
+    "tool_dispatches": 4,
+    "steps": 3,
+    "tool_calls": 4,
+    "duration_seconds": 5.52
+   },
+   "error": null
+  }
+ ],
+ "stopped_on_429": false
+}

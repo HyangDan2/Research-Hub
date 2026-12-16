@@ -1,0 +1,162 @@
+{
+  "id": "E16",
+  "title": "file rewritten during its indexing: stale revision cancelled, only the final revision has vectors",
+  "verdict": "FAIL",
+  "duration_s": 4.8,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "at least one rewrite landed while the file was indexing",
+      "result": "PASS",
+      "detail": [
+        {
+          "rev": 1,
+          "t": 1797416825.3985522,
+          "indexing_when_written": 1
+        },
+        {
+          "rev": 2,
+          "t": 1797416826.550675,
+          "indexing_when_written": 1
+        },
+        {
+          "rev": 3,
+          "t": 1797416827.968986,
+          "indexing_when_written": 1
+        }
+      ]
+    },
+    {
+      "check": "older revision jobs end cancelled/stale/superseded (not ready-as-current)",
+      "result": "FAIL",
+      "detail": [
+        {
+          "file_revision": 1,
+          "state": "CANCELLED",
+          "error_code": "file_changed"
+        },
+        {
+          "file_revision": 2,
+          "state": "READY",
+          "error_code": null
+        },
+        {
+          "file_revision": 3,
+          "state": "CANCELLED",
+          "error_code": "file_changed"
+        },
+        {
+          "file_revision": 4,
+          "state": "READY",
+          "error_code": null
+        }
+      ]
+    },
+    {
+      "check": "only the final revision's chunks remain",
+      "result": "PASS",
+      "detail": {
+        "total": 20,
+        "rev3": 20,
+        "older": 0
+      }
+    },
+    {
+      "check": "no vectors for older text, no orphan vectors",
+      "result": "PASS",
+      "detail": {
+        "old": 0,
+        "orphan": 0
+      }
+    }
+  ],
+  "data": {
+    "writes": [
+      {
+        "rev": 1,
+        "t": 1797416825.3985522,
+        "indexing_when_written": 1
+      },
+      {
+        "rev": 2,
+        "t": 1797416826.550675,
+        "indexing_when_written": 1
+      },
+      {
+        "rev": 3,
+        "t": 1797416827.968986,
+        "indexing_when_written": 1
+      }
+    ],
+    "final": {
+      "workspace_id": "ws_3b4e0ca16e80",
+      "files_total": 1,
+      "ready": 1,
+      "partial": 0,
+      "indexing": 0,
+      "pending": 0,
+      "failed": 0,
+      "stale": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "chunks_total": 20,
+      "embedder": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-61ed92b434142b88",
+        "fingerprint_sha256": "61ed92b434142b88fddd650a141ecd5fa5076c656c49e78700ed64b8a891d8a8",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "active",
+        "missing_vectors": 0,
+        "active_vectors": 20,
+        "stale_vectors": 0
+      },
+      "retrieval_modes": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "scan_state": "ready",
+      "files_discovered": 1,
+      "files_committed": 1,
+      "scan_partial": false,
+      "scan_error": null,
+      "keyword_only": 0,
+      "waiting_reason": null
+    },
+    "file_revision": 4,
+    "jobs": [
+      {
+        "file_revision": 1,
+        "state": "CANCELLED",
+        "error_code": "file_changed"
+      },
+      {
+        "file_revision": 2,
+        "state": "READY",
+        "error_code": null
+      },
+      {
+        "file_revision": 3,
+        "state": "CANCELLED",
+        "error_code": "file_changed"
+      },
+      {
+        "file_revision": 4,
+        "state": "READY",
+        "error_code": null
+      }
+    ],
+    "chunks": {
+      "total": 20,
+      "rev3": 20,
+      "older": 0
+    },
+    "vectors_on_old_text": 0,
+    "orphan_vectors": 0
+  },
+  "error": null
+}

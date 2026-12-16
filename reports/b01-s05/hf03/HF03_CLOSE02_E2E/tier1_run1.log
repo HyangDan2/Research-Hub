@@ -1,0 +1,71 @@
+  PASS E08 run completed
+  PASS E08 named-file scope note injected for A_보고서.pdf
+  PASS E08 model's retrieve call had no file_ids (scope applied server-side)
+  PASS E08 cited files == {A_보고서.pdf}
+== E08 PASS
+  PASS E09 candidates note injected (several files)
+  PASS E09 no tool call / no file read
+  PASS E09 answer asks which file
+== E09 PASS
+  PASS E11 document.* tools not offered
+  PASS E11 workspace read used, no failure
+  PASS E11 run completed
+== E11 PASS
+  PASS E12 wf_ id on document.* -> reference_type_mismatch (failed trace, nothing read)
+  PASS E12 suggests workspace_read_file / workspace.read_file
+  PASS E12 document.* with the attachment id succeeds
+== E12 PASS
+  PASS E18 approve project.skill_draft_save accepted
+  PASS E18 approve project.item_activate accepted
+  PASS E18 approval cards: skill_draft_save then item_activate
+  PASS E18 run completed
+  PASS E18 /skills lists yay-greeting immediately
+  PASS E18 /skill yay-greeting runs with the skill's instructions (answer 'Yay')
+== E18 PASS
+  PASS E22 paused for approval
+  PASS E22 tool step is 'awaiting_approval' (not failed)
+  PASS E22 still awaiting after 60 s, no failure
+  PASS E22 no recovery hint while waiting
+  PASS E22 approve accepted
+  PASS E22 completed after approval
+  PASS E22 file written exactly once
+  PASS E22 no run.failed event
+== E22 PASS
+  PASS E25 paused for approval
+  PASS E25 no failed trace while waiting
+  PASS E25 approve #1 accepted
+  PASS E25 a single approval card
+  PASS E25 executed exactly once after approval
+  PASS E25 completed
+== E25 PASS
+  PASS E03u re-embedding after restart = 0 (stub calls)
+  PASS E03u re-parse after restart = 0 (AGTools uploads)
+  PASS E03u reindex_required stated (reason revision_unknown_restart)
+  PASS E03u keyword search works
+  PASS E03u scan ready <= 10 s
+== E03u PASS
+  PASS E04 5 new files READY
+  PASS E04 new files embedded (active_vectors grew by their chunks)
+  PASS E04 old vectors still wait (missing_vectors = pre-restart chunks)
+  PASS E04 AD-4: search returns K2 vector hits for the new files
+  PASS E04 AD-4: response says semantic search covers some files
+== E04 PASS
+  PASS E23 expired into needs_input (approval_expired)
+  PASS E23 no run.failed, error null
+  PASS E23 no failed trace
+  PASS E23 no ON_ERROR hook dispatch logged
+  PASS E23 renew -> new card
+  PASS E23 approve new card accepted
+  PASS E23 completed
+  PASS E23 written once
+== E23 PASS
+  PASS E06 10/10 answered, turn errors 0
+  PASS E06 p95 <= 8 s (stub delay 2 s)
+  PASS E06 answers state progress / partial results
+== E06 PASS
+  FAIL E03f re-embedding = 0 :: 1
+  PASS E03f re-parse = 0
+  PASS E03f index_state active, missing_vectors 0
+  PASS E03f hybrid search uses vectors
+  PASS E03f scan ready <= 10 s
+== E03f FAIL

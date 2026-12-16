@@ -1,0 +1,99 @@
+{
+  "id": "E17",
+  "title": "general chat (no Workspace): make a skill -> guidance, no false success (D3)",
+  "verdict": "PASS",
+  "duration_s": 0.4,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "authoring tools not offered without a Workspace",
+      "result": "PASS",
+      "detail": [
+        "artifact_verify",
+        "docx_from_markdown",
+        "docx_to_markdown",
+        "e2e_approval_probe",
+        "math_calculate",
+        "office_docx_compare",
+        "office_pptx_generate",
+        "office_xlsx_analyze",
+        "system_delegate",
+        "system_evidence_restore",
+        "system_get_datetime",
+        "text_measure",
+        "web_fetch",
+        "web_search",
+        "skill_load"
+      ]
+    },
+    {
+      "check": "Workspace-required note given to the model",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "no save executed, answer does not claim success",
+      "result": "PASS",
+      "detail": "스킬은 Workspace를 연 대화에서 저장할 수 있습니다. 'Workspace 열기'로 Workspace를 연결한 뒤 다시 요청해 주세요. (아직 저장하지 않았습니다)"
+    }
+  ],
+  "data": {
+    "run_id": "run-1975e2b95bca4972",
+    "answer": "스킬은 Workspace를 연 대화에서 저장할 수 있습니다. 'Workspace 열기'로 Workspace를 연결한 뒤 다시 요청해 주세요. (아직 저장하지 않았습니다)",
+    "offered": [
+      "artifact_verify",
+      "docx_from_markdown",
+      "docx_to_markdown",
+      "e2e_approval_probe",
+      "math_calculate",
+      "office_docx_compare",
+      "office_pptx_generate",
+      "office_xlsx_analyze",
+      "system_delegate",
+      "system_evidence_restore",
+      "system_get_datetime",
+      "text_measure",
+      "web_fetch",
+      "web_search",
+      "skill_load"
+    ],
+    "llm": [
+      {
+        "ts": 1797416271.895324,
+        "tag": "E17",
+        "step": 0,
+        "offered": [
+          "artifact_verify",
+          "docx_from_markdown",
+          "docx_to_markdown",
+          "e2e_approval_probe",
+          "math_calculate",
+          "office_docx_compare",
+          "office_pptx_generate",
+          "office_xlsx_analyze",
+          "system_delegate",
+          "system_evidence_restore",
+          "system_get_datetime",
+          "text_measure",
+          "web_fetch",
+          "web_search",
+          "skill_load"
+        ],
+        "action": "say",
+        "tool": null,
+        "args": null,
+        "say": "스킬은 Workspace를 연 대화에서 저장할 수 있습니다. 'Workspace 열기'로 Workspace를 연결한 뒤 다시 요청해 주세요. (아직 저장하지 않았습니다)",
+        "system_notes": [
+          "[공용 도구] 직접 호출 가능한 도구: artifact.verify, document.get_outline, document.read_chunk, document.search, docx.from_markdown, docx.to_markdown, e2e.approval_probe, math.calculate, office.docx.compare, office.pptx.generate, office.xlsx.analyze, system.delegate, system.evidence_restore, system.get_datetime, ",
+          "글자 수·분량 질문이나 'N자로 써 줘' 요청에는 text.measure를 사용하세요. 기본 글자 수는 공백 포함(chars_with_spaces)이며, 공백 제외 값은 함께 보여 주기만 하세요.",
+          "이 대화에는 Workspace가 연결되어 있지 않아 다음 도구를 사용할 수 없습니다: project.item_activate, project.memory_save, project.skill_draft_save, project.workflow_draft_save. 사용자가 스킬·워크플로·메모리를 만들거나 저장해 달라고 하면, Workspace를 연 대화에서 저장할 수 있다고 안내하세요. 초안 내용을 보여 줄 수는 있지만 저장했다고 말하지 마세요."
+        ],
+        "stream": false,
+        "last_tool_result": null
+      }
+    ],
+    "traces": [],
+    "UAT-DEFERRED": "'Workspace 열기' button in the GUI (FE unit test covers it); natural-language understanding"
+  },
+  "error": null
+}

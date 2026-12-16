@@ -1,0 +1,622 @@
+{
+  "id": "E15",
+  "title": "switch A -> B while A indexes: B first, A pauses and resumes, duplicate jobs 0",
+  "verdict": "PASS",
+  "duration_s": 147.4,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "B finishes while A is not finished (B first)",
+      "result": "PASS",
+      "detail": {
+        "workspace_id": "ws_9b86db55946e",
+        "files_total": 2000,
+        "ready": 1808,
+        "partial": 0,
+        "indexing": 4,
+        "pending": 188,
+        "failed": 0,
+        "stale": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "chunks_total": 2174,
+        "embedder": {
+          "provider": "gateway",
+          "model_id": "stub-embed:e2e",
+          "dimension": 32,
+          "available": true,
+          "degraded_reason": "index_building",
+          "index_key": "stub-embed:e2e:32:fp-89379c609768b1fa",
+          "fingerprint_sha256": "89379c609768b1faae000ac47e88bbdb815dc4fb127f76b51ecfcf964c31f781",
+          "model_revision": "REVISION_UNKNOWN",
+          "index_state": "building",
+          "missing_vectors": 2,
+          "active_vectors": 2172,
+          "stale_vectors": 0
+        },
+        "retrieval_modes": [
+          "keyword",
+          "vector",
+          "hybrid"
+        ],
+        "scan_state": "ready",
+        "files_discovered": 2000,
+        "files_committed": 2000,
+        "scan_partial": false,
+        "scan_error": null,
+        "keyword_only": 0,
+        "waiting_reason": null
+      }
+    },
+    {
+      "check": "A resumes and completes after returning",
+      "result": "PASS",
+      "detail": {
+        "files_total": 2000,
+        "ready": 2000,
+        "partial": 0,
+        "failed": 0
+      }
+    },
+    {
+      "check": "duplicate (file, revision) jobs = 0",
+      "result": "PASS",
+      "detail": []
+    }
+  ],
+  "data": {
+    "a_before_switch": {
+      "workspace_id": "ws_9b86db55946e",
+      "files_total": 2000,
+      "ready": 54,
+      "partial": 0,
+      "indexing": 4,
+      "pending": 1942,
+      "failed": 0,
+      "stale": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "chunks_total": 70,
+      "embedder": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": "index_building",
+        "index_key": "stub-embed:e2e:32:fp-89379c609768b1fa",
+        "fingerprint_sha256": "89379c609768b1faae000ac47e88bbdb815dc4fb127f76b51ecfcf964c31f781",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "building",
+        "missing_vectors": 2,
+        "active_vectors": 68,
+        "stale_vectors": 0
+      },
+      "retrieval_modes": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "scan_state": "ready",
+      "files_discovered": 2000,
+      "files_committed": 2000,
+      "scan_partial": false,
+      "scan_error": null,
+      "keyword_only": 0,
+      "waiting_reason": null
+    },
+    "b_done_s": 128.5,
+    "a_at_b_done": {
+      "workspace_id": "ws_9b86db55946e",
+      "files_total": 2000,
+      "ready": 1808,
+      "partial": 0,
+      "indexing": 4,
+      "pending": 188,
+      "failed": 0,
+      "stale": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "chunks_total": 2174,
+      "embedder": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": "index_building",
+        "index_key": "stub-embed:e2e:32:fp-89379c609768b1fa",
+        "fingerprint_sha256": "89379c609768b1faae000ac47e88bbdb815dc4fb127f76b51ecfcf964c31f781",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "building",
+        "missing_vectors": 2,
+        "active_vectors": 2172,
+        "stale_vectors": 0
+      },
+      "retrieval_modes": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "scan_state": "ready",
+      "files_discovered": 2000,
+      "files_committed": 2000,
+      "scan_partial": false,
+      "scan_error": null,
+      "keyword_only": 0,
+      "waiting_reason": null
+    },
+    "samples": [
+      {
+        "t": 0.0,
+        "a_ready": 56,
+        "a_pending": 1940,
+        "a_indexing": 4,
+        "b_ready": 0
+      },
+      {
+        "t": 2.1,
+        "a_ready": 83,
+        "a_pending": 1913,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 4.2,
+        "a_ready": 113,
+        "a_pending": 1883,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 6.3,
+        "a_ready": 143,
+        "a_pending": 1853,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 8.5,
+        "a_ready": 175,
+        "a_pending": 1821,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 10.6,
+        "a_ready": 203,
+        "a_pending": 1794,
+        "a_indexing": 3,
+        "b_ready": 1
+      },
+      {
+        "t": 12.7,
+        "a_ready": 235,
+        "a_pending": 1761,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 14.8,
+        "a_ready": 264,
+        "a_pending": 1732,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 16.9,
+        "a_ready": 297,
+        "a_pending": 1699,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 19.0,
+        "a_ready": 325,
+        "a_pending": 1671,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 21.2,
+        "a_ready": 356,
+        "a_pending": 1640,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 23.3,
+        "a_ready": 385,
+        "a_pending": 1611,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 25.4,
+        "a_ready": 418,
+        "a_pending": 1579,
+        "a_indexing": 3,
+        "b_ready": 1
+      },
+      {
+        "t": 27.6,
+        "a_ready": 445,
+        "a_pending": 1551,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 29.7,
+        "a_ready": 478,
+        "a_pending": 1518,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 31.8,
+        "a_ready": 505,
+        "a_pending": 1491,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 34.0,
+        "a_ready": 537,
+        "a_pending": 1459,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 36.1,
+        "a_ready": 566,
+        "a_pending": 1430,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 38.2,
+        "a_ready": 596,
+        "a_pending": 1400,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 40.3,
+        "a_ready": 625,
+        "a_pending": 1371,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 42.5,
+        "a_ready": 655,
+        "a_pending": 1341,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 44.6,
+        "a_ready": 685,
+        "a_pending": 1311,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 46.7,
+        "a_ready": 715,
+        "a_pending": 1281,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 48.8,
+        "a_ready": 745,
+        "a_pending": 1251,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 51.0,
+        "a_ready": 773,
+        "a_pending": 1223,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 53.1,
+        "a_ready": 806,
+        "a_pending": 1190,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 55.2,
+        "a_ready": 832,
+        "a_pending": 1164,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 57.4,
+        "a_ready": 864,
+        "a_pending": 1132,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 59.5,
+        "a_ready": 891,
+        "a_pending": 1105,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 61.6,
+        "a_ready": 922,
+        "a_pending": 1074,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 63.7,
+        "a_ready": 952,
+        "a_pending": 1044,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 65.8,
+        "a_ready": 978,
+        "a_pending": 1018,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 68.0,
+        "a_ready": 1011,
+        "a_pending": 985,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 70.1,
+        "a_ready": 1042,
+        "a_pending": 954,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 72.2,
+        "a_ready": 1074,
+        "a_pending": 922,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 74.3,
+        "a_ready": 1103,
+        "a_pending": 893,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 76.4,
+        "a_ready": 1134,
+        "a_pending": 862,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 78.6,
+        "a_ready": 1162,
+        "a_pending": 835,
+        "a_indexing": 3,
+        "b_ready": 1
+      },
+      {
+        "t": 80.7,
+        "a_ready": 1196,
+        "a_pending": 804,
+        "a_indexing": 0,
+        "b_ready": 1
+      },
+      {
+        "t": 82.8,
+        "a_ready": 1221,
+        "a_pending": 775,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 85.0,
+        "a_ready": 1250,
+        "a_pending": 746,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 87.1,
+        "a_ready": 1280,
+        "a_pending": 716,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 89.2,
+        "a_ready": 1308,
+        "a_pending": 688,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 91.3,
+        "a_ready": 1340,
+        "a_pending": 656,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 93.4,
+        "a_ready": 1365,
+        "a_pending": 631,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 95.5,
+        "a_ready": 1396,
+        "a_pending": 601,
+        "a_indexing": 3,
+        "b_ready": 1
+      },
+      {
+        "t": 97.7,
+        "a_ready": 1426,
+        "a_pending": 571,
+        "a_indexing": 3,
+        "b_ready": 1
+      },
+      {
+        "t": 99.9,
+        "a_ready": 1457,
+        "a_pending": 539,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 102.0,
+        "a_ready": 1484,
+        "a_pending": 512,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 104.2,
+        "a_ready": 1515,
+        "a_pending": 481,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 106.3,
+        "a_ready": 1544,
+        "a_pending": 452,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 108.4,
+        "a_ready": 1575,
+        "a_pending": 421,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 110.6,
+        "a_ready": 1604,
+        "a_pending": 392,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 112.7,
+        "a_ready": 1631,
+        "a_pending": 365,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 114.8,
+        "a_ready": 1662,
+        "a_pending": 334,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 116.9,
+        "a_ready": 1691,
+        "a_pending": 305,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 119.0,
+        "a_ready": 1720,
+        "a_pending": 276,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 121.2,
+        "a_ready": 1749,
+        "a_pending": 247,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 123.3,
+        "a_ready": 1781,
+        "a_pending": 215,
+        "a_indexing": 4,
+        "b_ready": 1
+      },
+      {
+        "t": 125.4,
+        "a_ready": 1801,
+        "a_pending": 199,
+        "a_indexing": 0,
+        "b_ready": 7
+      },
+      {
+        "t": 127.5,
+        "a_ready": 1801,
+        "a_pending": 199,
+        "a_indexing": 0,
+        "b_ready": 38
+      }
+    ],
+    "a_resume_s": 14.4,
+    "a_final": {
+      "workspace_id": "ws_9b86db55946e",
+      "files_total": 2000,
+      "ready": 2000,
+      "partial": 0,
+      "indexing": 0,
+      "pending": 0,
+      "failed": 0,
+      "stale": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "chunks_total": 2400,
+      "embedder": {
+        "provider": "gateway",
+        "model_id": "stub-embed:e2e",
+        "dimension": 32,
+        "available": true,
+        "degraded_reason": null,
+        "index_key": "stub-embed:e2e:32:fp-89379c609768b1fa",
+        "fingerprint_sha256": "89379c609768b1faae000ac47e88bbdb815dc4fb127f76b51ecfcf964c31f781",
+        "model_revision": "REVISION_UNKNOWN",
+        "index_state": "active",
+        "missing_vectors": 0,
+        "active_vectors": 2400,
+        "stale_vectors": 0
+      },
+      "retrieval_modes": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "scan_state": "ready",
+      "files_discovered": 2000,
+      "files_committed": 2000,
+      "scan_partial": false,
+      "scan_error": null,
+      "keyword_only": 0,
+      "waiting_reason": null
+    },
+    "job_states": {
+      "READY": 2049
+    },
+    "duplicate_jobs": []
+  },
+  "error": null
+}

@@ -1,0 +1,69 @@
+{
+  "evidence_type": "measured (Claude engineering self-audit; not independent QA)",
+  "candidate": "b01-s05-native-uat-hf03-qa3",
+  "generated_at": "2026-12-16T10:28:11+00:00",
+  "red_green": {
+    "agcore_close02": "qa2 74 FAIL / 5 PASS (U02-e guards) -> qa3 79/79",
+    "fe_close02": "qa2 0/10 -> qa3 10/10"
+  },
+  "regression": {
+    "agcore_full_suite": "76 failed / 1180 passed / 176 skipped / 63 errors; new failures vs qa2 fingerprint 0",
+    "fe": "55 failing IDs identical to qa2, 0 new; tsc -b 0; vite build OK",
+    "desktop": "63 passed / 1 failed (same as qa2 baseline)",
+    "agtools": "251 passed / 1 failed (same as pin)"
+  },
+  "package": {
+    "verify_pkgs": "ALL_OK (5 assets)",
+    "macos_smoke": "58/58",
+    "packaged_product_e2e": "33/33",
+    "windows_gui": "NOT RUN (PO UAT)",
+    "linux_runtime": "NOT RUN"
+  },
+  "e2e_tier1": {
+    "E03u": "PASS",
+    "E03f": "PASS",
+    "E04": "PASS",
+    "E06": "PASS",
+    "E08": "PASS",
+    "E09": "PASS",
+    "E11": "PASS",
+    "E12": "PASS",
+    "E18": "PASS",
+    "E22": "PASS",
+    "E23": "PASS",
+    "E25": "PASS"
+  },
+  "e2e_tier2": {
+    "E01": "PASS",
+    "E02": "PASS",
+    "E05": "PASS",
+    "E07": "PASS",
+    "E10": "PASS",
+    "E17": "PASS",
+    "E19": "PASS",
+    "E20": "PASS",
+    "E21": "PASS",
+    "E24": "PASS"
+  },
+  "e2e_tier2_not_run": {
+    "E13": "E2E NOT RUN; integration matrix (54 rows) covers"
+  },
+  "e2e_tier3": {
+    "E14": "FAIL",
+    "E15": "PASS",
+    "E16": "PASS"
+  },
+  "open_findings": [
+    "E14: no per-batch embedding progress for one large file (indexer._embed_chunks writes vectors once)",
+    "omni.py [공용 도구] guidance lists document.* in Workspace runs without attachment (function list hides them; since qa2)"
+  ],
+  "uat_deferred": [
+    "E08 summary quality",
+    "E17/E18 natural-language understanding",
+    "E20 writing-length accuracy (auto check = reported number equals text.measure)",
+    "GUI-only: Workspace 열기 button, E19 console warning, UI click latency"
+  ],
+  "external_provider_calls": 0,
+  "live_provider": "NOT RUN",
+  "windows_gui": "NOT RUN"
+}

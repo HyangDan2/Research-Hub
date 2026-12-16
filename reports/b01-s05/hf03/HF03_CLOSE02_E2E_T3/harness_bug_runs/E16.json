@@ -1,0 +1,10 @@
+{
+  "id": "E16",
+  "title": "file rewritten during its indexing: stale revision cancelled, only the final revision has vectors",
+  "verdict": "ERROR",
+  "duration_s": 5.0,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [],
+  "data": {},
+  "error": "Traceback (most recent call last):\n  File \"/private/tmp/claude-501/s/637245391197/scratchpad/close02/e2e/tier3.py\", line 171, in main\n    chunks = con.execute(\"SELECT COUNT(*), SUM(text LIKE '%REV3%'), SUM(text LIKE '%REV0%' OR text LIKE '%REV1%' OR text LIKE '%REV2%') FROM workspace_chunk WHERE file_id=?\", (fid,)).fetchone()\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.OperationalError: no such column: text\n"
+}

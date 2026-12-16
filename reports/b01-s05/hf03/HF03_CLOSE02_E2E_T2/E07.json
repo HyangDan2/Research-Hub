@@ -1,0 +1,98 @@
+{
+  "id": "E07",
+  "title": "embedding timeout / 429 / connection drop during indexing: keyword degrade",
+  "verdict": "PASS",
+  "duration_s": 14.4,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "timeout: turn answered",
+      "result": "PASS",
+      "detail": "completed"
+    },
+    {
+      "check": "timeout: search degrades to keyword with a reason",
+      "result": "PASS",
+      "detail": {
+        "mode_effective": "keyword",
+        "degraded": true,
+        "degradation_reason": "embedding_failed",
+        "total_matches": 4
+      }
+    },
+    {
+      "check": "429: turn answered",
+      "result": "PASS",
+      "detail": "completed"
+    },
+    {
+      "check": "429: search degrades to keyword with a reason",
+      "result": "PASS",
+      "detail": {
+        "mode_effective": "keyword",
+        "degraded": true,
+        "degradation_reason": "embedding_failed",
+        "total_matches": 4
+      }
+    },
+    {
+      "check": "drop: turn answered",
+      "result": "PASS",
+      "detail": "completed"
+    },
+    {
+      "check": "drop: search degrades to keyword with a reason",
+      "result": "PASS",
+      "detail": {
+        "mode_effective": "keyword",
+        "degraded": true,
+        "degradation_reason": "embedding_failed",
+        "total_matches": 4
+      }
+    },
+    {
+      "check": "'database is locked' = 0",
+      "result": "PASS",
+      "detail": 0
+    }
+  ],
+  "data": {
+    "results": [
+      {
+        "mode": "timeout",
+        "run_status": "completed",
+        "latency_s": 10.49,
+        "search": {
+          "mode_effective": "keyword",
+          "degraded": true,
+          "degradation_reason": "embedding_failed",
+          "total_matches": 4
+        }
+      },
+      {
+        "mode": "429",
+        "run_status": "completed",
+        "latency_s": 0.42,
+        "search": {
+          "mode_effective": "keyword",
+          "degraded": true,
+          "degradation_reason": "embedding_failed",
+          "total_matches": 4
+        }
+      },
+      {
+        "mode": "drop",
+        "run_status": "completed",
+        "latency_s": 0.41,
+        "search": {
+          "mode_effective": "keyword",
+          "degraded": true,
+          "degradation_reason": "embedding_failed",
+          "total_matches": 4
+        }
+      }
+    ],
+    "database_locked": 0
+  },
+  "error": null
+}

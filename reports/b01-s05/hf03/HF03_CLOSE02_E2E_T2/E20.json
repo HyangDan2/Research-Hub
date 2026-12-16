@@ -1,0 +1,175 @@
+{
+  "id": "E20",
+  "title": "\"N자 글\" then \"몇 자야?\" x5: reported number = text.measure, error 0",
+  "verdict": "PASS",
+  "duration_s": 1.9,
+  "environment": "candidate source over HTTP (AGCore+AGTools), stub DTA Mock LLM + stub embeddings; not the packaged GUI",
+  "checks": [
+    {
+      "check": "한글: text.measure called",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "한글: reported == independent (with/without spaces)",
+      "result": "PASS",
+      "detail": {
+        "reported": [
+          510,
+          450
+        ],
+        "independent": [
+          510,
+          450
+        ]
+      }
+    },
+    {
+      "check": "한영: text.measure called",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "한영: reported == independent (with/without spaces)",
+      "result": "PASS",
+      "detail": {
+        "reported": [
+          675,
+          550
+        ],
+        "independent": [
+          675,
+          550
+        ]
+      }
+    },
+    {
+      "check": "이모지: text.measure called",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "이모지: reported == independent (with/without spaces)",
+      "result": "PASS",
+      "detail": {
+        "reported": [
+          380,
+          240
+        ],
+        "independent": [
+          380,
+          240
+        ]
+      }
+    },
+    {
+      "check": "NFD: text.measure called",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "NFD: reported == independent (with/without spaces)",
+      "result": "PASS",
+      "detail": {
+        "reported": [
+          520,
+          360
+        ],
+        "independent": [
+          520,
+          360
+        ]
+      }
+    },
+    {
+      "check": "혼합: text.measure called",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "check": "혼합: reported == independent (with/without spaces)",
+      "result": "PASS",
+      "detail": {
+        "reported": [
+          450,
+          300
+        ],
+        "independent": [
+          450,
+          300
+        ]
+      }
+    }
+  ],
+  "data": {
+    "results": [
+      {
+        "variant": "한글",
+        "reported": [
+          510,
+          450
+        ],
+        "independent": [
+          510,
+          450
+        ],
+        "answer": "공백 포함 510자, 공백 제외 450자입니다.",
+        "measure_called": true
+      },
+      {
+        "variant": "한영",
+        "reported": [
+          675,
+          550
+        ],
+        "independent": [
+          675,
+          550
+        ],
+        "answer": "공백 포함 675자, 공백 제외 550자입니다.",
+        "measure_called": true
+      },
+      {
+        "variant": "이모지",
+        "reported": [
+          380,
+          240
+        ],
+        "independent": [
+          380,
+          240
+        ],
+        "answer": "공백 포함 380자, 공백 제외 240자입니다.",
+        "measure_called": true
+      },
+      {
+        "variant": "NFD",
+        "reported": [
+          520,
+          360
+        ],
+        "independent": [
+          520,
+          360
+        ],
+        "answer": "공백 포함 520자, 공백 제외 360자입니다.",
+        "measure_called": true
+      },
+      {
+        "variant": "혼합",
+        "reported": [
+          450,
+          300
+        ],
+        "independent": [
+          450,
+          300
+        ],
+        "answer": "공백 포함 450자, 공백 제외 300자입니다.",
+        "measure_called": true
+      }
+    ],
+    "UAT-DEFERRED": "1000-char writing accuracy 900-1050 (AD-6); the Mock LLM does not write"
+  },
+  "error": null
+}
