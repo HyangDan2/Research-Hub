@@ -47,3 +47,14 @@
   - XLSX 3/3 completed, 서울 440 / 부산 285 정답. 모델은 office.xlsx.analyze가 아니라 workspace.read_file 사용 → A5 경로는 실모델에서 미실행.
   - XLSX_bad 3/3, 없는 파일이라고 답하고 대안 제시.
   - Workspace 스킬 활성화는 서비스 토큰이라 403 human_author_required(정상 거버넌스) → Workspace 스킬 포함 여부는 실모델 미검증(결정적 테스트로만 확인).
+
+## ADDENDUM 02 진행 (2026-12-17)
+- 인수: AGCore a6ded5e, FE ea7ec9f (원격 동일, clean). pi는 8fa8e8a(최종 아님). Research-Hub 6c6153f + 원격 Muse 문서 병합(feb4d42) 후 push.
+- R07 확정: fixture는 파일 42 + 폴더 1(같은이름). "43"은 `ls | wc -l`이 폴더를 센 보고 오류. 제품 집계(발견 42/등록 25/제외 17) 정확.
+  증적 `CLOSE03_ADD02/R07/fixture_manifest.tsv`(두 fixture 각 42파일 sha256).
+- R01: AGCore 커밋(read_file_bytes + 패턴 없는 resolver, ambiguous_file_input, content_changed_since_sync, 메타 size 선검사).
+- 남은 것: R02 캐시 hit 검증·32MiB 바이트 예산, R03 스캔 요약 영속화(watch metadata)·UNKNOWN, R06 제외 파일 read_file 구조화 오류·Run 미중단,
+  R04 workflow valid fail-open 제거·[:100] 절단 제거·cursor, R05 FE identity 키(고정 'caller' 제거)·commit 가드, 최종 재측정(F04 40회, F05 20회),
+  pi 최종 SHA 배포·Live, FE 실제 앱 warm paint(A-02) — 못 하면 NOT RUN, F03 BLOCKED 유지 → Gate A HOLD.
+- ADD02 code complete: AGCore daee866(R01) 3230a96(R02) 62f2107(R03) 8451dcd(R06) 3708d13(R04), FE 266946e(R05), all pushed. Regression: 0 new failure IDs.
+- Re-measured (Mock): commands WS-L p50 323 ms (was 17 ms), U04 under-reindex p95 0.525 s → A-04 FAIL. Suspected cause is R02 (not profiled). See CLOSE03_ADD02_CLOSURE.md.
