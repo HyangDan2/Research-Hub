@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "work_order": "WO-B01-S05-UAT-HF03-CLOSE-01 REV.00 FINAL",
+  "candidate": "b01-s05-native-uat-hf03-qa2",
+  "baseline": "b01-s05-native-uat-hf03-qa1",
+  "previous_candidates_untouched": [
+    "b01-s05-native-uat-hf02-qa1",
+    "b01-s05-native-uat-hf02-qa2",
+    "b01-s05-native-uat-hf02-qa3",
+    "b01-s05-native-uat-hf02-qa4",
+    "b01-s05-native-uat-hf02-qa5",
+    "b01-s05-native-uat-hf03-qa1"
+  ],
+  "assembly_sha": "092fd811e9e055932e3c4eb75563477d26b69349",
+  "engineering_verdict": "CONDITIONAL ACCEPT",
+  "disposition": "CLOSE01_FIXES_COMPLETE / PACKAGE_VERIFIED / MACOS_PRODUCT_TESTED / WINDOWS_GUI_PO_UAT_REQUIRED / LIVE_PROVIDER_NOT_VERIFIED / H11_UNVERIFIED",
+  "pins_sha256": "888eb3a89c3175d40d7a47348198e6f7bd7f6975e75ba176cd640d9fb1ab68d4",
+  "sha_record": {
+    "agcore": {
+      "hf03_qa1_baseline": "f3783ad8a0342a09314aaeab275324e0fafff38b",
+      "engineering_final": "bc59460eaa36c8202242c65ab980039c555ecc2e",
+      "branch": "fix/b01-s05-agentic-uat-hf03"
+    },
+    "frontend": {
+      "hf03_qa1_baseline": "8f897ed3f1081638d088d46ebcdaaf3af5f8be95",
+      "engineering_final": "da712e7eabb3dfef937e25634428a525798f19d4",
+      "branch": "fix/b01-s05-agentic-uat-hf03"
+    },
+    "desktop": {
+      "hf03_qa1_baseline": "6fcf34d852ad44ac1a2e385258f43aa29be92a45",
+      "engineering_final": "092fd811e9e055932e3c4eb75563477d26b69349",
+      "change": "pins only",
+      "src_tauri_diff_from_qa5": 0
+    },
+    "unchanged_pins": {
+      "agtools": "33561cd897ad87b6172cea2a35cbdd754cc6103c",
+      "gateway": "31b9de901a7ddb31392923a7e2dec0eef1c8f046",
+      "dta": "ed8dfdc880b9818fadd744ee0b49c5afca055a3d",
+      "desktop_inference_engine": "70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7",
+      "mcpilot": "580b088289cb643c2c27407f3e4f58dd3593afc6"
+    }
+  },
+  "windows_native_binary": {
+    "filename": "HDAI.exe",
+    "sha256": "9a9ed274c5b6083ad669e90ac31643f28f7c50d37a13ef5c50375dc68888a693",
+    "bytes": 8398848,
+    "source_sha": "77fbf82414fded205e73b2f5fb25df0d539fcd8e",
+    "assembly_sha": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
+    "workflow": "s04-native-windows",
+    "run_id": 49527088149,
+    "reused_from": "b01-s05-native-uat-hf02-qa3 (via qa4, qa5, hf03-qa1)",
+    "reuse_basis": "frontendDist='boot' (boot/index.html redirects to shell uiUrl); hdai/shell.py serves HDAI_FRONTEND_DIR=components/frontend (hdai/supervisor.py); src-tauri diff 482df42..092fd81 empty; zip FE dist == assembled build of da712e7 (verify_pkgs)"
+  },
+  "packages": {
+    "HD2AI-Server-B01-S05-NATIVE-UAT-HF03-QA2.tar.gz": {
+      "sha256": "cf8e56c37c047dbe7cc246c3361bd2d6a17d57446724c1c69c2b894fb78d929c",
+      "bytes": 10567652,
+      "archive_and_pins": "PACKAGE_VERIFIED",
+      "local_runtime": "AGCORE_RUNTIME_SMOKE (health 200, unauthenticated runs/workspaces/agent-agents/commands 401/401/401/401)"
+    },
+    "HDAI-B0.1-linux-arm64.zip": {
+      "sha256": "bba406eb9d6cd9bef3334e1693b0bbb54049adea0c4e4db8bac87de195470378",
+      "bytes": 214973881,
+      "archive_and_pins": "PACKAGE_VERIFIED",
+      "local_runtime": "BLOCKED (no host)"
+    },
+    "HDAI-B0.1-linux-x64.zip": {
+      "sha256": "abef6e7ed6fcb8f32ac9cbbac6aafa81af3584481a9323249c6d1785a6ceb257",
+      "bytes": 226173704,
+      "archive_and_pins": "PACKAGE_VERIFIED",
+      "local_runtime": "BLOCKED (no host)"
+    },
+    "HDAI-B0.1-macos-arm64.zip": {
+      "sha256": "887f100c1f9f29dd3b0878c28d30a95dbd096fa3f6ffc3add38a448ba364189a",
+      "bytes": 192017976,
+      "archive_and_pins": "PACKAGE_VERIFIED",
+      "local_runtime": "ACTUAL_PRODUCT_TESTED (smoke_b01 58/58 PASS, CLOSE-01 product E2E 33/33)"
+    },
+    "HDAI-B0.1-win-x64.zip": {
+      "sha256": "7ef2f04f1e321b1d5796a701d422baa003584974e2ce7ea45fa2aa7ad3e4cc60",
+      "bytes": 184743345,
+      "archive_and_pins": "PACKAGE_VERIFIED",
+      "local_runtime": "WINDOWS_GUI_PO_UAT_REQUIRED",
+      "native_host": "QA3 HDAI.exe reused (src-tauri diff 482df42..092fd81 = 0; frontendDist=boot; FE served from app/components/frontend = build of da712e7)"
+    }
+  },
+  "external_provider_calls": 0,
+  "provider_evaluation": "NOT_RUN (PO_UAT_REQUIRED)",
+  "independent_qa": "PENDING — Muse HF03 Delta QA (QA5 -> HF03 QA2 diff; not received)",
+  "h11": "UNVERIFIED",
+  "po_uat": "PENDING (after independent delta check)",
+  "formal_acceptance": "HOLD",
+  "main_merge": "HOLD",
+  "rc2_promotion": "HOLD",
+  "production_deployment": "HOLD"
+}
