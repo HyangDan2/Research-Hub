@@ -1,0 +1,423 @@
+{
+  "evidence_type": "measured (Claude engineering self-audit; not independent QA)",
+  "candidate": "b01-s05-native-uat-hf03-qa1",
+  "generated_at": "2026-12-16T03:08:44+00:00",
+  "regression": {
+    "agcore_full_suite": {
+      "passed": 1088,
+      "failed": 76,
+      "errors": 63,
+      "skipped": 176,
+      "baseline_ids": 141,
+      "new_failures_vs_baseline": 0,
+      "fixed_vs_baseline": 2,
+      "fixed_note": "test_watcher_and_opening_scan_do_not_race, test_a2_02 — timing-sensitive; not claimed as HF03 fixes",
+      "baseline_debt_note": "QA5 reported 76 FAIL / 63 ERROR; 139 failing ids now ⊂ 141-id baseline fingerprint (2 baseline ids pass)."
+    },
+    "required_suites": {
+      "CLOSE-03 (close03+fix11)": {
+        "result": "30/30",
+        "junit_sha256": "6bb76027ce3503550098433c0eff0d00dc97a0503988f9392a6feeb5f7eb24e1"
+      },
+      "CLOSE-04": {
+        "result": "13/13",
+        "junit_sha256": "c226cfe8ad8e4c3c045a1b666162e285c4d227a137fbc7acfd071e099b8c93ac"
+      },
+      "HF02": {
+        "result": "13/13",
+        "junit_sha256": "22f6db34dc3819a958551ca88b79351c97523457bef3542fb2819237e5b443c5"
+      },
+      "HF03": {
+        "result": "14/14",
+        "junit_sha256": "6af1d49daa056ec6997cd2df4f250c2e28bdc76b9643fba822e50baff5d3c9de"
+      }
+    },
+    "before_after": {
+      "agcore_hf03_tests_on_qa5": "13 FAIL / 1 PASS (the 1 pass is the guard that an offered reading continuation still continues)",
+      "fe_hf03_tests_on_qa5": "15 FAIL / 0 PASS",
+      "on_hf03": "AGCore 14/14, FE 15/15"
+    },
+    "frontend_suite": {
+      "passed": 179,
+      "failed": 55,
+      "qa5_baseline": {
+        "passed": 164,
+        "failed": 55
+      },
+      "per_file_diff": "identical except 3 new HF03 files (7+3+5 pass)",
+      "typecheck": "tsc -b clean"
+    },
+    "desktop_suite": {
+      "passed": 63,
+      "failed": 1,
+      "pre_existing": "test_release_manifest_matches_assembly_pins (DTA pin d3838bb) also fails on QA5 482df42"
+    }
+  },
+  "product": {
+    "macos_smoke_b01": "58/58",
+    "hf03_product_e2e": {
+      "pass": 28,
+      "fail": 0
+    },
+    "hf03_product_e2e_checks": [
+      {
+        "check": "AGTools provider address = desktop dynamic port (not :8006)",
+        "result": "PASS",
+        "detail": "http://127.0.0.1:18822"
+      },
+      {
+        "check": "AGTools manifest sync succeeded at startup",
+        "result": "PASS",
+        "detail": {
+          "last_sync_ok": true,
+          "last_error": null,
+          "base_url_source": "deployment"
+        }
+      },
+      {
+        "check": "GET /commands 200 schema agcore.commands/2",
+        "result": "PASS",
+        "detail": 200
+      },
+      {
+        "check": "general chat: document.search registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "document.search",
+          "capability": "workspace.rag.search",
+          "description": "Hybrid retrieval inside one parsed document: SQLite FTS5/BM25 keyword search fused with a vector index by reciprocal rank, returning snippets with source page/slide and figure ids.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "read",
+          "side_effect": "read",
+          "approval_required": false,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: document.get_outline registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "document.get_outline",
+          "capability": "document.structure.outline",
+          "description": "Read the hierarchical section outline (chapter to subsection) of a parsed document.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "read",
+          "side_effect": "read",
+          "approval_required": false,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: document.read_chunk registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "document.read_chunk",
+          "capability": "document.chunk.read",
+          "description": "Read the full text of one chunk, with its section, figure ids and source location.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "read",
+          "side_effect": "read",
+          "approval_required": false,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: web.search registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "web.search",
+          "capability": "web.search",
+          "description": "Search the live web (SearXNG and fallbacks) for current facts, news and external references. Results are cached per tenant/owner; the snippet size follows the context budget when given.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "write",
+          "side_effect": "external",
+          "approval_required": true,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: web.fetch registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "web.fetch",
+          "capability": "web.fetch",
+          "description": "Fetch one public URL (SSRF-guarded, 1MB ceiling) and return its readable text. Short client-side rendered pages fall back to a bounded headless Chromium render.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "write",
+          "side_effect": "external",
+          "approval_required": true,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: office.xlsx.analyze registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "office.xlsx.analyze",
+          "capability": "office.xlsx.analyze",
+          "description": "Analyze a stored workbook the caller owns: row/column counts and per-column summary statistics for one sheet. Cached cell values are read; formulas are not recalculated. Answers in the r3-office/v1 envelope.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "read",
+          "side_effect": "read",
+          "approval_required": false,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: office.docx.compare registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "office.docx.compare",
+          "capability": "office.docx.compare",
+          "description": "Compare two stored DOCX revisions the caller owns at paragraph or run granularity: added and removed lines plus a similarity ratio. Answers in the r3-office/v1 envelope.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "read",
+          "side_effect": "read",
+          "approval_required": false,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: office.pptx.generate registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "office.pptx.generate",
+          "capability": "office.pptx.generate",
+          "description": "Build a PPTX deck from slide blocks (title, bullets, body, table, image per slide) and store it as a document. A template_ref keeps that deck's masters, layouts and theme. Answers in the r3-office/v1 envelope.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "write",
+          "side_effect": "write",
+          "approval_required": true,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: docx.to_markdown registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "docx.to_markdown",
+          "capability": "document.convert.docx_to_markdown",
+          "description": "Convert an already uploaded DOCX document into clean Markdown, preserving headings, tables and figure references. Read-only: it writes nothing.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "read",
+          "side_effect": "read",
+          "approval_required": false,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: docx.from_markdown registered and available",
+        "result": "PASS",
+        "detail": {
+          "name": "docx.from_markdown",
+          "capability": "document.convert.markdown_to_docx",
+          "description": "Render Markdown (headings, tables, lists, code blocks) into a Word .docx. When return_format is 'json' the file is kept for download for 24h and a markdown_link is returned. This is the only AGTools capability that persists a file, so an R3 workflow must obtain human approval first.",
+          "version": "1.0.0",
+          "source": "agtools",
+          "permission": "write",
+          "side_effect": "write",
+          "approval_required": true,
+          "requires_workspace": false,
+          "available": true,
+          "reason_code": null,
+          "reason": ""
+        }
+      },
+      {
+        "check": "general chat: workspace.read_file unavailable with reason workspace_context_required",
+        "result": "PASS",
+        "detail": {
+          "name": "workspace.read_file",
+          "capability": "workspace_read_file",
+          "description": "파일 원본을 토큰 예산 안에서 읽습니다. PDF·DOCX·PPTX·XLSX는 색인이 없어도 원본을 직접 파싱합니다. page_range로 PDF 페이지를, start_chunk로 색인 청크를 지정합니다. has_more가 true이면 next_cursor를 그대로 넘겨 이어 읽습니다(검색 결과는 문서 전체를 읽었다는 뜻이 아닙니다). 페이지 본문·수치·요약은 이 도구로 먼저 읽습니다. (읽기 전용)",
+          "version": "1.0.0",
+          "source": "builtin",
+          "permission": "read",
+          "side_effect": "read",
+          "approval_required": false,
+          "requires_workspace": true,
+          "available": false,
+          "reason_code": "workspace_context_required",
+          "reason": "Workspace를 연결한 대화에서 사용할 수 있습니다."
+        }
+      },
+      {
+        "check": "every unavailable tool carries a reason",
+        "result": "PASS",
+        "detail": null
+      },
+      {
+        "check": "no input schemas leak into the catalogue",
+        "result": "PASS",
+        "detail": null
+      },
+      {
+        "check": "/skills and /workflows selection commands present",
+        "result": "PASS",
+        "detail": null
+      },
+      {
+        "check": "/web available (web.search synced)",
+        "result": "PASS",
+        "detail": {
+          "name": "web",
+          "group": "execution",
+          "title": "웹 검색",
+          "usage": "/web <질문>",
+          "description": "실시간 웹 검색으로 최신 정보를 찾아 출처와 함께 답합니다.",
+          "handler": {
+            "kind": "agent_run",
+            "tools": [
+              "web.search"
+            ]
+          },
+          "examples": [
+            "/web 오늘 한국 증시 주요 뉴스"
+          ],
+          "command": "/web",
+          "aliases": [],
+          "available": true,
+          "reason": ""
+        }
+      },
+      {
+        "check": "allowed_tools == available catalogue names",
+        "result": "PASS",
+        "detail": null
+      },
+      {
+        "check": "dynamic carries errors field and no listing error",
+        "result": "PASS",
+        "detail": {}
+      },
+      {
+        "check": "general chat lists Global library workflows",
+        "result": "PASS",
+        "detail": 7
+      },
+      {
+        "check": "general chat lists Global skills",
+        "result": "PASS",
+        "detail": 6
+      },
+      {
+        "check": "open-folder 201",
+        "result": "PASS",
+        "detail": null
+      },
+      {
+        "check": "workspace chat: workspace.read_file available",
+        "result": "PASS",
+        "detail": null
+      },
+      {
+        "check": "workspace chat: catalogue_scope.workspace_bound",
+        "result": "PASS",
+        "detail": null
+      },
+      {
+        "check": "raw /agent/agents uses the same auth gate as /commands (desktop local identity)",
+        "result": "PASS",
+        "detail": [
+          200,
+          200
+        ]
+      },
+      {
+        "check": "raw /agent/agents through the authenticated shell is labelled 'registered'",
+        "result": "PASS",
+        "detail": 200
+      },
+      {
+        "check": "persona > 4000 chars rejected by the run contract (422)",
+        "result": "PASS",
+        "detail": 422
+      }
+    ],
+    "server_package": {
+      "health": "200",
+      "unauth_run": "401",
+      "unauth_workspaces": "401",
+      "unauth_agents": "401",
+      "unauth_commands": "401",
+      "port_released": "yes"
+    },
+    "packaged_ui_check": {
+      "slash_palette": "server registry: 17 available + /canvas (feature off), /verify, /learn (Workspace required) disabled with reason",
+      "plus_menu": "single '첨부 파일' entry; Skill/Workflow/Tools submenus from the server catalogue; general conversation lists 7 Global workflows",
+      "manager": "no per-character wrapping at 800px and at 720px minimum width",
+      "defects_found_and_fixed": [
+        "X01 /canvas reason",
+        "X02 stale Workspace hint"
+      ]
+    }
+  },
+  "commands_catalogue": {
+    "agtools_provider": {
+      "base_url": "http://127.0.0.1:18822",
+      "base_url_source": "deployment",
+      "last_sync_ok": true,
+      "last_error": null
+    },
+    "general_chat_available": 15,
+    "workspace_chat_available": 33,
+    "unknown_reason_count": 0
+  },
+  "archive_sync": "main send path passes WO-R34 sync (hf03-wpc H02 tests: transcript + ids sent; 409 backfill path unchanged) — packaged live chat NOT RUN (no provider)",
+  "persona": {
+    "default": "WO text (exact)",
+    "max_request_chars": 4000,
+    "max_prompt_chars": 2000,
+    "over_limit_http": 422,
+    "placement": "system message after system rules, fenced, lower priority (test_h05)",
+    "gateway_route_persona": "RESIDUAL — pinned Gateway still prepends its route persona; Delta QA / PO to judge"
+  },
+  "approval": {
+    "decision_deadline_ms": 20000,
+    "restored_card_reconciliation": "getAgentRun + approvalDecisionSettled",
+    "activation_preview": "manifest name/size/sha256 per file; 4000/16000 char caps with stated omissions; changed/unavailable -> not activated"
+  },
+  "duplicate_reads": {
+    "status": "NOT MEASURED",
+    "reason": "U10 not reproduced at code level (no product path calls workspace.read_file by itself); a measured backend-read/token count needs a live provider trace — deferred to Muse Delta QA / PO UAT"
+  },
+  "external_provider_calls": 0,
+  "windows_gui": "NOT RUN (environment)",
+  "live_provider": "NOT RUN (environment, no approval for new paid calls)"
+}

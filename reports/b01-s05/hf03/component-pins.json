@@ -1,0 +1,96 @@
+{
+  "work_order": "WO-B01-S05-UAT-HF03-PRODUCT-CLOSURE REV.01 FINAL",
+  "status": "PACKAGE_VERIFIED / WINDOWS_BINARY_REUSED_FROM_QA3 / WINDOWS_GUI_PO_UAT_REQUIRED / LIVE_PROVIDER_NOT_VERIFIED",
+  "phase0_freeze": "ad94130008479a211bf939db06d77cc5481ab9fb",
+  "frozen_s04_core_release": "b01-s04-core-hf02-qa1",
+  "frozen_s04_native_release": "b01-s04-native-hf01-qa3",
+  "rollback_release": "b01-s04-core-hf01-qa1",
+  "previous_candidates": [
+    "b01-s05-adaptive-rev01-qa1",
+    "b01-s05-adaptive-rev01-qa2",
+    "b01-s05-adaptive-rev01-qa3",
+    "b01-s05-native-uat-hf01-qa1",
+    "b01-s05-native-uat-hf02-qa1",
+    "b01-s05-native-uat-hf02-qa2",
+    "b01-s05-native-uat-hf02-qa3",
+    "b01-s05-native-uat-hf02-qa4",
+    "b01-s05-native-uat-hf02-qa5"
+  ],
+  "release_candidate": "b01-s05-native-uat-hf03-qa1",
+  "windows_native_binary": {
+    "filename": "HDAI.exe",
+    "source_sha": "77fbf82414fded205e73b2f5fb25df0d539fcd8e",
+    "assembly_sha": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
+    "workflow": "s04-native-windows",
+    "run_id": 49527088149,
+    "runner": "windows-latest",
+    "bytes": 8398848,
+    "sha256": "9a9ed274c5b6083ad669e90ac31643f28f7c50d37a13ef5c50375dc68888a693",
+    "reused_from": "b01-s05-native-uat-hf02-qa3",
+    "reuse_basis": "src-tauri unchanged 482df42..6fcf34d (empty diff); tauri.conf.json build.frontendDist=boot embeds only src-tauri/boot/index.html, which redirects (location.href=uiUrl) to hdai/shell.py serving HDAI_FRONTEND_DIR=components/frontend (hdai/supervisor.py:459) - the FE dist is external to the exe"
+  },
+  "components": {
+    "agcore": {
+      "repository": "AGPilot0005",
+      "branch": "fix/b01-s05-agentic-uat-hf03",
+      "s04_native": "1c851cd16626952a69725ac071f0985d2babd5ff",
+      "s05_hf02_qa2": "2c31ef460f9451be7857f5cef1edd9c98f88b9f1",
+      "engineering": "f3783ad8a0342a09314aaeab275324e0fafff38b",
+      "s05_hf02_qa3": "6a5369a0dc1b83c89c8227448253ac1d7c583bdb",
+      "qa3_diff_baseline": "6a5369a0dc1b83c89c8227448253ac1d7c583bdb",
+      "working_head_at_takeover": "1fdcae1649e69505c13ee7efe3438f4c4ea7ef65",
+      "qa5_baseline": "e2e011cb7fd7e0955b5f59be9146802ba27a1ef4"
+    },
+    "agtools": {
+      "repository": "AGPilot0006",
+      "branch": "fix/b01-s04-native-hf01",
+      "policy": "UNCHANGED_PIN",
+      "s04_native": "33561cd897ad87b6172cea2a35cbdd754cc6103c",
+      "engineering": "33561cd897ad87b6172cea2a35cbdd754cc6103c"
+    },
+    "gateway": {
+      "repository": "AGPilot0010",
+      "policy": "FREEZE",
+      "engineering": "31b9de901a7ddb31392923a7e2dec0eef1c8f046"
+    },
+    "dta": {
+      "repository": "CDXPilot0007",
+      "branch": "fix/b01-s04-native-hf01",
+      "policy": "UNCHANGED_PIN",
+      "s04_native": "ed8dfdc880b9818fadd744ee0b49c5afca055a3d",
+      "engineering": "ed8dfdc880b9818fadd744ee0b49c5afca055a3d"
+    },
+    "desktop": {
+      "repository": "AGPilot0017",
+      "branch": "fix/b01-s05-agentic-uat-hf03",
+      "s04_native": "b5862d1538cc501067ca833f3f444423ad48cd67",
+      "s05_hf02_qa2": "00cb0825f0644e283e5793dea9723b0920858b83",
+      "engineering": "6fcf34d852ad44ac1a2e385258f43aa29be92a45",
+      "s05_hf02_qa3": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
+      "qa3_diff_baseline": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
+      "working_head_at_takeover": "b75508d204fe3e5a74e52330b1632c3cfcaac773",
+      "qa5_baseline": "482df4211dbd14fdbdaac6ef518bcb900fc11dfa"
+    },
+    "frontend": {
+      "repository": "AGPilot0011",
+      "branch": "fix/b01-s05-agentic-uat-hf03",
+      "s04_native": "c05d341abb27e19373c1e92ae5e696770dfebf48",
+      "s05_hf02_qa2": "5f4baf5ff20363b1beb62c50b48697bdff139892",
+      "engineering": "8f897ed3f1081638d088d46ebcdaaf3af5f8be95",
+      "s05_hf02_qa3": "8497c21c3863d2b1a46df56d7d272038c1292488",
+      "qa3_diff_baseline": "8497c21c3863d2b1a46df56d7d272038c1292488",
+      "working_head_at_takeover": "8497c21c3863d2b1a46df56d7d272038c1292488",
+      "qa5_baseline": "5ab538048ba6232f685a488d295db548572f9666"
+    },
+    "desktop_inference_engine": {
+      "repository": "AGPilot0010",
+      "policy": "NO-TOUCH",
+      "engineering": "70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7"
+    },
+    "mcpilot": {
+      "repository": "MCPilot0001",
+      "policy": "NO-TOUCH",
+      "engineering": "580b088289cb643c2c27407f3e4f58dd3593afc6"
+    }
+  }
+}
