@@ -1,0 +1,119 @@
+{
+ "root_run_id": "run-c351ae766be749d6",
+ "parent_run_id": null,
+ "children": [],
+ "workflow_status": null,
+ "learning_candidates": [
+  {
+   "proposal_id": "learned-s05-c14b96383cc7cccc",
+   "kind": "workflows",
+   "status": "EVALUATING",
+   "revision": "sha256:cb72c2607723b21b9a8dadd10a8f8800c11c1bb0ab6ddbb09267ebb6e49c94a4"
+  },
+  {
+   "proposal_id": "learned-s05-1444811d4fee1541",
+   "kind": "skills",
+   "status": "EVALUATING",
+   "revision": "sha256:cdaab825ad4b5f432e716747bcbb5c9bc79776dbe0e358b6c0c69c672a20406f"
+  }
+ ],
+ "learning_pending": false,
+ "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+ "run_id": "run-c351ae766be749d6",
+ "agent_id": "general-agent",
+ "session_id": null,
+ "status": "completed",
+ "canonical_outcome": "COMPLETED",
+ "termination_reason": null,
+ "pending_clarification": null,
+ "pending_approval": null,
+ "approval_decisions": [],
+ "format_verification": null,
+ "answer": "매출 보고서.xlsx의 '매출' 시트를 분석한 결과, 지역별 매출 합계는 다음과 같습니다.\n\n| 지역 | 매출 합계 |\n|------|----------|\n| 서울 | 440 |\n| 부산 | 285 |\n\n**상세 내역 (출처: 매출 보고서.xlsx, 시트 '매출' A1:C7):**\n- 서울: 1월 120 + 2월 150 + 3월 170 = **440**\n- 부산: 1월 80 + 2월 95 + 3월 110 = **285**\n\n전체 매출 합계는 725이며, 서울이 부산보다 155 더 높습니다.",
+ "sources": [],
+ "traces": [
+  {
+   "step": 1,
+   "tool_name": "office.xlsx.analyze",
+   "tool_call_id": "call-358f6040-583d-4bbc-9926-2158d220e8d6",
+   "arguments": {
+    "file_ref": "wf_54c8379a39ef",
+    "operations": [
+     "summary"
+    ]
+   },
+   "status": "completed",
+   "duration_ms": 25,
+   "result_size_bytes": 313,
+   "tool_revision": "b1bfd1061204bb848f93abf48fc25f5c02eabe52a2279070125206ffb68a97df",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 2,
+   "tool_name": "workspace.read_file",
+   "tool_call_id": "call-c5b74de7-75ef-409e-9773-77c82f88b5f6",
+   "arguments": {
+    "file_id": "wf_54c8379a39ef",
+    "mode": "direct_parse"
+   },
+   "status": "completed",
+   "duration_ms": 27,
+   "result_size_bytes": 2184,
+   "tool_revision": "e8d1c3e9749b42eca4baf9ca85e1b2ed86fd4c52f2b053579e148cc50f0548de",
+   "error_code": null,
+   "error_message": null
+  }
+ ],
+ "usage": {
+  "estimated_message_tokens": 5821,
+  "estimated_tool_schema_tokens": 34176,
+  "model_dispatches": 3,
+  "input_tokens": 38508,
+  "output_tokens": 280,
+  "total_tokens": 38788,
+  "tool_proposals": 2,
+  "tool_dispatch_attempts": 2,
+  "tool_dispatches": 2,
+  "steps": 3,
+  "tool_calls": 2,
+  "duration_seconds": 6.66
+ },
+ "created_at": 1797434106.7716813,
+ "finished_at": 1797434113.4269037,
+ "error": null,
+ "requested_refs": [],
+ "available_refs": [
+  "workspace_file:wf_b98eef3d3f2d@1",
+  "workspace_file:wf_f0f107a55d7a@1",
+  "workspace_file:wf_765628395ab9@1",
+  "workspace_file:wf_e25d5fbc96f6@1",
+  "workspace_file:wf_1d0c583566b1@1",
+  "workspace_file:wf_69dac6979ea7@1",
+  "workspace_file:wf_b2854c65dcdb@1",
+  "workspace_file:wf_7979af41c683@1",
+  "workspace_file:wf_0bf971725cf0@1",
+  "workspace_file:wf_a07a15abc852@1",
+  "workspace_file:wf_f91c881d900d@1",
+  "workspace_file:wf_9ede653d648b@1",
+  "workspace_file:wf_29c6dc741901@1",
+  "workspace_file:wf_bafec271ca4b@1",
+  "workspace_file:wf_52725ec852da@1",
+  "workspace_file:wf_96e0dd619322@1",
+  "workspace_file:wf_041b8d2912d5@1",
+  "workspace_file:wf_331bc6a5e8a5@1",
+  "workspace_file:wf_348df35bd2e6@1",
+  "workspace_file:wf_f95af719a3ad@1",
+  "workspace_file:wf_3cf097059ccc@1",
+  "workspace_file:wf_8b902c87d2be@1",
+  "workspace_file:wf_54c8379a39ef@1",
+  "workspace_file:wf_03ff9e4bed73@1"
+ ],
+ "unresolved_refs": [],
+ "missing_references": [],
+ "partial_reasons": {},
+ "evidence_coverage": null,
+ "synthesis_budget": null,
+ "task_state": null,
+ "_latency_s": 7.7
+}

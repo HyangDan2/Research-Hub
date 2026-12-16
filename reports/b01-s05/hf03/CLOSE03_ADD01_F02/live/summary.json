@@ -1,0 +1,247 @@
+{
+ "workspace": "ws_fb793e74fdea",
+ "runs": [
+  {
+   "rep": 1,
+   "scenario": "natural",
+   "status": "completed",
+   "latency_s": 6.2,
+   "tools": [
+    {
+     "name": "office.xlsx.analyze",
+     "call_id": "call-94b1680d-97d0-40ba-bb70-427469884dd7",
+     "args": {
+      "file_ref": "wf_54c8379a39ef",
+      "operations": [
+       "summary"
+      ]
+     },
+     "status": "completed",
+     "error_code": null
+    },
+    {
+     "name": "workspace.read_file",
+     "call_id": "call-df0d3236-dd90-4931-a78e-75fcf06403c8",
+     "args": {
+      "file_id": "wf_54c8379a39ef"
+     },
+     "status": "completed",
+     "error_code": null
+    }
+   ],
+   "answer_head": "매출 보고서.xlsx의 '매출' 시트에서 지역별 매출 합계를 계산한 결과입니다.\n\n| 지역 | 매출 합계 |\n|------|----------|\n| 서울 | 440 |\n| 부산 | 285 |\n\n**세부 내역:**\n- 서울: 1월 120 + 2월 150 + 3월 170 = **440**\n- 부산: 1월 80 + 2월 95 + 3월 110 = **285**\n\n전체 매출 합계는 725입니다.",
+   "usage": {
+    "estimated_message_tokens": 5910,
+    "estimated_tool_schema_tokens": 34820,
+    "model_dispatches": 3,
+    "input_tokens": 38497,
+    "output_tokens": 233,
+    "total_tokens": 38730,
+    "tool_proposals": 2,
+    "tool_dispatch_attempts": 2,
+    "tool_dispatches": 2,
+    "steps": 3,
+    "tool_calls": 2,
+    "duration_seconds": 5.81
+   }
+  },
+  {
+   "rep": 1,
+   "scenario": "named_tool",
+   "status": "completed",
+   "latency_s": 4.7,
+   "tools": [
+    {
+     "name": "office.xlsx.analyze",
+     "call_id": "call-9cee4825-ff0e-4875-8028-2f6b22aca987",
+     "args": {
+      "file_ref": "wf_54c8379a39ef",
+      "sheet": "매출",
+      "operations": [
+       "summary"
+      ]
+     },
+     "status": "completed",
+     "error_code": null
+    }
+   ],
+   "answer_head": "'매출 보고서.xlsx' 파일의 '매출' 시트를 분석한 결과입니다.\n\n- **시트**: 매출\n- **행 수**: 6행\n- **열**: 월, 지역, 매출\n- **매출 합계**: **725.0**\n- (참고) 매출 평균: 120.83, 최소: 80.0, 최대: 170.0, 데이터 개수: 6건\n\n매출 합계는 **725**입니다.",
+   "usage": {
+    "estimated_message_tokens": 3328,
+    "estimated_tool_schema_tokens": 22893,
+    "model_dispatches": 2,
+    "input_tokens": 24981,
+    "output_tokens": 182,
+    "total_tokens": 25163,
+    "tool_proposals": 1,
+    "tool_dispatch_attempts": 1,
+    "tool_dispatches": 1,
+    "steps": 2,
+    "tool_calls": 1,
+    "duration_seconds": 3.48
+   }
+  },
+  {
+   "rep": 2,
+   "scenario": "natural",
+   "status": "completed",
+   "latency_s": 7.7,
+   "tools": [
+    {
+     "name": "office.xlsx.analyze",
+     "call_id": "call-358f6040-583d-4bbc-9926-2158d220e8d6",
+     "args": {
+      "file_ref": "wf_54c8379a39ef",
+      "operations": [
+       "summary"
+      ]
+     },
+     "status": "completed",
+     "error_code": null
+    },
+    {
+     "name": "workspace.read_file",
+     "call_id": "call-c5b74de7-75ef-409e-9773-77c82f88b5f6",
+     "args": {
+      "file_id": "wf_54c8379a39ef",
+      "mode": "direct_parse"
+     },
+     "status": "completed",
+     "error_code": null
+    }
+   ],
+   "answer_head": "매출 보고서.xlsx의 '매출' 시트를 분석한 결과, 지역별 매출 합계는 다음과 같습니다.\n\n| 지역 | 매출 합계 |\n|------|----------|\n| 서울 | 440 |\n| 부산 | 285 |\n\n**상세 내역 (출처: 매출 보고서.xlsx, 시트 '매출' A1:C7):**\n- 서울: 1월 120 + 2월 150 + 3월 170 = **440**\n- 부산: 1월 80 + 2월 95 + 3월 110 = **285**\n\n전체 매출 합계는 725이며, 서울이 부산보다 155 더 높습니다.",
+   "usage": {
+    "estimated_message_tokens": 5821,
+    "estimated_tool_schema_tokens": 34176,
+    "model_dispatches": 3,
+    "input_tokens": 38508,
+    "output_tokens": 280,
+    "total_tokens": 38788,
+    "tool_proposals": 2,
+    "tool_dispatch_attempts": 2,
+    "tool_dispatches": 2,
+    "steps": 3,
+    "tool_calls": 2,
+    "duration_seconds": 6.66
+   }
+  },
+  {
+   "rep": 2,
+   "scenario": "named_tool",
+   "status": "completed",
+   "latency_s": 7.7,
+   "tools": [
+    {
+     "name": "office.xlsx.analyze",
+     "call_id": "call-f4a14fc7-86f5-4e8d-bf8d-bc8e5aa85a9c",
+     "args": {
+      "file_ref": "wf_54c8379a39ef",
+      "sheet": "매출",
+      "operations": [
+       "summary"
+      ]
+     },
+     "status": "completed",
+     "error_code": null
+    }
+   ],
+   "answer_head": "'매출 보고서.xlsx' 파일의 '매출' 시트를 분석한 결과입니다.\n\n- **시트:** 매출\n- **행 수:** 6행\n- **열:** 월, 지역, 매출\n- **매출 합계:** **725.0**\n- (참고) 매출 평균: 120.83, 최소: 80.0, 최대: 170.0, 데이터 개수: 6건",
+   "usage": {
+    "estimated_message_tokens": 3306,
+    "estimated_tool_schema_tokens": 22720,
+    "model_dispatches": 2,
+    "input_tokens": 24981,
+    "output_tokens": 169,
+    "total_tokens": 25150,
+    "tool_proposals": 1,
+    "tool_dispatch_attempts": 1,
+    "tool_dispatches": 1,
+    "steps": 2,
+    "tool_calls": 1,
+    "duration_seconds": 6.26
+   }
+  },
+  {
+   "rep": 3,
+   "scenario": "natural",
+   "status": "completed",
+   "latency_s": 7.7,
+   "tools": [
+    {
+     "name": "office.xlsx.analyze",
+     "call_id": "call-e5b8976a-e00f-4d05-88d5-a8ff7a2602d3",
+     "args": {
+      "file_ref": "wf_54c8379a39ef",
+      "operations": [
+       "summary"
+      ]
+     },
+     "status": "completed",
+     "error_code": null
+    },
+    {
+     "name": "workspace.read_file",
+     "call_id": "call-9461c8dc-66ce-4b70-ac98-aed599258d5f",
+     "args": {
+      "path": "매출 보고서.xlsx",
+      "mode": "direct_parse"
+     },
+     "status": "completed",
+     "error_code": null
+    }
+   ],
+   "answer_head": "스프레드시트 분석 결과, **매출 보고서.xlsx**의 \"매출\" 시트에는 서울과 부산 두 지역의 월별 매출이 기록되어 있습니다.\n\n### 지역별 매출 합계\n\n| 지역 | 월별 매출 | 합계 |\n|------|-----------|------|\n| 서울 | 1월 120, 2월 150, 3월 170 | **440** |\n| 부산 | 1월 80, 2월 95, 3월 110 | **285** |\n\n- **서울 총 매출: 440**\n- **부산 총 매출: 285**\n- 전체 합계: 725\n\n분석은 `office_xlsx_analyze`와 `w",
+   "usage": {
+    "estimated_message_tokens": 5805,
+    "estimated_tool_schema_tokens": 34067,
+    "model_dispatches": 3,
+    "input_tokens": 38498,
+    "output_tokens": 307,
+    "total_tokens": 38805,
+    "tool_proposals": 2,
+    "tool_dispatch_attempts": 2,
+    "tool_dispatches": 2,
+    "steps": 3,
+    "tool_calls": 2,
+    "duration_seconds": 6.39
+   }
+  },
+  {
+   "rep": 3,
+   "scenario": "named_tool",
+   "status": "completed",
+   "latency_s": 4.7,
+   "tools": [
+    {
+     "name": "office.xlsx.analyze",
+     "call_id": "call-7594f65a-1fec-44cf-8d6a-cd7cbeb84883",
+     "args": {
+      "file_ref": "wf_54c8379a39ef",
+      "sheet": "매출",
+      "operations": [
+       "summary"
+      ]
+     },
+     "status": "completed",
+     "error_code": null
+    }
+   ],
+   "answer_head": "'매출 보고서.xlsx' 파일의 '매출' 시트를 분석한 결과입니다.\n\n- 시트: 매출\n- 행 수: 6행\n- 열: 월, 지역, 매출\n- 매출 합계: **725.0**\n- 매출 평균: 120.83 (최소 80.0, 최대 170.0)\n\n매출 합계는 **725**입니다.",
+   "usage": {
+    "estimated_message_tokens": 3302,
+    "estimated_tool_schema_tokens": 22689,
+    "model_dispatches": 2,
+    "input_tokens": 24981,
+    "output_tokens": 165,
+    "total_tokens": 25146,
+    "tool_proposals": 1,
+    "tool_dispatch_attempts": 1,
+    "tool_dispatches": 1,
+    "steps": 2,
+    "tool_calls": 1,
+    "duration_seconds": 4.23
+   }
+  }
+ ]
+}

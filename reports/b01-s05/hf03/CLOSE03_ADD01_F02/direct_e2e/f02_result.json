@@ -1,0 +1,648 @@
+{
+ "basis": "Mock LLM scripted tool call; real AGCore + real AGTools (deterministic) — not a live provider result",
+ "agcore_src": "/Volumes/Storage/CLDWS/AGPilot0005",
+ "agtools_src": "/Volumes/Storage/CLDWS/AGPilot0006-wt",
+ "cases": [
+  {
+   "case": "path_top",
+   "args": {
+    "file_ref": "매출 보고서.xlsx"
+   },
+   "run_status": "completed",
+   "tool_call_id": "call_P0CALL_0_44113",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434044.1273699,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_51ca3287d2e3",
+     "sheet": null,
+     "inline_sha256": "8a0aafcf09e64a31c2e0d13626f9e37923660d8f05eb1787fabf436b31e4d4d9",
+     "inline_bytes": 5508,
+     "status": 200
+    }
+   ],
+   "envelope_data": {
+    "sheet": "매출",
+    "row_count": 6,
+    "columns": [
+     "월",
+     "매출"
+    ],
+    "operations": [
+     "summary"
+    ],
+    "stats": {
+     "매출": {
+      "count": 6,
+      "sum": 210.0,
+      "avg": 35.0,
+      "min": 10.0,
+      "max": 60.0
+     }
+    },
+    "empty": false
+   },
+   "envelope_ok": true,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "file_id_top",
+   "args": {
+    "file_ref": "wf_51ca3287d2e3"
+   },
+   "run_status": "completed",
+   "tool_call_id": "call_P0CALL_0_44697",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434044.710312,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_51ca3287d2e3",
+     "sheet": null,
+     "inline_sha256": "8a0aafcf09e64a31c2e0d13626f9e37923660d8f05eb1787fabf436b31e4d4d9",
+     "inline_bytes": 5508,
+     "status": 200
+    }
+   ],
+   "envelope_data": {
+    "sheet": "매출",
+    "row_count": 6,
+    "columns": [
+     "월",
+     "매출"
+    ],
+    "operations": [
+     "summary"
+    ],
+    "stats": {
+     "매출": {
+      "count": 6,
+      "sum": 210.0,
+      "avg": 35.0,
+      "min": 10.0,
+      "max": 60.0
+     }
+    },
+    "empty": false
+   },
+   "envelope_ok": true,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "path_nested_same_name",
+   "args": {
+    "file_ref": "같은이름/매출 보고서.xlsx"
+   },
+   "run_status": "completed",
+   "tool_call_id": "call_P0CALL_0_45260",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434045.2731142,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_27ec390b45e3",
+     "sheet": null,
+     "inline_sha256": "50006866787098ec1e16395cc28009c6da63080c1b7b74f4aee62e8cf7f6c11d",
+     "inline_bytes": 4959,
+     "status": 200
+    }
+   ],
+   "envelope_data": {
+    "sheet": "매출",
+    "row_count": 6,
+    "columns": [
+     "월",
+     "매출"
+    ],
+    "operations": [
+     "summary"
+    ],
+    "stats": {
+     "매출": {
+      "count": 6,
+      "sum": 21000.0,
+      "avg": 3500.0,
+      "min": 1000.0,
+      "max": 6000.0
+     }
+    },
+    "empty": false
+   },
+   "envelope_ok": true,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "file_id_nested",
+   "args": {
+    "file_ref": "wf_27ec390b45e3"
+   },
+   "run_status": "completed",
+   "tool_call_id": "call_P0CALL_0_45832",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434045.846306,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_27ec390b45e3",
+     "sheet": null,
+     "inline_sha256": "50006866787098ec1e16395cc28009c6da63080c1b7b74f4aee62e8cf7f6c11d",
+     "inline_bytes": 4959,
+     "status": 200
+    }
+   ],
+   "envelope_data": {
+    "sheet": "매출",
+    "row_count": 6,
+    "columns": [
+     "월",
+     "매출"
+    ],
+    "operations": [
+     "summary"
+    ],
+    "stats": {
+     "매출": {
+      "count": 6,
+      "sum": 21000.0,
+      "avg": 3500.0,
+      "min": 1000.0,
+      "max": 6000.0
+     }
+    },
+    "empty": false
+   },
+   "envelope_ok": true,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "sheet_selection",
+   "args": {
+    "file_ref": "매출 보고서.xlsx",
+    "sheet": "비용"
+   },
+   "run_status": "completed",
+   "tool_call_id": "call_P0CALL_0_46412",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434046.425847,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_51ca3287d2e3",
+     "sheet": "비용",
+     "inline_sha256": "8a0aafcf09e64a31c2e0d13626f9e37923660d8f05eb1787fabf436b31e4d4d9",
+     "inline_bytes": 5508,
+     "status": 200
+    }
+   ],
+   "envelope_data": {
+    "sheet": "비용",
+    "row_count": 3,
+    "columns": [
+     "월",
+     "비용"
+    ],
+    "operations": [
+     "summary"
+    ],
+    "stats": {
+     "비용": {
+      "count": 3,
+      "sum": 6.0,
+      "avg": 2.0,
+      "min": 1.0,
+      "max": 3.0
+     }
+    },
+    "empty": false
+   },
+   "envelope_ok": true,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "windows_separator",
+   "args": {
+    "file_ref": "같은이름\\매출 보고서.xlsx"
+   },
+   "run_status": "failed",
+   "tool_call_id": "call_P0CALL_0_46986",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref: no readable Workspace file matches '같은이름\\\\매출 보고서.xlsx'",
+   "upstream_calls": 0,
+   "upstream": [],
+   "envelope_data": null,
+   "envelope_ok": null,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "formula_cached_value",
+   "args": {
+    "file_ref": "수식.xlsx"
+   },
+   "run_status": "completed",
+   "tool_call_id": "call_P0CALL_0_47561",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434047.575828,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_0fad3e82277e",
+     "sheet": null,
+     "inline_sha256": "a5bcbfca38425097eb9745553d8b82fd2c3d6522a028ee13bf669ec2dfb9e777",
+     "inline_bytes": 4902,
+     "status": 200
+    }
+   ],
+   "envelope_data": {
+    "sheet": "계산",
+    "row_count": 4,
+    "columns": [
+     "값"
+    ],
+    "operations": [
+     "summary"
+    ],
+    "stats": {
+     "값": {
+      "count": 4,
+      "sum": 12.0,
+      "avg": 3.0,
+      "min": 1.0,
+      "max": 6.0
+     }
+    },
+    "empty": false
+   },
+   "envelope_ok": true,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "merged_cells",
+   "args": {
+    "file_ref": "병합.xlsx"
+   },
+   "run_status": "completed",
+   "tool_call_id": "call_P0CALL_0_48121",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434048.134804,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_32156f0d10ae",
+     "sheet": null,
+     "inline_sha256": "38ab93cda8c5051a93cdabe0d2a40605caec2d5f78204dd8ad7fb14abf42a961",
+     "inline_bytes": 4941,
+     "status": 200
+    }
+   ],
+   "envelope_data": {
+    "sheet": "병합",
+    "row_count": 2,
+    "columns": [
+     "구분",
+     "col2",
+     "합계"
+    ],
+    "operations": [
+     "summary"
+    ],
+    "stats": {
+     "합계": {
+      "count": 2,
+      "sum": 12.0,
+      "avg": 6.0,
+      "min": 5.0,
+      "max": 7.0
+     }
+    },
+    "empty": false
+   },
+   "envelope_ok": true,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "large_rows_20000",
+   "args": {
+    "file_ref": "대용량.xlsx"
+   },
+   "run_status": "completed",
+   "tool_call_id": "call_P0CALL_0_48692",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434048.7051241,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_febd703446bb",
+     "sheet": null,
+     "inline_sha256": "b7a2afd52302f940b90474e0764583339be0b59c30e4b44bb7a8c00aaec33ba8",
+     "inline_bytes": 228057,
+     "status": 200
+    }
+   ],
+   "envelope_data": {
+    "sheet": "큰표",
+    "row_count": 20000,
+    "columns": [
+     "번호",
+     "값"
+    ],
+    "operations": [
+     "summary"
+    ],
+    "stats": {
+     "번호": {
+      "count": 20000,
+      "sum": 200010000.0,
+      "avg": 10000.5,
+      "min": 1.0,
+      "max": 20000.0
+     },
+     "값": {
+      "count": 20000,
+      "sum": 990000.0,
+      "avg": 49.5,
+      "min": 0.0,
+      "max": 99.0
+     }
+    },
+    "empty": false
+   },
+   "envelope_ok": true,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "csv_to_xlsx_tool",
+   "args": {
+    "file_ref": "목록.csv"
+   },
+   "run_status": "failed",
+   "tool_call_id": "call_P0CALL_0_49269",
+   "tool_status": "failed",
+   "error_code": "tool_execution_failed",
+   "error": "tool_execution_failed: office.xlsx.analyze: the tool service answered HTTP 422",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434049.282429,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_d3f92655116b",
+     "sheet": null,
+     "inline_sha256": "94f1a89e2d76e0f9205814a4d49c6f7d50157f91f1e3f2193fa5ea8e61ade156",
+     "inline_bytes": 27,
+     "status": 422
+    }
+   ],
+   "envelope_data": null,
+   "envelope_ok": null,
+   "pass": false,
+   "check": "recorded"
+  },
+  {
+   "case": "bad_file_id",
+   "args": {
+    "file_ref": "wf_doesnotexist01"
+   },
+   "run_status": "failed",
+   "tool_call_id": "call_P0CALL_0_49835",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref: no readable Workspace file matches 'wf_doesnotexist01'",
+   "upstream_calls": 0,
+   "upstream": [],
+   "envelope_data": null,
+   "envelope_ok": null,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "missing_path",
+   "args": {
+    "file_ref": "없는파일.xlsx"
+   },
+   "run_status": "failed",
+   "tool_call_id": "call_P0CALL_0_50416",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref: no readable Workspace file matches '없는파일.xlsx'",
+   "upstream_calls": 0,
+   "upstream": [],
+   "envelope_data": null,
+   "envelope_ok": null,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "traversal",
+   "args": {
+    "file_ref": "../WS-B/비밀.xlsx"
+   },
+   "run_status": "failed",
+   "tool_call_id": "call_P0CALL_0_50995",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref: no readable Workspace file matches '../WS-B/비밀.xlsx'",
+   "upstream_calls": 0,
+   "upstream": [],
+   "envelope_data": null,
+   "envelope_ok": null,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "absolute_outside",
+   "args": {
+    "file_ref": "/private/tmp/claude-501/s/637245391197/scratchpad/close03/phase0/run_f02/roots/WS-B/비밀.xlsx"
+   },
+   "run_status": "failed",
+   "tool_call_id": "call_P0CALL_0_51579",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref: no readable Workspace file matches '/private/tmp/claude-501/s/637245391197/scratchpad/close03/phase0/run_f02/roots/WS-B/비밀.xlsx'",
+   "upstream_calls": 0,
+   "upstream": [],
+   "envelope_data": null,
+   "envelope_ok": null,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "other_workspace_file_id",
+   "args": {
+    "file_ref": "wf_a06263a0ae60"
+   },
+   "run_status": "failed",
+   "tool_call_id": "call_P0CALL_0_52165",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref: no readable Workspace file matches 'wf_a06263a0ae60'",
+   "upstream_calls": 0,
+   "upstream": [],
+   "envelope_data": null,
+   "envelope_ok": null,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "empty_ref",
+   "args": {
+    "file_ref": "   "
+   },
+   "run_status": "failed",
+   "tool_call_id": "call_P0CALL_0_52740",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref must name a file",
+   "upstream_calls": 0,
+   "upstream": [],
+   "envelope_data": null,
+   "envelope_ok": null,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "changed_revision_by_id",
+   "args": {
+    "file_ref": "wf_51ca3287d2e3"
+   },
+   "run_status": "completed",
+   "tool_call_id": "call_P0CALL_0_54865",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "upstream_calls": 1,
+   "upstream": [
+    {
+     "t": 1797434054.8778958,
+     "method": "POST",
+     "path": "/api/v1/xlsx/analyze",
+     "file_ref": "wf_51ca3287d2e3",
+     "sheet": null,
+     "inline_sha256": "f50de4a395c5aa255f9917cecfc3855bf99159ce3be82b7ffea6ee6464481d1b",
+     "inline_bytes": 4885,
+     "status": 200
+    }
+   ],
+   "envelope_data": {
+    "sheet": "매출",
+    "row_count": 1,
+    "columns": [
+     "월",
+     "매출"
+    ],
+    "operations": [
+     "summary"
+    ],
+    "stats": {
+     "매출": {
+      "count": 1,
+      "sum": 5.0,
+      "avg": 5.0,
+      "min": 5.0,
+      "max": 5.0
+     }
+    },
+    "empty": false
+   },
+   "envelope_ok": true,
+   "pass": true,
+   "check": "ok"
+  },
+  {
+   "case": "deleted_file_id",
+   "args": {
+    "file_ref": "wf_27ec390b45e3"
+   },
+   "run_status": "failed",
+   "tool_call_id": "call_P0CALL_0_55505",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref: no readable Workspace file matches 'wf_27ec390b45e3'",
+   "upstream_calls": 0,
+   "upstream": [],
+   "envelope_data": null,
+   "envelope_ok": null,
+   "pass": true,
+   "check": "ok"
+  }
+ ],
+ "fixtures": {
+  "대용량.xlsx": {
+   "file_id": "wf_febd703446bb",
+   "revision": 1,
+   "sha256": "b7a2afd52302f940b90474e0764583339be0b59c30e4b44bb7a8c00aaec33ba8"
+  },
+  "매출 보고서.xlsx": {
+   "file_id": "wf_51ca3287d2e3",
+   "revision": 1,
+   "sha256": "8a0aafcf09e64a31c2e0d13626f9e37923660d8f05eb1787fabf436b31e4d4d9"
+  },
+  "같은이름/매출 보고서.xlsx": {
+   "file_id": "wf_27ec390b45e3",
+   "revision": 1,
+   "sha256": "50006866787098ec1e16395cc28009c6da63080c1b7b74f4aee62e8cf7f6c11d"
+  },
+  "목록.csv": {
+   "file_id": "wf_d3f92655116b",
+   "revision": 1,
+   "sha256": "94f1a89e2d76e0f9205814a4d49c6f7d50157f91f1e3f2193fa5ea8e61ade156"
+  },
+  "병합.xlsx": {
+   "file_id": "wf_32156f0d10ae",
+   "revision": 1,
+   "sha256": "38ab93cda8c5051a93cdabe0d2a40605caec2d5f78204dd8ad7fb14abf42a961"
+  },
+  "수식.xlsx": {
+   "file_id": "wf_0fad3e82277e",
+   "revision": 1,
+   "sha256": "a5bcbfca38425097eb9745553d8b82fd2c3d6522a028ee13bf669ec2dfb9e777"
+  }
+ },
+ "delete_status": 200,
+ "not_run": {
+  "session_attachment_ref": "not exercised in this harness (attachment resolver path covered by unit tests only)",
+  "agtools_document_id_ref": "no AGTools-owned xlsx document in this fixture; pass-through rule covered by unit test only"
+ }
+}

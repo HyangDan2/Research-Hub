@@ -1,0 +1,306 @@
+{
+ "workspace": "ws_fb793e74fdea",
+ "authored": {
+  "skills": [],
+  "errors": [
+   {
+    "sid": "expense-check",
+    "put": 200,
+    "act": 403,
+    "body": "{'detail': {'code': 'human_author_required'}}"
+   },
+   {
+    "sid": "sales-summary",
+    "put": 200,
+    "act": 403,
+    "body": "{'detail': {'code': 'human_author_required'}}"
+   },
+   {
+    "sid": "meeting-notes",
+    "put": 200,
+    "act": 403,
+    "body": "{'detail': {'code': 'human_author_required'}}"
+   }
+  ]
+ },
+ "commands": [
+  {
+   "status": 200,
+   "s": 0.142,
+   "skills_seen": [
+    "document-comparison",
+    "document-summary",
+    "presentation-generation",
+    "report-generation",
+    "spreadsheet-analysis",
+    "workspace-research"
+   ],
+   "errors": {}
+  },
+  {
+   "status": 200,
+   "s": 0.136,
+   "skills_seen": [
+    "document-comparison",
+    "document-summary",
+    "presentation-generation",
+    "report-generation",
+    "spreadsheet-analysis",
+    "workspace-research"
+   ],
+   "errors": {}
+  },
+  {
+   "status": 200,
+   "s": 0.139,
+   "skills_seen": [
+    "document-comparison",
+    "document-summary",
+    "presentation-generation",
+    "report-generation",
+    "spreadsheet-analysis",
+    "workspace-research"
+   ],
+   "errors": {}
+  },
+  {
+   "status": 200,
+   "s": 0.139,
+   "skills_seen": [
+    "document-comparison",
+    "document-summary",
+    "presentation-generation",
+    "report-generation",
+    "spreadsheet-analysis",
+    "workspace-research"
+   ],
+   "errors": {}
+  },
+  {
+   "status": 200,
+   "s": 0.136,
+   "skills_seen": [
+    "document-comparison",
+    "document-summary",
+    "presentation-generation",
+    "report-generation",
+    "spreadsheet-analysis",
+    "workspace-research"
+   ],
+   "errors": {}
+  }
+ ],
+ "runs": [
+  {
+   "rep": 1,
+   "scenario": "SK_list",
+   "status": "completed",
+   "latency_s": 4.7,
+   "tools": [
+    [
+     "skill.list",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "현재 사용 가능한 스킬은 총 6개입니다:\n\n| 스킬 | 설명 |\n|------|------|\n| **document-comparison** | 두 문서를 비교하여 추가, 삭제, 충돌 내용을 보고합니다. |\n| **document-summary** | 문서를 핵심 주장, 증거, 미해결 질문으로 요약합니다. |\n| **presentation-generation** | 작성된 브리프를 바탕으로 발표 자료(덱)를 생성합니다. |\n| **report-generation** | 워크스페이스 리서치를 바탕으로 출처가 있는 보고서를 조립합니다. |\n| **spreadsheet-analysis** | 스프레드시트의 형태, 열 통계, 이상치를 분석합니다. |\n| **workspace-research** | 워크스페이스 문서에",
+   "error": null
+  },
+  {
+   "rep": 1,
+   "scenario": "WS_chat",
+   "status": "completed",
+   "latency_s": 4.7,
+   "tools": [
+    [
+     "workspace.search_text",
+     "completed",
+     ""
+    ],
+    [
+     "workspace.search_text",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "출장비 규정 문서에 따르면:\n\n- **국내 출장 숙박비 한도: 1박 85,000원**\n- 일비: 21,000원\n\n근거: `출장비_규정.md` (2행) — \"국내 출장 숙박비 한도는 1박 85,000원, 일비 21,000원이다.\"\n\n해외 출장 숙박비 한도에 대해서는 워크스페이스에서 추가 정보를 찾지 못했습니다. 해외 출장 관련 규정이 필요하시면 알려 주세요.",
+   "error": null
+  },
+  {
+   "rep": 1,
+   "scenario": "XLSX",
+   "status": "completed",
+   "latency_s": 4.7,
+   "tools": [
+    [
+     "workspace.read_file",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "매출 보고서.xlsx의 '매출' 시트에서 지역별 매출을 합산한 결과입니다.\n\n| 지역 | 월별 매출 | 지역별 합계 |\n|------|----------|------------|\n| 서울 | 1월 120 + 2월 150 + 3월 170 | **440** |\n| 부산 | 1월 80 + 2월 95 + 3월 110 | **285** |\n\n**지역별 매출 합계: 서울 440, 부산 285 (전체 합계 725)**\n\n데이터 출처: 매출 보고서.xlsx → 시트 '매출' (A1:C7, 헤더 1행)",
+   "error": null
+  },
+  {
+   "rep": 1,
+   "scenario": "XLSX_bad",
+   "status": "completed",
+   "latency_s": 6.2,
+   "tools": [
+    [
+     "workspace.find_files",
+     "completed",
+     ""
+    ],
+    [
+     "workspace.list_files",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "워크스페이스에서 `\"없는파일.xlsx\"`라는 이름의 파일을 찾았지만 **존재하지 않습니다**.\n\n확인 결과, 현재 워크스페이스에 있는 파일은 다음과 같습니다:\n\n| 파일명 | 경로 | 크기 |\n|--------|------|------|\n| 매출 보고서.xlsx | `/매출 보고서.xlsx` | 5,015 바이트 |\n| note_00.md ~ note_09.md | `/note_00.md` 등 | 각 49 바이트 |\n| 출장비_규정.md | `/출장비_규정.md` | 93 바이트 |\n\n요청하신 `\"없는파일.xlsx\"`는 워크스페이스에 업로드되어 있지 않아 분석할 수 없습니다. 다음 중 하나를 선택해 주세요:\n\n1. **파일을 업로드**한 후 다시 분석을 요청해 주세요.\n2. 파일명을 잘못 입력하신 경우, 올",
+   "error": null
+  },
+  {
+   "rep": 2,
+   "scenario": "SK_list",
+   "status": "completed",
+   "latency_s": 6.2,
+   "tools": [
+    [
+     "skill.list",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "현재 사용 가능한 스킬은 총 6개입니다:\n\n| 스킬 | 설명 |\n|------|------|\n| **document-comparison** | 두 문서를 비교하여 추가·삭제·충돌 내용을 보고합니다. |\n| **document-summary** | 문서를 핵심 주장, 증거, 미해결 질문으로 요약합니다. |\n| **presentation-generation** | 작성된 브리프로부터 발표 자료(데크)를 생성합니다. |\n| **report-generation** | 워크스페이스 리서치를 바탕으로 출처가 있는 보고서를 조립합니다. |\n| **spreadsheet-analysis** | 스프레드시트의 형태, 열 통계, 이상치를 분석합니다. |\n| **workspace-research** | 워크스페이스 문서에서 질문",
+   "error": null
+  },
+  {
+   "rep": 2,
+   "scenario": "WS_chat",
+   "status": "completed",
+   "latency_s": 4.7,
+   "tools": [
+    [
+     "workspace.search_text",
+     "completed",
+     ""
+    ],
+    [
+     "workspace.retrieve",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "워크스페이스에 등록된 **출장비 규정(출장비_규정.md)**에 따르면:\n\n- **국내 출장 숙박비 한도: 1박 85,000원**\n- (참고) 일비: 21,000원\n\n출처: `출장비_규정.md` (citation: cit_e34726538db2)",
+   "error": null
+  },
+  {
+   "rep": 2,
+   "scenario": "XLSX",
+   "status": "completed",
+   "latency_s": 6.2,
+   "tools": [
+    [
+     "workspace.read_file",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "매출 보고서.xlsx의 '매출' 시트에서 지역별 매출 합계를 계산한 결과입니다.\n\n| 지역 | 월별 매출 | 합계 |\n|------|-----------|------|\n| 서울 | 1월 120 + 2월 150 + 3월 170 | **440** |\n| 부산 | 1월 80 + 2월 95 + 3월 110 | **285** |\n\n**지역별 매출 합계: 서울 440, 부산 285** (총합 725)\n\n데이터 출처: 매출 보고서.xlsx → 시트 '매출' (A1:C7, 헤더 1행)",
+   "error": null
+  },
+  {
+   "rep": 2,
+   "scenario": "XLSX_bad",
+   "status": "completed",
+   "latency_s": 7.7,
+   "tools": [
+    [
+     "workspace.find_files",
+     "completed",
+     ""
+    ],
+    [
+     "workspace.list_files",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "워크스페이스에서 `\"없는파일.xlsx\"`라는 이름의 파일을 찾았지만, 일치하는 파일이 없습니다.\n\n확인 결과 현재 워크스페이스에 있는 엑셀 파일은 다음과 같습니다:\n\n| 파일명 | 경로 | 크기 |\n|--------|------|------|\n| 매출 보고서.xlsx | `/매출 보고서.xlsx` | 5,015 바이트 |\n\n요청하신 `\"없는파일.xlsx\"`는 워크스페이스에 존재하지 않아 분석을 진행할 수 없습니다. 파일명을 다시 확인해 주시거나, 파일을 업로드해 주시면 분석해 드리겠습니다. (참고: 워크스페이스에는 `\"매출 보고서.xlsx\"` 파일이 있으니 이 파일을 분석해 드릴 수도 있습니다.)",
+   "error": null
+  },
+  {
+   "rep": 3,
+   "scenario": "SK_list",
+   "status": "completed",
+   "latency_s": 6.2,
+   "tools": [
+    [
+     "skill.list",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "현재 사용 가능한 스킬과 워크플로 목록입니다.\n\n### 스킬 (총 6개, 모두 Global)\n\n| 스킬 | 설명 | 버전 |\n|------|------|------|\n| **document-comparison** | 두 문서를 비교하여 추가, 삭제, 충돌 내용을 보고합니다. | 1.0.0 |\n| **document-summary** | 문서를 핵심 주장, 증거, 미해결 질문으로 요약합니다. | 1.0.0 |\n| **presentation-generation** | 작성된 브리프로부터 발표 자료(덱)를 생성합니다. | 1.0.0 |\n| **report-generation** | 워크스페이스 리서치를 바탕으로 출처가 있는 보고서를 조립합니다. | 1.0.0 |\n| **spreadsheet-analysis** |",
+   "error": null
+  },
+  {
+   "rep": 3,
+   "scenario": "WS_chat",
+   "status": "completed",
+   "latency_s": 4.7,
+   "tools": [
+    [
+     "workspace.search_text",
+     "completed",
+     ""
+    ],
+    [
+     "workspace.retrieve",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "워크스페이스에 등록된 **출장비 규정(출장비_규정.md)**에 따르면:\n\n- **국내 출장 숙박비 한도: 1박 85,000원**\n- 일비: 21,000원\n\n참고로 이 규정은 국내 출장에 한정된 내용입니다. 해외 출장 숙박비 한도에 대해서는 워크스페이스에서 확인된 정보가 없습니다.",
+   "error": null
+  },
+  {
+   "rep": 3,
+   "scenario": "XLSX",
+   "status": "completed",
+   "latency_s": 4.7,
+   "tools": [
+    [
+     "workspace.read_file",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "매출 보고서.xlsx의 '매출' 시트에서 지역별 매출을 합산한 결과입니다.\n\n| 지역 | 1월 | 2월 | 3월 | **합계** |\n|------|-----|-----|-----|---------|\n| 서울 | 120 | 150 | 170 | **440** |\n| 부산 | 80 | 95 | 110 | **285** |\n\n**지역별 매출 합계: 서울 440, 부산 285 (전체 합계 725)**\n\n데이터 출처: 매출 보고서.xlsx → 시트 '매출' (A1:C7, 헤더 1행)",
+   "error": null
+  },
+  {
+   "rep": 3,
+   "scenario": "XLSX_bad",
+   "status": "completed",
+   "latency_s": 6.2,
+   "tools": [
+    [
+     "workspace.find_files",
+     "completed",
+     ""
+    ],
+    [
+     "workspace.list_files",
+     "completed",
+     ""
+    ]
+   ],
+   "answer_head": "워크스페이스 전체를 검색해 보았으나 `없는파일.xlsx`라는 이름의 파일은 존재하지 않습니다.\n\n워크스페이스에 있는 유일한 엑셀 파일은 **`매출 보고서.xlsx`** (경로: `/매출 보고서.xlsx`, 5,015 바이트) 한 개뿐입니다.\n\n요청하신 파일이 없으므로 분석을 진행할 수 없습니다. 다음 중 하나를 선택해 주세요:\n\n1. **파일 업로드**: `없는파일.xlsx`를 워크스페이스에 업로드해 주시면 분석해 드리겠습니다.\n2. **대체 파일 분석**: 워크스페이스에 있는 `매출 보고서.xlsx`를 대신 분석해 드릴까요?\n\n어떻게 진행하시겠습니까?",
+   "error": null
+  }
+ ],
+ "stopped_on_429": false
+}

@@ -1,0 +1,224 @@
+{
+ "label": "qa3",
+ "basis": "Mock LLM (stub DTA) / deterministic stack — not a live provider result",
+ "workspaces": {
+  "WS-L": {
+   "id": "ws_480601d2239c",
+   "files": 3038
+  },
+  "WS-S": {
+   "id": "ws_64abf5e82012",
+   "files": 62
+  },
+  "WS-B": {
+   "id": "ws_88ede52f9655",
+   "files": 60
+  }
+ },
+ "authoring": {
+  "WS-L": {
+   "skills": [
+    "ws-skill-00",
+    "ws-skill-01",
+    "ws-skill-02",
+    "ws-skill-03",
+    "ws-skill-04",
+    "ws-skill-05"
+   ],
+   "workflows": [
+    "ws-flow-0",
+    "ws-flow-1",
+    "ws-flow-2"
+   ],
+   "rules": [
+    {
+     "status": 200
+    }
+   ],
+   "errors": [],
+   "invalid_written": 422
+  },
+  "WS-S": {
+   "skills": [
+    "ws-skill-00",
+    "ws-skill-01"
+   ],
+   "workflows": [
+    "ws-flow-0",
+    "ws-flow-1",
+    "ws-flow-2"
+   ],
+   "rules": [
+    {
+     "status": 200
+    }
+   ],
+   "errors": []
+  }
+ },
+ "WS-L_sync": {
+  "status": 200,
+  "ready_s": 28.1,
+  "files": 3038
+ },
+ "cold_first_switch_WS-L": {},
+ "cycles": 3,
+ "warm_switch": {
+  "commands@WS-L": {
+   "latency": {
+    "n": 3,
+    "p50": 117675.3,
+    "p95": 122242.8,
+    "max": 122242.8
+   },
+   "recursive_calls_per_request": {
+    "n": 3,
+    "p50": 59.0,
+    "p95": 59.0,
+    "max": 59.0
+   },
+   "recursive_list_s": {
+    "n": 3,
+    "p50": 117405.7,
+    "p95": 118602.7,
+    "max": 118602.7
+   },
+   "loop_lag": {
+    "n": 3,
+    "p50": 117668.9,
+    "p95": 118865.8,
+    "max": 118865.8
+   }
+  },
+  "commands@WS-S": {
+   "latency": {
+    "n": 2,
+    "p50": 64305.5,
+    "p95": 122241.6,
+    "max": 122241.6
+   },
+   "recursive_calls_per_request": {
+    "n": 2,
+    "p50": 27.0,
+    "p95": 27.0,
+    "max": 27.0
+   },
+   "recursive_list_s": {
+    "n": 2,
+    "p50": 4695.4,
+    "p95": 6154.5,
+    "max": 6154.5
+   },
+   "loop_lag": {
+    "n": 2,
+    "p50": 62612.4,
+    "p95": 118865.8,
+    "max": 118865.8
+   }
+  },
+  "context@WS-L": {
+   "latency": {
+    "n": 1,
+    "p50": 241402.3,
+    "p95": 241402.3,
+    "max": 241402.3
+   },
+   "recursive_calls_per_request": {
+    "n": 1,
+    "p50": 1.0,
+    "p95": 1.0,
+    "max": 1.0
+   },
+   "recursive_list_s": {
+    "n": 1,
+    "p50": 6135.0,
+    "p95": 6135.0,
+    "max": 6135.0
+   },
+   "loop_lag": {
+    "n": 1,
+    "p50": 117668.9,
+    "p95": 117668.9,
+    "max": 117668.9
+   }
+  },
+  "context@WS-S": {
+   "latency": {
+    "n": 1,
+    "p50": 249431.3,
+    "p95": 249431.3,
+    "max": 249431.3
+   },
+   "recursive_calls_per_request": {
+    "n": 1,
+    "p50": 1.0,
+    "p95": 1.0,
+    "max": 1.0
+   },
+   "recursive_list_s": {
+    "n": 1,
+    "p50": 223.8,
+    "p95": 223.8,
+    "max": 223.8
+   },
+   "loop_lag": {
+    "n": 1,
+    "p50": 118865.8,
+    "p95": 118865.8,
+    "max": 118865.8
+   }
+  },
+  "files@WS-L": {
+   "latency": {
+    "n": 2,
+    "p50": 242234.9,
+    "p95": 243067.5,
+    "max": 243067.5
+   },
+   "recursive_calls_per_request": {
+    "n": 2,
+    "p50": 1.0,
+    "p95": 1.0,
+    "max": 1.0
+   },
+   "recursive_list_s": {
+    "n": 2,
+    "p50": 4621.3,
+    "p95": 6155.3,
+    "max": 6155.3
+   },
+   "loop_lag": {
+    "n": 2,
+    "p50": 118267.3,
+    "p95": 118865.8,
+    "max": 118865.8
+   }
+  },
+  "files@WS-S": {
+   "latency": {
+    "n": 1,
+    "p50": 245964.1,
+    "p95": 245964.1,
+    "max": 245964.1
+   },
+   "recursive_calls_per_request": {
+    "n": 1,
+    "p50": 1.0,
+    "p95": 1.0,
+    "max": 1.0
+   },
+   "recursive_list_s": {
+    "n": 1,
+    "p50": 183.7,
+    "p95": 183.7,
+    "max": 183.7
+   },
+   "loop_lag": {
+    "n": 1,
+    "p50": 117351.0,
+    "p95": 117351.0,
+    "max": 117351.0
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+# CLOSE-03 진행 기록 (작업 중, 자체 검증 — 독립 QA 아님)
+
+## 인수 (2026-12-16)
+- QA3 핀: AGCore 2aa8f5f / FE 864804e / AGTools 50a0225 / Desktop ac39cb1.
+- AGCore `fix/b01-s05-agentic-uat-hf03` 로컬에 미푸시 R1/R1b/R1c(d2be7c7, ee71c19, d6a9311, 읽기 페이징) 존재.
+  → WP-A에 섞지 않으려고 `exp/b01-s05-hf03-close03-wpb-readpaging`(d6a9311)로 보존·푸시. 원래 브랜치는 그대로 둠(reset 안 함).
+- WP-A 브랜치: AGCore·FE `fix/b01-s05-hf03-close03-wpa` (QA3 SHA에서 시작). AGTools·Desktop은 아직 변경 없음.
+- Muse: CLOSE-02/QA3 대상 결과 없음(handoff 문서만) → 미수신으로 기록.
+- QA3 비교용 worktree: `/Volumes/Storage/CLDWS/wt-agcore-qa3` (detached 2aa8f5f).
+
+## Phase 0 (Mock LLM/stub DTA, 실제 AGCore+AGTools 로컬 스택)
+- 하네스: scratchpad `close03/phase0/` (boot_phase0.py 계측: 요청별 재귀 list_files 수·시간, 응답 시작, 첫 SSE, 이벤트 루프 최대 지연).
+- QA3, WS-L 3,000 파일:
+  - 스킬 PUT 1회 31 s, 재귀 스캔 16회, 루프 정지 31 s.
+  - `/commands?workspace_id` 120 s, 재귀 59회, 루프 정지 122 s. 파일 목록 248 s.
+  - 클라이언트 60 s 타임아웃 발생(U04 양상).
+- 근본 원인(코드): `ProjectCustomizations._files` 전체 재귀 열거 + `_display_path` 부모마다 SQL. read 호출마다 반복. async 핸들러에서 동기 실행.
+- QA3 20회 전환은 3시간 이상이라 3회로 축소 측정 중(`run_qa3`). 후보는 20회로 측정 예정.
+
+## WP-A 커밋 (AGCore `fix/b01-s05-hf03-close03-wpa`)
+- f258da5 A1 .agcore 서브트리 재귀 CTE, 경로를 가져온 행에서 계산
+- 35629b2 A4 /commands·런 초기화 스레드풀, 503 안정 코드(예외 문자열 미노출)
+- 56c38be A1 customizations/workflow-library 핸들러 def화(스레드풀)
+- addadac A2 전체 카탈로그 manifest + skill.list, workspace_catalogue_degraded
+- c02fb3c A5 x-workspace-ref 스키마 기반 해석, file_resolution_failed로 업스트림 전 차단
+- 테스트: tests/test_b01_s05_uat_hf03_close03.py 13건, 각 RED 확인. 전체 회귀 신규 실패 0(76F/63E 기준선 동일).
+## FE (`fix/b01-s05-hf03-close03-wpa`)
+- 7206049 A3 scopeCache (identity+workspace 키, generation 가드, dedupe, 무효화). tests/close03-scope-cache.test.mjs 5건.
+  F06 소스 단언은 같은 불변식을 새 구현으로 검사하도록 갱신. FE 실패 55 = 기준선 동일, 신규 0.
+
+## 남은 일
+1. QA3 기준선(3회) 완료 확인 → 후보 측정: `E2E_AGCORE_SRC=/Volumes/Storage/CLDWS/AGPilot0005 PHASE0_CYCLES=20 phase0.py run_wpa wpa`.
+2. A4 결정: 후보 첫 SSE p95가 500 ms 이상이면 early preparing 이벤트 구현.
+3. pi 실모델: WP-A 후보 배포(refs/close03/wpa) → "스킬 뭐 있냐?", Workspace 채팅 답 전달, xlsx 분석.
+4. Gate A 문서(CLOSE03_BASELINE_TRACE, CLOSE03_WPA_CLOSURE) → qa4 빌드·릴리스(DTA 포함, 기존 태그 덮어쓰기 금지).
+5. WP-B는 qa4 핀에서 시작. A-06 Windows 실기기는 NOT RUN.
+
+## pi 실모델 WP-A 점검 (2026-12-16, 자체 검증 — 독립 QA 아님)
+- 라우트 hd2ai-beta-qa (nemotron-3.5-super-vl-120b-a12b, Gateway rev 169, route v3). AGCore c02fb3c, AGTools 50a0225.
+  코드 `qa-code-close03-wpa`, 데이터 `upstreams-close03-wpa`, drop-in `zz-close03-wpa.conf` (이전 drop-in·코드·데이터 유지).
+- 1차(out_quota25): 코퍼스 43개 → 테스트벤치 제품 한도 25파일 초과. 스캔이 25개에서 멈췄고 스킬 PUT은 413 quota_exceeded.
+  **발견(F-C03-01, 후속 판정 필요):** index status가 `files_total 25, ready`로만 보고해 한도로 빠진 파일이 드러나지 않음 →
+  모델이 "파일이 존재하지 않습니다"라고 답함(실제 폴더에는 있음). 신규 결함인지 QA3 기존 동작인지 확인 필요.
+- 2차(out_r2, 14파일, 3회×4시나리오=12 run, 429 없음):
+  - SK_list "스킬 뭐 있냐?" 3/3 completed, skill.list 1회 호출, 전역 6개 전부 답변. /commands 136–142 ms(5회).
+  - WS_chat 3/3 completed, 85,000원 + 출처.
+  - XLSX 3/3 completed, 서울 440 / 부산 285 정답. 모델은 office.xlsx.analyze가 아니라 workspace.read_file 사용 → A5 경로는 실모델에서 미실행.
+  - XLSX_bad 3/3, 없는 파일이라고 답하고 대안 제시.
+  - Workspace 스킬 활성화는 서비스 토큰이라 403 human_author_required(정상 거버넌스) → Workspace 스킬 포함 여부는 실모델 미검증(결정적 테스트로만 확인).

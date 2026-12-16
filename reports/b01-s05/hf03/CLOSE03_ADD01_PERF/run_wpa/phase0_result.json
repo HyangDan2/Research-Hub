@@ -1,0 +1,775 @@
+{
+ "label": "wpa",
+ "basis": "Mock LLM (stub DTA) / deterministic stack — not a live provider result",
+ "workspaces": {
+  "WS-L": {
+   "id": "ws_8af86faffb0a",
+   "files": 3038
+  },
+  "WS-S": {
+   "id": "ws_b29ffbb60d95",
+   "files": 62
+  },
+  "WS-B": {
+   "id": "ws_fa16152119e2",
+   "files": 60
+  }
+ },
+ "authoring": {
+  "WS-L": {
+   "skills": [
+    "ws-skill-00",
+    "ws-skill-01",
+    "ws-skill-02",
+    "ws-skill-03",
+    "ws-skill-04",
+    "ws-skill-05"
+   ],
+   "workflows": [
+    "ws-flow-0",
+    "ws-flow-1",
+    "ws-flow-2"
+   ],
+   "rules": [
+    {
+     "status": 200
+    }
+   ],
+   "errors": [],
+   "invalid_written": 422
+  },
+  "WS-S": {
+   "skills": [
+    "ws-skill-00",
+    "ws-skill-01"
+   ],
+   "workflows": [
+    "ws-flow-0",
+    "ws-flow-1",
+    "ws-flow-2"
+   ],
+   "rules": [
+    {
+     "status": 200
+    }
+   ],
+   "errors": []
+  }
+ },
+ "WS-L_sync": {
+  "status": 200,
+  "ready_s": 28.5,
+  "files": 3038
+ },
+ "cold_first_switch_WS-L": {
+  "files": {
+   "status": 200,
+   "ms": 78.4
+  },
+  "context": {
+   "status": 200,
+   "ms": 92.7
+  },
+  "commands": {
+   "status": 200,
+   "ms": 765.8
+  }
+ },
+ "cycles": 20,
+ "warm_switch": {
+  "commands@WS-L": {
+   "latency": {
+    "n": 21,
+    "p50": 729.4,
+    "p95": 760.6,
+    "max": 805.1
+   },
+   "recursive_calls_per_request": {
+    "n": 21,
+    "p50": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+   },
+   "recursive_list_s": {
+    "n": 21,
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "loop_lag": {
+    "n": 21,
+    "p50": 15.3,
+    "p95": 25.0,
+    "max": 27.1
+   }
+  },
+  "commands@WS-S": {
+   "latency": {
+    "n": 20,
+    "p50": 130.7,
+    "p95": 237.0,
+    "max": 237.0
+   },
+   "recursive_calls_per_request": {
+    "n": 20,
+    "p50": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+   },
+   "recursive_list_s": {
+    "n": 20,
+    "p50": 0.0,
+    "p95": 0,
+    "max": 0
+   },
+   "loop_lag": {
+    "n": 20,
+    "p50": 0.9,
+    "p95": 5.0,
+    "max": 5.0
+   }
+  },
+  "context@WS-L": {
+   "latency": {
+    "n": 20,
+    "p50": 77.5,
+    "p95": 89.8,
+    "max": 89.8
+   },
+   "recursive_calls_per_request": {
+    "n": 20,
+    "p50": 1.0,
+    "p95": 1.0,
+    "max": 1.0
+   },
+   "recursive_list_s": {
+    "n": 20,
+    "p50": 70.3,
+    "p95": 82.3,
+    "max": 82.3
+   },
+   "loop_lag": {
+    "n": 20,
+    "p50": 13.8,
+    "p95": 27.1,
+    "max": 27.1
+   }
+  },
+  "context@WS-S": {
+   "latency": {
+    "n": 20,
+    "p50": 8.5,
+    "p95": 12.6,
+    "max": 12.6
+   },
+   "recursive_calls_per_request": {
+    "n": 20,
+    "p50": 1.0,
+    "p95": 1.0,
+    "max": 1.0
+   },
+   "recursive_list_s": {
+    "n": 20,
+    "p50": 3.8,
+    "p95": 4.7,
+    "max": 4.7
+   },
+   "loop_lag": {
+    "n": 20,
+    "p50": 0.3,
+    "p95": 1.2,
+    "max": 1.2
+   }
+  },
+  "files@WS-L": {
+   "latency": {
+    "n": 20,
+    "p50": 49.6,
+    "p95": 81.5,
+    "max": 81.5
+   },
+   "recursive_calls_per_request": {
+    "n": 20,
+    "p50": 1.0,
+    "p95": 1.0,
+    "max": 1.0
+   },
+   "recursive_list_s": {
+    "n": 20,
+    "p50": 36.3,
+    "p95": 65.0,
+    "max": 65.0
+   },
+   "loop_lag": {
+    "n": 20,
+    "p50": 9.2,
+    "p95": 25.0,
+    "max": 25.0
+   }
+  },
+  "files@WS-S": {
+   "latency": {
+    "n": 20,
+    "p50": 5.2,
+    "p95": 7.3,
+    "max": 7.3
+   },
+   "recursive_calls_per_request": {
+    "n": 20,
+    "p50": 1.0,
+    "p95": 1.0,
+    "max": 1.0
+   },
+   "recursive_list_s": {
+    "n": 20,
+    "p50": 3.9,
+    "p95": 5.8,
+    "max": 5.8
+   },
+   "loop_lag": {
+    "n": 19,
+    "p50": 0.3,
+    "p95": 1.2,
+    "max": 1.2
+   }
+  }
+ },
+ "U02_catalogue": {
+  "skills": [
+   [
+    "document-comparison",
+    "global"
+   ],
+   [
+    "document-summary",
+    "global"
+   ],
+   [
+    "presentation-generation",
+    "global"
+   ],
+   [
+    "report-generation",
+    "global"
+   ],
+   [
+    "spreadsheet-analysis",
+    "global"
+   ],
+   [
+    "workspace-research",
+    "global"
+   ],
+   [
+    "ws-skill-00",
+    "workspace"
+   ],
+   [
+    "ws-skill-01",
+    "workspace"
+   ],
+   [
+    "ws-skill-02",
+    "workspace"
+   ],
+   [
+    "ws-skill-03",
+    "workspace"
+   ],
+   [
+    "ws-skill-04",
+    "workspace"
+   ],
+   [
+    "ws-skill-05",
+    "workspace"
+   ]
+  ],
+  "workflows": [
+   [
+    "artifact-verification",
+    "library",
+    true
+   ],
+   [
+    "document-analysis",
+    "library",
+    true
+   ],
+   [
+    "document-comparison",
+    "library",
+    true
+   ],
+   [
+    "presentation-generation",
+    "library",
+    true
+   ],
+   [
+    "report-generation",
+    "library",
+    true
+   ],
+   [
+    "spreadsheet-analysis",
+    "library",
+    true
+   ],
+   [
+    "workspace-research",
+    "library",
+    true
+   ],
+   [
+    "ws-flow-0",
+    "project",
+    true
+   ],
+   [
+    "ws-flow-1",
+    "project",
+    true
+   ],
+   [
+    "ws-flow-2",
+    "project",
+    true
+   ]
+  ],
+  "conflicts": [],
+  "errors": {},
+  "authored": {
+   "skills": [
+    "ws-skill-00",
+    "ws-skill-01",
+    "ws-skill-02",
+    "ws-skill-03",
+    "ws-skill-04",
+    "ws-skill-05"
+   ],
+   "workflows": [
+    "ws-flow-0",
+    "ws-flow-1",
+    "ws-flow-2"
+   ],
+   "rules": [
+    {
+     "status": 200
+    }
+   ],
+   "errors": [],
+   "invalid_written": 422
+  }
+ },
+ "U02_fault_unreadable_skill": {
+  "status": 200,
+  "skills": [
+   "document-comparison",
+   "document-summary",
+   "presentation-generation",
+   "report-generation",
+   "spreadsheet-analysis",
+   "workspace-research"
+  ],
+  "errors": {
+   "skills": "workspace_catalogue_degraded"
+  },
+  "catalogue_status": {
+   "state": "ok",
+   "errors": []
+  }
+ },
+ "U04_idle": [
+  {
+   "status": 200,
+   "headers_s": 0.46133895800448954,
+   "first_event_s": 0.4613530409988016,
+   "total_s": 0.5004167500010226,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-b9c22cb6eafe40cc\", \"event_id\": \"run-b9c22cb6eafe40cc-5\", \"timestamp\": 1797433000.967863, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_reas",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-b9c22cb6eafe40cc\", \"event_id\": \"run-b9c22cb6eafe40cc-6\", \"timestamp\": 1797433000.967875, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-b9c22cb6eafe40cc\", \"event_id\": \"run-b9c22cb6eafe40cc-7\", \"timestamp\": 1797433000.9742951, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.04, \"ter"
+   ]
+  },
+  {
+   "status": 200,
+   "headers_s": 0.37629441599710844,
+   "first_event_s": 0.3763035830052104,
+   "total_s": 0.39148837499669753,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-b45a81e2b1da4726\", \"event_id\": \"run-b45a81e2b1da4726-5\", \"timestamp\": 1797433001.364195, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_reas",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-b45a81e2b1da4726\", \"event_id\": \"run-b45a81e2b1da4726-6\", \"timestamp\": 1797433001.364204, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-b45a81e2b1da4726\", \"event_id\": \"run-b45a81e2b1da4726-7\", \"timestamp\": 1797433001.368761, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.02, \"term"
+   ]
+  },
+  {
+   "status": 200,
+   "headers_s": 0.4032452910032589,
+   "first_event_s": 0.4032549159892369,
+   "total_s": 0.4177632079808973,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-f6ce36c28d4a4fd1\", \"event_id\": \"run-f6ce36c28d4a4fd1-5\", \"timestamp\": 1797433001.784909, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_reas",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-f6ce36c28d4a4fd1\", \"event_id\": \"run-f6ce36c28d4a4fd1-6\", \"timestamp\": 1797433001.784918, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-f6ce36c28d4a4fd1\", \"event_id\": \"run-f6ce36c28d4a4fd1-7\", \"timestamp\": 1797433001.7891011, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.02, \"ter"
+   ]
+  },
+  {
+   "status": 200,
+   "headers_s": 0.38691274999291636,
+   "first_event_s": 0.38692283298587427,
+   "total_s": 0.40221937498426996,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-830166e9777247a3\", \"event_id\": \"run-830166e9777247a3-5\", \"timestamp\": 1797433002.1891992, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_rea",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-830166e9777247a3\", \"event_id\": \"run-830166e9777247a3-6\", \"timestamp\": 1797433002.189208, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-830166e9777247a3\", \"event_id\": \"run-830166e9777247a3-7\", \"timestamp\": 1797433002.1938078, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.02, \"ter"
+   ]
+  },
+  {
+   "status": 200,
+   "headers_s": 0.42301541700726375,
+   "first_event_s": 0.4230248750245664,
+   "total_s": 0.4374979170097504,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-b22d4ca4ccb74f75\", \"event_id\": \"run-b22d4ca4ccb74f75-5\", \"timestamp\": 1797433002.629825, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_reas",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-b22d4ca4ccb74f75\", \"event_id\": \"run-b22d4ca4ccb74f75-6\", \"timestamp\": 1797433002.629834, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-b22d4ca4ccb74f75\", \"event_id\": \"run-b22d4ca4ccb74f75-7\", \"timestamp\": 1797433002.634033, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.02, \"term"
+   ]
+  }
+ ],
+ "U04_under_reindex": [
+  {
+   "status": 200,
+   "headers_s": 0.5881499169918243,
+   "first_event_s": 0.5881605829927139,
+   "total_s": 0.6035472500079777,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-e83fe46263fe4f92\", \"event_id\": \"run-e83fe46263fe4f92-5\", \"timestamp\": 1797433012.478942, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_reas",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-e83fe46263fe4f92\", \"event_id\": \"run-e83fe46263fe4f92-6\", \"timestamp\": 1797433012.4789498, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-e83fe46263fe4f92\", \"event_id\": \"run-e83fe46263fe4f92-7\", \"timestamp\": 1797433012.4834309, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.02, \"ter"
+   ]
+  },
+  {
+   "status": 200,
+   "headers_s": 0.5940085829934105,
+   "first_event_s": 0.5940191249828786,
+   "total_s": 0.6141572920023464,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-4bf30334992a4798\", \"event_id\": \"run-4bf30334992a4798-5\", \"timestamp\": 1797433013.093475, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_reas",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-4bf30334992a4798\", \"event_id\": \"run-4bf30334992a4798-6\", \"timestamp\": 1797433013.093485, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-4bf30334992a4798\", \"event_id\": \"run-4bf30334992a4798-7\", \"timestamp\": 1797433013.099984, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.02, \"term"
+   ]
+  },
+  {
+   "status": 200,
+   "headers_s": 0.5219993330247235,
+   "first_event_s": 0.5220199580071494,
+   "total_s": 0.5447319170052651,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-54f1c96cf8b24eec\", \"event_id\": \"run-54f1c96cf8b24eec-5\", \"timestamp\": 1797433013.640437, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_reas",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-54f1c96cf8b24eec\", \"event_id\": \"run-54f1c96cf8b24eec-6\", \"timestamp\": 1797433013.640447, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-54f1c96cf8b24eec\", \"event_id\": \"run-54f1c96cf8b24eec-7\", \"timestamp\": 1797433013.648108, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.02, \"term"
+   ]
+  },
+  {
+   "status": 200,
+   "headers_s": 0.6505780839943327,
+   "first_event_s": 0.6505881670163944,
+   "total_s": 0.6690202919999138,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-31f566fa26e7432f\", \"event_id\": \"run-31f566fa26e7432f-5\", \"timestamp\": 1797433014.314271, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_reas",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-31f566fa26e7432f\", \"event_id\": \"run-31f566fa26e7432f-6\", \"timestamp\": 1797433014.31428, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-31f566fa26e7432f\", \"event_id\": \"run-31f566fa26e7432f-7\", \"timestamp\": 1797433014.3198452, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.02, \"ter"
+   ]
+  },
+  {
+   "status": 200,
+   "headers_s": 0.5616512499982491,
+   "first_event_s": 0.5616619999927934,
+   "total_s": 0.5800067499803845,
+   "event_types": [
+    "answer.delta",
+    "model.completed",
+    "model.started",
+    "run.completed",
+    "run.started",
+    "step.completed",
+    "step.started"
+   ],
+   "last_events": [
+    "event: model.completed",
+    "data: {\"run_id\": \"run-a96c2c84a5d74f9a\", \"event_id\": \"run-a96c2c84a5d74f9a-5\", \"timestamp\": 1797433014.8972218, \"status\": \"running\", \"step\": 1, \"has_tool_calls\": false, \"reasoning_effort\": \"default\", \"tool_exposure\": {\"mode\": \"direct\", \"authorized_tools\": 34, \"model_visible_tools\": 36, \"fallback_rea",
+    "event: step.completed",
+    "data: {\"run_id\": \"run-a96c2c84a5d74f9a\", \"event_id\": \"run-a96c2c84a5d74f9a-6\", \"timestamp\": 1797433014.897231, \"status\": \"running\", \"step\": 1}",
+    "event: run.completed",
+    "data: {\"run_id\": \"run-a96c2c84a5d74f9a\", \"event_id\": \"run-a96c2c84a5d74f9a-7\", \"timestamp\": 1797433014.902874, \"status\": \"completed\", \"citations\": [], \"answer_kind\": \"answer\", \"answer\": \"확인했습니다.\", \"model_label\": \"mock-llm-e2e\", \"total_steps\": 1, \"total_tool_calls\": 0, \"duration_seconds\": 0.02, \"term"
+   ]
+  }
+ ],
+ "U04_server_rows": [
+  {
+   "status": 200,
+   "start_s": 0.4609,
+   "first_sse_s": 0.461,
+   "total_s": 0.5002,
+   "recursive_calls": 1,
+   "recursive_s": 0.0234,
+   "loop_lag_max_s": 0.126
+  },
+  {
+   "status": 200,
+   "start_s": 0.3759,
+   "first_sse_s": 0.376,
+   "total_s": 0.3913,
+   "recursive_calls": 1,
+   "recursive_s": 0.0239,
+   "loop_lag_max_s": 0.0457
+  },
+  {
+   "status": 200,
+   "start_s": 0.4014,
+   "first_sse_s": 0.4015,
+   "total_s": 0.4162,
+   "recursive_calls": 1,
+   "recursive_s": 0.0236,
+   "loop_lag_max_s": 0.0695
+  },
+  {
+   "status": 200,
+   "start_s": 0.3866,
+   "first_sse_s": 0.3866,
+   "total_s": 0.402,
+   "recursive_calls": 1,
+   "recursive_s": 0.0245,
+   "loop_lag_max_s": 0.0476
+  },
+  {
+   "status": 200,
+   "start_s": 0.4227,
+   "first_sse_s": 0.4227,
+   "total_s": 0.4373,
+   "recursive_calls": 1,
+   "recursive_s": 0.024,
+   "loop_lag_max_s": 0.0739
+  },
+  {
+   "status": 200,
+   "start_s": 0.5877,
+   "first_sse_s": 0.5877,
+   "total_s": 0.6034,
+   "recursive_calls": 1,
+   "recursive_s": 0.0298,
+   "loop_lag_max_s": 0.0789
+  },
+  {
+   "status": 200,
+   "start_s": 0.5936,
+   "first_sse_s": 0.5936,
+   "total_s": 0.6141,
+   "recursive_calls": 1,
+   "recursive_s": 0.029,
+   "loop_lag_max_s": 0.0556
+  },
+  {
+   "status": 200,
+   "start_s": 0.5215,
+   "first_sse_s": 0.5216,
+   "total_s": 0.5449,
+   "recursive_calls": 1,
+   "recursive_s": 0.031,
+   "loop_lag_max_s": 0.055
+  },
+  {
+   "status": 200,
+   "start_s": 0.6502,
+   "first_sse_s": 0.6502,
+   "total_s": 0.669,
+   "recursive_calls": 1,
+   "recursive_s": 0.0292,
+   "loop_lag_max_s": 0.0537
+  }
+ ],
+ "U05_xlsx_files": [
+  {
+   "file_id": "wf_797e6abb7fec",
+   "path": "매출 보고서.xlsx"
+  },
+  {
+   "file_id": "wf_5f553891b5d2",
+   "path": "같은이름/매출 보고서.xlsx"
+  }
+ ],
+ "U05_variants": [
+  {
+   "variant": "flat_path",
+   "start": 202,
+   "status": "completed",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "answer": "P0RESULT {\"capability\": \"office.xlsx.analyze\", \"ok\": true, \"adapter\": \"runtime\", \"untrusted\": true, \"data\": {\"sheet\": \"매출\", \"row_count\": 12, \"columns\": [\"월\", \"매출\", \"비용\"], \"operations\": [\"summary\"], \"stats\": {\"매출\": {\"count\": 12, \"sum\": 7800.0, \"avg\": 650.0, \"min\": 100.0, \"max\": 1200.0}, \"비용\": {\"count\": 12, \"sum\": 3120.0, \"avg\": 260.0, \"min\": 40.0, \"max\": 480.0}}, \"empty\": false}}"
+  },
+  {
+   "variant": "flat_file_id",
+   "start": 202,
+   "status": "completed",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "answer": "P0RESULT {\"capability\": \"office.xlsx.analyze\", \"ok\": true, \"adapter\": \"runtime\", \"untrusted\": true, \"data\": {\"sheet\": \"매출\", \"row_count\": 12, \"columns\": [\"월\", \"매출\", \"비용\"], \"operations\": [\"summary\"], \"stats\": {\"매출\": {\"count\": 12, \"sum\": 7800.0, \"avg\": 650.0, \"min\": 100.0, \"max\": 1200.0}, \"비용\": {\"count\": 12, \"sum\": 3120.0, \"avg\": 260.0, \"min\": 40.0, \"max\": 480.0}}, \"empty\": false}}"
+  },
+  {
+   "variant": "params_path",
+   "start": 202,
+   "status": "failed",
+   "tool_status": "failed",
+   "error_code": "invalid_arguments",
+   "error": "invalid_arguments: Missing required argument: 'file_ref'",
+   "answer": "P0RESULT {\"error\": true, \"code\": \"invalid_arguments\", \"message\": \"invalid_arguments: Missing required argument: 'file_ref'\", \"retryable\": false, \"recovery\": {\"hint\": \"change the arguments or report the failure\", \"attempt\": 1, \"hint_limit\": 2, \"final\": false, \"on_repeat\": \"one more hint, then the run stops\"}}"
+  },
+  {
+   "variant": "params_file_id",
+   "start": 202,
+   "status": "failed",
+   "tool_status": "failed",
+   "error_code": "invalid_arguments",
+   "error": "invalid_arguments: Missing required argument: 'file_ref'",
+   "answer": "P0RESULT {\"error\": true, \"code\": \"invalid_arguments\", \"message\": \"invalid_arguments: Missing required argument: 'file_ref'\", \"retryable\": false, \"recovery\": {\"hint\": \"change the arguments or report the failure\", \"attempt\": 1, \"hint_limit\": 2, \"final\": false, \"on_repeat\": \"one more hint, then the run stops\"}}"
+  },
+  {
+   "variant": "nested_path",
+   "start": 202,
+   "status": "completed",
+   "tool_status": "completed",
+   "error_code": null,
+   "error": "",
+   "answer": "P0RESULT {\"capability\": \"office.xlsx.analyze\", \"ok\": true, \"adapter\": \"runtime\", \"untrusted\": true, \"data\": {\"sheet\": \"매출\", \"row_count\": 12, \"columns\": [\"월\", \"매출\", \"비용\"], \"operations\": [\"summary\"], \"stats\": {\"매출\": {\"count\": 12, \"sum\": 7800.0, \"avg\": 650.0, \"min\": 100.0, \"max\": 1200.0}, \"비용\": {\"count\": 12, \"sum\": 3120.0, \"avg\": 260.0, \"min\": 40.0, \"max\": 480.0}}, \"empty\": false}}"
+  },
+  {
+   "variant": "bad_id",
+   "start": 202,
+   "status": "failed",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref: no readable Workspace file matches 'wf_doesnotexist'",
+   "answer": "P0RESULT {\"error\": true, \"code\": \"file_resolution_failed\", \"message\": \"file_resolution_failed: file_ref: no readable Workspace file matches 'wf_doesnotexist'\", \"retryable\": false, \"context\": {\"field\": \"file_ref\", \"reason\": \"file_not_found\"}, \"recovery\": {\"hint\": \"change the arguments or report the failure\", \"attempt\": 1, \"hint_limit\": 2, \"final\": false, \"on_repeat\": \"one more hint, then the run stops\"}}"
+  },
+  {
+   "variant": "traversal",
+   "start": 202,
+   "status": "failed",
+   "tool_status": "failed",
+   "error_code": "file_resolution_failed",
+   "error": "file_resolution_failed: file_ref: no readable Workspace file matches '../WS-L/매출 보고서.xlsx'",
+   "answer": "P0RESULT {\"error\": true, \"code\": \"file_resolution_failed\", \"message\": \"file_resolution_failed: file_ref: no readable Workspace file matches '../WS-L/매출 보고서.xlsx'\", \"retryable\": false, \"context\": {\"field\": \"file_ref\", \"reason\": \"outside_workspace\"}, \"recovery\": {\"hint\": \"change the arguments or report the failure\", \"attempt\": 1, \"hint_limit\": 2, \"final\": false, \"on_repeat\": \"one more hint, then the run stops\"}}"
+  }
+ ]
+}
