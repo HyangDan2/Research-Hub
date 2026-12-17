@@ -136,3 +136,8 @@
 - Fixes pushed: AGCore 41ef569 (F-LIVE-07), AGTools 520d895 (F-LIVE-03). Not deployed.
 - **Public impact found**: catalog public.active=2026.12.17.3 (previous 2026.12.17.1). nginx access log: PO console (iPhone) PUT /admin/hd2ai-master/api/services/public/release 11:59:22, 12:24:27. Public serves the Beta build → "Canvas 열기" button visible (does not work). Claude made no change; restore (2026.11.21.prod) needs a PO decision.
 - Report: CLOSE03_LIVE_UAT/LIVE_UAT_REPORT.md. Engineering Live QA = FAIL (conditional), 9 PASS / 1 PASS-with-findings / 5 FAIL.
+
+## 2026-12-17 WP-A LIVE DELTA CLOSURE (정정 지시)
+- FE a19cf9a / store 2026.12.17.4 (Beta·Public), Server-HQ 6b0f75a (Beta AGCore 경로, 프로필 features), AGCore 41ef569·AGTools 520d895 Beta 배포, beta-r2 += office.xlsx.analyze.
+- Live Delta QA 25 run, 62 model calls (누적 167/600), 429 0. L05 3/3, L06 3/3, L09b 부분, L04 0/3, L14 파일 3/3, L15b 0/2, 회귀 L01/L07/L10 PASS.
+- 신규 F-LIVE-12 교정 AGCore ce8a9fb (Beta 미배포, 승인 대기). 보고: CLOSE03_WPA_LIVE_DELTA/LIVE_DELTA_REPORT.md
