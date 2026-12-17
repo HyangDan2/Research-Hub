@@ -48,3 +48,13 @@
 6. Watch time to first response and long-answer streaming (A-04 sense check).
 7. Confirm existing Beta conversations and documents still show (migration).
 → Send any failures with the item number, time and a screenshot. Gate A and QA4 are judged separately based on these results.
+
+## 7. FE deployment (correction, 2026-12-17)
+- The Master console's "선택 버전 배포" (deploy selected version) failed its check and rolled back automatically ("배포한 화면을 확인하지 못했습니다"). Cause: the live nginx config does not include `hd2ai-releases.conf`. `/admin/hd2ai-beta/` is served from the static alias `/var/www/HD2Lab/hd2ai-beta` (`hd2lab-ag-server.conf`), so the `X-HD2AI-Release` header never appears and **any version fails the check**. This is a pre-existing gap between the console and nginx, not a bundle defect: replaying the release store on a temporary copy, the assignment, the digest header and the profile config were all correct.
+- Action: deployed the same way as INT03.
+  - Built 9e72bec with the default base (`/admin/hd2ai-beta/`), 16 files.
+  - Put it in `/var/www/releases/hd2ai-beta/close03-wpa-9e72bec`.
+  - Swapped the `/var/www/HD2Lab/hd2ai-beta` symlink atomically (705e8aa → close03-wpa-9e72bec).
+  - File hashes are in the backup at `fe-9e72bec.sha256`.
+- FE rollback: `ln -sfn /var/www/releases/hd2ai-beta/b01-s01-hf01-705e8aa /var/www/HD2Lab/hd2ai-beta.new && mv -T … /var/www/HD2Lab/hd2ai-beta` (the previous target is recorded in the backup at `fe-symlink.before`).
+- The release-store import of `2026.12.17.1` (at the PO's request) is not served and does no harm. Delete it in the console if not needed.
