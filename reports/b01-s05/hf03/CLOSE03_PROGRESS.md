@@ -146,3 +146,8 @@
 - 후보: AGCore 9c0bad0, FE ce070d4 (store 2026.12.17.5, Beta만), AGTools 520d895, Server-HQ 6b0f75a, beta-r2 += workflow_draft_save/item_activate.
 - D01 Workflow 등록·활성화·실행 PASS(1회), D02 Local Browser PASS(교정 3건), D03 PASS, D04 PASS(Run 1/3 PARTIAL, 2건 모델 출력/timeout), D05 PASS, D06 FAILED 원인 교정·미요청 Canvas 1/3 잔존.
 - 회귀 신규 실패 0(AGCore·FE). 모델 호출 약 231/600, 429 0. Gate A 조건부. 보고: CLOSE03_LEAN_D01_D06/REPORT.md
+
+## 2026-12-17 WP-A 종료 · WP-B 인계 (PO 지시 "WP-A Closure & WP-B Handoff")
+- PO 승인: WP-A CONDITIONAL PASS. QA4 후보 고정: AGCore 9c0bad0, AGTools 520d895, FE ce070d4 (store 2026.12.17.5), Server-HQ 6b0f75a, 증적 2d8c660. 패키지 미빌드, main 병합·Production HOLD.
+- 문서: WP_A_FINAL_CLOSURE.md, WP_B_CODEX_HANDOFF.md, WO-B01-S05-HF03-WPB-REV00.md, WPA_FINAL/(매니페스트·회귀 기준선).
+- WP-B 담당 Codex로 변경. Claude WP-A 세션 종료(WP-B 미착수).

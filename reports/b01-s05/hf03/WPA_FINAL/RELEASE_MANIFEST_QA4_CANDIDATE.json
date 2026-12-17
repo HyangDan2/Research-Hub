@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "work_order": "HF03 CLOSE-03 WP-A (PO directive 'WP-A Closure & WP-B Handoff', 2026-12-17)",
+ "candidate": "b01-s05-native-uat-hf03-qa4 (CANDIDATE PIN ONLY; package not built)",
+ "po_verdict": "WP-A Engineering Closure CONDITIONAL PASS (PO approved 2026-12-17)",
+ "disposition": "PINNED / BETA_DEPLOYED / PACKAGE_NOT_BUILT / MAIN_MERGE_HOLD / PRODUCTION_BACKEND_HOLD / INDEPENDENT_QA_NOT_RUN",
+ "previous_releases_untouched": [
+  "b01-s05-native-uat-hf03-qa1",
+  "b01-s05-native-uat-hf03-qa2",
+  "b01-s05-native-uat-hf03-qa3",
+  "S04 releases"
+ ],
+ "components": {
+  "agcore": {
+   "repository": "HyangDan2/AGPilot0005",
+   "branch": "fix/b01-s05-hf03-close03-wpa",
+   "sha": "9c0bad06e0d1cb041a1820901e06e9c4e55bf5ab",
+   "base": "2aa8f5f (qa3)",
+   "commits_since_qa3": 22
+  },
+  "agtools": {
+   "repository": "HyangDan2/AGPilot0006",
+   "branch": "fix/b01-s05-agentic-uat-hf03",
+   "sha": "520d895911195fde63bcaf601bf2bef4ab11d2e0",
+   "base": "50a0225 (qa3)"
+  },
+  "frontend": {
+   "repository": "HyangDan2/AGPilot0011",
+   "branch": "fix/b01-s05-hf03-close03-wpa",
+   "sha": "ce070d474de7482a1914935ab7994bded82b7948",
+   "release_store": {
+    "service": "hd2ai-beta",
+    "version": "2026.12.17.5",
+    "archive_sha256_prefix": "1ffdce8630b37125",
+    "source_sha256_prefix": "50a9972c",
+    "build_flags": "VITE_BASE_PATH=./ VITE_ENABLE_WORKSPACE=true VITE_ENABLE_CANVAS=true VITE_ENABLE_SESSION_ATTACHMENTS=true"
+   }
+  },
+  "server_hq": {
+   "repository": "HyangDan2/Server-HQ",
+   "branch": "fix/hd2ai-wpa-live-delta",
+   "sha": "6b0f75a0f3e7aa8986633983e9cd2cdd5cb82414",
+   "merged_to_main": false
+  },
+  "desktop": {
+   "repository": "HyangDan2/AGPilot0017",
+   "sha": "ac39cb1 (qa3 pin, unchanged)"
+  },
+  "gateway_dta_mcpilot": "unchanged; no code change in WP-A. DTA stays in the Desktop bundle (release-manifest.json pin unchanged).",
+  "research_hub": {
+   "repository": "HyangDan2/Research-Hub",
+   "branch": "fix/b01-s05-agentic-uat-hf03",
+   "evidence_sha": "2d8c660e48a76fe26dbe1173cdc691f76620f459"
+  }
+ },
+ "beta_runtime_config": {
+  "agcore_tool_policy": "beta-r2 = 35 tools (qa3 33 + project.workflow_draft_save + project.item_activate), saved through ToolPolicyStore; backup tool_policy.json.before-workflow",
+  "agcore_systemd": "hd2lab-agcore drop-ins 95-close03-wpa, 96-close03-delta (ce8a9fb), 97-close03-d0306 (9c0bad0)",
+  "gateway_route": "hd2ai-beta nvidia/nemotron-3.5-super-vl-120b-a12b contract nvidia:configured:131072:32768"
+ },
+ "public_untouched": {
+  "frontend_store": "2026.12.17.4",
+  "pids_verified": {
+   "agcore-public": 4429,
+   "agtools": 7684,
+   "gateway": 51519
+  }
+ },
+ "regression": {
+  "agcore": {
+   "result": "76 failed / 1232 passed / 176 skipped / 63 errors",
+   "new_failures_vs_baseline": 0,
+   "baseline_list": "baseline/agcore_baseline_fail.txt",
+   "candidate_list": "baseline/agcore_9c0bad0_fail.txt",
+   "known_flake": "tests/test_b01_s05_uat_hf02_close03_fix11.py::test_restart_reconciles_unfinished_admission_and_requeues_index_jobs (1 failure in one run, passed 5/5 alone, 3/3 file, next full run)"
+  },
+  "frontend": {
+   "result": "55 failing (node --test tests/*.test.mjs), same as baseline",
+   "new_failures_vs_baseline": 0,
+   "baseline_list": "baseline/fe_baseline_fail.txt (56 lines of test/suite names)"
+  }
+ },
+ "live_evidence": [
+  "CLOSE03_LIVE_UAT/",
+  "CLOSE03_WPA_LIVE_DELTA/",
+  "CLOSE03_LEAN_D01_D06/"
+ ],
+ "model_calls_cumulative": "about 231/600 on hd2ai-beta, 0 x HTTP 429",
+ "open_items": [
+  "D06 unrequested Canvas call 1/3 (model judgment)",
+  "D06 Canvas read-back in the gate is unit-tested only",
+  "D01 E2E once",
+  "3 runs ended by gateway_output_limit / 180 s run_timeout",
+  "F-LIVE-06 long-document false COMPLETED (WP-B)",
+  "A-06 Windows/macOS native NOT RUN",
+  "F03/A-03 Human Author E2E BLOCKED (out of scope by PO)",
+  "independent QA (Muse) NOT RUN"
+ ],
+ "hold": [
+  "main merge (all repos)",
+  "production backend deploy",
+  "QA4 package build/release needs separate PO approval"
+ ],
+ "evidence_files_sha256": {
+  "baseline/agcore_9c0bad0_fail.txt": "621e03490f2f23482aecb34c7c3fda924a26759547659ce49026d95f687d89ec",
+  "baseline/agcore_9c0bad0_full.txt": "ecd7ce0ce4b2e8781d0fcc61fa4ffde24c224986b1d1e4af95b78d386535a9c5",
+  "baseline/agcore_baseline_fail.txt": "ec81a6ee0dd06a397421a9af4b05f80f78c6003ea756ca477ad30e72a64370ed",
+  "baseline/fe_baseline_fail.txt": "d879f5b42169fb8edeea6f1867d7fbaad4dc99b1b965f0b57de9436dc8e7443c"
+ }
+}
