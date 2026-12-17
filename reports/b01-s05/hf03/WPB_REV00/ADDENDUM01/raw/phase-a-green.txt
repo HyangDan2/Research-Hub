@@ -1,0 +1,30 @@
+..E.E                                                                    [100%]
+==================================== ERRORS ====================================
+___ ERROR at teardown of test_cp05_01_feature_flags_off_normal_chat_and_am06 ___
+
+    @pytest.fixture(autouse=True)
+    def _cleanup_r2_singletons():
+        yield
+        reset_runtime()
+        reset_canvas_service()
+        register_runtime_provider_factory(None)
+>       from app.tools.registry import registry
+E       ModuleNotFoundError: No module named 'app.tools.registry'
+
+tests/test_r2_integration_cp05.py:207: ModuleNotFoundError
+_ ERROR at teardown of test_hotfix07_managed_binding_persists_and_never_switches_workspace _
+
+    @pytest.fixture(autouse=True)
+    def _cleanup_r2_singletons():
+        yield
+        reset_runtime()
+        reset_canvas_service()
+        register_runtime_provider_factory(None)
+>       from app.tools.registry import registry
+E       ModuleNotFoundError: No module named 'app.tools.registry'
+
+tests/test_r2_integration_cp05.py:207: ModuleNotFoundError
+=========================== short test summary info ============================
+ERROR tests/test_r2_integration_cp05.py::test_cp05_01_feature_flags_off_normal_chat_and_am06
+ERROR tests/test_r2_integration_cp05.py::test_hotfix07_managed_binding_persists_and_never_switches_workspace
+3 passed, 2 errors in 0.84s

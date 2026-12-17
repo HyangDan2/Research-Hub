@@ -1,0 +1,51 @@
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_tool_deadline_keeps_verified_summary_prefix_and_stops_dispatch ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106824cb0>
+
+    @pytest.mark.asyncio
+    async def test_tool_deadline_keeps_verified_summary_prefix_and_stops_dispatch(monkeypatch):
+        import asyncio
+
+        from app.core import runtime_config
+>       from app.runtime.fence import current_tool_deadline
+E       ImportError: cannot import name 'current_tool_deadline' from 'app.runtime.fence' ([LOCAL_PATH])
+
+tests/test_wpb_adaptive_reading.py:51: ImportError
+__________ test_identical_verified_summary_reuses_successful_segments __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10680f980>
+
+    @pytest.mark.asyncio
+    async def test_identical_verified_summary_reuses_successful_segments(monkeypatch):
+        from app.core import runtime_config
+
+        class Port:
+            calls = 0
+
+            async def execute(self, *, messages, _structured, **kwargs):
+                self.calls += 1
+                return ModelReply(content="summary", usage=ModelUsage(prompt_tokens=10, completion_tokens=2))
+
+        async def budget(*args):
+            return compute_recommended_budget(32768, 8192), False
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        port = Port()
+        state = AgentState(run_id="test", custom_client=port, delegation_budget=Budget(5, 3, 32000))
+        source = "A pinned section"
+        meta = {"file_id": "doc", "revision": 1, "content_hash": "sha256:verified"}
+        first = await adaptive_reading.summarize(state, source, meta, "summarize", 0, len(source))
+        second = await adaptive_reading.summarize(state, source, meta, "summarize", 0, len(source))
+        revised = await adaptive_reading.summarize(state, source, {**meta, "revision": 2}, "summarize", 0, len(source))
+        assert first["summaries"] == second["summaries"] == revised["summaries"]
+>       assert first["reused_segments"] == revised["reused_segments"] == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'reused_segments'
+
+tests/test_wpb_adaptive_reading.py:108: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_wpb_adaptive_reading.py::test_tool_deadline_keeps_verified_summary_prefix_and_stops_dispatch
+FAILED tests/test_wpb_adaptive_reading.py::test_identical_verified_summary_reuses_successful_segments
+2 failed, 2 passed in 0.04s

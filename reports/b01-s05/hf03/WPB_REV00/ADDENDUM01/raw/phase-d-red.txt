@@ -1,0 +1,98 @@
+.....FF                                                                  [100%]
+=================================== FAILURES ===================================
+______________ test_interrupted_provider_with_text_stays_partial _______________
+
+model_run = <function model_run.<locals>.run at 0x108de6a20>
+
+    @pytest.mark.asyncio
+    async def test_interrupted_provider_with_text_stays_partial(model_run):
+        state, updates, _ = await model_run("stream_interrupted")
+>       assert updates["status"] == "partial"
+E       AssertionError: assert 'completed' == 'partial'
+E
+E         - partial
+E         + completed
+
+tests/test_wpb_model_completion.py:77: AssertionError
+___________________ test_429_latches_even_without_delegation ___________________
+
+    @pytest.mark.asyncio
+    async def test_429_latches_even_without_delegation():
+        import httpx
+
+        from app.core.runtime_config import compute_recommended_budget
+        from app.gateway.client import GatewayStreamError
+
+        class Port:
+            calls = 0
+
+            async def execute(self, **kwargs):
+                self.calls += 1
+                response = httpx.Response(429, request=httpx.Request("POST", "https://offline.invalid"))
+                response.raise_for_status()
+
+        state = AgentState(run_id="test")
+        port = Port()
+        messages = [GatewayMessage(role="user", content="Test")]
+        route = compute_recommended_budget(32768, 8192)
+        for _ in range(2):
+            with pytest.raises(GatewayStreamError, match="gateway_http_429"):
+>               await graph.dispatch_run_model(state, port, messages, route_budget=route, contract=None)
+
+tests/test_wpb_model_completion.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app/runtime/graph.py:227: in dispatch_run_model
+    raw = await invoke()
+          ^^^^^^^^^^^^^^
+app/runtime/graph.py:194: in invoke
+    result = await client.execute(
+tests/test_wpb_model_completion.py:94: in execute
+    response.raise_for_status()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Response [429 Too Many Requests]>
+
+    def raise_for_status(self) -> Response:
+        """
+        Raise the `HTTPStatusError` if one occurred.
+        """
+        request = self._request
+        if request is None:
+            raise RuntimeError(
+                "Cannot call `raise_for_status` as the request "
+                "instance has not been set on this response."
+            )
+
+        if self.is_success:
+            return self
+
+        if self.has_redirect_location:
+            message = (
+                "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+                "Redirect location: '{0.headers[location]}'\n"
+                "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+            )
+        else:
+            message = (
+                "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+                "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+            )
+
+        status_class = self.status_code // 100
+        error_types = {
+            1: "Informational response",
+            3: "Redirect response",
+            4: "Client error",
+            5: "Server error",
+        }
+        error_type = error_types.get(status_class, "Invalid status code")
+        message = message.format(self, error_type=error_type)
+>       raise HTTPStatusError(message, request=request, response=self)
+E       httpx.HTTPStatusError: Client error '429 Too Many Requests' for url 'https://offline.invalid'
+E       For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+
+.venv-wpb/lib/python3.12/site-packages/httpx/_models.py:829: HTTPStatusError
+=========================== short test summary info ============================
+FAILED tests/test_wpb_model_completion.py::test_interrupted_provider_with_text_stays_partial
+FAILED tests/test_wpb_model_completion.py::test_429_latches_even_without_delegation
+2 failed, 5 passed in 0.05s

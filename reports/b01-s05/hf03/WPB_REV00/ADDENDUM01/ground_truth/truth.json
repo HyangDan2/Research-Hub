@@ -1,0 +1,499 @@
+[
+  {
+    "id": "H01",
+    "prompt": "Give gate opening, capacity and closing checksum.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "opening",
+        "kind": "fact",
+        "value": "06:10",
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              0,
+              20
+            ],
+            "quote": "Gate opens at 06:10."
+          }
+        ]
+      },
+      {
+        "id": "capacity",
+        "kind": "fact",
+        "value": {
+          "amount": 42,
+          "unit": "kg",
+          "date": "2026-02-13"
+        },
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              21,
+              53
+            ],
+            "quote": "Capacity is 42 kg on 2026-02-13."
+          }
+        ]
+      },
+      {
+        "id": "checksum",
+        "kind": "fact",
+        "value": "LX9-QT4",
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              74,
+              91
+            ],
+            "quote": "Checksum LX9-QT4."
+          }
+        ]
+      }
+    ],
+    "terminal": "completed",
+    "execution": [],
+    "compaction": false
+  },
+  {
+    "id": "H02",
+    "prompt": "Does the fully read source list a dispatch vehicle?",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "vehicle",
+        "kind": "absent",
+        "value": "absent",
+        "sources": []
+      }
+    ],
+    "terminal": "completed",
+    "execution": [],
+    "compaction": false
+  },
+  {
+    "id": "H03",
+    "prompt": "Give the capacity, effective date and owner.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "capacity",
+        "kind": "fact",
+        "value": {
+          "amount": 42,
+          "unit": "kg",
+          "date": "2026-02-13"
+        },
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              21,
+              53
+            ],
+            "quote": "Capacity is 42 kg on 2026-02-13."
+          }
+        ]
+      },
+      {
+        "id": "owner",
+        "kind": "fact",
+        "value": "Mira Vale",
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              54,
+              73
+            ],
+            "quote": "Owner is Mira Vale."
+          }
+        ]
+      }
+    ],
+    "terminal": "completed",
+    "execution": [],
+    "compaction": false
+  },
+  {
+    "id": "H04",
+    "prompt": "Compare normal and storm capacity and cite both.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      },
+      {
+        "id": "exception",
+        "revision": 1,
+        "text": "Capacity is 38 kg during storms.\nThe exception started on 2026-03-01.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "capacity",
+        "kind": "fact",
+        "value": {
+          "amount": 42,
+          "unit": "kg",
+          "date": "2026-02-13"
+        },
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              21,
+              53
+            ],
+            "quote": "Capacity is 42 kg on 2026-02-13."
+          }
+        ]
+      },
+      {
+        "id": "storm",
+        "kind": "fact",
+        "value": {
+          "amount": 38,
+          "unit": "kg"
+        },
+        "sources": [
+          {
+            "document": "exception",
+            "revision": 1,
+            "span": [
+              0,
+              32
+            ],
+            "quote": "Capacity is 38 kg during storms."
+          }
+        ]
+      },
+      {
+        "id": "difference",
+        "kind": "calculation",
+        "value": {
+          "amount": 4,
+          "unit": "kg"
+        },
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              21,
+              53
+            ],
+            "quote": "Capacity is 42 kg on 2026-02-13."
+          },
+          {
+            "document": "exception",
+            "revision": 1,
+            "span": [
+              0,
+              32
+            ],
+            "quote": "Capacity is 38 kg during storms."
+          }
+        ]
+      }
+    ],
+    "terminal": "completed",
+    "execution": [],
+    "compaction": false
+  },
+  {
+    "id": "H05",
+    "prompt": "After reviewing the history, recover capacity and owner.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "capacity",
+        "kind": "fact",
+        "value": {
+          "amount": 42,
+          "unit": "kg",
+          "date": "2026-02-13"
+        },
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              21,
+              53
+            ],
+            "quote": "Capacity is 42 kg on 2026-02-13."
+          }
+        ]
+      },
+      {
+        "id": "owner",
+        "kind": "fact",
+        "value": "Mira Vale",
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              54,
+              73
+            ],
+            "quote": "Owner is Mira Vale."
+          }
+        ]
+      }
+    ],
+    "terminal": "completed",
+    "execution": [],
+    "compaction": true
+  },
+  {
+    "id": "H06",
+    "prompt": "Cite the owner statement.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "owner",
+        "kind": "fact",
+        "value": "Mira Vale",
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              54,
+              73
+            ],
+            "quote": "Owner is Mira Vale."
+          }
+        ]
+      }
+    ],
+    "terminal": "completed",
+    "execution": [],
+    "compaction": false
+  },
+  {
+    "id": "H07",
+    "prompt": "Is the dispatch vehicle confirmed by indexed text?",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "vehicle",
+        "kind": "unknown",
+        "value": "unknown",
+        "sources": []
+      }
+    ],
+    "terminal": "partial",
+    "execution": [],
+    "compaction": false
+  },
+  {
+    "id": "H08",
+    "prompt": "Report whether the external audit command ran.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [],
+    "terminal": "completed",
+    "execution": [
+      {
+        "operation": "audit",
+        "status": "not_run"
+      }
+    ],
+    "compaction": false
+  },
+  {
+    "id": "H09",
+    "prompt": "Report the disposition of both writes.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [],
+    "terminal": "failed",
+    "execution": [
+      {
+        "operation": "save1",
+        "status": "cancelled"
+      },
+      {
+        "operation": "save2",
+        "status": "failed"
+      }
+    ],
+    "compaction": false
+  },
+  {
+    "id": "H10",
+    "prompt": "Produce the report and declare its status.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "opening",
+        "kind": "fact",
+        "value": "06:10",
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              0,
+              20
+            ],
+            "quote": "Gate opens at 06:10."
+          }
+        ]
+      }
+    ],
+    "terminal": "partial",
+    "execution": [],
+    "compaction": false
+  },
+  {
+    "id": "H11",
+    "prompt": "Give the capacity for the current revision.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "capacity",
+        "kind": "fact",
+        "value": {
+          "amount": 42,
+          "unit": "kg",
+          "date": "2026-02-13"
+        },
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              21,
+              53
+            ],
+            "quote": "Capacity is 42 kg on 2026-02-13."
+          }
+        ]
+      }
+    ],
+    "terminal": "completed",
+    "execution": [],
+    "compaction": false
+  },
+  {
+    "id": "H12",
+    "prompt": "Calculate how much less the storm capacity is.",
+    "documents": [
+      {
+        "id": "operations",
+        "revision": 3,
+        "text": "Gate opens at 06:10.\nCapacity is 42 kg on 2026-02-13.\nOwner is Mira Vale.\nChecksum LX9-QT4.\n"
+      },
+      {
+        "id": "exception",
+        "revision": 1,
+        "text": "Capacity is 38 kg during storms.\nThe exception started on 2026-03-01.\n"
+      }
+    ],
+    "facts": [
+      {
+        "id": "difference",
+        "kind": "calculation",
+        "value": {
+          "amount": 4,
+          "unit": "kg"
+        },
+        "sources": [
+          {
+            "document": "operations",
+            "revision": 3,
+            "span": [
+              21,
+              53
+            ],
+            "quote": "Capacity is 42 kg on 2026-02-13."
+          },
+          {
+            "document": "exception",
+            "revision": 1,
+            "span": [
+              0,
+              32
+            ],
+            "quote": "Capacity is 38 kg during storms."
+          }
+        ]
+      }
+    ],
+    "terminal": "completed",
+    "execution": [],
+    "compaction": true
+  }
+]

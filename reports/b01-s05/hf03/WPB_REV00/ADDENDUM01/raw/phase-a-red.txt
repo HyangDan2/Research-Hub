@@ -1,0 +1,241 @@
+FFEFE                                                                    [100%]
+==================================== ERRORS ====================================
+___ ERROR at teardown of test_cp05_01_feature_flags_off_normal_chat_and_am06 ___
+
+    @pytest.fixture(autouse=True)
+    def _cleanup_r2_singletons():
+        yield
+        reset_runtime()
+        reset_canvas_service()
+        register_runtime_provider_factory(None)
+>       from app.tools.registry import registry
+E       ModuleNotFoundError: No module named 'app.tools.registry'
+
+tests/test_r2_integration_cp05.py:207: ModuleNotFoundError
+------------------------------ Captured log call -------------------------------
+ERROR    app.runtime.public_errors:public_errors.py:50 agent run failed
+Traceback (most recent call last):
+  File "[LOCAL_PATH]", line 581, in _execute_node
+    res = await model_node(
+          ^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 672, in model_node
+    content, tool_calls, finish_reason = await _grounded_step(pruned_msgs) if strict else await _invoke_client(
+                                                                                          ^^^^^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 617, in _invoke_client
+    raw = await dispatch_run_model(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 226, in dispatch_run_model
+    output_ceiling = route_budget.output_ceiling_tokens
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'output_ceiling_tokens'
+_ ERROR at teardown of test_hotfix07_managed_binding_persists_and_never_switches_workspace _
+
+    @pytest.fixture(autouse=True)
+    def _cleanup_r2_singletons():
+        yield
+        reset_runtime()
+        reset_canvas_service()
+        register_runtime_provider_factory(None)
+>       from app.tools.registry import registry
+E       ModuleNotFoundError: No module named 'app.tools.registry'
+
+tests/test_r2_integration_cp05.py:207: ModuleNotFoundError
+------------------------------ Captured log call -------------------------------
+ERROR    app.runtime.public_errors:public_errors.py:50 agent run failed
+Traceback (most recent call last):
+  File "[LOCAL_PATH]", line 581, in _execute_node
+    res = await model_node(
+          ^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 672, in model_node
+    content, tool_calls, finish_reason = await _grounded_step(pruned_msgs) if strict else await _invoke_client(
+                                                                                          ^^^^^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 617, in _invoke_client
+    raw = await dispatch_run_model(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 226, in dispatch_run_model
+    output_ceiling = route_budget.output_ceiling_tokens
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'output_ceiling_tokens'
+=================================== FAILURES ===================================
+____________ test_qa_r1_07_and_08_hard_deadline_and_terminal_fence _____________
+
+tmp_path = PosixPath('[LOCAL_PATH])
+
+    @pytest.mark.asyncio
+    async def test_qa_r1_07_and_08_hard_deadline_and_terminal_fence(tmp_path):
+        from app.runtime.fence import TerminalStateFence
+
+        fence = TerminalStateFence()
+        assert fence.try_finalize("cancelled") is True
+        # Subsequent transitions (race with completed/failed) MUST fail
+        assert fence.try_finalize("completed") is False
+        assert fence.terminal_state == "cancelled"
+        assert fence.record_late_result() == 1
+
+        # Hard deadline kills slow Gateway call inside LangGraphR1Runtime
+        class SlowGateway:
+            async def execute(self, **kwargs):
+                await asyncio.sleep(3.0)
+                return "too late", None, "stop"
+
+        constraints = ConstraintSpec.from_runtime(
+            service_id="agcore-test",
+            owner_id="alice",
+            authenticated=True,
+            allowed_tools=[],
+            max_steps=3,
+            max_tool_calls=0,
+            time_budget_seconds=0.15,
+            context_budget_tokens=4000,
+            check_live_tool_policy=False,
+        )
+        state = AgentState(
+            run_id="run-deadline-1",
+            service_id="agcore-test",
+            owner_id="alice",
+            messages=[GatewayMessage(role="user", content="slow")],
+            max_steps=3,
+            max_tool_calls=0,
+            status="running",
+            custom_client=SlowGateway(),
+        )
+        rt = LangGraphR1Runtime(trajectory_logger=TrajectoryLogger(TrajectoryEventStore(tmp_path / "dl.db")))
+        res = await rt.execute(state, constraints)
+        assert state.status == "failed"
+>       assert res["terminal_status"] == "timeout"
+E       AssertionError: assert 'failed' == 'timeout'
+E
+E         - timeout
+E         + failed
+
+tests/test_r1_1_stage_a.py:332: AssertionError
+_____________ test_cp05_01_feature_flags_off_normal_chat_and_am06 ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10885e3f0>
+tmp_path = PosixPath('[LOCAL_PATH])
+
+    @pytest.mark.asyncio
+    async def test_cp05_01_feature_flags_off_normal_chat_and_am06(monkeypatch, tmp_path):
+        gw = ScriptedGateway([{"content": "기본 R1.3 일반 대화 응답입니다."}])
+        _setup_r2_env(
+            monkeypatch,
+            tmp_path,
+            gw,
+            workspace_enabled=False,
+            canvas_enabled=False,
+            canvas_tools_enabled=False,
+        )
+        hdr = _proxy_headers()
+
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            # Workspace & Canvas APIs both fail-closed with 503 when flags are OFF
+            rw = await client.get("/api/v1/workspaces", headers=hdr)
+            assert rw.status_code == 503
+            assert rw.json()["detail"]["code"] == "workspace_disabled"
+
+            rc = await client.get("/api/v1/canvas/capabilities", headers=hdr)
+            assert rc.status_code == 503
+            assert rc.json()["detail"]["code"] == "canvas_disabled"
+
+            # Normal R1.3 Chat works identically with ZERO R2 tools exposed
+            r = await client.post("/api/v1/agent/runs", json={"message": "안녕하세요", "stream": False}, headers=hdr)
+            assert r.status_code == 202
+            final = await _wait_terminal(client, r.json()["run_id"], hdr)
+>           assert final["status"] == "completed"
+E           AssertionError: assert 'failed' == 'completed'
+E
+E             - completed
+E             + failed
+
+tests/test_r2_integration_cp05.py:453: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    app.runtime.public_errors:public_errors.py:50 agent run failed
+Traceback (most recent call last):
+  File "[LOCAL_PATH]", line 581, in _execute_node
+    res = await model_node(
+          ^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 672, in model_node
+    content, tool_calls, finish_reason = await _grounded_step(pruned_msgs) if strict else await _invoke_client(
+                                                                                          ^^^^^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 617, in _invoke_client
+    raw = await dispatch_run_model(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 226, in dispatch_run_model
+    output_ceiling = route_budget.output_ceiling_tokens
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'output_ceiling_tokens'
+_____ test_hotfix07_managed_binding_persists_and_never_switches_workspace ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108b4bcb0>
+tmp_path = PosixPath('[LOCAL_PATH])
+
+    @pytest.mark.asyncio
+    async def test_hotfix07_managed_binding_persists_and_never_switches_workspace(monkeypatch, tmp_path):
+        workspace, _ = _setup_r2_env(monkeypatch, tmp_path, ScriptedGateway([{"content": "OK"}]))
+        scope = _scope()
+        headers = _proxy_headers()
+        folder_a = workspace.manager.new_workspace(scope, "folder-a")
+        folder_b = workspace.manager.new_workspace(scope, "folder-b")
+        bind_path = "/api/v1/conversations/managed-a/workspace"
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            assert (await client.put(bind_path, headers=headers, json={})).status_code == 422
+            for _ in range(2):
+                result = await client.put(bind_path, headers=headers, json={"workspace_id": folder_a.workspace_id})
+                assert result.status_code == 200
+                assert result.json() == {"conversation_id": "managed-a", "workspace_id": folder_a.workspace_id}
+
+            set_runtime(WorkspaceRuntime.build(workspace.settings))
+            for other in (None, folder_b.workspace_id):
+                conflict = await client.put(bind_path, headers=headers, json={"workspace_id": other})
+                assert conflict.status_code == 409
+                assert conflict.json()["detail"] == "conversation_workspace_conflict"
+                rejected_run = await client.post("/api/v1/agent/runs", headers=headers, json={
+                    "message": "Change folder", "conversation_id": "managed-a", "workspace_id": other,
+                })
+                assert rejected_run.status_code == 409
+
+            for isolated_headers in (
+                _proxy_headers(user="bob"), _proxy_headers(tenant="tenant-b"),
+                _proxy_headers(service="hd2ai-beta"),
+            ):
+                unauthorized = await client.put(bind_path, headers=isolated_headers, json={
+                    "workspace_id": folder_a.workspace_id,
+                })
+                assert unauthorized.status_code == 404
+                distinct = await client.put(bind_path, headers=isolated_headers, json={"workspace_id": None})
+                assert distinct.status_code == 200 and distinct.json()["workspace_id"] is None
+
+            no_assignment = await client.post("/api/v1/agent/runs", headers=headers, json={
+                "message": "Legacy message", "conversation_id": "legacy-unbound",
+            })
+            assert no_assignment.status_code == 202
+>           assert (await _wait_terminal(client, no_assignment.json()["run_id"], headers))["status"] == "completed"
+E           AssertionError: assert 'failed' == 'completed'
+E
+E             - completed
+E             + failed
+
+tests/test_r2_integration_cp05.py:254: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    app.runtime.public_errors:public_errors.py:50 agent run failed
+Traceback (most recent call last):
+  File "[LOCAL_PATH]", line 581, in _execute_node
+    res = await model_node(
+          ^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 672, in model_node
+    content, tool_calls, finish_reason = await _grounded_step(pruned_msgs) if strict else await _invoke_client(
+                                                                                          ^^^^^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 617, in _invoke_client
+    raw = await dispatch_run_model(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[LOCAL_PATH]", line 226, in dispatch_run_model
+    output_ceiling = route_budget.output_ceiling_tokens
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'output_ceiling_tokens'
+=========================== short test summary info ============================
+FAILED tests/test_r1_1_stage_a.py::test_qa_r1_07_and_08_hard_deadline_and_terminal_fence
+FAILED tests/test_r2_integration_cp05.py::test_cp05_01_feature_flags_off_normal_chat_and_am06
+FAILED tests/test_r2_integration_cp05.py::test_hotfix07_managed_binding_persists_and_never_switches_workspace
+ERROR tests/test_r2_integration_cp05.py::test_cp05_01_feature_flags_off_normal_chat_and_am06
+ERROR tests/test_r2_integration_cp05.py::test_hotfix07_managed_binding_persists_and_never_switches_workspace
+3 failed, 2 errors in 0.57s
