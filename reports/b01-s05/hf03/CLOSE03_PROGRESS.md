@@ -58,3 +58,10 @@
   pi 최종 SHA 배포·Live, FE 실제 앱 warm paint(A-02) — 못 하면 NOT RUN, F03 BLOCKED 유지 → Gate A HOLD.
 - ADD02 code complete: AGCore daee866(R01) 3230a96(R02) 62f2107(R03) 8451dcd(R06) 3708d13(R04), FE 266946e(R05), all pushed. Regression: 0 new failure IDs.
 - Re-measured (Mock): commands WS-L p50 323 ms (was 17 ms), U04 under-reindex p95 0.525 s → A-04 FAIL. Suspected cause is R02 (not profiled). See CLOSE03_ADD02_CLOSURE.md.
+
+## ADD02 REV.01 Phase B (PO GO, 2026-12-17)
+- PO decisions: catalogue residual 146.5 ms accepted, SSE p95 339 ms approved, run-retention memory deferred to a separate lightweighting step, Gate A HOLD.
+- Takeover: AGCore ccf2e91, FE 9e72bec, Research-Hub 193b092 (all = remote).
+- pi prerequisite check: upstreams.json has only service credentials (agcore_token/agtools_token). No trusted proxy / principal_kind:user path → **F03/A-03 BLOCKED**, so QA4 cannot be released.
+- Plan: deploy ccf2e91 as a new copy `qa-code-close03-wpa3` + new data root `upstreams-close03-wpa3` + drop-in `zz-close03-wpa3.conf` → R06 Live ×3, F02 XLSX Live, R01 negative Live → FE/Native items judged NOT RUN or BLOCKED.
+- Phase B: deployed ccf2e91 to pi (wpa3); R06 Live 3/3 no failure / no false absence; F02 XLSX Live 3/3 (725); F04 Live OK; F03 BLOCKED, R05 real App / A-02 / A-06 NOT RUN → Gate A HOLD, QA4 not released. CLOSE03_ADD02_REV01_PHASEB/PHASE_B_REPORT.md

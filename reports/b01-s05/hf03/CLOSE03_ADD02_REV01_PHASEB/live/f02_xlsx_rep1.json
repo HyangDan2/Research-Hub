@@ -1,0 +1,99 @@
+{
+ "root_run_id": "run-89f72c073d3b4326",
+ "parent_run_id": null,
+ "children": [],
+ "workflow_status": null,
+ "learning_candidates": [
+  {
+   "proposal_id": "learned-s05-d8c2239cb3079569",
+   "kind": "workflows",
+   "status": "EVALUATING",
+   "revision": "sha256:ce5903b8d3308632770d6726df33f2d444ecce1700c147c42954e1d0244947b0"
+  },
+  {
+   "proposal_id": "learned-s05-3d841adee20b6af0",
+   "kind": "skills",
+   "status": "EVALUATING",
+   "revision": "sha256:daeaa21c97fa16c88adaf0d98277f3334c73d3c720c1d07aa11532f027766597"
+  }
+ ],
+ "learning_pending": false,
+ "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+ "run_id": "run-89f72c073d3b4326",
+ "agent_id": "general-agent",
+ "session_id": null,
+ "status": "completed",
+ "canonical_outcome": "COMPLETED",
+ "termination_reason": null,
+ "pending_clarification": null,
+ "pending_approval": null,
+ "approval_decisions": [],
+ "format_verification": null,
+ "answer": "매출 보고서.xlsx 파일에는 **단일 시트(\"매출\")**만 포함되어 있습니다.\n\n### 시트별 매출 합계\n\n| 시트명 | 행 수 | 매출 합계 | 평균 | 최소 | 최대 |\n|--------|-------|-----------|------|------|------|\n| 매출 | 6건 | **725** | 120.83 | 80 | 170 |\n\n### 상세 내역 (매출 시트)\n\n| 월 | 지역 | 매출 |\n|----|------|------|\n| 1월 | 서울 | 120 |\n| 1월 | 부산 | 80 |\n| 2월 | 서울 | 150 |\n| 2월 | 부산 | 95 |\n| 3월 | 서울 | 170 |\n| 3월 | 부산 | 110 |\n\n**전체 매출 합계: 725** (서울 440 + 부산 285)\n\n추가로 지역별·월별 집계나 다른 분석이 필요하면 말씀해 주세요.",
+ "sources": [],
+ "traces": [
+  {
+   "step": 1,
+   "tool_name": "office.xlsx.analyze",
+   "tool_call_id": "call-bb486853-fcb8-4508-958e-f3d3fb625eb7",
+   "arguments": {
+    "file_ref": "wf_02b0ac0e5042",
+    "operations": [
+     "summary"
+    ]
+   },
+   "status": "completed",
+   "duration_ms": 36,
+   "result_size_bytes": 313,
+   "tool_revision": "b1bfd1061204bb848f93abf48fc25f5c02eabe52a2279070125206ffb68a97df",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 2,
+   "tool_name": "workspace.read_file",
+   "tool_call_id": "call-49689e7c-4700-4ebb-b02c-5c49a1105239",
+   "arguments": {
+    "file_id": "wf_02b0ac0e5042",
+    "mode": "direct_parse"
+   },
+   "status": "completed",
+   "duration_ms": 42,
+   "result_size_bytes": 2184,
+   "tool_revision": "e8d1c3e9749b42eca4baf9ca85e1b2ed86fd4c52f2b053579e148cc50f0548de",
+   "error_code": null,
+   "error_message": null
+  }
+ ],
+ "usage": {
+  "estimated_message_tokens": 5861,
+  "estimated_tool_schema_tokens": 34666,
+  "model_dispatches": 3,
+  "input_tokens": 38499,
+  "output_tokens": 354,
+  "total_tokens": 38853,
+  "tool_proposals": 2,
+  "tool_dispatch_attempts": 2,
+  "tool_dispatches": 2,
+  "steps": 3,
+  "tool_calls": 2,
+  "duration_seconds": 4.95
+ },
+ "created_at": 1797466651.4074893,
+ "finished_at": 1797466656.3586547,
+ "error": null,
+ "requested_refs": [],
+ "available_refs": [
+  "workspace_file:wf_b9f217c3dd06@1",
+  "workspace_file:wf_bd023a607efe@1",
+  "workspace_file:wf_c971e147db67@1",
+  "workspace_file:wf_02b0ac0e5042@1"
+ ],
+ "unresolved_refs": [],
+ "missing_references": [],
+ "partial_reasons": {},
+ "evidence_coverage": null,
+ "synthesis_budget": null,
+ "task_state": null,
+ "_latency_s": 6.1
+}

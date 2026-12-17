@@ -1,0 +1,134 @@
+{
+ "root_run_id": "run-a53bb90f0d034f4d",
+ "parent_run_id": null,
+ "children": [],
+ "workflow_status": null,
+ "learning_candidates": [
+  {
+   "proposal_id": "learned-s05-7264c553916dafa2",
+   "kind": "workflows",
+   "status": "EVALUATING",
+   "revision": "sha256:3b1cec2f2833fbe2f571457a0333e4c020c650eea95e8cad25560c105b2db8c5"
+  },
+  {
+   "proposal_id": "learned-s05-9199f53e59d19119",
+   "kind": "skills",
+   "status": "EVALUATING",
+   "revision": "sha256:b14bc6a640ceac2a5cfcbb00a45834ee5ad907d0d1b6cb0c330621bb37853fe7"
+  }
+ ],
+ "learning_pending": false,
+ "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+ "run_id": "run-a53bb90f0d034f4d",
+ "agent_id": "general-agent",
+ "session_id": null,
+ "status": "completed",
+ "canonical_outcome": "COMPLETED",
+ "termination_reason": null,
+ "pending_clarification": null,
+ "pending_approval": null,
+ "approval_decisions": [],
+ "format_verification": null,
+ "answer": "요청하신 **매출 보고서.xlsx** 파일은 현재 워크스페이스의 등록·색인 범위에서 확인되지 않았습니다.\n\n워크스페이스에는 `note_00.md` ~ `note_24.md` (25개 마크다운 파일)과 `같은이름` 폴더가 등록되어 있으며, `.xlsx` 확장자의 파일은 목록에 없습니다. 또한 17개 파일이 할당량 초과(quota_exceeded)로 등록되지 않아 목록·검색·읽기 대상이 아닌 상태입니다.\n\n파일 경로나 이름을 다시 확인해 주시면, 해당 파일을 읽어 내용을 안내해 드리겠습니다.",
+ "sources": [],
+ "traces": [
+  {
+   "step": 1,
+   "tool_name": "workspace.find_files",
+   "tool_call_id": "call-8167890b-9082-4581-99e0-56a7838589cf",
+   "arguments": {
+    "query": "매출 보고서.xlsx",
+    "limit": 20
+   },
+   "status": "completed",
+   "duration_ms": 7,
+   "result_size_bytes": 738,
+   "tool_revision": "8ef0ebd53b1c9943d193d6ed44c7ae7c929649526197082841f1e186ed4bd852",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 2,
+   "tool_name": "workspace.list_files",
+   "tool_call_id": "call-954c9a3c-9ec9-4d1c-9a6e-16907f8be972",
+   "arguments": {
+    "limit": 500,
+    "recursive": true
+   },
+   "status": "completed",
+   "duration_ms": 4,
+   "result_size_bytes": 20914,
+   "tool_revision": "43674877a802e9178a5c01ecf581c31c23eca2f368a4520da0d3f2dbd6cb39af",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 3,
+   "tool_name": "workspace.list_files",
+   "tool_call_id": "call-eeee0e65-e2fe-426f-9901-f0f68d3e0ec8",
+   "arguments": {
+    "path": "/같은이름",
+    "limit": 500,
+    "recursive": true
+   },
+   "status": "completed",
+   "duration_ms": 8,
+   "result_size_bytes": 21007,
+   "tool_revision": "43674877a802e9178a5c01ecf581c31c23eca2f368a4520da0d3f2dbd6cb39af",
+   "error_code": null,
+   "error_message": null
+  }
+ ],
+ "usage": {
+  "estimated_message_tokens": 28745,
+  "estimated_tool_schema_tokens": 44448,
+  "model_dispatches": 4,
+  "input_tokens": 81243,
+  "output_tokens": 283,
+  "total_tokens": 81526,
+  "tool_proposals": 3,
+  "tool_dispatch_attempts": 3,
+  "tool_dispatches": 3,
+  "steps": 4,
+  "tool_calls": 3,
+  "duration_seconds": 6.7
+ },
+ "created_at": 1797466599.687509,
+ "finished_at": 1797466606.3886588,
+ "error": null,
+ "requested_refs": [],
+ "available_refs": [
+  "workspace_file:wf_5eb1087c573c@1",
+  "workspace_file:wf_7b1945ea60f1@1",
+  "workspace_file:wf_39ab4f4cd295@1",
+  "workspace_file:wf_a77131a5d9b1@1",
+  "workspace_file:wf_b05abb6180bc@1",
+  "workspace_file:wf_1744c0cdb616@1",
+  "workspace_file:wf_0eb558391746@1",
+  "workspace_file:wf_94b23a80bf47@1",
+  "workspace_file:wf_f8978061fc71@1",
+  "workspace_file:wf_77a6f5d3c581@1",
+  "workspace_file:wf_26affc01efb3@1",
+  "workspace_file:wf_e78165640f70@1",
+  "workspace_file:wf_1d8476f0f643@1",
+  "workspace_file:wf_15d6c0c8a143@1",
+  "workspace_file:wf_67882326efec@1",
+  "workspace_file:wf_fe43bafc56c2@1",
+  "workspace_file:wf_8901b8ae112a@1",
+  "workspace_file:wf_8db57a85f052@1",
+  "workspace_file:wf_fcfb1f856bc6@1",
+  "workspace_file:wf_3ef66876e95d@1",
+  "workspace_file:wf_d6622ba1197a@1",
+  "workspace_file:wf_0b0b573b090d@1",
+  "workspace_file:wf_6af3293e9db1@1",
+  "workspace_file:wf_8bfa3eaff455@1",
+  "workspace_file:wf_053e0cb7cd99@1"
+ ],
+ "unresolved_refs": [],
+ "missing_references": [],
+ "partial_reasons": {},
+ "evidence_coverage": null,
+ "synthesis_budget": null,
+ "task_state": null,
+ "_latency_s": 7.8
+}

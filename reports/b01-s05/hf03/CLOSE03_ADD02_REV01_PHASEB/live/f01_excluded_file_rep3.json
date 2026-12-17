@@ -1,0 +1,162 @@
+{
+ "root_run_id": "run-08c937afa77a4d44",
+ "parent_run_id": null,
+ "children": [],
+ "workflow_status": null,
+ "learning_candidates": [
+  {
+   "proposal_id": "learned-s05-a53245c4c7b3ca3e",
+   "kind": "workflows",
+   "status": "EVALUATING",
+   "revision": "sha256:0ea8989367d09bad643328ced80099c997e9218e0be6e3f39158c27f4b84f93e"
+  },
+  {
+   "proposal_id": "learned-s05-3e3be04dd7c1425e",
+   "kind": "skills",
+   "status": "EVALUATING",
+   "revision": "sha256:05b39527849ef9d598f1bf834a5459c98a6b572c275ba3cd9625a495aade4ff6"
+  }
+ ],
+ "learning_pending": false,
+ "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+ "run_id": "run-08c937afa77a4d44",
+ "agent_id": "general-agent",
+ "session_id": null,
+ "status": "completed",
+ "canonical_outcome": "COMPLETED",
+ "termination_reason": null,
+ "pending_clarification": null,
+ "pending_approval": null,
+ "approval_decisions": [],
+ "format_verification": null,
+ "answer": "현재 워크스페이스에서 **'매출 보고서.xlsx' 파일을 찾을 수 없습니다.**\n\n확인 결과:\n- 워크스페이스 루트에는 `note_00.md` ~ `note_24.md` (25개 마크다운 파일)과 `같은이름` 폴더만 등록되어 있습니다.\n- `같은이름` 폴더 안에는 등록된 파일이 없습니다.\n- 전체 42개 파일 중 17개는 등록·색인 범위 밖(quota_exceeded)으로, 목록·검색·읽기가 불가능합니다.\n\n따라서 해당 파일이 워크스페이스 내에 존재할 수는 있으나 **현재 등록·색인된 범위에서는 확인되지 않았습니다**. 파일이 다른 경로에 있거나, 업로드/등록이 필요한 경우 알려 주시면 다시 확인해 드리겠습니다.",
+ "sources": [],
+ "traces": [
+  {
+   "step": 1,
+   "tool_name": "workspace.find_files",
+   "tool_call_id": "call-9e996f51-f210-4ac5-bd00-84e18f06b58e",
+   "arguments": {
+    "query": "매출 보고서.xlsx",
+    "limit": 20
+   },
+   "status": "completed",
+   "duration_ms": 4,
+   "result_size_bytes": 738,
+   "tool_revision": "8ef0ebd53b1c9943d193d6ed44c7ae7c929649526197082841f1e186ed4bd852",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 2,
+   "tool_name": "workspace.list_files",
+   "tool_call_id": "call-2b626eb9-b158-4e28-8821-776dcca9b64b",
+   "arguments": {
+    "limit": 500
+   },
+   "status": "completed",
+   "duration_ms": 4,
+   "result_size_bytes": 20914,
+   "tool_revision": "43674877a802e9178a5c01ecf581c31c23eca2f368a4520da0d3f2dbd6cb39af",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 3,
+   "tool_name": "workspace.list_files",
+   "tool_call_id": "call-2b182155-7e6f-42ea-a6b3-beb0f8a7941e",
+   "arguments": {
+    "path": "/같은이름",
+    "limit": 500
+   },
+   "status": "completed",
+   "duration_ms": 7,
+   "result_size_bytes": 860,
+   "tool_revision": "43674877a802e9178a5c01ecf581c31c23eca2f368a4520da0d3f2dbd6cb39af",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 4,
+   "tool_name": "workspace.search_text",
+   "tool_call_id": "call-fcad4703-aace-4e0d-8e22-63bbbfefbf0a",
+   "arguments": {
+    "query": "매출",
+    "max_files": 200
+   },
+   "status": "completed",
+   "duration_ms": 141,
+   "result_size_bytes": 839,
+   "tool_revision": "1983fcd3373c3739a8ee74652790c948baba795194a35ec6e955280abfb845b3",
+   "error_code": null,
+   "error_message": null
+  },
+  {
+   "step": 4,
+   "tool_name": "workspace.retrieve",
+   "tool_call_id": "call-d2a81111-86ec-42b9-a127-a1a4b2ed7791",
+   "arguments": {
+    "query": "매출 보고서 xlsx",
+    "top_k": 10
+   },
+   "status": "completed",
+   "duration_ms": 140,
+   "result_size_bytes": 1106,
+   "tool_revision": "8070e4a2c3ad4b6ccbc142cd213d76e70f742c4de63fd780f191712b0a6779b4",
+   "error_code": null,
+   "error_message": null
+  }
+ ],
+ "usage": {
+  "estimated_message_tokens": 33479,
+  "estimated_tool_schema_tokens": 59561,
+  "model_dispatches": 5,
+  "input_tokens": 95169,
+  "output_tokens": 381,
+  "total_tokens": 95550,
+  "tool_proposals": 5,
+  "tool_dispatch_attempts": 5,
+  "tool_dispatches": 5,
+  "steps": 5,
+  "tool_calls": 5,
+  "duration_seconds": 6.56
+ },
+ "created_at": 1797466633.172672,
+ "finished_at": 1797466639.7375622,
+ "error": null,
+ "requested_refs": [],
+ "available_refs": [
+  "workspace_file:wf_5eb1087c573c@1",
+  "workspace_file:wf_7b1945ea60f1@1",
+  "workspace_file:wf_39ab4f4cd295@1",
+  "workspace_file:wf_a77131a5d9b1@1",
+  "workspace_file:wf_b05abb6180bc@1",
+  "workspace_file:wf_1744c0cdb616@1",
+  "workspace_file:wf_0eb558391746@1",
+  "workspace_file:wf_94b23a80bf47@1",
+  "workspace_file:wf_f8978061fc71@1",
+  "workspace_file:wf_77a6f5d3c581@1",
+  "workspace_file:wf_26affc01efb3@1",
+  "workspace_file:wf_e78165640f70@1",
+  "workspace_file:wf_1d8476f0f643@1",
+  "workspace_file:wf_15d6c0c8a143@1",
+  "workspace_file:wf_67882326efec@1",
+  "workspace_file:wf_fe43bafc56c2@1",
+  "workspace_file:wf_8901b8ae112a@1",
+  "workspace_file:wf_8db57a85f052@1",
+  "workspace_file:wf_fcfb1f856bc6@1",
+  "workspace_file:wf_3ef66876e95d@1",
+  "workspace_file:wf_d6622ba1197a@1",
+  "workspace_file:wf_0b0b573b090d@1",
+  "workspace_file:wf_6af3293e9db1@1",
+  "workspace_file:wf_8bfa3eaff455@1",
+  "workspace_file:wf_053e0cb7cd99@1"
+ ],
+ "unresolved_refs": [],
+ "missing_references": [],
+ "partial_reasons": {},
+ "evidence_coverage": null,
+ "synthesis_budget": null,
+ "task_state": null,
+ "_latency_s": 7.6
+}
