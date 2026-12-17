@@ -141,3 +141,8 @@
 - FE a19cf9a / store 2026.12.17.4 (Beta·Public), Server-HQ 6b0f75a (Beta AGCore 경로, 프로필 features), AGCore 41ef569·AGTools 520d895 Beta 배포, beta-r2 += office.xlsx.analyze.
 - Live Delta QA 25 run, 62 model calls (누적 167/600), 429 0. L05 3/3, L06 3/3, L09b 부분, L04 0/3, L14 파일 3/3, L15b 0/2, 회귀 L01/L07/L10 PASS.
 - 신규 F-LIVE-12 교정 AGCore ce8a9fb (Beta 미배포, 승인 대기). 보고: CLOSE03_WPA_LIVE_DELTA/LIVE_DELTA_REPORT.md
+
+## 2026-12-17 Lean Engineering D01–D06 (자체 검증)
+- 후보: AGCore 9c0bad0, FE ce070d4 (store 2026.12.17.5, Beta만), AGTools 520d895, Server-HQ 6b0f75a, beta-r2 += workflow_draft_save/item_activate.
+- D01 Workflow 등록·활성화·실행 PASS(1회), D02 Local Browser PASS(교정 3건), D03 PASS, D04 PASS(Run 1/3 PARTIAL, 2건 모델 출력/timeout), D05 PASS, D06 FAILED 원인 교정·미요청 Canvas 1/3 잔존.
+- 회귀 신규 실패 0(AGCore·FE). 모델 호출 약 231/600, 429 0. Gate A 조건부. 보고: CLOSE03_LEAN_D01_D06/REPORT.md
