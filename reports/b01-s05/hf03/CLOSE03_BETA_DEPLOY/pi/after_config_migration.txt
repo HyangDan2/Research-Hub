@@ -1,0 +1,58 @@
+hd2lab-agcore-public active=active pid=4429 restarts=0
+hd2lab-agtools active=active pid=7684 restarts=0
+hd2lab-ai-gateway active=active pid=51519 restarts=0
+hd2chatbot-public active=active pid=4412 restarts=0
+hd2lab-agcore active=active pid=76780 restarts=0
+hd2lab-agtools-beta active=active pid=76687 restarts=0
+8201/api/v1/health 200
+8006/api/v1/tools/manifest 401
+8200/api/v1/health 200
+8016/api/v1/tools/manifest 401
+1a72477b4400538b520ebf07b1714214da480c2627a6eb0737c8439297e3efde /var/lib/hd2lab-agcore/tool_policy.json
+074683d65960257cad1c7b58d7cd8da528cd066bb8052bff851906906ab7aff8 /var/lib/hd2lab-agcore/runtime_config.json
+06e70aa8bc8095cf449b695a7959e1322df8949a30f8b9670fe0550cb4904060 /var/www/services/AGTools/data/metadata.sqlite3
+232bc539390f54629d456e5276b3b45641896c7c16c5cdfde94fb4d6bb173c3b /etc/nginx/snippets/hd2ai-releases.conf
+5cad84d6c70b0046844cc42913db427d41494eb4956c80d5f466f6e3771d8783 /var/lib/hd2lab-admin/hd2ai-releases/catalog.json
+/etc/systemd/system/hd2lab-agcore-public.service.d 2f074862657e5f55
+/etc/systemd/system/hd2lab-agtools.service.d cf9b668ea9fd3164
+/etc/systemd/system/hd2lab-ai-gateway.service.d 6b405f13e1b8336f
+===SUMS
+# CLOSE-03 ADD02 REV.01 WP-A candidate (AGCore ccf2e9107831d2c9e0b76a3813421940df9041e8) for PO UAT; AGTools → hd2lab-agtools-beta :8016.
+# Rollback: rm this file and /etc/hd2lab-agcore/agcore-close03-beta.env, daemon-reload, restart (returns to 94-b01-int03 = a362612);
+# data: restore /var/backups/hd2lab-close03-beta-20261217-113101/agcore-state (online backups) if needed.
+[Service]
+WorkingDirectory=/var/www/releases/agcore/close03-wpa-ccf2e91
+Environment=PYTHONPATH=/var/www/releases/agcore/close03-wpa-ccf2e91
+EnvironmentFile=/etc/hd2lab-agcore/agcore-close03-beta.env
+ExecStart=
+ExecStart=/opt/hd2lab-close03/agcore-venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8200 --workers 1
+# CLOSE-03 ADD02 REV.01: HD2AI Beta-only AGTools 50a0225 (PO UAT). Public keeps hd2lab-agtools :8006.
+# Rollback: systemctl disable --now hd2lab-agtools-beta; rm this file; daemon-reload (data kept in /var/lib/hd2lab-agtools-beta).
+[Unit]
+Description=HD2AI Beta AGTools (close03 50a0225)
+After=network.target
+[Service]
+User=pi
+Group=pi
+WorkingDirectory=/var/www/releases/agtools/close03-beta-50a0225
+EnvironmentFile=/etc/hd2lab-agtools-beta/agtools-beta.env
+ExecStart=/opt/hd2lab-r32/agtools-venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8016
+Restart=always
+[Install]
+WantedBy=multi-user.target
+PYTHONPATH=/var/www/releases/agcore/close03-wpa-ccf2e91
+AGCORE_AGTOOLS_URL=http://127.0.0.1:8016/api/v1
+AGCORE_R3_OFFICE_AGTOOLS_URL=http://127.0.0.1:8016
+AGCORE_TOOL_POLICY_FILE=/var/lib/hd2lab-agcore/close03-beta/tool_policy.json
+===MIG
+{
+ "r2-beta-phase1-state-de6ca84/workspace.db": {
+  "added": [
+   "CREATE TABLE workspace_index_identity (\n    index_key TEXT PRIMARY KEY,\n    fingerprint_sha256 TEXT NOT NULL,\n    canonical TEXT NOT NULL,\n    created_at TEXT NOT NULL\n)",
+   "CREATE TABLE workspace_watch_state (\n    workspace_id TEXT PRIMARY KEY,\n    last_scan_at TEXT,\n    last_change_at TEXT,\n    changes_total INTEGER NOT NULL DEFAULT 0,\n    last_error TEXT,\n    watching INTEGER NOT NULL DEFAULT 0,\n    updated_at TEXT\n, last_scan_summary TEXT)"
+  ],
+  "removed": [
+   "CREATE TABLE workspace_watch_state (\n    workspace_id TEXT PRIMARY KEY,\n    last_scan_at TEXT,\n    last_change_at TEXT,\n    changes_total INTEGER NOT NULL DEFAULT 0,\n    last_error TEXT,\n    watching INTEGER NOT NULL DEFAULT 0,\n    updated_at TEXT\n)"
+  ]
+ }
+}
