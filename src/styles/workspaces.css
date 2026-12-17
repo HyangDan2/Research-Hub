@@ -979,15 +979,27 @@
     min-height: 240px;
   }
 
+  /* 폰에서는 대시보드 그리드를 버리고 카드 목록이 자기 높이를 유지한 채
+     세로로 흐르게 한다. grid + minmax(0,·) 행은 높이가 모자라면 카드가
+     자기 행을 벗어나 아래 Lifecycle summary를 덮으므로 flex 열로 바꾼다. */
   .roadmap-board {
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
-    grid-template-rows: auto auto auto;
+    grid-template-rows: none;
   }
 
   .roadmap-grid {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
+    flex: 0 0 auto;
+    min-height: auto;
     overflow: visible;
+  }
+
+  .roadmap-summary {
+    flex: 0 0 auto;
   }
 
   .overview-grid {

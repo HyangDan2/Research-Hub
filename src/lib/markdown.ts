@@ -116,6 +116,26 @@ const mathInline = {
 };
 
 /** The viewer's `slug()`: lower-case, keeps Hangul, one hyphen between words. */
+/** 제목에서 TOC·anchor id로 쓰는 순수 텍스트를 얻는다. marked의 inline 렌더 결과는
+ *  HTML이라 태그를 지운 뒤 `&amp;` 같은 엔티티도 되돌려야 목차에 `&amp;`가 보이지 않는다. */
+function decodeHeadingText(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(amp|lt|gt|quot|apos|#39|#x27);/gi, (entity) =>
+      entity.toLowerCase() === '&amp;'
+        ? '&'
+        : entity.toLowerCase() === '&lt;'
+          ? '<'
+          : entity.toLowerCase() === '&gt;'
+            ? '>'
+            : entity.toLowerCase() === '&quot;'
+              ? '"'
+              : "'",
+    )
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .trim();
+}
+
 export function slugifyHeading(text: string): string {
   return (
     text
@@ -220,7 +240,7 @@ function configure(): void {
     extensions: [mathBlock, mathInline] as never[],
     renderer: {
       heading({ tokens, depth }) {
-        const text = this.parser.parseInline(tokens).replace(/<[^>]+>/g, '');
+        const text = decodeHeadingText(this.parser.parseInline(tokens));
         let id = slugifyHeading(text);
         let candidate = id;
         let index = 2;

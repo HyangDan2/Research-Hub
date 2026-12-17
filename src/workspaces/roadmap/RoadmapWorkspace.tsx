@@ -109,7 +109,8 @@ export function RoadmapWorkspace() {
               <span style={{ width: `${(progress.researchVerified / progress.total) * 100}%` }} />
             </div>
             <p className="muted-text">
-              현재 상태는 연구 질문·가설·평가 축이 정의된 단계입니다. 실험 실행과 통계 검증은 아직 시작되지 않았습니다.
+              Development는 문서·구현이 준비된 단계, Research는 실험과 검증이 끝난 단계입니다. 검증 근거가 없는
+              단계는 Pending으로 남깁니다.
             </p>
           </div>
         </Panel>

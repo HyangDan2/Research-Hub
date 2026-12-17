@@ -2050,15 +2050,17 @@
 }
 
 @media (max-width: 560px) {
-  /* On a phone the publication metadata lives in the Info sheet; the reader
-     side column keeps the TOC and the notice only, so the document gets the
-     screen instead of a clipped metadata strip. */
-  .reader__meta .kv {
-    display: none;
+  /* On a phone the publication metadata lives in the Info sheet; the TOC and
+     the notice do not belong above the document — the reader opens straight on
+     the body. The whole side column is folded so the reader gets the screen. */
+  .reader {
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .reader__meta {
-    max-height: none;
+  .reader__meta,
+  .reader__toc,
+  .reader__notice {
+    display: none;
   }
 
   .reader__toc ol {

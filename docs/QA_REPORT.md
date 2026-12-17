@@ -112,6 +112,18 @@ Phase 4에서 **화면을 실제로 열어 보고** 찾은 결함과 교정 내�
 
 > 수정 전후 Featured 패널 본문은 1440×900에서 257px → 202px로 줄었고, 그 높이에서도 요약문이 잘리지 않고(내부 스크롤 0) 들어갑니다. 864px 이하에서는 Featured 본문이 내부 스크롤(24~48px)로 전체 내용에 도달합니다. 1920×1080은 변경 전과 동일(패널 342px, 목록 124px)입니다.
 
+### D-12 ~ D-14 — Publications·Roadmap 모바일 교정 (2026-12-17)
+
+사용자가 아이폰(390×844)에서 Publications·Roadmap 화면을 보고 제보한 결함입니다.
+
+| # | 발견 (수정 전) | 원인 | 교정 | 재검증 |
+| --- | --- | --- | --- | --- |
+| D-12 | Publications를 열면 본문 위에 목차 상자와 안내문이 먼저 차지하고, 햄버거 드로어 하단에 `문서 목차`(문서 제목 7~10개)가 `WORKSPACES`와 함께 떠 있음 | `useWorkspaceSubNav(subItems, '문서 목차')`가 Reader 목차를 Workspace 하위 메뉴로도 등록했고, ≤1180px에서 `.reader__meta`가 목차·안내문만 남은 가로 띠로 남음 | Publications의 subNav 등록과 `subNavLabel` 제거(드로어에는 `WORKSPACES` 6개만). ≤560px에서 `.reader__meta`·`.reader__toc`·`.reader__notice`를 `display:none` 처리하고 Reader를 단일 행으로 | 390×844: TOC·notice `hidden`, 본문 상단 118px에서 시작, 문서 스크롤·가로 오버플로 0, 드로어 그룹 `['Workspaces']`만. 1280×720: 좌측 TOC 7항목 유지 |
+| D-13 | Roadmap 하단 `LIFECYCLE SUMMARY` 패널이 05·06 단계 카드를 덮어 겹쳐 보임 | ≤930px에서 `.roadmap-board`는 `grid-template-rows: auto auto auto`인데 `.roadmap-grid`가 `min-height:0` + `overflow:visible`이라, 높이가 모자라면 카드가 자기 행을 벗어나 아래 행(요약)을 침범 | ≤930px에서 `.roadmap-board`를 flex 컬럼 + `overflow-y:auto`로, `.roadmap-grid`·`.roadmap-summary`를 `flex:0 0 auto`·`min-height:auto`로 변경 | 390×844 상단·하단 스크롤 모두 카드-요약 교차 0, 요약 패널 끝까지 도달, 보드 내부 스크롤 1308/690. 1280×720 교차 0 |
+| D-14 | 데스크톱 목차에 `Correction &amp; Agent`처럼 HTML 엔티티가 그대로 보임 | `marked` inline 렌더 결과(HTML)에서 태그만 지우고 `&amp;`를 되돌리지 않음 | heading 텍스트에서 태그 제거 후 엔티티(`&amp;`·`&lt;`·`&gt;`·`&quot;`·숫자 참조)를 복원 | 1280×720 TOC가 `Correction & Agent`로 표시 |
+
+> Roadmap 요약 패널의 고정 안내문도 "실험·검증은 아직 시작되지 않았습니다"에서 현재 단계 상태를 설명하는 문장으로 바꿨습니다(B0.4 진행 후 사실과 달라져 있었음).
+
 ### 의도적으로 남긴 축약 (수정 대상 아님)
 
 - **마스터-디테일 목록 행 제목 2줄 클램프**(`context-item__label` 등): 상세 화면에 전체 제목이 그대로 나오므로 목록 미리보기로 판단해 유지. 단, 본문·요약·축 목록 같은 **1차 콘텐츠에는 클램프를 남기지 않았고** 검사기가 그 경우 실패로 처리합니다.

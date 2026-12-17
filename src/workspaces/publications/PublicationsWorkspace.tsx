@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useDataset } from '../../app/DataProvider';
-import { useWorkspaceSubNav } from '../../app/workspaceNav';
 import { MarkdownView } from '../../components/MarkdownView';
 import { Badge, EmptyState, KeyValueList, Panel } from '../../components/Panel';
 import { WorkspaceLayout } from '../../components/WorkspaceLayout';
@@ -42,15 +41,8 @@ export function PublicationsWorkspace() {
   const bundle = chosen?.bundle ?? dataset.bundles[0];
   const selected = chosen?.item;
 
-  const subItems = outline.map((heading) => ({
-    id: heading.id,
-    label: heading.text,
-    onSelect: () => {
-      const target = document.getElementById(heading.id);
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    },
-  }));
-  useWorkspaceSubNav(subItems, '문서 목차');
+  /* 문서 목차는 Reader 왼쪽 사이드바(데스크톱)에만 둔다. Workspace 하위 메뉴로
+     등록하면 모바일 햄버거 드로어에 제목 목록이 다시 올라오므로 등록하지 않는다. */
 
   if (!selected) {
     return (
@@ -97,7 +89,6 @@ export function PublicationsWorkspace() {
       eyebrow={`${bundle.research.id} · ${selected.type}`}
       classification={`${bundle.research.id} · ${selected.type}`}
       title={selected.title}
-      subNavLabel="문서 목차"
       updated={updatedLabel(selected.updatedAt ?? selected.date)}
       badges={
         <>
