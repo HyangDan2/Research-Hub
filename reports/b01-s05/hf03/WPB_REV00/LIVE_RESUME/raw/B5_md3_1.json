@@ -1,0 +1,258 @@
+{
+  "root_run_id": "run-22fbcc95ca08489d",
+  "parent_run_id": null,
+  "children": [],
+  "workflow_status": null,
+  "learning_candidates": [
+    {
+      "proposal_id": "learned-s05-dc493cbdc2edf5f8",
+      "kind": "workflows",
+      "status": "EVALUATING",
+      "revision": "sha256:3ae33c94b4af3ae302254ae7e9fc6a6eae95d162b3039a6a79e551ea2f91ef9b"
+    },
+    {
+      "proposal_id": "learned-s05-f590ba5e2ff71d75",
+      "kind": "skills",
+      "status": "EVALUATING",
+      "revision": "sha256:199f59bd220313e1ba840ce1564f21cfc2aa85af889956d4f1d3f0b74fb3015f"
+    }
+  ],
+  "learning_pending": false,
+  "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "run_id": "run-22fbcc95ca08489d",
+  "agent_id": "general-agent",
+  "session_id": null,
+  "status": "completed",
+  "canonical_outcome": "COMPLETED",
+  "termination_reason": null,
+  "pending_clarification": null,
+  "pending_approval": null,
+  "approval_decisions": [],
+  "format_verification": null,
+  "answer": "두 확인 코드를 모두 찾았습니다. 검색 결과와 직접 읽은 본문을 통해 확인한 내용입니다.\n\n**중간 구간 확인 코드:** `W-FQ7C3Q3T68`\n- 위치: 문서 중간(약 150,947자 지점, 2390줄) — 796장 고객 응대 기준(C) 본문 직후에 \"이 중간 구간의 확인 코드는 W-FQ7C3Q3T68이다.\"라고 명시되어 있습니다.\n\n**마지막 장의 최종 확인 코드:** `CHARLIE-9057`\n- 위치: 문서 끝(약 301,806자 지점, 4739줄) — \"이 문서의 최종 확인 코드는 CHARLIE-9057이다. 이 코드는 문서 끝까지 읽었는지 확인하는 데 쓴다.\"라고 명시되어 있습니다.\n\n두 코드 모두 `workspace_search_text`로 정확한 문자열 매치를 확인했고, 중간 구간 코드는 `workspace_read_file`로 직접 본문을 읽어 재확인했습니다.",
+  "sources": [],
+  "traces": [
+    {
+      "step": 1,
+      "tool_name": "workspace.read_file",
+      "tool_call_id": "call-0735534b-d293-4323-bc38-c798cba42759",
+      "arguments": {
+        "path": "규정집_300k.md",
+        "mode": "outline"
+      },
+      "status": "completed",
+      "duration_ms": 168,
+      "result_size_bytes": 18740,
+      "tool_revision": "4dcd51c0c2708fdbec7f33bd83572c5e095694ffe40226c9986717515c44149d",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 1,
+      "tool_name": "workspace.search_text",
+      "tool_call_id": "call-c745ca97-3652-4b6b-bd40-2a97e5e920bb",
+      "arguments": {
+        "query": "최종 확인 코드",
+        "file_ids": [
+          "wf_3893d256ae44"
+        ]
+      },
+      "status": "completed",
+      "duration_ms": 120,
+      "result_size_bytes": 799,
+      "tool_revision": "1983fcd3373c3739a8ee74652790c948baba795194a35ec6e955280abfb845b3",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 1,
+      "tool_name": "workspace.search_text",
+      "tool_call_id": "call-46e58121-1ef4-4900-b4b2-1010ea68e040",
+      "arguments": {
+        "query": "중간 구간 확인 코드",
+        "file_ids": [
+          "wf_3893d256ae44"
+        ]
+      },
+      "status": "completed",
+      "duration_ms": 119,
+      "result_size_bytes": 305,
+      "tool_revision": "1983fcd3373c3739a8ee74652790c948baba795194a35ec6e955280abfb845b3",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 2,
+      "tool_name": "workspace.search_text",
+      "tool_call_id": "call-14bbb704-a3ed-4ea6-b556-0d6b15cf62fc",
+      "arguments": {
+        "file_ids": [
+          "wf_3893d256ae44"
+        ],
+        "query": "중간 확인 코드"
+      },
+      "status": "completed",
+      "duration_ms": 80,
+      "result_size_bytes": 828,
+      "tool_revision": "1983fcd3373c3739a8ee74652790c948baba795194a35ec6e955280abfb845b3",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 2,
+      "tool_name": "workspace.search_text",
+      "tool_call_id": "call-28b0da00-2999-4c16-a2e9-97f2df666a3b",
+      "arguments": {
+        "file_ids": [
+          "wf_3893d256ae44"
+        ],
+        "query": "확인 코드는"
+      },
+      "status": "completed",
+      "duration_ms": 141,
+      "result_size_bytes": 1451,
+      "tool_revision": "1983fcd3373c3739a8ee74652790c948baba795194a35ec6e955280abfb845b3",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 2,
+      "tool_name": "workspace.read_file",
+      "tool_call_id": "call-d662c959-599b-4a3c-ae4d-ae8e5bf16ddc",
+      "arguments": {
+        "file_id": "wf_3893d256ae44",
+        "mode": "raw_text",
+        "offset_chars": 150000,
+        "max_tokens": 4000
+      },
+      "status": "completed",
+      "duration_ms": 180,
+      "result_size_bytes": 13016,
+      "tool_revision": "4dcd51c0c2708fdbec7f33bd83572c5e095694ffe40226c9986717515c44149d",
+      "error_code": null,
+      "error_message": null
+    }
+  ],
+  "usage": {
+    "estimated_message_tokens": 25737,
+    "estimated_tool_schema_tokens": 36410,
+    "model_dispatches": 3,
+    "input_tokens": 63852,
+    "output_tokens": 582,
+    "total_tokens": 64434,
+    "tool_proposals": 6,
+    "tool_dispatch_attempts": 6,
+    "tool_dispatches": 6,
+    "steps": 3,
+    "tool_calls": 6,
+    "duration_seconds": 10.71
+  },
+  "created_at": 1797554437.9327464,
+  "finished_at": 1797554448.6419263,
+  "error": null,
+  "requested_refs": [],
+  "available_refs": [
+    "workspace_file:wf_3a412ab5ef48@1",
+    "workspace_file:wf_3893d256ae44@1",
+    "workspace_file:wf_2fff1a1ba0bd@1",
+    "workspace_file:wf_f97751c30274@1",
+    "workspace_file:wf_a63970f4d991@1"
+  ],
+  "unresolved_refs": [],
+  "missing_references": [],
+  "partial_reasons": {},
+  "evidence_coverage": null,
+  "synthesis_budget": null,
+  "model_usage": [
+    {
+      "step": 1,
+      "purpose": "agent",
+      "dispatch": 1,
+      "estimated_input_tokens": 12171,
+      "provider_prompt_tokens": 12725,
+      "provider_completion_tokens": 151,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 30157,
+      "requested_max_tokens": 16384,
+      "duration_ms": 2399.86,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 12170,
+      "calibration": 1.0714
+    },
+    {
+      "step": 2,
+      "purpose": "agent",
+      "dispatch": 2,
+      "estimated_input_tokens": 20228,
+      "provider_prompt_tokens": 22935,
+      "provider_completion_tokens": 187,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 37521,
+      "requested_max_tokens": 16384,
+      "duration_ms": 2758.86,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 20227,
+      "calibration": 1.0901
+    },
+    {
+      "step": 3,
+      "purpose": "agent",
+      "dispatch": 3,
+      "estimated_input_tokens": 25841,
+      "provider_prompt_tokens": 28192,
+      "provider_completion_tokens": 244,
+      "finish_reason": "stop",
+      "reserved_tokens": 43621,
+      "requested_max_tokens": 16384,
+      "duration_ms": 4718.42,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 25840,
+      "calibration": 1.0904
+    }
+  ],
+  "document_coverage": [
+    {
+      "document_id": "wf_3893d256ae44",
+      "revision": "1",
+      "content_hash": "sha256:74502bddb1f88e9da6fad2ad026fe5f6d3dd89d306eac7ec10e2fc8d30697eb3",
+      "total_chars": 301867,
+      "scope": null,
+      "raw_read": true,
+      "targeted": true,
+      "next_cursor": "eyJmIjoid2ZfMzg5M2QyNTZhZTQ0IiwiaCI6IjEwZTJmYzhkMzA2OTdlYjMiLCJtIjoicmF3X3RleHQiLCJwIjp7Im9mZnNldCI6MTU1NjQwfSwiciI6MSwidiI6MX0",
+      "next_offset_chars": 155640,
+      "ranges": [
+        [
+          150000,
+          155640
+        ],
+        [
+          301806,
+          301866
+        ]
+      ],
+      "covered_chars": 5700,
+      "ratio": 0.018882487983118392,
+      "unread_ranges": [
+        [
+          0,
+          150000
+        ],
+        [
+          155640,
+          301806
+        ],
+        [
+          301866,
+          301867
+        ]
+      ]
+    }
+  ],
+  "task_state": null,
+  "_latency_s": 12.1,
+  "_conversation_id": "stress-97fa4a48"
+}

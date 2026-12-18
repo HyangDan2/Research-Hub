@@ -1,0 +1,291 @@
+{
+  "root_run_id": "run-attachment-ee45c3306b934d13",
+  "parent_run_id": null,
+  "children": [],
+  "workflow_status": null,
+  "learning_candidates": [
+    {
+      "proposal_id": "learned-s05-c9809d641095b280",
+      "kind": "workflows",
+      "status": "EVALUATING",
+      "revision": "sha256:1f13b63a45c055a4caa960b1702c1f73ae207f56c2d00e9a5d9898ca3142c223"
+    },
+    {
+      "proposal_id": "learned-s05-c9f9d6a9b32f4a25",
+      "kind": "skills",
+      "status": "EVALUATING",
+      "revision": "sha256:0473549c4a02a2861aabd89cc51908ffd4173f9b65cda48885061dd05a16460b"
+    }
+  ],
+  "learning_pending": false,
+  "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "run_id": "run-attachment-ee45c3306b934d13",
+  "agent_id": "general-agent",
+  "session_id": "wpb-att-0795ea9f",
+  "status": "completed",
+  "canonical_outcome": "COMPLETED",
+  "termination_reason": null,
+  "pending_clarification": null,
+  "pending_approval": null,
+  "approval_decisions": [],
+  "format_verification": null,
+  "answer": "첨부 문서(감사보고서.pdf)의 마지막 장(14페이지)에 명시된 최종 확인 코드는 **DELTA-2619**입니다.\n\n근거: 문서의 마지막 부분(\"마지막 장 (확인)\")에 \"이 문서의 최종 확인 코드는 DELTA-2619이다.\"라고 기록되어 있습니다.",
+  "sources": [
+    {
+      "kind": "session_attachment",
+      "id": "att-doc_c0b6fed18182",
+      "title": "감사보고서.pdf",
+      "status": "missing",
+      "reason": "ReferenceAvailability.AVAILABLE"
+    }
+  ],
+  "traces": [
+    {
+      "step": 1,
+      "tool_name": "document.get_outline",
+      "tool_call_id": "call-d9abff56-1aac-4672-bb76-f85e831f5ce3",
+      "arguments": {
+        "doc_id": "att-doc_c0b6fed18182",
+        "limit": 200
+      },
+      "status": "completed",
+      "duration_ms": 643,
+      "result_size_bytes": 5776,
+      "tool_revision": "d62c80cc96f2b2e6bd70d2bfeed3527a8feec5ce589ff67242835fcb2291b3e1",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 2,
+      "tool_name": "document.search",
+      "tool_call_id": "call-91516d0f-9bee-4a06-93e4-c34343489f77",
+      "arguments": {
+        "doc_id": "att-doc_c0b6fed18182",
+        "query": "최종 확인 코드",
+        "limit": 10
+      },
+      "status": "completed",
+      "duration_ms": 97,
+      "result_size_bytes": 10007,
+      "tool_revision": "743dd708e4e88200bc860dd5fa85908e1e49751527a2f53ad3306529eaff0974",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 2,
+      "tool_name": "document.search",
+      "tool_call_id": "call-cfa49629-15d4-4088-8de7-4a8fe2a0b83f",
+      "arguments": {
+        "doc_id": "att-doc_c0b6fed18182",
+        "query": "확인 코드",
+        "limit": 10
+      },
+      "status": "completed",
+      "duration_ms": 72,
+      "result_size_bytes": 9995,
+      "tool_revision": "743dd708e4e88200bc860dd5fa85908e1e49751527a2f53ad3306529eaff0974",
+      "error_code": null,
+      "error_message": null
+    }
+  ],
+  "usage": {
+    "estimated_message_tokens": 17171,
+    "estimated_tool_schema_tokens": 38396,
+    "model_dispatches": 3,
+    "input_tokens": 51606,
+    "output_tokens": 250,
+    "total_tokens": 51856,
+    "tool_proposals": 3,
+    "tool_dispatch_attempts": 3,
+    "tool_dispatches": 3,
+    "steps": 3,
+    "tool_calls": 3,
+    "duration_seconds": 5.74
+  },
+  "created_at": 1797554452.7041123,
+  "finished_at": 1797554458.442492,
+  "error": null,
+  "requested_refs": [
+    "session_attachment:att-doc_c0b6fed18182@1"
+  ],
+  "available_refs": [
+    "workspace_file:wf_3a412ab5ef48@1",
+    "workspace_file:wf_3893d256ae44@1",
+    "workspace_file:wf_2fff1a1ba0bd@1",
+    "workspace_file:wf_f97751c30274@1",
+    "workspace_file:wf_a63970f4d991@1",
+    "session_attachment:att-doc_c0b6fed18182@1"
+  ],
+  "unresolved_refs": [],
+  "missing_references": [],
+  "partial_reasons": {},
+  "evidence_coverage": {
+    "contract_version": "dk/v1",
+    "extension": "evidence-coverage",
+    "status": "covered",
+    "requested": 1,
+    "covered": 1,
+    "missing": 0,
+    "failed": 0,
+    "entries": [
+      {
+        "reference": {
+          "source_type": "session_attachment",
+          "document_id": "att-doc_c0b6fed18182",
+          "file_id": "att-doc_c0b6fed18182",
+          "name": "감사보고서.pdf",
+          "mime_type": "application/pdf",
+          "scope": {
+            "workspace_id": "ws_6307d32fd69d",
+            "conversation_id": "wpb-att-0795ea9f",
+            "session_id": "wpb-att-0795ea9f"
+          },
+          "revision": 1,
+          "analysis_target": "full",
+          "citation_ref": "session_attachment:att-doc_c0b6fed18182@1",
+          "origin": "explicit",
+          "availability": "available",
+          "matched_by": [],
+          "metadata": {
+            "parse_status": "completed",
+            "size_bytes": 24066,
+            "source": "registry"
+          }
+        },
+        "status": "covered",
+        "tool_calls": 3,
+        "reads": 0,
+        "search_calls": 2,
+        "chunks": [
+          "chk_0014",
+          "chk_0003",
+          "chk_0006",
+          "chk_0004",
+          "chk_0005",
+          "chk_0012",
+          "chk_0010",
+          "chk_0011",
+          "chk_0008",
+          "chk_0013"
+        ],
+        "pages": [
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "citation_refs": [
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0014:p14",
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0003:p3",
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0006:p6",
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0004:p4",
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0005:p5",
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0012:p12",
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0010:p10",
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0011:p11",
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0008:p8",
+          "session_attachment:att-doc_c0b6fed18182@1#chk_0013:p13"
+        ],
+        "missing_reason": null,
+        "last_error_code": null
+      }
+    ],
+    "enrichment": {
+      "attempts": 0,
+      "limit": 2,
+      "attempted_refs": []
+    },
+    "budget": {
+      "contract_version": "dk/v1",
+      "extension": "synthesis-budget-reservation",
+      "reserved_tokens": 46530,
+      "evidence_tokens": 186122,
+      "total_input_budget_tokens": 232652
+    },
+    "missing_references": [],
+    "reasons": {}
+  },
+  "synthesis_budget": {
+    "contract_version": "dk/v1",
+    "extension": "synthesis-budget-reservation",
+    "reserved_tokens": 46530,
+    "evidence_tokens": 186122,
+    "total_input_budget_tokens": 232652
+  },
+  "model_usage": [
+    {
+      "step": 1,
+      "purpose": "agent",
+      "dispatch": 1,
+      "estimated_input_tokens": 12995,
+      "provider_prompt_tokens": 13526,
+      "provider_completion_tokens": 50,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 31196,
+      "requested_max_tokens": 16384,
+      "duration_ms": 1480.11,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 12994,
+      "calibration": 1.0756
+    },
+    {
+      "step": 2,
+      "purpose": "agent",
+      "dispatch": 2,
+      "estimated_input_tokens": 15233,
+      "provider_prompt_tokens": 15470,
+      "provider_completion_tokens": 119,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 33097,
+      "requested_max_tokens": 16384,
+      "duration_ms": 1400.58,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 15233,
+      "calibration": 1.0576
+    },
+    {
+      "step": 3,
+      "purpose": "agent",
+      "dispatch": 3,
+      "estimated_input_tokens": 22985,
+      "provider_prompt_tokens": 22610,
+      "provider_completion_tokens": 81,
+      "finish_reason": "stop",
+      "reserved_tokens": 40426,
+      "requested_max_tokens": 16384,
+      "duration_ms": 1449.54,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 22984,
+      "calibration": 1.0354
+    }
+  ],
+  "document_coverage": [
+    {
+      "document_id": "att-doc_c0b6fed18182",
+      "revision": "1",
+      "content_hash": null,
+      "total_chars": null,
+      "scope": null,
+      "raw_read": false,
+      "targeted": false,
+      "next_cursor": null,
+      "next_offset_chars": null,
+      "ranges": [],
+      "covered_chars": 0,
+      "ratio": null,
+      "unread_ranges": null
+    }
+  ],
+  "task_state": null,
+  "_latency_s": 6.1,
+  "_conversation_id": "wpb-att-0795ea9f"
+}

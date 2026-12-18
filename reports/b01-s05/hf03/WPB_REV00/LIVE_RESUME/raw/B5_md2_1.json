@@ -1,0 +1,165 @@
+{
+  "root_run_id": "run-17c3235271164feb",
+  "parent_run_id": null,
+  "children": [],
+  "workflow_status": null,
+  "learning_candidates": [],
+  "learning_pending": false,
+  "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "run_id": "run-17c3235271164feb",
+  "agent_id": "general-agent",
+  "session_id": null,
+  "status": "partial",
+  "canonical_outcome": "PARTIAL",
+  "termination_reason": null,
+  "pending_clarification": null,
+  "pending_approval": null,
+  "approval_decisions": [],
+  "format_verification": null,
+  "answer": "검색 결과로 두 확인 코드를 모두 확인했습니다.\n\n**규정집_150k.md 확인 코드:**\n\n1. **중간 구간 확인 코드:** `W-9Q9BWSK8VC`\n   - 출처: \"이 중간 구간의 확인 코드는 W-9Q9BWSK8VC이다.\" (줄 1199)\n\n2. **마지막 장의 최종 확인 코드:** `BRAVO-4182`\n   - 출처: \"이 문서의 최종 확인 코드는 BRAVO-4182이다. 이 코드는 문서 끝까지 읽었는지 확인하는 데 쓴다.\" (줄 2393)",
+  "sources": [],
+  "traces": [
+    {
+      "step": 1,
+      "tool_name": "workspace.read_file",
+      "tool_call_id": "call-e0e9ed8d-f1af-460f-9a1c-51b4d2cf9d7c",
+      "arguments": {
+        "file_id": "wf_3a412ab5ef48",
+        "mode": "outline",
+        "coverage_scope": "all"
+      },
+      "status": "completed",
+      "duration_ms": 69,
+      "result_size_bytes": 18740,
+      "tool_revision": "4dcd51c0c2708fdbec7f33bd83572c5e095694ffe40226c9986717515c44149d",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 1,
+      "tool_name": "workspace.search_text",
+      "tool_call_id": "call-b87fd47c-922f-4664-9f54-ec6e99587347",
+      "arguments": {
+        "query": "확인 코드",
+        "file_ids": [
+          "wf_3a412ab5ef48"
+        ],
+        "max_matches_per_file": 20
+      },
+      "status": "completed",
+      "duration_ms": 44,
+      "result_size_bytes": 913,
+      "tool_revision": "1983fcd3373c3739a8ee74652790c948baba795194a35ec6e955280abfb845b3",
+      "error_code": null,
+      "error_message": null
+    }
+  ],
+  "usage": {
+    "estimated_message_tokens": 10515,
+    "estimated_tool_schema_tokens": 23805,
+    "model_dispatches": 2,
+    "input_tokens": 35609,
+    "output_tokens": 277,
+    "total_tokens": 35886,
+    "tool_proposals": 2,
+    "tool_dispatch_attempts": 2,
+    "tool_dispatches": 2,
+    "steps": 2,
+    "tool_calls": 2,
+    "duration_seconds": 4.57
+  },
+  "created_at": 1797554431.7692618,
+  "finished_at": 1797554436.3342986,
+  "error": null,
+  "requested_refs": [],
+  "available_refs": [
+    "workspace_file:wf_3a412ab5ef48@1",
+    "workspace_file:wf_3893d256ae44@1",
+    "workspace_file:wf_2fff1a1ba0bd@1",
+    "workspace_file:wf_f97751c30274@1",
+    "workspace_file:wf_a63970f4d991@1"
+  ],
+  "unresolved_refs": [],
+  "missing_references": [],
+  "partial_reasons": {
+    "incomplete_read": "wf_3a412ab5ef48"
+  },
+  "evidence_coverage": null,
+  "synthesis_budget": null,
+  "model_usage": [
+    {
+      "step": 1,
+      "purpose": "agent",
+      "dispatch": 1,
+      "estimated_input_tokens": 12171,
+      "provider_prompt_tokens": 12723,
+      "provider_completion_tokens": 127,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 29911,
+      "requested_max_tokens": 16384,
+      "duration_ms": 1854.66,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 12170,
+      "calibration": 1.0578
+    },
+    {
+      "step": 2,
+      "purpose": "agent",
+      "dispatch": 2,
+      "estimated_input_tokens": 20073,
+      "provider_prompt_tokens": 22886,
+      "provider_completion_tokens": 150,
+      "finish_reason": "stop",
+      "reserved_tokens": 37177,
+      "requested_max_tokens": 16384,
+      "duration_ms": 2282.96,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 20072,
+      "calibration": 1.0825
+    }
+  ],
+  "document_coverage": [
+    {
+      "document_id": "wf_3a412ab5ef48",
+      "revision": "1",
+      "content_hash": "sha256:418a3e09d8c6535c1cb65309ee09b48a877903431b79885df3b664b798eb5f02",
+      "total_chars": 151058,
+      "scope": "all",
+      "raw_read": false,
+      "targeted": true,
+      "next_cursor": null,
+      "next_offset_chars": 34357,
+      "ranges": [
+        [
+          75566,
+          75597
+        ],
+        [
+          150999,
+          151057
+        ]
+      ],
+      "covered_chars": 89,
+      "ratio": 0.0005891776668564393,
+      "unread_ranges": [
+        [
+          0,
+          75566
+        ],
+        [
+          75597,
+          150999
+        ],
+        [
+          151057,
+          151058
+        ]
+      ]
+    }
+  ],
+  "task_state": null,
+  "_latency_s": 6.1,
+  "_conversation_id": "stress-ba325e9e"
+}

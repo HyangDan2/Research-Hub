@@ -1,0 +1,21 @@
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+______ test_search_excerpts_do_not_downgrade_an_unscoped_partial_raw_read ______
+
+    def test_search_excerpts_do_not_downgrade_an_unscoped_partial_raw_read():
+        coverage = DocumentCoverage()
+        coverage.record("workspace.read_file", page(0, 15))
+        coverage.record("workspace.search_text", json.dumps({"matches": [{
+            "file_id": "doc", "revision": 1, "total_chars": 90,
+            "hits": [{"text": "match", "returned_char_range": [55, 60]}],
+        }]}))
+>       assert list(coverage.unverified_full_reads()) == ["doc"]
+E       AssertionError: assert [] == ['doc']
+E
+E         Right contains one more item: 'doc'
+E         Use -v to get more diff
+
+tests/test_wpb_document_coverage.py:55: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wpb_document_coverage.py::test_search_excerpts_do_not_downgrade_an_unscoped_partial_raw_read
+1 failed, 3 passed in 0.04s

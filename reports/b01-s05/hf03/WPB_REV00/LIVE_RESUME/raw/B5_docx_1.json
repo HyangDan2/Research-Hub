@@ -1,0 +1,295 @@
+{
+  "root_run_id": "run-attachment-d2d7a70197b5456d",
+  "parent_run_id": null,
+  "children": [],
+  "workflow_status": null,
+  "learning_candidates": [
+    {
+      "proposal_id": "learned-s05-61a07b01de893df2",
+      "kind": "workflows",
+      "status": "EVALUATING",
+      "revision": "sha256:f21e03dae3bc91728f3d00405aaa905d8c7fd164fb39a054f7461e72d8b431b0"
+    },
+    {
+      "proposal_id": "learned-s05-c91e60e6f6785365",
+      "kind": "skills",
+      "status": "EVALUATING",
+      "revision": "sha256:f9e35d0faa2668a03b31c7de2fb9871ceac97905f67a533249e8dc9f4d48fdaf"
+    }
+  ],
+  "learning_pending": false,
+  "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "run_id": "run-attachment-d2d7a70197b5456d",
+  "agent_id": "general-agent",
+  "session_id": "wpb-att-c60e850d",
+  "status": "completed",
+  "canonical_outcome": "COMPLETED",
+  "termination_reason": null,
+  "pending_clarification": null,
+  "pending_approval": null,
+  "approval_decisions": [],
+  "format_verification": null,
+  "answer": "첨부 문서(운영매뉴얼.docx)의 마지막 부분인 \"마지막 장 (확인)\" 섹션에서 확인한 최종 확인 코드는 다음과 같습니다.\n\n**ECHO-3348**\n\n근거: 문서 검색 결과, 섹션 \"마지막 장 (확인)\"(chk_0122)의 스니펫에 \"이 문서의 최종 확인 코드는 ECHO-3348이다.\"라고 명시되어 있습니다.",
+  "sources": [
+    {
+      "kind": "session_attachment",
+      "id": "att-doc_57eb2c21a735",
+      "title": "운영매뉴얼.docx",
+      "status": "missing",
+      "reason": "ReferenceAvailability.AVAILABLE"
+    }
+  ],
+  "traces": [
+    {
+      "step": 1,
+      "tool_name": "document.get_outline",
+      "tool_call_id": "call-5b9f9a4e-6c7b-48fb-ab95-2fc0b3b6510d",
+      "arguments": {
+        "doc_id": "att-doc_57eb2c21a735",
+        "limit": 200
+      },
+      "status": "completed",
+      "duration_ms": 18,
+      "result_size_bytes": 43257,
+      "tool_revision": "d62c80cc96f2b2e6bd70d2bfeed3527a8feec5ce589ff67242835fcb2291b3e1",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 2,
+      "tool_name": "document.read_chunk",
+      "tool_call_id": "call-9014227a-c2a6-430d-aaea-e0844577a715",
+      "arguments": {
+        "doc_id": "att-doc_57eb2c21a735",
+        "chunk_id": "sec_122"
+      },
+      "status": "failed",
+      "duration_ms": 41,
+      "result_size_bytes": null,
+      "tool_revision": "122203ad4347f40ae0b03748a5ef6e2a78811c4b9cad75bd5fd73035117cfd65",
+      "error_code": "invalid_request",
+      "error_message": "invalid_request: the document has no chunk with this id"
+    },
+    {
+      "step": 3,
+      "tool_name": "document.search",
+      "tool_call_id": "call-7efe8ccd-260e-47f0-94d2-a577249c6fb7",
+      "arguments": {
+        "doc_id": "att-doc_57eb2c21a735",
+        "query": "마지막 장 확인 코드",
+        "limit": 10
+      },
+      "status": "completed",
+      "duration_ms": 197,
+      "result_size_bytes": 7319,
+      "tool_revision": "743dd708e4e88200bc860dd5fa85908e1e49751527a2f53ad3306529eaff0974",
+      "error_code": null,
+      "error_message": null
+    }
+  ],
+  "usage": {
+    "estimated_message_tokens": 54793,
+    "estimated_tool_schema_tokens": 48877,
+    "model_dispatches": 4,
+    "input_tokens": 103839,
+    "output_tokens": 323,
+    "total_tokens": 104162,
+    "tool_proposals": 3,
+    "tool_dispatch_attempts": 3,
+    "tool_dispatches": 3,
+    "steps": 4,
+    "tool_calls": 3,
+    "duration_seconds": 9.1
+  },
+  "created_at": 1797554460.1143153,
+  "finished_at": 1797554469.211329,
+  "error": null,
+  "requested_refs": [
+    "session_attachment:att-doc_57eb2c21a735@1"
+  ],
+  "available_refs": [
+    "workspace_file:wf_3a412ab5ef48@1",
+    "workspace_file:wf_3893d256ae44@1",
+    "workspace_file:wf_2fff1a1ba0bd@1",
+    "workspace_file:wf_f97751c30274@1",
+    "workspace_file:wf_a63970f4d991@1",
+    "session_attachment:att-doc_57eb2c21a735@1"
+  ],
+  "unresolved_refs": [],
+  "missing_references": [],
+  "partial_reasons": {},
+  "evidence_coverage": {
+    "contract_version": "dk/v1",
+    "extension": "evidence-coverage",
+    "status": "covered",
+    "requested": 1,
+    "covered": 1,
+    "missing": 0,
+    "failed": 0,
+    "entries": [
+      {
+        "reference": {
+          "source_type": "session_attachment",
+          "document_id": "att-doc_57eb2c21a735",
+          "file_id": "att-doc_57eb2c21a735",
+          "name": "운영매뉴얼.docx",
+          "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "scope": {
+            "workspace_id": "ws_6307d32fd69d",
+            "conversation_id": "wpb-att-c60e850d",
+            "session_id": "wpb-att-c60e850d"
+          },
+          "revision": 1,
+          "analysis_target": "full",
+          "citation_ref": "session_attachment:att-doc_57eb2c21a735@1",
+          "origin": "explicit",
+          "availability": "available",
+          "matched_by": [],
+          "metadata": {
+            "parse_status": "completed",
+            "size_bytes": 40018,
+            "source": "registry"
+          }
+        },
+        "status": "covered",
+        "tool_calls": 3,
+        "reads": 1,
+        "search_calls": 1,
+        "chunks": [
+          "chk_0122",
+          "chk_0089",
+          "chk_0059",
+          "chk_0119",
+          "chk_0079",
+          "chk_0099",
+          "chk_0039",
+          "chk_0029",
+          "chk_0038",
+          "chk_0019"
+        ],
+        "pages": [],
+        "citation_refs": [
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0122",
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0089",
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0059",
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0119",
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0079",
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0099",
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0039",
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0029",
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0038",
+          "session_attachment:att-doc_57eb2c21a735@1#chk_0019"
+        ],
+        "missing_reason": null,
+        "last_error_code": null
+      }
+    ],
+    "enrichment": {
+      "attempts": 0,
+      "limit": 2,
+      "attempted_refs": []
+    },
+    "budget": {
+      "contract_version": "dk/v1",
+      "extension": "synthesis-budget-reservation",
+      "reserved_tokens": 46530,
+      "evidence_tokens": 186122,
+      "total_input_budget_tokens": 232652
+    },
+    "missing_references": [],
+    "reasons": {}
+  },
+  "synthesis_budget": {
+    "contract_version": "dk/v1",
+    "extension": "synthesis-budget-reservation",
+    "reserved_tokens": 46530,
+    "evidence_tokens": 186122,
+    "total_input_budget_tokens": 232652
+  },
+  "model_usage": [
+    {
+      "step": 1,
+      "purpose": "agent",
+      "dispatch": 1,
+      "estimated_input_tokens": 13014,
+      "provider_prompt_tokens": 13554,
+      "provider_completion_tokens": 52,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 30471,
+      "requested_max_tokens": 16384,
+      "duration_ms": 1750.32,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 13013,
+      "calibration": 1.0373
+    },
+    {
+      "step": 2,
+      "purpose": "agent",
+      "dispatch": 2,
+      "estimated_input_tokens": 29339,
+      "provider_prompt_tokens": 28882,
+      "provider_completion_tokens": 76,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 45484,
+      "requested_max_tokens": 16384,
+      "duration_ms": 2103.55,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 29338,
+      "calibration": 1.0214
+    },
+    {
+      "step": 3,
+      "purpose": "agent",
+      "dispatch": 3,
+      "estimated_input_tokens": 29698,
+      "provider_prompt_tokens": 29147,
+      "provider_completion_tokens": 90,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 45298,
+      "requested_max_tokens": 16384,
+      "duration_ms": 1462.5,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 29697,
+      "calibration": 1.0094
+    },
+    {
+      "step": 4,
+      "purpose": "agent",
+      "dispatch": 4,
+      "estimated_input_tokens": 32947,
+      "provider_prompt_tokens": 32256,
+      "provider_completion_tokens": 105,
+      "finish_reason": "stop",
+      "reserved_tokens": 47953,
+      "requested_max_tokens": 16384,
+      "duration_ms": 2644.77,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 32946,
+      "calibration": 1.0003
+    }
+  ],
+  "document_coverage": [
+    {
+      "document_id": "att-doc_57eb2c21a735",
+      "revision": "1",
+      "content_hash": null,
+      "total_chars": null,
+      "scope": null,
+      "raw_read": false,
+      "targeted": false,
+      "next_cursor": null,
+      "next_offset_chars": null,
+      "ranges": [],
+      "covered_chars": 0,
+      "ratio": null,
+      "unread_ranges": null
+    }
+  ],
+  "task_state": null,
+  "_latency_s": 10.2,
+  "_conversation_id": "wpb-att-c60e850d"
+}

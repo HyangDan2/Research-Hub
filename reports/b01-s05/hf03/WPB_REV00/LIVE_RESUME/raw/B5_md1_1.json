@@ -1,0 +1,229 @@
+{
+  "root_run_id": "run-3fe558bce9584400",
+  "parent_run_id": null,
+  "children": [],
+  "workflow_status": null,
+  "learning_candidates": [],
+  "learning_pending": false,
+  "model_label": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "run_id": "run-3fe558bce9584400",
+  "agent_id": "general-agent",
+  "session_id": null,
+  "status": "partial",
+  "canonical_outcome": "PARTIAL",
+  "termination_reason": null,
+  "pending_clarification": null,
+  "pending_approval": null,
+  "approval_decisions": [],
+  "format_verification": null,
+  "answer": "규정집_60k.md에서 확인한 두 확인 코드는 다음과 같습니다.\n\n- **중간 구간 확인 코드**: `W-XUTHXCZNMK` (161장 숙박비 기준 직후, 약 30,000자 지점)\n- **마지막 장 최종 확인 코드**: `ALPHA-7731` (320장 마지막 장(확인), 문서 끝)\n\n두 코드 모두 파일 본문을 직접 읽어 확인한 값입니다.",
+  "sources": [],
+  "traces": [
+    {
+      "step": 1,
+      "tool_name": "workspace.read_file",
+      "tool_call_id": "call-56ea635f-7611-485c-985e-a4854cc902f8",
+      "arguments": {
+        "path": "규정집_60k.md",
+        "mode": "outline"
+      },
+      "status": "completed",
+      "duration_ms": 21,
+      "result_size_bytes": 18735,
+      "tool_revision": "4dcd51c0c2708fdbec7f33bd83572c5e095694ffe40226c9986717515c44149d",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 2,
+      "tool_name": "workspace.read_file",
+      "tool_call_id": "call-0cf74f2a-79f9-407a-b0fb-15b288f4c123",
+      "arguments": {
+        "path": "규정집_60k.md",
+        "mode": "raw_text",
+        "offset_chars": 0,
+        "end_offset_chars": 1000
+      },
+      "status": "completed",
+      "duration_ms": 18,
+      "result_size_bytes": 19042,
+      "tool_revision": "4dcd51c0c2708fdbec7f33bd83572c5e095694ffe40226c9986717515c44149d",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 2,
+      "tool_name": "workspace.read_file",
+      "tool_call_id": "call-135bbd75-d315-4311-960d-b49dfa28386e",
+      "arguments": {
+        "path": "규정집_60k.md",
+        "mode": "raw_text",
+        "offset_chars": 59486,
+        "end_offset_chars": 60486
+      },
+      "status": "completed",
+      "duration_ms": 34,
+      "result_size_bytes": 2935,
+      "tool_revision": "4dcd51c0c2708fdbec7f33bd83572c5e095694ffe40226c9986717515c44149d",
+      "error_code": null,
+      "error_message": null
+    },
+    {
+      "step": 3,
+      "tool_name": "workspace.read_file",
+      "tool_call_id": "call-b3d6a711-427f-4110-9ff2-cb4f9b99f9d8",
+      "arguments": {
+        "path": "규정집_60k.md",
+        "mode": "raw_text",
+        "offset_chars": 29000,
+        "end_offset_chars": 30000
+      },
+      "status": "completed",
+      "duration_ms": 24,
+      "result_size_bytes": 19053,
+      "tool_revision": "4dcd51c0c2708fdbec7f33bd83572c5e095694ffe40226c9986717515c44149d",
+      "error_code": null,
+      "error_message": null
+    }
+  ],
+  "usage": {
+    "estimated_message_tokens": 49829,
+    "estimated_tool_schema_tokens": 47167,
+    "model_dispatches": 4,
+    "input_tokens": 99919,
+    "output_tokens": 377,
+    "total_tokens": 100296,
+    "tool_proposals": 4,
+    "tool_dispatch_attempts": 4,
+    "tool_dispatches": 4,
+    "steps": 4,
+    "tool_calls": 4,
+    "duration_seconds": 10.29
+  },
+  "created_at": 1797554419.6320887,
+  "finished_at": 1797554429.9197335,
+  "error": null,
+  "requested_refs": [],
+  "available_refs": [
+    "workspace_file:wf_3a412ab5ef48@1",
+    "workspace_file:wf_3893d256ae44@1",
+    "workspace_file:wf_2fff1a1ba0bd@1",
+    "workspace_file:wf_f97751c30274@1",
+    "workspace_file:wf_a63970f4d991@1"
+  ],
+  "unresolved_refs": [],
+  "missing_references": [],
+  "partial_reasons": {
+    "incomplete_read": "wf_2fff1a1ba0bd"
+  },
+  "evidence_coverage": null,
+  "synthesis_budget": null,
+  "model_usage": [
+    {
+      "step": 1,
+      "purpose": "agent",
+      "dispatch": 1,
+      "estimated_input_tokens": 12170,
+      "provider_prompt_tokens": 12716,
+      "provider_completion_tokens": 43,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 29506,
+      "requested_max_tokens": 16384,
+      "duration_ms": 995.96,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 12169,
+      "calibration": 1.0354
+    },
+    {
+      "step": 2,
+      "purpose": "agent",
+      "dispatch": 2,
+      "estimated_input_tokens": 19587,
+      "provider_prompt_tokens": 22300,
+      "provider_completion_tokens": 147,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 36345,
+      "requested_max_tokens": 16384,
+      "duration_ms": 2262.73,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 19586,
+      "calibration": 1.0664
+    },
+    {
+      "step": 3,
+      "purpose": "agent",
+      "dispatch": 3,
+      "estimated_input_tokens": 27287,
+      "provider_prompt_tokens": 29361,
+      "provider_completion_tokens": 77,
+      "finish_reason": "tool_calls",
+      "reserved_tokens": 44855,
+      "requested_max_tokens": 16384,
+      "duration_ms": 1824.62,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 27286,
+      "calibration": 1.0693
+    },
+    {
+      "step": 4,
+      "purpose": "agent",
+      "dispatch": 4,
+      "estimated_input_tokens": 33897,
+      "provider_prompt_tokens": 35542,
+      "provider_completion_tokens": 110,
+      "finish_reason": "stop",
+      "reserved_tokens": 51826,
+      "requested_max_tokens": 16384,
+      "duration_ms": 4355.25,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "gateway_prompt_estimate": 33896,
+      "calibration": 1.0631
+    }
+  ],
+  "document_coverage": [
+    {
+      "document_id": "wf_2fff1a1ba0bd",
+      "revision": "1",
+      "content_hash": "sha256:8e09be6218aea608e6bd02d63b4b5abaf41f48e45113b81067b5f250e83dedcc",
+      "total_chars": 60486,
+      "scope": null,
+      "raw_read": true,
+      "targeted": false,
+      "next_cursor": "eyJmIjoid2ZfMmZmZjFhMWJhMGJkIiwiaCI6IjY3YjVmMjUwZTgzZGVkY2MiLCJtIjoicmF3X3RleHQiLCJwIjp7Im9mZnNldCI6Mzc0NjZ9LCJyIjoxLCJ2IjoxfQ",
+      "next_offset_chars": 37466,
+      "ranges": [
+        [
+          0,
+          8400
+        ],
+        [
+          29000,
+          37466
+        ],
+        [
+          59486,
+          60486
+        ]
+      ],
+      "covered_chars": 17866,
+      "ratio": 0.29537413616374036,
+      "unread_ranges": [
+        [
+          8400,
+          29000
+        ],
+        [
+          37466,
+          59486
+        ]
+      ]
+    }
+  ],
+  "task_state": null,
+  "_latency_s": 12.1,
+  "_conversation_id": "stress-2bd6d767"
+}
