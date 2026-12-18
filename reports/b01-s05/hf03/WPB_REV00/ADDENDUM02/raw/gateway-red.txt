@@ -1,0 +1,28 @@
+[LOCAL_PATH] PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+....FF                                                                   [100%]
+=================================== FAILURES ===================================
+______ test_configured_account_slot_spaces_dispatches_and_persists_usage _______
+
+    def test_configured_account_slot_spaces_dispatches_and_persists_usage():
+        with TemporaryDirectory(dir="/tmp", prefix="qa-bridge-pace-") as directory:
+            now = [1000.0]
+            db = Path(directory) / "slot.sqlite3"
+>           slot = Slot(db, clock=lambda: now[0], requests_per_minute=30)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Slot.__init__() got an unexpected keyword argument 'requests_per_minute'
+
+test_bridge.py:223: TypeError
+__________ test_paced_queue_deadline_and_cancellation_do_not_reserve ___________
+
+    def test_paced_queue_deadline_and_cancellation_do_not_reserve():
+>       from bridge import _reserve_waiting
+E       ImportError: cannot import name '_reserve_waiting' from 'bridge' ([LOCAL_PATH]
+
+test_bridge.py:244: ImportError
+=========================== short test summary info ============================
+FAILED test_bridge.py::test_configured_account_slot_spaces_dispatches_and_persists_usage
+FAILED test_bridge.py::test_paced_queue_deadline_and_cancellation_do_not_reserve
+2 failed, 4 passed in 0.13s

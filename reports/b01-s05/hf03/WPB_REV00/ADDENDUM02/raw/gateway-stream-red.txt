@@ -1,0 +1,16 @@
+[LOCAL_PATH] PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........F                                                                [100%]
+=================================== FAILURES ===================================
+___________ test_stream_disconnect_before_first_body_releases_queue ____________
+
+    def test_stream_disconnect_before_first_body_releases_queue():
+>       from bridge import QueuedStreamingResponse
+E       ImportError: cannot import name 'QueuedStreamingResponse' from 'bridge' ([LOCAL_PATH] Did you mean: 'StreamingResponse'?
+
+test_bridge.py:336: ImportError
+=========================== short test summary info ============================
+FAILED test_bridge.py::test_stream_disconnect_before_first_body_releases_queue
+1 failed, 8 passed in 2.17s

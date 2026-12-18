@@ -1,0 +1,57 @@
+....F                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_terminal_coverage_reason_is_derived_from_the_current_ranges _______
+
+    def test_terminal_coverage_reason_is_derived_from_the_current_ranges():
+        from app.runtime.state import AgentState
+
+        state = AgentState(run_id="partial-read")
+        state.runtime_partial_reasons["tool_timeout"] = "A source segment could not be summarized in full."
+        state.document_coverage.record("workspace.read_file", page(0, 15))
+        state.document_coverage.record("workspace.search_text", json.dumps({"matches": [{
+            "file_id": "doc", "revision": 1, "total_chars": 90,
+            "hits": [{"text": "match", "returned_char_range": [55, 60]}],
+        }]}))
+>       state.record_document_completeness()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_wpb_document_coverage.py:69:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = AgentState(run_id='partial-read', root_run_id=None, parent_run_id=None, delegation_budget=None, delegate=None, delegat...ive_tool_policy=True, backing_store=None, required_artifacts=[], inferred_required_artifacts=[], delivery_verdict=None)
+item = 'record_document_completeness'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'AgentState' object has no attribute 'record_document_completeness'
+
+.venv-wpb/lib/python3.12/site-packages/pydantic/main.py:1110: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_wpb_document_coverage.py::test_terminal_coverage_reason_is_derived_from_the_current_ranges
+1 failed, 4 passed in 0.04s
