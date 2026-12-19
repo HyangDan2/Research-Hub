@@ -14,6 +14,7 @@ const DEEP_LINKS: Array<[string, string]> = [
   ['/publications/PR-001', '/publications/:publicationId'],
   ['/evidence', '/evidence'],
   ['/roadmap', '/roadmap'],
+  ['/mission', '/mission'],
 ];
 
 describe('hash routing (QA-18)', () => {
@@ -47,6 +48,7 @@ describe('top navigation (UI-02)', () => {
       'Publications',
       'Evidence',
       'Roadmap',
+      'Mission Control',
     ]);
   });
 

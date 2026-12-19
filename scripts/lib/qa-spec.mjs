@@ -26,6 +26,7 @@ export const ROUTES = [
   { key: 'benchmarks-chai', hash: '#/benchmarks/R-004', heading: 'CHAI Core Suite' },
   { key: 'evidence-chai', hash: '#/evidence/R-004', heading: 'Evidence' },
   { key: 'roadmap', hash: '#/roadmap', heading: 'Roadmap' },
+  { key: 'mission', hash: '#/mission', heading: 'Development Mission Control' },
 ];
 
 /** Same-origin hosts the theme contract shares `localStorage['hd2-theme']` with. */

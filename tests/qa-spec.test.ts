@@ -51,6 +51,7 @@ describe('deep links (DEPLOY-01 / QA-18)', () => {
       '#/benchmarks/R-004',
       '#/evidence/R-004',
       '#/roadmap',
+      '#/mission',
     ]);
   });
 
