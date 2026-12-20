@@ -1,0 +1,17 @@
+--- server-hq-778f4f9
++++ deployed-v3-qa
+@@ -29,2 +29,2 @@
+-MAX_CONTEXT_TOKENS = 10_000
+-MAX_OUTPUT_TOKENS = 1_024
++MAX_CONTEXT_TOKENS = 262_144  # CLOSE-02 (PO): route hd2ai-beta-qa 256k
++MAX_OUTPUT_TOKENS = 16_384  # CLOSE-02 (PO)
+@@ -32 +32 @@
+-CALL_TIMEOUT = 15
++CALL_TIMEOUT = 300  # tool-calling agent turns need more than 15 s to the first byte
+@@ -281,0 +282,2 @@
++        if isinstance(payload, dict) and "model" not in payload:
++            payload["model"] = ROUTE  # WO-INT-03: AGCore addresses the route by URL, not by a model field
+@@ -296 +298,2 @@
+-        if len(body) > MAX_CONTEXT_TOKENS - max_tokens - PROMPT_HEADROOM:
++        # CLOSE-02 TG: estimated tokens (UTF-8 bytes / 3, rounded up), not bytes.
++        if -(-len(body) // 3) > MAX_CONTEXT_TOKENS - max_tokens - PROMPT_HEADROOM:

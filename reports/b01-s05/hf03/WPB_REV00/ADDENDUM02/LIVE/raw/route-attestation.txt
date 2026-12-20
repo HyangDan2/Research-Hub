@@ -1,0 +1,9 @@
+acb61d10e51bc1006000fc9a30df88d34362cd1a7be3742688fdb3653ff35bf0  /opt/hd2ai-beta-qa/runtime-staging/source-staging/qa-code-wpb-add02-778f4f9/services/hd2ai-beta-qa/deploy/qa-gateway/bridge.py
+ff8b528efddee95a155a01e979dbecf15532cecb83e4ad43f055d06c352ac19c  /opt/hd2ai-beta-qa/runtime-staging/source-staging/qa-code-wpb-nvnew-20261219/services/hd2ai-beta-qa/deploy/qa-gateway/bridge.py
+Environment=QA_GATEWAY_REQUESTS_PER_MINUTE=30
+ExecStart=/opt/hd2ai-beta-qa/runtime-staging/venvs/adapter/bin/python -B -m uvicorn --app-dir /opt/hd2ai-beta-qa/runtime-staging/source-staging/qa-code-wpb-add02-778f4f9/services/hd2ai-beta-qa/deploy/qa-gateway bridge:create_from_env --factory --fd 3 --no-access-log --log-level warning
+# /etc/systemd/system/hd2ai-beta-qa-gateway-bridge.service.d/99-nvnew-20261219.conf
+ExecStart=/opt/hd2ai-beta-qa/runtime-staging/venvs/adapter/bin/python -B -m uvicorn --app-dir /opt/hd2ai-beta-qa/runtime-staging/source-staging/qa-code-wpb-nvnew-20261219/services/hd2ai-beta-qa/deploy/qa-gateway bridge:create_from_env --factory --fd 3 --no-access-log --log-level warning
+Environment=QA_GATEWAY_ROUTE_VERSION=4
+ExecMainStartTimestamp=Sat 2026-12-19 10:41:32 KST
+HTTP_429_STOP_MARKER=absent
