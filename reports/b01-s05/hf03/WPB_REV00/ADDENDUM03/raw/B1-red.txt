@@ -1,0 +1,58 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_node_external_terminal_event_is_recorded_once[failed-run.failed] _____
+
+tmp_path = PosixPath('[TMP_PATH]')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109359250>
+status = 'failed', event_name = 'run.failed'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("status, event_name", [("failed", "run.failed"), ("cancelled", "run.cancelled")])
+    async def test_node_external_terminal_event_is_recorded_once(tmp_path, monkeypatch, status, event_name):
+        store = TrajectoryEventStore(tmp_path / "trajectory.db")
+        logger = TrajectoryLogger(store)
+        monkeypatch.setattr(settings, "TRAJECTORY_ENABLED", True)
+        monkeypatch.setattr("app.tracing.store.get_trajectory_logger", lambda: logger)
+        state = AgentState(run_id="run-offline-terminal", status=status)
+        session = AgentRunSession(state)
+        await asyncio.gather(session.emit(event_name, {}), session.emit(event_name, {}))
+        final = [entry for entry in store.list_events(run_id=state.run_id) if entry.get("terminal_status")]
+>       assert [(entry["terminal_status"], entry["outcome"]) for entry in final] == [
+            (state.status, AgentRunner.canonical_outcome(state)),
+        ]
+E       AssertionError: assert [] == [('failed', 'FAILED')]
+E
+E         Right contains one more item: ('failed', 'FAILED')
+E         Use -v to get more diff
+
+tests/test_wpb_add03_termination.py:23: AssertionError
+_ test_node_external_terminal_event_is_recorded_once[cancelled-run.cancelled] __
+
+tmp_path = PosixPath('[TMP_PATH]')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109359340>
+status = 'cancelled', event_name = 'run.cancelled'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("status, event_name", [("failed", "run.failed"), ("cancelled", "run.cancelled")])
+    async def test_node_external_terminal_event_is_recorded_once(tmp_path, monkeypatch, status, event_name):
+        store = TrajectoryEventStore(tmp_path / "trajectory.db")
+        logger = TrajectoryLogger(store)
+        monkeypatch.setattr(settings, "TRAJECTORY_ENABLED", True)
+        monkeypatch.setattr("app.tracing.store.get_trajectory_logger", lambda: logger)
+        state = AgentState(run_id="run-offline-terminal", status=status)
+        session = AgentRunSession(state)
+        await asyncio.gather(session.emit(event_name, {}), session.emit(event_name, {}))
+        final = [entry for entry in store.list_events(run_id=state.run_id) if entry.get("terminal_status")]
+>       assert [(entry["terminal_status"], entry["outcome"]) for entry in final] == [
+            (state.status, AgentRunner.canonical_outcome(state)),
+        ]
+E       AssertionError: assert [] == [('cancelled', 'CANCELLED')]
+E
+E         Right contains one more item: ('cancelled', 'CANCELLED')
+E         Use -v to get more diff
+
+tests/test_wpb_add03_termination.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wpb_add03_termination.py::test_node_external_terminal_event_is_recorded_once[failed-run.failed]
+FAILED tests/test_wpb_add03_termination.py::test_node_external_terminal_event_is_recorded_once[cancelled-run.cancelled]
+2 failed in 0.44s

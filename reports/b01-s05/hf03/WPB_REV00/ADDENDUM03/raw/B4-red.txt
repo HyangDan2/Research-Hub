@@ -1,0 +1,78 @@
+[LOCAL_PATH] PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_observed_identity_and_mismatch_block_provider_post ____________
+
+    def test_observed_identity_and_mismatch_block_provider_post():
+        async def run(state):
+            gateway = FakeGateway()
+            socket = state / "gateway.sock"
+            async with await asyncio.start_unix_server(gateway.respond, path=socket):
+                app = create_app(socket, state, 1, requests_per_minute=30,
+                                 profile={"gateway_revision": 777, "requests_per_minute": 30,
+                                          "admission_retention_seconds": 3600})
+                async with app.router.lifespan_context(app), httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=app), base_url="http://test.invalid",
+                ) as client:
+                    gateway.credential_reference = "synthetic-credential-reference"
+                    limits = (await client.get(PREFIX + "/limits", headers=HEADERS)).json()
+                    identity = limits["qa_identity"]
+                    assert "credential_reference" not in limits
+                    assert identity["gateway_revision"] == 777 and identity["route_version"] == 1
+                    assert identity["policy"]["min_spacing_seconds"] == 2
+                    assert len(identity["credential_reference_sha256"]) == 64
+                    assert len(identity["bridge_source_sha256"]) == 64
+                    changed = await client.post(PREFIX + "/chat/completions", json=CHAT,
+                                                headers={**HEADERS, "X-QA-Identity": "wrong"})
+                    assert changed.status_code == 409 and not gateway.post_times
+                    gateway.version = 2
+                    changed = await client.post(PREFIX + "/chat/completions", json=CHAT, headers=HEADERS)
+                    assert changed.status_code == 503 and not gateway.post_times
+                    gateway.version = 1
+                    assert (await client.post(PREFIX + "/chat/completions", json=CHAT,
+                                              headers={**HEADERS, "X-QA-Identity": identity["identity_sha256"]})).status_code == 200
+                    result = (await client.get(PREFIX + "/admission?after=0", headers=HEADERS)).json()
+                    assert result["qa_identity"] == identity
+                    assert result["dispatches"][0]["prompt"] == 12
+                    assert "holder" not in result["dispatches"][0]
+                    assert result["dispatches"][0]["dispatched"] == 1
+                    gateway.contract_version_sequence = [1, 2]
+                    rejected = await client.post(PREFIX + "/chat/completions", json=CHAT, headers=HEADERS)
+                    assert rejected.status_code == 409 and len(gateway.post_times) == 1
+                    result = (await client.get(PREFIX + "/admission?after=0", headers=HEADERS)).json()
+                    assert [row["dispatched"] for row in result["dispatches"]] == [1, 0]
+
+        with TemporaryDirectory(dir="/tmp", prefix="qa-bridge-") as directory:
+>           asyncio.run(run(Path(directory)))
+
+test_bridge.py:407:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+[LOCAL_PATH] in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+[LOCAL_PATH] in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[LOCAL_PATH] in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+state = PosixPath('/tmp/qa-bridge-c4rbaeo7')
+
+    async def run(state):
+        gateway = FakeGateway()
+        socket = state / "gateway.sock"
+        async with await asyncio.start_unix_server(gateway.respond, path=socket):
+>           app = create_app(socket, state, 1, requests_per_minute=30,
+                             profile={"gateway_revision": 777, "requests_per_minute": 30,
+                                      "admission_retention_seconds": 3600})
+E           TypeError: create_app() got an unexpected keyword argument 'profile'
+
+test_bridge.py:372: TypeError
+=========================== short test summary info ============================
+FAILED test_bridge.py::test_observed_identity_and_mismatch_block_provider_post
+1 failed, 9 deselected in 0.06s
