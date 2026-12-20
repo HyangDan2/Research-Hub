@@ -34,7 +34,7 @@
 ## 4. 강제 UAT 정책
 - [AGCore AGENTS.md](https://github.com/HyangDan2/AGPilot0005/blob/0e77cdc3b4b65396a15751a3cbb266a5e4775127/AGENTS.md), [Server-HQ HARNESS_GUIDE.md](https://github.com/HyangDan2/Server-HQ/blob/ba508d31e5db3c00fd4f8e934fdb41d2e0bcdf53/docs/HARNESS_GUIDE.md) 준수.
 - 별도 QA Bridge 신설·증설·개편 금지. 실제 HD2AI Beta 제품 경로에서 Mac mini Chrome, 기존 Gateway/NVIDIA 연결로 검증. 세션 만료 시 Human Officer에게 기존 Beta 계정으로 로그인 요청하고 이어서 테스트. 별도 인증/권한 테스트·계정 변경 금지; Public/Production 및 승인 외 공유 서비스 보호. 429 즉시 중단.
-- 차기 Live 승인 시 B1 3/3: 80/80, 근거 일치, 각 누적 추정 ≤161K, 180초 내 유효 완료, 허위 완료 0. 실제 provider usage와 결측 별도 표시. B1 통과 후 잔여 B/H 평가. Mock을 Live PASS로 대체하지 않는다.
+- 차기 Live 승인 시 B1 3/3: 600초 내 80/80 유효 완료, 근거 일치, 허위 완료 0(PO 개정 오더: 시간·토큰·161K 기준은 측정·기록만 하며 1단계 합격 판정에 미사용). 실제 provider usage와 결측 별도 표시. B1 통과 후 잔여 B/H 평가. Mock을 Live PASS로 대체하지 않는다.
 - PPTX 생성/승인 오류, Artifact Explorer, 메모리 경량화는 별도 backlog로 유지한다.
 
 ## 5. 관리 상태
