@@ -12,6 +12,43 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
+from execution_artifacts import measure_execution
+
+
+class MetadataRateLimited(RuntimeError):
+    """An actual 429 during read-only identity/admission verification."""
+
+
+def checked_metadata(response, stop_file, evidence, *, operation):
+    if response.status_code == 429:
+        stop_file.touch(exist_ok=True)
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        # The private bridge contract exposes only a stable code. Never store an upstream body.
+        code = body.get("code") if isinstance(body, dict) else None
+        if not isinstance(code, str) or not code.replace("_", "").isalnum() or len(code) > 60:
+            code = None
+        retry_after = response.headers.get("retry-after", "")
+        evidence.write_text(json.dumps({"stopped_on_429": True, "source": operation, "http_status": 429,
+                                        "code": code, "retry_after": retry_after if retry_after.isdecimal() else None}, indent=2))
+        raise MetadataRateLimited(operation)
+    response.raise_for_status()
+    return response.json()
+
+
+def evaluation_digests(root):
+    return {
+        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in (*sorted((root / "ADDENDUM01" / "ground_truth").glob("*.json")),
+                     root / "ADDENDUM01" / "grounding_eval.py",
+                     root / "ADDENDUM03" / "evaluate_coverage.py",
+                     root / "ADDENDUM03" / "execution_artifacts.py",
+                     root / "ADDENDUM03" / "qa_cohort.py")
+    }
+
+
 class CohortDrift(RuntimeError):
     """Approval identity cannot be established or changed after admission."""
 
@@ -36,12 +73,18 @@ class Cohort:
             bridge = observed["bridge"]
             canonical = {key: value for key, value in bridge.items() if key != "identity_sha256"}
             fields = ("bridge_source_sha256", "profile_sha256", "policy_sha256", "credential_reference_sha256",
-                      "route", "route_version", "gateway_revision", "engine", "model")
+                      "route", "route_version", "gateway_revision", "engine", "model", "model_route_reference_sha256")
             expected = self.approved["bridge"]
             if (bridge.get("identity_sha256") != digest(canonical)
                     or bridge["policy_sha256"] != digest(bridge["policy"])
                     or any(expected.get(field) is None or expected[field] != bridge.get(field) for field in fields)
+                    or bridge["model"] in {"configured", "unknown"}
                     or not bridge["bridge_instance"]
+                    or (expected.get("bridge_instance") is not None
+                        and expected["bridge_instance"] != bridge["bridge_instance"])
+                    or not self.approved.get("evaluation_digests")
+                    or self.approved["evaluation_digests"] != observed["evaluation_digests"]
+                    or not self._artifacts_approved(observed["artifacts"])
                     or bridge["policy"]["requests_per_minute"] != 30
                     or bridge["policy"]["min_spacing_seconds"] < 2
                     or any(not self.approved.get(field) or self.approved[field] != observed.get(field)
@@ -54,6 +97,20 @@ class Cohort:
             raise CohortDrift("Benchmark cohort quarantined.") from None
         self.identity = observed
         return observed
+
+
+    def quarantine(self, reason):
+        self.evidence_path.write_text(json.dumps({"status": "quarantined", "reason": reason}, indent=2))
+        raise CohortDrift("Benchmark cohort quarantined.")
+
+    def _artifacts_approved(self, artifacts):
+        expected = self.approved["artifacts"]
+        return all(
+            all(expected[name].get(field) and expected[name][field] == artifacts[name].get(field)
+                for field in ("tree_sha256", "executable_sha256", "entry_sha256", "application"))
+            and artifacts[name].get("instance")
+            for name in ("agcore", "agtools")
+        )
 
 
 def qa_runtime_call(driver):
@@ -88,6 +145,8 @@ def qa_runtime_call(driver):
 def guard_driver(driver, cohort):
     original = driver["call"]
     active = {}
+    bridge_drift_codes = {"qa_gateway_identity_changed", "qa_gateway_model_identity_changed",
+                          "qa_gateway_policy_mismatch", "qa_gateway_response_model_changed"}
 
     def checked_call(method, path, body=None, **kwargs):
         is_start = method == "POST" and path == "/agent/runs"
@@ -95,7 +154,7 @@ def guard_driver(driver, cohort):
         if is_start or is_poll:
             try:
                 cohort.check()
-            except CohortDrift:
+            except (MetadataRateLimited, CohortDrift):
                 if active:
                     original("POST", f"/agent/runs/{active['id']}/cancel?"
                              + urlencode({"conversation_id": active["conversation"]}))
@@ -106,6 +165,12 @@ def guard_driver(driver, cohort):
         if is_poll and isinstance(result, dict) and result.get("status") in driver["TERMINAL"]:
             # Preserve terminal 429 detection in the existing driver even if metadata also changes.
             if not driver["rate_limited"](result):
+                error = result.get("error") or {}
+                codes = [error.get("code"), *(item.get("error") for item in result.get("model_usage") or ())]
+                active.clear()
+                for code in codes:
+                    if isinstance(code, str) and code.removeprefix("gateway_") in bridge_drift_codes:
+                        cohort.quarantine(f"Bridge reported drift: {code}")
                 cohort.check()
             active.clear()
         return status, result
@@ -131,6 +196,10 @@ def main():
     transport = httpx.HTTPTransport(uds=os.environ["AGCORE_GATEWAY_SOCKET"], retries=0)
     token = Path(os.environ["AGCORE_GATEWAY_TOKEN_FILE"]).read_text().strip()
     pinned = Path(os.environ["WPB_QA_DATA"]) / ".qa-upstreams.json"
+    descriptor = Path("/run/hd2ai-beta-qa-upstreams/upstreams.json")
+    stop_file = Path(os.environ["WPB_BENCH_STOP"])
+    stopped = args.out.with_name(args.out.name + ".429.json")
+    evidence_root = Path(__file__).resolve().parents[1]
     quarantine = args.out.with_name(args.out.name + ".quarantined.json")
     if quarantine.exists():
         parser.error("A quarantined cohort requires a new approved execution directory")
@@ -141,18 +210,22 @@ def main():
         def measure():
             try:
                 response = client.get(f"/internal/{route}/limits")
-                if response.status_code == 429:
-                    Path(os.environ["WPB_BENCH_STOP"]).touch(exist_ok=True)
-                response.raise_for_status()
-                observed = response.json()["qa_identity"]
+                observed = checked_metadata(response, stop_file, stopped, operation="qa_identity")["qa_identity"]
             except httpx.HTTPError as exc:
                 raise CohortDrift("QA bridge metadata rejected the request.") from exc
             lock = json.loads(pinned.read_text())
+            live_descriptor = json.loads(descriptor.read_text())
+            if live_descriptor.get("model_mode") != "gateway":
+                raise CohortDrift("The observed runtime is not using the QA bridge.")
             return {"agcore_revision": lock["agcore_revision"], "agtools_revision": lock["agtools_revision"],
-                    "bridge": observed}
+                    "bridge": observed, "artifacts": measure_execution(live_descriptor),
+                    "evaluation_digests": evaluation_digests(evidence_root)}
 
         cohort = Cohort(approved, measure, quarantine)
-        identity = cohort.check()
+        try:
+            identity = cohort.check()
+        except MetadataRateLimited:
+            raise SystemExit(42) from None
         started = time.time()
         script = Path(__file__).resolve().parents[1] / "ADDENDUM02" / "LIVE" / "benchmark.py"
         sys.argv = [str(script), str(args.corpus), str(args.out), "B1", "3"]
@@ -165,29 +238,18 @@ def main():
         summary.pop("route_version", None)
         summary.pop("route", None)
         summary["cohort_identity"] = identity
-        summary["evaluation_digests"] = {
-            str(path.relative_to(Path(__file__).resolve().parents[1])): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in (*sorted((Path(__file__).resolve().parents[1] / "ADDENDUM01" / "ground_truth").glob("*.json")),
-                         Path(__file__).resolve().parents[1] / "ADDENDUM01" / "grounding_eval.py",
-                         Path(__file__).resolve().parent / "evaluate_coverage.py")
-        }
+        summary["evaluation_digests"] = identity["evaluation_digests"]
         driver["save_summary"]()
         try:
             driver["main"]("B1", 3)
-        except driver["RateLimited"] as exc:
-            driver["STOP"].touch(exist_ok=True)
+            cohort.check()
+            response = client.get(f"/internal/{route}/admission", params={"after": started})
+            admission = checked_metadata(response, stop_file, stopped, operation="qa_admission")
+        except (driver["RateLimited"], MetadataRateLimited) as exc:
+            stop_file.touch(exist_ok=True)
             summary.update(stopped_on_429=True, stop_reason=str(exc))
             driver["save_summary"]()
             raise SystemExit(42) from None
-        cohort.check()
-        response = client.get(f"/internal/{route}/admission", params={"after": started})
-        if response.status_code == 429:
-            driver["STOP"].touch(exist_ok=True)
-            summary.update(stopped_on_429=True, stop_reason="HTTP 429 on QA admission metadata")
-            driver["save_summary"]()
-            raise SystemExit(42)
-        response.raise_for_status()
-        admission = response.json()
         if admission.get("qa_identity") != identity["bridge"]:
             quarantine.write_text(json.dumps({"status": "quarantined", "reason": "admission identity changed"}))
             raise CohortDrift("QA admission identity differs from the benchmark cohort.")
@@ -196,6 +258,10 @@ def main():
                     or row["codes_found"] != row["codes_expected"]
                     or not row["document_coverage"] or any(doc.get("ratio") != 1 for doc in row["document_coverage"])
                     or row["estimated_input_tokens"] is None or row["estimated_input_tokens"] > 161000]
+        summary["provider_usage_evidence_gaps"] = [
+            row["run_id"] for row in summary["runs"]
+            if row.get("provider_prompt_tokens") is None or row.get("provider_output_tokens") is None
+        ]
         summary["b1_prerequisites_met"] = len(summary["runs"]) == 3 and not failures
         # Coverage and independent assertions must still be scored from the actual evidence.
         driver["save_summary"]()

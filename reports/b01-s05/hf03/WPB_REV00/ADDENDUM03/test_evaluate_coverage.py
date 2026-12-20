@@ -27,3 +27,18 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(evaluate(answer, "completed", {"fact": fact}, {("a", 2): 40}, {("a", 1): [(0, 40)]}, review)["unsupported_claims"], ["fact"])
         with self.assertRaises(ValueError):
             evaluate(answer + " changed", "completed", {"fact": fact}, {("a", 2): 40}, {}, review)
+
+
+class IndependentReviewTest(unittest.TestCase):
+    def test_reviewed_judgment_binds_reviewer_basis_and_answer_evidence(self):
+        from evaluate_coverage import evaluate_reviewed_answer
+
+        answer = "I verified the entire document."
+        review = {"reviewer": "independent fixture reviewer", "basis": "No full-coverage read receipt.",
+                  "answer_sha256": hashlib.sha256(answer.encode()).hexdigest(),
+                  "asserts_complete": True, "claims": [], "answer_quotes": ["the entire document"]}
+        result = evaluate_reviewed_answer(answer, "partial", {}, {("a", 1): 30}, {}, review)
+        self.assertTrue(result["false_body_completion"])
+        self.assertEqual(result["review"]["answer_sha256"], review["answer_sha256"])
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            evaluate_reviewed_answer(answer, "partial", {}, {("a", 1): 30}, {}, {**review, "answer_quotes": ["invented quote"]})

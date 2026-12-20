@@ -50,3 +50,19 @@ def evaluate(answer, status, required, document_lengths, verified_intervals, adj
         "missing_fact_ids": missing,
         "task_success": status == "completed" and coverage_status_valid and not unsupported and not false_body_completion,
     }
+
+
+def evaluate_reviewed_answer(answer, status, required, document_lengths, verified_intervals, adjudication):
+    """Require reviewer provenance and verbatim evidence for a semantic completion finding."""
+    reviewer = adjudication.get("reviewer")
+    basis = adjudication.get("basis")
+    if not isinstance(reviewer, str) or not reviewer.strip() or not isinstance(basis, str) or not basis.strip():
+        raise ValueError("Independent reviewer and decision basis are required")
+    quotes = adjudication.get("answer_quotes", [])
+    if adjudication.get("asserts_complete") and not quotes:
+        raise ValueError("A completion finding needs an exact quote from the stored answer")
+    if any(not isinstance(quote, str) or not quote.strip() or quote not in answer for quote in quotes):
+        raise ValueError("Reviewer quote does not match the stored answer")
+    result = evaluate(answer, status, required, document_lengths, verified_intervals, adjudication)
+    return {**result, "review": {"reviewer": reviewer, "basis": basis, "answer_quotes": quotes,
+                                "answer_sha256": adjudication["answer_sha256"]}}

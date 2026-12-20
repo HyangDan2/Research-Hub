@@ -1,0 +1,870 @@
+FFFFFFFFFFF.FFF.....FF                                                   [100%]
+=================================== FAILURES ===================================
+_ test_targeted_answer_remains_and_explicit_full_partial_preserves_evidence[None] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c14200>
+scope = None
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("scope", [None, "all"])
+    async def test_targeted_answer_remains_and_explicit_full_partial_preserves_evidence(monkeypatch, scope):
+        state = AgentState(run_id="answer", status="running", authenticated=True)
+        read_evidence(state, scope)
+        answer = "Observed capacity: 42 kg." if scope is None else "I checked the complete document; every entry is verified."
+        streamed = []
+
+        async def model(state, *, on_delta, **kwargs):
+            await on_delta(answer)
+            return {"messages": [*state.messages, GatewayMessage(role="assistant", content=answer)],
+                    "step_count": state.step_count + 1, "final_answer": answer}
+
+        async def emit(event, payload):
+            if event == "answer.delta":
+                streamed.append(payload["delta"])
+
+        monkeypatch.setattr(langgraph_r1, "model_node", model)
+        await langgraph_r1.LangGraphR1Runtime().execute(state, constraints(), emit=emit)
+        assert state.status == "partial"
+>       assert "Observed capacity: 42 kg." in state.final_answer
+E       AssertionError: assert 'Observed capacity: 42 kg.' in '문서 전체를 확인하지 못해 전체 작업을 완료하지 못했습니다. 확인한 구간과 미독 구간은 문서 커버리지에서 확인할 수 있습니다.'
+E        +  where '문서 전체를 확인하지 못해 전체 작업을 완료하지 못했습니다. 확인한 구간과 미독 구간은 문서 커버리지에서 확인할 수 있습니다.' = AgentState(run_id='answer', root_run_id=None, parent_run_id=None, delegation_budget=None, delegate=None, delegated_ref...ive_tool_policy=True, backing_store=None, required_artifacts=[], inferred_required_artifacts=[], delivery_verdict=None).final_answer
+
+tests/test_wpb_add03_rev01.py:60: AssertionError
+_ test_targeted_answer_remains_and_explicit_full_partial_preserves_evidence[all] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c145f0>
+scope = 'all'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("scope", [None, "all"])
+    async def test_targeted_answer_remains_and_explicit_full_partial_preserves_evidence(monkeypatch, scope):
+        state = AgentState(run_id="answer", status="running", authenticated=True)
+        read_evidence(state, scope)
+        answer = "Observed capacity: 42 kg." if scope is None else "I checked the complete document; every entry is verified."
+        streamed = []
+
+        async def model(state, *, on_delta, **kwargs):
+            await on_delta(answer)
+            return {"messages": [*state.messages, GatewayMessage(role="assistant", content=answer)],
+                    "step_count": state.step_count + 1, "final_answer": answer}
+
+        async def emit(event, payload):
+            if event == "answer.delta":
+                streamed.append(payload["delta"])
+
+        monkeypatch.setattr(langgraph_r1, "model_node", model)
+        await langgraph_r1.LangGraphR1Runtime().execute(state, constraints(), emit=emit)
+        assert state.status == "partial"
+>       assert "Observed capacity: 42 kg." in state.final_answer
+E       AssertionError: assert 'Observed capacity: 42 kg.' in '문서 전체를 확인하지 못해 전체 작업을 완료하지 못했습니다. 확인한 구간과 미독 구간은 문서 커버리지에서 확인할 수 있습니다.'
+E        +  where '문서 전체를 확인하지 못해 전체 작업을 완료하지 못했습니다. 확인한 구간과 미독 구간은 문서 커버리지에서 확인할 수 있습니다.' = AgentState(run_id='answer', root_run_id=None, parent_run_id=None, delegation_budget=None, delegate=None, delegated_ref...ive_tool_policy=True, backing_store=None, required_artifacts=[], inferred_required_artifacts=[], delivery_verdict=None).final_answer
+
+tests/test_wpb_add03_rev01.py:60: AssertionError
+____ test_full_coverage_repeated_read_composes_once_and_preserves_terminal _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c16e10>
+tmp_path = PosixPath('[TMP_PATH]')
+
+    @pytest.mark.asyncio
+    async def test_full_coverage_repeated_read_composes_once_and_preserves_terminal(monkeypatch, tmp_path):
+        from app.tracing.store import TrajectoryEventStore, TrajectoryLogger
+
+        state = AgentState(run_id="no-progress-compose", status="running", authenticated=True)
+        read_evidence(state, scope="all", total=25)
+        name = "system.echo"
+        state.shared_runtime = SimpleNamespace(registry={name: SimpleNamespace(is_read_only=True, evidence=True)})
+        sequence = []
+
+        async def model(state, *, disable_tools, **kw):
+            sequence.append("compose" if disable_tools else "propose")
+            if disable_tools:
+                return {"messages": state.messages, "step_count": state.step_count + 1, "final_answer": "42 kg"}
+            call = ToolCall(id=str(len(sequence)), function=FunctionCall(name=name, arguments='{"message":"source"}'))
+            return {"messages": [*state.messages, GatewayMessage(role="assistant", tool_calls=[call])],
+                    "step_count": state.step_count + 1, "pending_tool_calls": [call]}
+
+        async def tool(state, *, validated_calls, **kw):
+            call = validated_calls[0]
+            trace = ToolExecutionTrace(step=state.step_count, tool_name=name, status="completed",
+                                       tool_call_id=call.id, arguments={"message": "source"})
+            payload = {"status": "ok", "duration_ms": len(sequence), "result": {"revision": 1, "text": "42 kg"}}
+            msg = GatewayMessage(role="tool", name=name, tool_call_id=call.id, content=json.dumps(payload))
+            return {"messages": [*state.messages, msg], "traces": [*state.traces, trace],
+                    "tool_call_count": state.tool_call_count + 1}
+
+        monkeypatch.setattr(langgraph_r1, "model_node", model)
+        monkeypatch.setattr(langgraph_r1, "tool_node", tool)
+        store = TrajectoryEventStore(tmp_path / "trajectory.db")
+        await langgraph_r1.LangGraphR1Runtime(trajectory_logger=TrajectoryLogger(store)).execute(state, constraints([name]))
+>       assert sequence == ["propose", "propose", "compose"]
+E       AssertionError: assert ['propose', '...e', 'compose'] == ['propose', '...e', 'compose']
+E
+E         At index 2 diff: 'propose' != 'compose'
+E         Left contains 3 more items, first extra item: 'propose'
+E         Use -v to get more diff
+
+tests/test_wpb_add03_rev01.py:101: AssertionError
+___________ test_valid_terminal_at_transition_boundary_is_preserved ____________
+
+    @pytest.mark.asyncio
+    async def test_valid_terminal_at_transition_boundary_is_preserved():
+        state = AgentState(run_id="boundary", status="running", authenticated=True, final_answer="valid answer")
+        limit = constraints()
+        ctx = langgraph_r1._RunContext(state, limit, HardDeadline(30), TerminalStateFence(),
+                                      DefaultAGPolicy(), ActionValidator(), None, langgraph_r1.system_clock, None)
+        config = {"configurable": {"run_ctx": ctx}}
+        flow = {"proposal": PolicyProposal("step_action", ActionType.TERMINATE.value),
+                "step_index": langgraph_r1._transition_budget(limit), "trajectory_id": "boundary-traj"}
+        result = await langgraph_r1._validate_node(flow, config)
+>       assert result["validated_action"].reason_code is None
+E       AssertionError: assert 'transition_budget_exhausted' is None
+E        +  where 'transition_budget_exhausted' = ValidatedAction(action='TERMINATE', parameters=mappingproxy({}), validated_tool_calls=(), actual_call_count=0, scope_o...dget_reservation=0, deadline_monotonic=496911.027152, fallback_applied=True, reason_code='transition_budget_exhausted').reason_code
+
+tests/test_wpb_add03_rev01.py:116: AssertionError
+_ test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[cancel] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c2aea0>
+fault = 'cancel'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("fault", ["cancel", "connect", "timeout", "stream", "incomplete", "429", "pre_dispatch", "output_limit"])
+    async def test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection(monkeypatch, fault):
+        from app.core import runtime_config
+
+        route = compute_recommended_budget(32768, 8192).model_copy(update={"batch_prompt_bytes": 4})
+
+        async def budget(*args):
+            return route, False
+
+        class Port:
+            calls = 0
+
+            async def execute(self, **kw):
+                self.calls += 1
+                if self.calls != 2:
+                    return ModelReply(content="verified segment", finish_reason="stop")
+                if fault == "cancel":
+                    raise asyncio.CancelledError()
+                if fault == "connect":
+                    raise httpx.ConnectError("synthetic")
+                if fault == "timeout":
+                    raise httpx.ReadTimeout("synthetic")
+                if fault == "stream":
+                    raise GatewayStreamError("stream_failed")
+                if fault == "incomplete":
+                    return ModelReply(content="unconfirmed", stream_incomplete=True)
+                if fault == "429":
+                    raise GatewayStreamError("http_429")
+                if fault == "output_limit":
+                    raise GatewayStreamError("output_limit")
+                raise GatewayContextExceeded({"provider_dispatched": False})
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        client = Port()
+        state = AgentState(run_id="transport-fixture", custom_client=client)
+        document = {"file_id": "doc", "revision": 1, "content_hash": "source", "coverage_scope": "all"}
+        if fault == "cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+        else:
+            result = await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+            assert result["returned_char_ranges"] == [[0, 4]]
+        usage = state.context_report["model_usage"][-1]
+        if fault in {"cancel", "connect", "timeout", "stream", "incomplete"}:
+>           assert state.summary_deadline_reached
+E           AssertionError: assert False
+E            +  where False = AgentState(run_id='transport-fixture', root_run_id=None, parent_run_id=None, delegation_budget=None, delegate=None, de...ive_tool_policy=True, backing_store=None, required_artifacts=[], inferred_required_artifacts=[], delivery_verdict=None).summary_deadline_reached
+
+tests/test_wpb_add03_rev01.py:166: AssertionError
+_ test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[connect] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c8db50>
+fault = 'connect'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("fault", ["cancel", "connect", "timeout", "stream", "incomplete", "429", "pre_dispatch", "output_limit"])
+    async def test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection(monkeypatch, fault):
+        from app.core import runtime_config
+
+        route = compute_recommended_budget(32768, 8192).model_copy(update={"batch_prompt_bytes": 4})
+
+        async def budget(*args):
+            return route, False
+
+        class Port:
+            calls = 0
+
+            async def execute(self, **kw):
+                self.calls += 1
+                if self.calls != 2:
+                    return ModelReply(content="verified segment", finish_reason="stop")
+                if fault == "cancel":
+                    raise asyncio.CancelledError()
+                if fault == "connect":
+                    raise httpx.ConnectError("synthetic")
+                if fault == "timeout":
+                    raise httpx.ReadTimeout("synthetic")
+                if fault == "stream":
+                    raise GatewayStreamError("stream_failed")
+                if fault == "incomplete":
+                    return ModelReply(content="unconfirmed", stream_incomplete=True)
+                if fault == "429":
+                    raise GatewayStreamError("http_429")
+                if fault == "output_limit":
+                    raise GatewayStreamError("output_limit")
+                raise GatewayContextExceeded({"provider_dispatched": False})
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        client = Port()
+        state = AgentState(run_id="transport-fixture", custom_client=client)
+        document = {"file_id": "doc", "revision": 1, "content_hash": "source", "coverage_scope": "all"}
+        if fault == "cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+        else:
+>           result = await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_wpb_add03_rev01.py:162:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app/runtime/adaptive_reading.py:130: in summarize
+    reply = await dispatch_run_model(
+app/runtime/graph.py:255: in dispatch_run_model
+    raw = await invoke()
+          ^^^^^^^^^^^^^^
+app/runtime/graph.py:212: in invoke
+    result = await client.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_wpb_add03_rev01.test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection.<locals>.Port object at 0x108c8c620>
+kw = {'messages': [GatewayMessage(role='system', content='Summarize only this source segment for the supplied objective. So... "efgh"}', name=None, tool_call_id=None, tool_calls=None)], 'tools': None, 'tool_choice': 'none', 'stream': False, ...}
+
+    async def execute(self, **kw):
+        self.calls += 1
+        if self.calls != 2:
+            return ModelReply(content="verified segment", finish_reason="stop")
+        if fault == "cancel":
+            raise asyncio.CancelledError()
+        if fault == "connect":
+>           raise httpx.ConnectError("synthetic")
+E           httpx.ConnectError: synthetic
+
+tests/test_wpb_add03_rev01.py:141: ConnectError
+_ test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[timeout] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c2b7d0>
+fault = 'timeout'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("fault", ["cancel", "connect", "timeout", "stream", "incomplete", "429", "pre_dispatch", "output_limit"])
+    async def test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection(monkeypatch, fault):
+        from app.core import runtime_config
+
+        route = compute_recommended_budget(32768, 8192).model_copy(update={"batch_prompt_bytes": 4})
+
+        async def budget(*args):
+            return route, False
+
+        class Port:
+            calls = 0
+
+            async def execute(self, **kw):
+                self.calls += 1
+                if self.calls != 2:
+                    return ModelReply(content="verified segment", finish_reason="stop")
+                if fault == "cancel":
+                    raise asyncio.CancelledError()
+                if fault == "connect":
+                    raise httpx.ConnectError("synthetic")
+                if fault == "timeout":
+                    raise httpx.ReadTimeout("synthetic")
+                if fault == "stream":
+                    raise GatewayStreamError("stream_failed")
+                if fault == "incomplete":
+                    return ModelReply(content="unconfirmed", stream_incomplete=True)
+                if fault == "429":
+                    raise GatewayStreamError("http_429")
+                if fault == "output_limit":
+                    raise GatewayStreamError("output_limit")
+                raise GatewayContextExceeded({"provider_dispatched": False})
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        client = Port()
+        state = AgentState(run_id="transport-fixture", custom_client=client)
+        document = {"file_id": "doc", "revision": 1, "content_hash": "source", "coverage_scope": "all"}
+        if fault == "cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+        else:
+            result = await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+            assert result["returned_char_ranges"] == [[0, 4]]
+        usage = state.context_report["model_usage"][-1]
+        if fault in {"cancel", "connect", "timeout", "stream", "incomplete"}:
+            assert state.summary_deadline_reached
+            assert usage["provider_usage_status"] == "uncertain"
+>           assert state.context_report["summary_uncertain_checkpoint"]["returned_char_ranges"] == [[0, 4]]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'summary_uncertain_checkpoint'
+
+tests/test_wpb_add03_rev01.py:168: KeyError
+_ test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[stream] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c2aab0>
+fault = 'stream'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("fault", ["cancel", "connect", "timeout", "stream", "incomplete", "429", "pre_dispatch", "output_limit"])
+    async def test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection(monkeypatch, fault):
+        from app.core import runtime_config
+
+        route = compute_recommended_budget(32768, 8192).model_copy(update={"batch_prompt_bytes": 4})
+
+        async def budget(*args):
+            return route, False
+
+        class Port:
+            calls = 0
+
+            async def execute(self, **kw):
+                self.calls += 1
+                if self.calls != 2:
+                    return ModelReply(content="verified segment", finish_reason="stop")
+                if fault == "cancel":
+                    raise asyncio.CancelledError()
+                if fault == "connect":
+                    raise httpx.ConnectError("synthetic")
+                if fault == "timeout":
+                    raise httpx.ReadTimeout("synthetic")
+                if fault == "stream":
+                    raise GatewayStreamError("stream_failed")
+                if fault == "incomplete":
+                    return ModelReply(content="unconfirmed", stream_incomplete=True)
+                if fault == "429":
+                    raise GatewayStreamError("http_429")
+                if fault == "output_limit":
+                    raise GatewayStreamError("output_limit")
+                raise GatewayContextExceeded({"provider_dispatched": False})
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        client = Port()
+        state = AgentState(run_id="transport-fixture", custom_client=client)
+        document = {"file_id": "doc", "revision": 1, "content_hash": "source", "coverage_scope": "all"}
+        if fault == "cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+        else:
+>           result = await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_wpb_add03_rev01.py:162:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app/runtime/adaptive_reading.py:130: in summarize
+    reply = await dispatch_run_model(
+app/runtime/graph.py:255: in dispatch_run_model
+    raw = await invoke()
+          ^^^^^^^^^^^^^^
+app/runtime/graph.py:212: in invoke
+    result = await client.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_wpb_add03_rev01.test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection.<locals>.Port object at 0x108c28fe0>
+kw = {'messages': [GatewayMessage(role='system', content='Summarize only this source segment for the supplied objective. So... "efgh"}', name=None, tool_call_id=None, tool_calls=None)], 'tools': None, 'tool_choice': 'none', 'stream': False, ...}
+
+    async def execute(self, **kw):
+        self.calls += 1
+        if self.calls != 2:
+            return ModelReply(content="verified segment", finish_reason="stop")
+        if fault == "cancel":
+            raise asyncio.CancelledError()
+        if fault == "connect":
+            raise httpx.ConnectError("synthetic")
+        if fault == "timeout":
+            raise httpx.ReadTimeout("synthetic")
+        if fault == "stream":
+>           raise GatewayStreamError("stream_failed")
+E           app.gateway.client.GatewayStreamError: gateway_stream_failed
+
+tests/test_wpb_add03_rev01.py:145: GatewayStreamError
+_ test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[incomplete] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c146b0>
+fault = 'incomplete'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("fault", ["cancel", "connect", "timeout", "stream", "incomplete", "429", "pre_dispatch", "output_limit"])
+    async def test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection(monkeypatch, fault):
+        from app.core import runtime_config
+
+        route = compute_recommended_budget(32768, 8192).model_copy(update={"batch_prompt_bytes": 4})
+
+        async def budget(*args):
+            return route, False
+
+        class Port:
+            calls = 0
+
+            async def execute(self, **kw):
+                self.calls += 1
+                if self.calls != 2:
+                    return ModelReply(content="verified segment", finish_reason="stop")
+                if fault == "cancel":
+                    raise asyncio.CancelledError()
+                if fault == "connect":
+                    raise httpx.ConnectError("synthetic")
+                if fault == "timeout":
+                    raise httpx.ReadTimeout("synthetic")
+                if fault == "stream":
+                    raise GatewayStreamError("stream_failed")
+                if fault == "incomplete":
+                    return ModelReply(content="unconfirmed", stream_incomplete=True)
+                if fault == "429":
+                    raise GatewayStreamError("http_429")
+                if fault == "output_limit":
+                    raise GatewayStreamError("output_limit")
+                raise GatewayContextExceeded({"provider_dispatched": False})
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        client = Port()
+        state = AgentState(run_id="transport-fixture", custom_client=client)
+        document = {"file_id": "doc", "revision": 1, "content_hash": "source", "coverage_scope": "all"}
+        if fault == "cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+        else:
+            result = await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+            assert result["returned_char_ranges"] == [[0, 4]]
+        usage = state.context_report["model_usage"][-1]
+        if fault in {"cancel", "connect", "timeout", "stream", "incomplete"}:
+>           assert state.summary_deadline_reached
+E           AssertionError: assert False
+E            +  where False = AgentState(run_id='transport-fixture', root_run_id=None, parent_run_id=None, delegation_budget=None, delegate=None, de...ive_tool_policy=True, backing_store=None, required_artifacts=[], inferred_required_artifacts=[], delivery_verdict=None).summary_deadline_reached
+
+tests/test_wpb_add03_rev01.py:166: AssertionError
+_ test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[429] _
+
+self = <test_wpb_add03_rev01.test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection.<locals>.Port object at 0x108c14b90>
+kw = {'messages': [GatewayMessage(role='system', content='Summarize only this source segment for the supplied objective. So... "efgh"}', name=None, tool_call_id=None, tool_calls=None)], 'tools': None, 'tool_choice': 'none', 'stream': False, ...}
+
+    async def execute(self, **kw):
+        self.calls += 1
+        if self.calls != 2:
+            return ModelReply(content="verified segment", finish_reason="stop")
+        if fault == "cancel":
+            raise asyncio.CancelledError()
+        if fault == "connect":
+            raise httpx.ConnectError("synthetic")
+        if fault == "timeout":
+            raise httpx.ReadTimeout("synthetic")
+        if fault == "stream":
+            raise GatewayStreamError("stream_failed")
+        if fault == "incomplete":
+            return ModelReply(content="unconfirmed", stream_incomplete=True)
+        if fault == "429":
+>           raise GatewayStreamError("http_429")
+E           app.gateway.client.GatewayStreamError: gateway_http_429
+
+tests/test_wpb_add03_rev01.py:149: GatewayStreamError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c15070>
+fault = '429'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("fault", ["cancel", "connect", "timeout", "stream", "incomplete", "429", "pre_dispatch", "output_limit"])
+    async def test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection(monkeypatch, fault):
+        from app.core import runtime_config
+
+        route = compute_recommended_budget(32768, 8192).model_copy(update={"batch_prompt_bytes": 4})
+
+        async def budget(*args):
+            return route, False
+
+        class Port:
+            calls = 0
+
+            async def execute(self, **kw):
+                self.calls += 1
+                if self.calls != 2:
+                    return ModelReply(content="verified segment", finish_reason="stop")
+                if fault == "cancel":
+                    raise asyncio.CancelledError()
+                if fault == "connect":
+                    raise httpx.ConnectError("synthetic")
+                if fault == "timeout":
+                    raise httpx.ReadTimeout("synthetic")
+                if fault == "stream":
+                    raise GatewayStreamError("stream_failed")
+                if fault == "incomplete":
+                    return ModelReply(content="unconfirmed", stream_incomplete=True)
+                if fault == "429":
+                    raise GatewayStreamError("http_429")
+                if fault == "output_limit":
+                    raise GatewayStreamError("output_limit")
+                raise GatewayContextExceeded({"provider_dispatched": False})
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        client = Port()
+        state = AgentState(run_id="transport-fixture", custom_client=client)
+        document = {"file_id": "doc", "revision": 1, "content_hash": "source", "coverage_scope": "all"}
+        if fault == "cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+        else:
+>           result = await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_wpb_add03_rev01.py:162:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app/runtime/adaptive_reading.py:130: in summarize
+    reply = await dispatch_run_model(
+app/runtime/graph.py:255: in dispatch_run_model
+    raw = await invoke()
+          ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def invoke():
+        state.usage["model_dispatches"] = state.usage.get("model_dispatches", 0) + 1
+        codec = ToolNameCodec(tools_arg)
+        prompt = {"messages": codec.messages(msgs)}
+        if tools_arg:
+            prompt["tools"] = codec.tools(tools_arg)
+        if response_format:
+            prompt["response_format"] = response_format
+        wire_bytes = len(json.dumps(prompt, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+        model_usage = {
+            "step": state.step_count,
+            "purpose": purpose,
+            "dispatch": state.usage["model_dispatches"],
+            "estimated_input_tokens": (wire_bytes + 2) // 3,
+            "provider_prompt_tokens": None,
+            "provider_completion_tokens": None,
+            "finish_reason": None,
+            "reserved_tokens": reservation or None,
+            "requested_max_tokens": kw.get("max_tokens"),
+        }
+        from app.gateway.prompt_usage import active_prompt_usage, measure
+
+        model_usage["prompt_wire_components"] = measure(prompt, wire_bytes)
+        state.context_report.setdefault("model_usage", []).append(model_usage)
+        from app.runtime.fence import current_tool_window
+
+        if (window := current_tool_window.get()) is not None:
+            remaining = window.remaining_seconds()
+            if not remaining:
+                raise TimeoutError("tool_timeout")
+            kw["timeout_seconds"] = remaining
+        started = asyncio.get_running_loop().time()
+        meter = active_prompt_usage.set(model_usage)
+        try:
+            result = await client.execute(
+                messages=msgs,
+                tools=tools_arg,
+                tool_choice=choice_arg,
+                stream=stream,
+                reasoning_effort=effective_effort,
+                on_reasoning_delta=on_reasoning_delta,
+                on_content_delta=delta_cb,
+                **kw,
+            )
+        except asyncio.CancelledError:
+            model_usage["provider_usage_status"] = "uncertain"
+            raise
+        except Exception as exc:
+            if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+                model_usage["provider_usage_status"] = "uncertain"
+            upstream_status = getattr(getattr(exc, "response", None), "status_code", None)
+            code = getattr(exc, "code", None)
+            model_usage.update(http_status=upstream_status, error=code)
+            if code == "output_limit":
+                model_usage["finish_reason"] = code
+            if upstream_status == 429 or code in RATE_LIMIT_CODES:
+                state.provider_rate_limited = True
+                if budget is not None:
+                    budget.model_boundary.throttled = True
+>               raise GatewayStreamError("http_429") from exc
+E               app.gateway.client.GatewayStreamError: gateway_http_429
+
+app/runtime/graph.py:237: GatewayStreamError
+_ test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[pre_dispatch] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c8f470>
+fault = 'pre_dispatch'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("fault", ["cancel", "connect", "timeout", "stream", "incomplete", "429", "pre_dispatch", "output_limit"])
+    async def test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection(monkeypatch, fault):
+        from app.core import runtime_config
+
+        route = compute_recommended_budget(32768, 8192).model_copy(update={"batch_prompt_bytes": 4})
+
+        async def budget(*args):
+            return route, False
+
+        class Port:
+            calls = 0
+
+            async def execute(self, **kw):
+                self.calls += 1
+                if self.calls != 2:
+                    return ModelReply(content="verified segment", finish_reason="stop")
+                if fault == "cancel":
+                    raise asyncio.CancelledError()
+                if fault == "connect":
+                    raise httpx.ConnectError("synthetic")
+                if fault == "timeout":
+                    raise httpx.ReadTimeout("synthetic")
+                if fault == "stream":
+                    raise GatewayStreamError("stream_failed")
+                if fault == "incomplete":
+                    return ModelReply(content="unconfirmed", stream_incomplete=True)
+                if fault == "429":
+                    raise GatewayStreamError("http_429")
+                if fault == "output_limit":
+                    raise GatewayStreamError("output_limit")
+                raise GatewayContextExceeded({"provider_dispatched": False})
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        client = Port()
+        state = AgentState(run_id="transport-fixture", custom_client=client)
+        document = {"file_id": "doc", "revision": 1, "content_hash": "source", "coverage_scope": "all"}
+        if fault == "cancel":
+            with pytest.raises(asyncio.CancelledError):
+                await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+        else:
+>           result = await adaptive_reading.summarize(state, "abcdefgh", document, "summarize", 0, 8)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_wpb_add03_rev01.py:162:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app/runtime/adaptive_reading.py:130: in summarize
+    reply = await dispatch_run_model(
+app/runtime/graph.py:255: in dispatch_run_model
+    raw = await invoke()
+          ^^^^^^^^^^^^^^
+app/runtime/graph.py:212: in invoke
+    result = await client.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_wpb_add03_rev01.test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection.<locals>.Port object at 0x108c8f3b0>
+kw = {'messages': [GatewayMessage(role='system', content='Summarize only this source segment for the supplied objective. So... "efgh"}', name=None, tool_call_id=None, tool_calls=None)], 'tools': None, 'tool_choice': 'none', 'stream': False, ...}
+
+    async def execute(self, **kw):
+        self.calls += 1
+        if self.calls != 2:
+            return ModelReply(content="verified segment", finish_reason="stop")
+        if fault == "cancel":
+            raise asyncio.CancelledError()
+        if fault == "connect":
+            raise httpx.ConnectError("synthetic")
+        if fault == "timeout":
+            raise httpx.ReadTimeout("synthetic")
+        if fault == "stream":
+            raise GatewayStreamError("stream_failed")
+        if fault == "incomplete":
+            return ModelReply(content="unconfirmed", stream_incomplete=True)
+        if fault == "429":
+            raise GatewayStreamError("http_429")
+        if fault == "output_limit":
+            raise GatewayStreamError("output_limit")
+>       raise GatewayContextExceeded({"provider_dispatched": False})
+E       app.gateway.client.GatewayContextExceeded: gateway_context_exceeded
+
+tests/test_wpb_add03_rev01.py:152: GatewayContextExceeded
+__ test_variable_latency_checkpoint_uses_observed_max_and_preserves_progress ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c8d910>
+
+    @pytest.mark.asyncio
+    async def test_variable_latency_checkpoint_uses_observed_max_and_preserves_progress(monkeypatch):
+        from app.core import runtime_config
+        from app.runtime.fence import current_tool_window
+
+        route = compute_recommended_budget(32768, 8192).model_copy(update={"batch_prompt_bytes": 4})
+        now = 0.0
+        ranges = []
+
+        class Window:
+            deadline = None
+            summary_progress = None
+            expires = 10.5
+
+            def remaining_seconds(self):
+                return self.expires - now
+
+        async def budget(*args):
+            return route, False
+
+        async def dispatch(state, port, messages, **kw):
+            nonlocal now
+            ranges.append(json.loads(messages[-1].content)["source_range"])
+            now += [5, 1, 4][len(ranges) - 1]
+            return ModelReply(content="verified", finish_reason="stop")
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        monkeypatch.setattr(graph, "dispatch_run_model", dispatch)
+        monkeypatch.setattr(adaptive_reading, "asyncio", SimpleNamespace(
+            get_running_loop=lambda: SimpleNamespace(time=lambda: now), timeout_at=asyncio.timeout_at,
+            CancelledError=asyncio.CancelledError,
+        ))
+        state = AgentState(run_id="latency", custom_client=SimpleNamespace(execute=lambda **kw: None))
+        source = {"file_id": "doc", "revision": 1, "content_hash": "source"}
+        window = Window()
+        token = current_tool_window.set(window)
+        try:
+            checkpoint = await adaptive_reading.summarize(state, "abcdefghijkl", source, "summarize", 0, 12)
+>           assert checkpoint["next_offset_chars"] == 8
+E           assert None == 8
+
+tests/test_wpb_add03_rev01.py:221: AssertionError
+_ test_compacted_fallback_uses_verified_current_receipt_without_changing_coverage _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c147d0>
+
+    def test_compacted_fallback_uses_verified_current_receipt_without_changing_coverage(monkeypatch):
+>       from app.runtime.tool_evidence import fallback_source_messages
+E       ImportError: cannot import name 'fallback_source_messages' from 'app.runtime.tool_evidence' (/private/tmp/wpb-rev01/baseline-core/app/runtime/tool_evidence.py)
+
+tests/test_wpb_add03_rev01.py:232: ImportError
+_ test_confirmed_qa_identity_rejection_fences_later_dispatch_without_unknown_usage _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c17860>
+
+    @pytest.mark.asyncio
+    async def test_confirmed_qa_identity_rejection_fences_later_dispatch_without_unknown_usage(monkeypatch):
+        from app.core import runtime_config
+
+        route = compute_recommended_budget(32768, 8192)
+
+        async def budget(*args):
+            return route, False
+
+        class Port:
+            calls = 0
+
+            async def execute(self, **kw):
+                self.calls += 1
+                response = httpx.Response(409, json={"code": "qa_gateway_model_identity_changed"},
+                                          request=httpx.Request("POST", "http://offline.invalid"))
+                response.raise_for_status()
+
+        monkeypatch.setattr(runtime_config, "get_effective_route_budget", budget)
+        client = Port()
+        state = AgentState(run_id="identity-refusal", custom_client=client)
+>       result = await adaptive_reading.summarize(
+            state, "source", {"file_id": "document", "revision": 1, "content_hash": "source"},
+            "summarize", 0, 6,
+        )
+
+tests/test_wpb_add03_rev01.py:282:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app/runtime/adaptive_reading.py:130: in summarize
+    reply = await dispatch_run_model(
+app/runtime/graph.py:255: in dispatch_run_model
+    raw = await invoke()
+          ^^^^^^^^^^^^^^
+app/runtime/graph.py:212: in invoke
+    result = await client.execute(
+tests/test_wpb_add03_rev01.py:277: in execute
+    response.raise_for_status()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Response [409 Conflict]>
+
+    def raise_for_status(self) -> Response:
+        """
+        Raise the `HTTPStatusError` if one occurred.
+        """
+        request = self._request
+        if request is None:
+            raise RuntimeError(
+                "Cannot call `raise_for_status` as the request "
+                "instance has not been set on this response."
+            )
+
+        if self.is_success:
+            return self
+
+        if self.has_redirect_location:
+            message = (
+                "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+                "Redirect location: '{0.headers[location]}'\n"
+                "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+            )
+        else:
+            message = (
+                "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+                "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+            )
+
+        status_class = self.status_code // 100
+        error_types = {
+            1: "Informational response",
+            3: "Redirect response",
+            4: "Client error",
+            5: "Server error",
+        }
+        error_type = error_types.get(status_class, "Invalid status code")
+        message = message.format(self, error_type=error_type)
+>       raise HTTPStatusError(message, request=request, response=self)
+E       httpx.HTTPStatusError: Client error '409 Conflict' for url 'http://offline.invalid'
+E       For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/409
+
+[LOCAL_PATH] HTTPStatusError
+_ test_adapter_envelope_duration_does_not_break_semantic_progress_or_projection _
+
+env = (<app.workspace.manager.WorkspaceManager object at 0x10ae6fb30>, <app.workspace.tools.WorkspaceToolAdapter object at 0...est_wo_uat01_reader.FakeAgtools object at 0x10ae6f140>, <app.workspace.indexer.WorkspaceIndexer object at 0x10ae6fb90>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ae6fbf0>
+
+    @pytest.mark.usefixtures("env")
+    def test_adapter_envelope_duration_does_not_break_semantic_progress_or_projection(env, monkeypatch):
+        import json
+        from types import SimpleNamespace
+
+        from app.runtime.langgraph_r1 import _read_progress
+        from app.runtime.state import AgentState
+>       from app.runtime.tool_evidence import project_equal_reads, semantic_read_digest
+E       ImportError: cannot import name 'semantic_read_digest' from 'app.runtime.tool_evidence' (/private/tmp/wpb-rev01/baseline-core/app/runtime/tool_evidence.py)
+
+tests/test_r31_wo01_search_text.py:109: ImportError
+______ test_search_cursor_worker_restart_and_replay_preserve_read_ledger _______
+
+env = (<app.workspace.manager.WorkspaceManager object at 0x10ae0d940>, <app.workspace.tools.WorkspaceToolAdapter object at 0...est_wo_uat01_reader.FakeAgtools object at 0x10ae0eba0>, <app.workspace.indexer.WorkspaceIndexer object at 0x10ae0ede0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ae0eea0>
+
+    def test_search_cursor_worker_restart_and_replay_preserve_read_ledger(env, monkeypatch):
+        import json
+
+        from app.runtime.document_coverage import DocumentCoverage
+        from app.workspace import tools as workspace_tools
+
+        manager, adapter, ws, _, _ = env
+        file_id = _upload(manager, ws, "pages.md", b"marker one\nmarker two\nmarker three")
+        context = ToolInvocationContext(scope=Scope())
+        args = {"workspace_id": ws, "query": "marker", "file_ids": [file_id], "max_matches_per_file": 1}
+        first = adapter.invoke("workspace_search_text", args, context)
+        item = first["result"]["matches"][0]
+        cursor = item["next_cursor"]
+>       assert item["occurrence_range"] == [0, 1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'occurrence_range'
+
+tests/test_r31_wo01_search_text.py:157: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_wpb_add03_rev01.py::test_targeted_answer_remains_and_explicit_full_partial_preserves_evidence[None]
+FAILED tests/test_wpb_add03_rev01.py::test_targeted_answer_remains_and_explicit_full_partial_preserves_evidence[all]
+FAILED tests/test_wpb_add03_rev01.py::test_full_coverage_repeated_read_composes_once_and_preserves_terminal
+FAILED tests/test_wpb_add03_rev01.py::test_valid_terminal_at_transition_boundary_is_preserved
+FAILED tests/test_wpb_add03_rev01.py::test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[cancel]
+FAILED tests/test_wpb_add03_rev01.py::test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[connect]
+FAILED tests/test_wpb_add03_rev01.py::test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[timeout]
+FAILED tests/test_wpb_add03_rev01.py::test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[stream]
+FAILED tests/test_wpb_add03_rev01.py::test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[incomplete]
+FAILED tests/test_wpb_add03_rev01.py::test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[429]
+FAILED tests/test_wpb_add03_rev01.py::test_summary_fail_closed_distinguishes_transport_and_confirmed_rejection[pre_dispatch]
+FAILED tests/test_wpb_add03_rev01.py::test_variable_latency_checkpoint_uses_observed_max_and_preserves_progress
+FAILED tests/test_wpb_add03_rev01.py::test_compacted_fallback_uses_verified_current_receipt_without_changing_coverage
+FAILED tests/test_wpb_add03_rev01.py::test_confirmed_qa_identity_rejection_fences_later_dispatch_without_unknown_usage
+FAILED tests/test_r31_wo01_search_text.py::test_adapter_envelope_duration_does_not_break_semantic_progress_or_projection
+FAILED tests/test_r31_wo01_search_text.py::test_search_cursor_worker_restart_and_replay_preserve_read_ledger
+16 failed, 6 passed in 0.72s

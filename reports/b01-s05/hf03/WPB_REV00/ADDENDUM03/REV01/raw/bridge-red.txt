@@ -1,0 +1,84 @@
+[LOCAL_PATH] PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_explicit_route_actual_model_and_credential_policy_with_read_only_429 ___
+
+    def test_explicit_route_actual_model_and_credential_policy_with_read_only_429():
+        from bridge import _json_digest
+
+        async def run(state):
+            gateway = FakeGateway()
+            gateway.credential_reference = "synthetic-ref"
+            socket = state / "gateway.sock"
+            async with await asyncio.start_unix_server(gateway.respond, path=socket):
+                profile = {"route_version": 1, "actual_model": "nvidia/test-model",
+                           "credential_reference_sha256": _json_digest(gateway.credential_reference)}
+                try:
+                    create_app(socket, state, 2, profile=profile)
+                except ValueError as exc:
+                    assert "route version" in str(exc)
+                else:
+                    raise AssertionError("Route version mismatch reached startup")
+                app = create_app(socket, state, 1, profile=profile)
+                async with app.router.lifespan_context(app), httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=app), base_url="http://test.invalid",
+                ) as client:
+                    observed = (await client.get(PREFIX + "/limits", headers=HEADERS)).json()["qa_identity"]
+                    assert observed["model"] is None and observed["model_route_reference_sha256"] == _json_digest("configured")
+                    assert (await client.post(PREFIX + "/chat/completions", json=CHAT, headers=HEADERS)).status_code == 409
+                    assert not gateway.post_times
+                    gateway.model_label = "nvidia/test-model"
+                    source = (await client.get(PREFIX + "/limits", headers=HEADERS)).json()["qa_identity"]
+                    assert source["model"] == "nvidia/test-model" and observed["identity_sha256"] != source["identity_sha256"]
+                    gateway.credential_reference = "changed-reference"
+                    assert (await client.post(PREFIX + "/chat/completions", json=CHAT, headers=HEADERS)).status_code == 503
+                    assert not gateway.post_times
+                    gateway.credential_reference = "synthetic-ref"
+                    gateway.response_model = "nvidia/different-model"
+                    answer = await client.post(PREFIX + "/chat/completions", json=CHAT, headers=HEADERS)
+                    assert answer.status_code == 409 and answer.json()["code"] == "qa_gateway_response_model_changed"
+                    gateway.limits_status = 429
+                    stopped = await client.get(PREFIX + "/limits", headers=HEADERS)
+                    assert stopped.status_code == 429 and stopped.json()["code"] == "qa_gateway_metadata_rate_limited"
+                    assert len(gateway.post_times) == 1
+
+        with TemporaryDirectory(dir="/tmp", prefix="qa-bridge-") as directory:
+>           asyncio.run(run(Path(directory)))
+
+test_bridge.py:458:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+[LOCAL_PATH] in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+[LOCAL_PATH] in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[LOCAL_PATH] in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+state = PosixPath('/tmp/qa-bridge-5_cqd2v2')
+
+    async def run(state):
+        gateway = FakeGateway()
+        gateway.credential_reference = "synthetic-ref"
+        socket = state / "gateway.sock"
+        async with await asyncio.start_unix_server(gateway.respond, path=socket):
+            profile = {"route_version": 1, "actual_model": "nvidia/test-model",
+                       "credential_reference_sha256": _json_digest(gateway.credential_reference)}
+            try:
+                create_app(socket, state, 2, profile=profile)
+            except ValueError as exc:
+                assert "route version" in str(exc)
+            else:
+>               raise AssertionError("Route version mismatch reached startup")
+E               AssertionError: Route version mismatch reached startup
+
+test_bridge.py:433: AssertionError
+=========================== short test summary info ============================
+FAILED test_bridge.py::test_explicit_route_actual_model_and_credential_policy_with_read_only_429
+1 failed, 10 deselected in 0.06s

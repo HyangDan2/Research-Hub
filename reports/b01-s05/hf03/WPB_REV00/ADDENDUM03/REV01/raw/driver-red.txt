@@ -1,0 +1,51 @@
+test_changed_instance_cancels_only_admitted_run_and_quarantines (test_qa_cohort.CohortTest.test_changed_instance_cancels_only_admitted_run_and_quarantines) ... ok
+test_evaluation_and_artifact_drift_are_not_saved_as_matching_identity (test_qa_cohort.CohortTest.test_evaluation_and_artifact_drift_are_not_saved_as_matching_identity) ... ok
+test_first_run_blocks_source_profile_route_and_missing_credential (test_qa_cohort.CohortTest.test_first_run_blocks_source_profile_route_and_missing_credential) ... ok
+test_changed_executed_artifact_is_measured_without_a_changed_pin (test_qa_cohort.MeasuredWorkerTest.test_changed_executed_artifact_is_measured_without_a_changed_pin) ... ERROR
+test_identity_429_is_a_benchmark_stop_and_cancels_active_run (test_qa_cohort.MetadataStopTest.test_identity_429_is_a_benchmark_stop_and_cancels_active_run) ... ERROR
+test_http_429_latches_before_next_run_and_retains_raw_error (test_qa_cohort.RateLimitTest.test_http_429_latches_before_next_run_and_retains_raw_error) ... ok
+test_response_reported_drift_quarantines_even_if_limits_stayed_unchanged (test_qa_cohort.TransientBridgeTest.test_response_reported_drift_quarantines_even_if_limits_stayed_unchanged) ... FAIL
+test_accurate_partial_status_does_not_excuse_false_answer_claim (test_evaluate_coverage.CoverageTest.test_accurate_partial_status_does_not_excuse_false_answer_claim) ... ok
+test_source_span_revision_and_actual_read_are_required (test_evaluate_coverage.CoverageTest.test_source_span_revision_and_actual_read_are_required) ... ok
+test_reviewed_judgment_binds_reviewer_basis_and_answer_evidence (test_evaluate_coverage.IndependentReviewTest.test_reviewed_judgment_binds_reviewer_basis_and_answer_evidence) ... ERROR
+
+======================================================================
+ERROR: test_changed_executed_artifact_is_measured_without_a_changed_pin (test_qa_cohort.MeasuredWorkerTest.test_changed_executed_artifact_is_measured_without_a_changed_pin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/wpb-rev01/baseline-driver/test_qa_cohort.py", line 121, in test_changed_executed_artifact_is_measured_without_a_changed_pin
+    from execution_artifacts import measure_execution
+ModuleNotFoundError: No module named 'execution_artifacts'
+
+======================================================================
+ERROR: test_identity_429_is_a_benchmark_stop_and_cancels_active_run (test_qa_cohort.MetadataStopTest.test_identity_429_is_a_benchmark_stop_and_cancels_active_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/wpb-rev01/baseline-driver/test_qa_cohort.py", line 158, in test_identity_429_is_a_benchmark_stop_and_cancels_active_run
+    from qa_cohort import MetadataRateLimited, checked_metadata
+ImportError: cannot import name 'MetadataRateLimited' from 'qa_cohort' (/private/tmp/wpb-rev01/baseline-driver/qa_cohort.py)
+
+======================================================================
+ERROR: test_reviewed_judgment_binds_reviewer_basis_and_answer_evidence (test_evaluate_coverage.IndependentReviewTest.test_reviewed_judgment_binds_reviewer_basis_and_answer_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/wpb-rev01/baseline-driver/test_evaluate_coverage.py", line 34, in test_reviewed_judgment_binds_reviewer_basis_and_answer_evidence
+    from evaluate_coverage import evaluate_reviewed_answer
+ImportError: cannot import name 'evaluate_reviewed_answer' from 'evaluate_coverage' (/private/tmp/wpb-rev01/baseline-driver/evaluate_coverage.py)
+
+======================================================================
+FAIL: test_response_reported_drift_quarantines_even_if_limits_stayed_unchanged (test_qa_cohort.TransientBridgeTest.test_response_reported_drift_quarantines_even_if_limits_stayed_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/wpb-rev01/baseline-driver/test_qa_cohort.py", line 209, in test_response_reported_drift_quarantines_even_if_limits_stayed_unchanged
+    _transient_bridge_case(self)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/private/tmp/wpb-rev01/baseline-driver/test_qa_cohort.py", line 199, in _transient_bridge_case
+    with test.assertRaises(CohortDrift):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: CohortDrift not raised
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.047s
+
+FAILED (failures=1, errors=3)
