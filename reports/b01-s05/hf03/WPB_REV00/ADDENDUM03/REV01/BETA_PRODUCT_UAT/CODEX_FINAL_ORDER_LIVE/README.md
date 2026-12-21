@@ -1,0 +1,14 @@
+# WP-B B5, B6, B3 Live evidence
+
+AGCore candidate `4e75bbb10b3d49b8635fdf48596b4c011a3b7f5b`. NVIDIA `nvidia/nemotron-3.5-super-vl-120b-a12b`, `provider-adapter`, Mac mini Chrome product UI. The workspace measurements at dispatch start were `active_vectors=0`, `missing_vectors=386` and `keyword_only=3`. The first completed measurement captured no HTTP 429 signal. The benchmark remains in progress.
+
+The existing PO disposition is WP-B REJECTED / QA4 HOLD. H01–H12 remain NOT RUN. [Final PO order](https://github.com/HyangDan2/Research-Hub/issues/10#issuecomment-7921865845)
+
+## Cohort and evidence
+
+- [Candidate runtime identity](runtime-identity-4e75bbb.json) records the five component SHAs, process IDs and hashes checked against the running local assembly.
+- [Candidate evidence](candidate-4e75bbb/) contains the browser-run REST record, SSE completion frames, Trajectory, raw terminal OutcomeEvent where recovered and UI state screenshot. Token estimates and provider-reported usage are separate, with sample counts. R1c entries show the maximum of the two published runs per fixture, with the estimated and provider measures kept separate.
+- [Reference run](reference-ffa7be8/) preserves the earlier candidate measurement. The 60k response fell back to source excerpts after proof validation. Two code substrings were present in the excerpts. They were excluded from direct answer scoring. The next case never reached product POST, so it contributed zero model runs. The follow-up candidate validates quotes against current durable source evidence when prompt projection omits the relevant slice.
+- The first `4e75bbb` measurement was `run-abd9378104df4257`, FAILED after 42.288 seconds with DTA stream code `provider_error` and DTA request ID `cdx-5a62f6ad7d23dccc`. The outer HTTP stream status was 200. The provider status was absent from the error frame. The measured model call did not yield a direct answer.
+
+Raw terminal OutcomeEvents are selected by Run ID and terminal status from a read-only SQLite snapshot after verifying that the WAL is absent or empty. SSE excludes reasoning frames. The files and prompts used by these cases are the existing synthetic benchmark fixtures.
