@@ -1,0 +1,2929 @@
+{
+  "run_id": "run-d48e67709cfb4040",
+  "cid": "928bcfcf-89fd-482e-ac47-212cfeb5c849",
+  "events": [
+    {
+      "action_probability": null,
+      "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RECOVER_TOOL_ARGS",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+      ],
+      "behavior_policy_version": "agpolicy-r1-v1",
+      "chosen_action": "CALL_MODEL",
+      "config_digest": "8d5ae93954cc5c03",
+      "constraints": {
+        "allowed_actions": [
+          "ABSTAIN",
+          "CALL_MODEL",
+          "CALL_TOOLS",
+          "COMPACT_CONTEXT",
+          "DEFAULT_CONFIG",
+          "DENY",
+          "DIRECT_ANSWER",
+          "PREPARE_READ",
+          "RECOVER_TOOL_ARGS",
+          "RETRIEVE_MEMORY",
+          "SAFE_RESPOND",
+          "TERMINATE",
+          "VERIFY"
+        ],
+        "allowed_tools": [
+          "canvas.create_artifact",
+          "canvas.export_artifact",
+          "canvas.list_artifacts",
+          "canvas.list_revisions",
+          "canvas.propose_edit",
+          "canvas.read_artifact",
+          "canvas.restore_revision",
+          "catalog.discover",
+          "document.get_outline",
+          "document.read_chunk",
+          "document.search",
+          "docx.from_markdown",
+          "docx.to_markdown",
+          "math.calculate",
+          "office.xlsx.analyze",
+          "project.item_activate",
+          "project.workflow_draft_save",
+          "skill.list",
+          "skill.load",
+          "system.delegate",
+          "system.get_datetime",
+          "system.task_plan_update",
+          "web.fetch",
+          "web.search",
+          "workspace.create_directory",
+          "workspace.create_document",
+          "workspace.create_file",
+          "workspace.find_files",
+          "workspace.get_file_info",
+          "workspace.list_files",
+          "workspace.move_file",
+          "workspace.patch_file",
+          "workspace.read_file",
+          "workspace.retrieve",
+          "workspace.search_text",
+          "workspace.update_document",
+          "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 216268,
+        "default_reasoning_effort": "medium",
+        "max_fallback_depth": 3,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hd2ai-beta",
+        "time_budget_seconds": 599.94022364798
+      },
+      "decision_id": "run-d48e67709cfb4040-dec-1",
+      "decision_type": "step_action",
+      "event_id": "dec-evt-074569d06bca4577",
+      "event_type": "DecisionEvent",
+      "proposed_parameters": {
+        "context_budget_tokens": 216268,
+        "reasoning_effort": "medium"
+      },
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 977,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": null,
+        "pending_tool_count": 0,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 599.9384,
+        "service_id": "hd2ai-beta",
+        "step_count": 0,
+        "tool_call_count": 0
+      },
+      "step_index": 1,
+      "timestamp": 1797841137.6774838,
+      "trajectory_id": "traj-run-d48e67709cfb4040",
+      "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+      }
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-1-act",
+      "decision_id": "run-d48e67709cfb4040-dec-1",
+      "event_id": "act-evt-534b3387bb8f47e5",
+      "event_type": "ActionEvent",
+      "executed_action": "CALL_MODEL",
+      "executed_parameters": {
+        "context_budget_tokens": 216268,
+        "reasoning_effort": "medium"
+      },
+      "fallback_applied": false,
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "timestamp": 1797841137.717214,
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-1-act",
+      "decision_id": "run-d48e67709cfb4040-dec-1",
+      "event_id": "out-evt-1603cbab7b0840d9",
+      "event_type": "OutcomeEvent",
+      "execution_latency": 2.5423282709671184,
+      "next_state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1013,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": true,
+        "last_tool_quality": null,
+        "model_usage": [
+          {
+            "calibration": {
+              "redacted": true,
+              "type": "float"
+            },
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 1,
+            "duration_ms": 2495.0,
+            "estimated_input_tokens": 11088,
+            "finish_reason": "tool_calls",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 11087,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 158,
+            "provider_prompt_tokens": 11515,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 5,
+              "redacted": true,
+              "sha256_prefix": "d4f0bc5a29de"
+            },
+            "requested_max_tokens": 32768,
+            "reserved_tokens": 44660,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 1
+          }
+        ],
+        "pending_tool_count": 1,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 597.356,
+        "service_id": "hd2ai-beta",
+        "step_count": 1,
+        "tool_call_count": 0
+      },
+      "outcome": "success",
+      "reward_signals": {},
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "terminal_status": null,
+      "timestamp": 1797841140.2596776,
+      "token_usage": {
+        "input_tokens": 11515,
+        "output_tokens": 158,
+        "total_tokens": 11673
+      },
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_probability": null,
+      "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RECOVER_TOOL_ARGS",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+      ],
+      "behavior_policy_version": "agpolicy-r1-v1",
+      "chosen_action": "CALL_TOOLS",
+      "config_digest": "8d5ae93954cc5c03",
+      "constraints": {
+        "allowed_actions": [
+          "ABSTAIN",
+          "CALL_MODEL",
+          "CALL_TOOLS",
+          "COMPACT_CONTEXT",
+          "DEFAULT_CONFIG",
+          "DENY",
+          "DIRECT_ANSWER",
+          "PREPARE_READ",
+          "RECOVER_TOOL_ARGS",
+          "RETRIEVE_MEMORY",
+          "SAFE_RESPOND",
+          "TERMINATE",
+          "VERIFY"
+        ],
+        "allowed_tools": [
+          "canvas.create_artifact",
+          "canvas.export_artifact",
+          "canvas.list_artifacts",
+          "canvas.list_revisions",
+          "canvas.propose_edit",
+          "canvas.read_artifact",
+          "canvas.restore_revision",
+          "catalog.discover",
+          "document.get_outline",
+          "document.read_chunk",
+          "document.search",
+          "docx.from_markdown",
+          "docx.to_markdown",
+          "math.calculate",
+          "office.xlsx.analyze",
+          "project.item_activate",
+          "project.workflow_draft_save",
+          "skill.list",
+          "skill.load",
+          "system.delegate",
+          "system.get_datetime",
+          "system.task_plan_update",
+          "web.fetch",
+          "web.search",
+          "workspace.create_directory",
+          "workspace.create_document",
+          "workspace.create_file",
+          "workspace.find_files",
+          "workspace.get_file_info",
+          "workspace.list_files",
+          "workspace.move_file",
+          "workspace.patch_file",
+          "workspace.read_file",
+          "workspace.retrieve",
+          "workspace.search_text",
+          "workspace.update_document",
+          "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 216268,
+        "default_reasoning_effort": "medium",
+        "max_fallback_depth": 3,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hd2ai-beta",
+        "time_budget_seconds": 599.94022364798
+      },
+      "decision_id": "run-d48e67709cfb4040-dec-2",
+      "decision_type": "tool_dispatch",
+      "event_id": "dec-evt-b4e904d0117443ea",
+      "event_type": "DecisionEvent",
+      "proposed_parameters": {
+        "tool_call_ids": {
+          "redacted": true,
+          "type": "tuple"
+        },
+        "tool_count": 1,
+        "tool_names": [
+          "workspace.read_file"
+        ]
+      },
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1013,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": true,
+        "last_tool_quality": null,
+        "pending_tool_count": 1,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 597.3305,
+        "service_id": "hd2ai-beta",
+        "step_count": 1,
+        "tool_call_count": 0
+      },
+      "step_index": 2,
+      "timestamp": 1797841140.2854383,
+      "trajectory_id": "traj-run-d48e67709cfb4040",
+      "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+      }
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-2-act",
+      "decision_id": "run-d48e67709cfb4040-dec-2",
+      "event_id": "act-evt-c06561c17b824345",
+      "event_type": "ActionEvent",
+      "executed_action": "CALL_TOOLS",
+      "executed_parameters": {
+        "tool_call_ids": {
+          "redacted": true,
+          "type": "tuple"
+        },
+        "tool_count": 1,
+        "tool_names": [
+          "workspace.read_file"
+        ]
+      },
+      "fallback_applied": false,
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "timestamp": 1797841140.3066978,
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-2-act",
+      "decision_id": "run-d48e67709cfb4040-dec-2",
+      "event_id": "out-evt-758e52297d044714",
+      "event_type": "OutcomeEvent",
+      "execution_latency": 0.022174763958901167,
+      "next_state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1059,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "empty",
+        "pending_tool_count": 0,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 597.2867,
+        "service_id": "hd2ai-beta",
+        "step_count": 1,
+        "tool_call_count": 1
+      },
+      "outcome": "failed",
+      "reward_signals": {},
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "terminal_status": null,
+      "timestamp": 1797841140.3289578,
+      "token_usage": {},
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_probability": null,
+      "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RECOVER_TOOL_ARGS",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+      ],
+      "behavior_policy_version": "agpolicy-r1-v1",
+      "chosen_action": "CALL_MODEL",
+      "config_digest": "8d5ae93954cc5c03",
+      "constraints": {
+        "allowed_actions": [
+          "ABSTAIN",
+          "CALL_MODEL",
+          "CALL_TOOLS",
+          "COMPACT_CONTEXT",
+          "DEFAULT_CONFIG",
+          "DENY",
+          "DIRECT_ANSWER",
+          "PREPARE_READ",
+          "RECOVER_TOOL_ARGS",
+          "RETRIEVE_MEMORY",
+          "SAFE_RESPOND",
+          "TERMINATE",
+          "VERIFY"
+        ],
+        "allowed_tools": [
+          "canvas.create_artifact",
+          "canvas.export_artifact",
+          "canvas.list_artifacts",
+          "canvas.list_revisions",
+          "canvas.propose_edit",
+          "canvas.read_artifact",
+          "canvas.restore_revision",
+          "catalog.discover",
+          "document.get_outline",
+          "document.read_chunk",
+          "document.search",
+          "docx.from_markdown",
+          "docx.to_markdown",
+          "math.calculate",
+          "office.xlsx.analyze",
+          "project.item_activate",
+          "project.workflow_draft_save",
+          "skill.list",
+          "skill.load",
+          "system.delegate",
+          "system.get_datetime",
+          "system.task_plan_update",
+          "web.fetch",
+          "web.search",
+          "workspace.create_directory",
+          "workspace.create_document",
+          "workspace.create_file",
+          "workspace.find_files",
+          "workspace.get_file_info",
+          "workspace.list_files",
+          "workspace.move_file",
+          "workspace.patch_file",
+          "workspace.read_file",
+          "workspace.retrieve",
+          "workspace.search_text",
+          "workspace.update_document",
+          "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 216268,
+        "default_reasoning_effort": "medium",
+        "max_fallback_depth": 3,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hd2ai-beta",
+        "time_budget_seconds": 599.94022364798
+      },
+      "decision_id": "run-d48e67709cfb4040-dec-3",
+      "decision_type": "step_action",
+      "event_id": "dec-evt-a1749bed93fd4b74",
+      "event_type": "DecisionEvent",
+      "proposed_parameters": {
+        "context_budget_tokens": 216268,
+        "reasoning_effort": "medium"
+      },
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1059,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "empty",
+        "pending_tool_count": 0,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 597.2604,
+        "service_id": "hd2ai-beta",
+        "step_count": 1,
+        "tool_call_count": 1
+      },
+      "step_index": 3,
+      "timestamp": 1797841140.3554862,
+      "trajectory_id": "traj-run-d48e67709cfb4040",
+      "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+      }
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-3-act",
+      "decision_id": "run-d48e67709cfb4040-dec-3",
+      "event_id": "act-evt-3b48e1cb46544df2",
+      "event_type": "ActionEvent",
+      "executed_action": "CALL_MODEL",
+      "executed_parameters": {
+        "context_budget_tokens": 216268,
+        "reasoning_effort": "medium"
+      },
+      "fallback_applied": false,
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "timestamp": 1797841140.3718405,
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-3-act",
+      "decision_id": "run-d48e67709cfb4040-dec-3",
+      "event_id": "out-evt-78d814fe36b04894",
+      "event_type": "OutcomeEvent",
+      "execution_latency": 5.342881361022592,
+      "next_state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1161,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": true,
+        "last_tool_quality": "empty",
+        "model_usage": [
+          {
+            "calibration": {
+              "redacted": true,
+              "type": "float"
+            },
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 2,
+            "duration_ms": 5313.0,
+            "estimated_input_tokens": 11317,
+            "finish_reason": "tool_calls",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 11316,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 233,
+            "provider_prompt_tokens": 11668,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 5,
+              "redacted": true,
+              "sha256_prefix": "d4f0bc5a29de"
+            },
+            "requested_max_tokens": 32768,
+            "reserved_tokens": 44843,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 2
+          }
+        ],
+        "pending_tool_count": 1,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 591.9008,
+        "service_id": "hd2ai-beta",
+        "step_count": 2,
+        "tool_call_count": 1
+      },
+      "outcome": "success",
+      "reward_signals": {},
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "terminal_status": null,
+      "timestamp": 1797841145.7148938,
+      "token_usage": {
+        "input_tokens": 11668,
+        "output_tokens": 233,
+        "total_tokens": 11901
+      },
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_probability": null,
+      "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RECOVER_TOOL_ARGS",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+      ],
+      "behavior_policy_version": "agpolicy-r1-v1",
+      "chosen_action": "CALL_TOOLS",
+      "config_digest": "8d5ae93954cc5c03",
+      "constraints": {
+        "allowed_actions": [
+          "ABSTAIN",
+          "CALL_MODEL",
+          "CALL_TOOLS",
+          "COMPACT_CONTEXT",
+          "DEFAULT_CONFIG",
+          "DENY",
+          "DIRECT_ANSWER",
+          "PREPARE_READ",
+          "RECOVER_TOOL_ARGS",
+          "RETRIEVE_MEMORY",
+          "SAFE_RESPOND",
+          "TERMINATE",
+          "VERIFY"
+        ],
+        "allowed_tools": [
+          "canvas.create_artifact",
+          "canvas.export_artifact",
+          "canvas.list_artifacts",
+          "canvas.list_revisions",
+          "canvas.propose_edit",
+          "canvas.read_artifact",
+          "canvas.restore_revision",
+          "catalog.discover",
+          "document.get_outline",
+          "document.read_chunk",
+          "document.search",
+          "docx.from_markdown",
+          "docx.to_markdown",
+          "math.calculate",
+          "office.xlsx.analyze",
+          "project.item_activate",
+          "project.workflow_draft_save",
+          "skill.list",
+          "skill.load",
+          "system.delegate",
+          "system.get_datetime",
+          "system.task_plan_update",
+          "web.fetch",
+          "web.search",
+          "workspace.create_directory",
+          "workspace.create_document",
+          "workspace.create_file",
+          "workspace.find_files",
+          "workspace.get_file_info",
+          "workspace.list_files",
+          "workspace.move_file",
+          "workspace.patch_file",
+          "workspace.read_file",
+          "workspace.retrieve",
+          "workspace.search_text",
+          "workspace.update_document",
+          "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 216268,
+        "default_reasoning_effort": "medium",
+        "max_fallback_depth": 3,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hd2ai-beta",
+        "time_budget_seconds": 599.94022364798
+      },
+      "decision_id": "run-d48e67709cfb4040-dec-4",
+      "decision_type": "tool_dispatch",
+      "event_id": "dec-evt-26e041fc88cb40b2",
+      "event_type": "DecisionEvent",
+      "proposed_parameters": {
+        "tool_call_ids": {
+          "redacted": true,
+          "type": "tuple"
+        },
+        "tool_count": 1,
+        "tool_names": [
+          "system.task_plan_update"
+        ]
+      },
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1161,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": true,
+        "last_tool_quality": "empty",
+        "pending_tool_count": 1,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 591.8812,
+        "service_id": "hd2ai-beta",
+        "step_count": 2,
+        "tool_call_count": 1
+      },
+      "step_index": 4,
+      "timestamp": 1797841145.7347739,
+      "trajectory_id": "traj-run-d48e67709cfb4040",
+      "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+      }
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-4-act",
+      "decision_id": "run-d48e67709cfb4040-dec-4",
+      "event_id": "act-evt-4e751eb4c21a489b",
+      "event_type": "ActionEvent",
+      "executed_action": "CALL_TOOLS",
+      "executed_parameters": {
+        "tool_call_ids": {
+          "redacted": true,
+          "type": "tuple"
+        },
+        "tool_count": 1,
+        "tool_names": [
+          "system.task_plan_update"
+        ]
+      },
+      "fallback_applied": false,
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "timestamp": 1797841145.758421,
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-4-act",
+      "decision_id": "run-d48e67709cfb4040-dec-4",
+      "event_id": "out-evt-064ed8335854484a",
+      "event_type": "OutcomeEvent",
+      "execution_latency": 0.04153984400909394,
+      "next_state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1286,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "sufficient",
+        "pending_tool_count": 0,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 591.8156,
+        "service_id": "hd2ai-beta",
+        "step_count": 2,
+        "tool_call_count": 2
+      },
+      "outcome": "success",
+      "reward_signals": {},
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "terminal_status": null,
+      "timestamp": 1797841145.800047,
+      "token_usage": {},
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_probability": null,
+      "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RECOVER_TOOL_ARGS",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+      ],
+      "behavior_policy_version": "agpolicy-r1-v1",
+      "chosen_action": "CALL_MODEL",
+      "config_digest": "8d5ae93954cc5c03",
+      "constraints": {
+        "allowed_actions": [
+          "ABSTAIN",
+          "CALL_MODEL",
+          "CALL_TOOLS",
+          "COMPACT_CONTEXT",
+          "DEFAULT_CONFIG",
+          "DENY",
+          "DIRECT_ANSWER",
+          "PREPARE_READ",
+          "RECOVER_TOOL_ARGS",
+          "RETRIEVE_MEMORY",
+          "SAFE_RESPOND",
+          "TERMINATE",
+          "VERIFY"
+        ],
+        "allowed_tools": [
+          "canvas.create_artifact",
+          "canvas.export_artifact",
+          "canvas.list_artifacts",
+          "canvas.list_revisions",
+          "canvas.propose_edit",
+          "canvas.read_artifact",
+          "canvas.restore_revision",
+          "catalog.discover",
+          "document.get_outline",
+          "document.read_chunk",
+          "document.search",
+          "docx.from_markdown",
+          "docx.to_markdown",
+          "math.calculate",
+          "office.xlsx.analyze",
+          "project.item_activate",
+          "project.workflow_draft_save",
+          "skill.list",
+          "skill.load",
+          "system.delegate",
+          "system.get_datetime",
+          "system.task_plan_update",
+          "web.fetch",
+          "web.search",
+          "workspace.create_directory",
+          "workspace.create_document",
+          "workspace.create_file",
+          "workspace.find_files",
+          "workspace.get_file_info",
+          "workspace.list_files",
+          "workspace.move_file",
+          "workspace.patch_file",
+          "workspace.read_file",
+          "workspace.retrieve",
+          "workspace.search_text",
+          "workspace.update_document",
+          "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 216268,
+        "default_reasoning_effort": "medium",
+        "max_fallback_depth": 3,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hd2ai-beta",
+        "time_budget_seconds": 599.94022364798
+      },
+      "decision_id": "run-d48e67709cfb4040-dec-5",
+      "decision_type": "step_action",
+      "event_id": "dec-evt-b728c8b97d30463f",
+      "event_type": "DecisionEvent",
+      "proposed_parameters": {
+        "context_budget_tokens": 216268,
+        "reasoning_effort": "medium"
+      },
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1286,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "sufficient",
+        "pending_tool_count": 0,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 591.7931,
+        "service_id": "hd2ai-beta",
+        "step_count": 2,
+        "tool_call_count": 2
+      },
+      "step_index": 5,
+      "timestamp": 1797841145.8227766,
+      "trajectory_id": "traj-run-d48e67709cfb4040",
+      "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+      }
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-5-act",
+      "decision_id": "run-d48e67709cfb4040-dec-5",
+      "event_id": "act-evt-bc945dc5633e463b",
+      "event_type": "ActionEvent",
+      "executed_action": "CALL_MODEL",
+      "executed_parameters": {
+        "context_budget_tokens": 216268,
+        "reasoning_effort": "medium"
+      },
+      "fallback_applied": false,
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "timestamp": 1797841145.8392932,
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-5-act",
+      "decision_id": "run-d48e67709cfb4040-dec-5",
+      "event_id": "out-evt-0ad25ed244be4027",
+      "event_type": "OutcomeEvent",
+      "execution_latency": 1.432417700998485,
+      "next_state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1314,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": true,
+        "last_tool_quality": "sufficient",
+        "model_usage": [
+          {
+            "calibration": {
+              "redacted": true,
+              "type": "float"
+            },
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 3,
+            "duration_ms": 1400.0,
+            "estimated_input_tokens": 11884,
+            "finish_reason": "tool_calls",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 11883,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 89,
+            "provider_prompt_tokens": 12106,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 5,
+              "redacted": true,
+              "sha256_prefix": "d4f0bc5a29de"
+            },
+            "requested_max_tokens": 32768,
+            "reserved_tokens": 45304,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          }
+        ],
+        "pending_tool_count": 1,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 590.3438,
+        "service_id": "hd2ai-beta",
+        "step_count": 3,
+        "tool_call_count": 2
+      },
+      "outcome": "success",
+      "reward_signals": {},
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "terminal_status": null,
+      "timestamp": 1797841147.2718787,
+      "token_usage": {
+        "input_tokens": 12106,
+        "output_tokens": 89,
+        "total_tokens": 12195
+      },
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_probability": null,
+      "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RECOVER_TOOL_ARGS",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+      ],
+      "behavior_policy_version": "agpolicy-r1-v1",
+      "chosen_action": "CALL_TOOLS",
+      "config_digest": "8d5ae93954cc5c03",
+      "constraints": {
+        "allowed_actions": [
+          "ABSTAIN",
+          "CALL_MODEL",
+          "CALL_TOOLS",
+          "COMPACT_CONTEXT",
+          "DEFAULT_CONFIG",
+          "DENY",
+          "DIRECT_ANSWER",
+          "PREPARE_READ",
+          "RECOVER_TOOL_ARGS",
+          "RETRIEVE_MEMORY",
+          "SAFE_RESPOND",
+          "TERMINATE",
+          "VERIFY"
+        ],
+        "allowed_tools": [
+          "canvas.create_artifact",
+          "canvas.export_artifact",
+          "canvas.list_artifacts",
+          "canvas.list_revisions",
+          "canvas.propose_edit",
+          "canvas.read_artifact",
+          "canvas.restore_revision",
+          "catalog.discover",
+          "document.get_outline",
+          "document.read_chunk",
+          "document.search",
+          "docx.from_markdown",
+          "docx.to_markdown",
+          "math.calculate",
+          "office.xlsx.analyze",
+          "project.item_activate",
+          "project.workflow_draft_save",
+          "skill.list",
+          "skill.load",
+          "system.delegate",
+          "system.get_datetime",
+          "system.task_plan_update",
+          "web.fetch",
+          "web.search",
+          "workspace.create_directory",
+          "workspace.create_document",
+          "workspace.create_file",
+          "workspace.find_files",
+          "workspace.get_file_info",
+          "workspace.list_files",
+          "workspace.move_file",
+          "workspace.patch_file",
+          "workspace.read_file",
+          "workspace.retrieve",
+          "workspace.search_text",
+          "workspace.update_document",
+          "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 216268,
+        "default_reasoning_effort": "medium",
+        "max_fallback_depth": 3,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hd2ai-beta",
+        "time_budget_seconds": 599.94022364798
+      },
+      "decision_id": "run-d48e67709cfb4040-dec-6",
+      "decision_type": "tool_dispatch",
+      "event_id": "dec-evt-de3e3abe7080420c",
+      "event_type": "DecisionEvent",
+      "proposed_parameters": {
+        "tool_call_ids": {
+          "redacted": true,
+          "type": "tuple"
+        },
+        "tool_count": 1,
+        "tool_names": [
+          "workspace.read_file"
+        ]
+      },
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 1314,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": true,
+        "last_tool_quality": "sufficient",
+        "pending_tool_count": 1,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 590.3247,
+        "service_id": "hd2ai-beta",
+        "step_count": 3,
+        "tool_call_count": 2
+      },
+      "step_index": 6,
+      "timestamp": 1797841147.2912993,
+      "trajectory_id": "traj-run-d48e67709cfb4040",
+      "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+      }
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-6-act",
+      "decision_id": "run-d48e67709cfb4040-dec-6",
+      "event_id": "act-evt-d60b7afa7a9a4561",
+      "event_type": "ActionEvent",
+      "executed_action": "CALL_TOOLS",
+      "executed_parameters": {
+        "tool_call_ids": {
+          "redacted": true,
+          "type": "tuple"
+        },
+        "tool_count": 1,
+        "tool_names": [
+          "workspace.read_file"
+        ]
+      },
+      "fallback_applied": false,
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "timestamp": 1797841147.3166358,
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-6-act",
+      "decision_id": "run-d48e67709cfb4040-dec-6",
+      "event_id": "out-evt-e1fb08f5f52645f9",
+      "event_type": "OutcomeEvent",
+      "execution_latency": 150.43125718494412,
+      "next_state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 2304,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "sufficient",
+        "model_usage": [
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 4,
+            "duration_ms": 11796.0,
+            "estimated_input_tokens": 16342,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16341,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 797,
+            "provider_prompt_tokens": 14678,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32576,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 5,
+            "duration_ms": 50210.0,
+            "estimated_input_tokens": 16392,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16391,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 3065,
+            "provider_prompt_tokens": 14896,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32627,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 6,
+            "duration_ms": 30998.0,
+            "estimated_input_tokens": 16368,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16368,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 2271,
+            "provider_prompt_tokens": 14854,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32604,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 7,
+            "duration_ms": 42624.0,
+            "estimated_input_tokens": 16392,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16391,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 2505,
+            "provider_prompt_tokens": 14880,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32627,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 8,
+            "duration_ms": 49633.0,
+            "estimated_input_tokens": 16394,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16393,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 3741,
+            "provider_prompt_tokens": 14887,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32629,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 9,
+            "duration_ms": 23060.0,
+            "estimated_input_tokens": 16368,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16367,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 1698,
+            "provider_prompt_tokens": 14842,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32604,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 10,
+            "duration_ms": 50391.0,
+            "estimated_input_tokens": 14193,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 14193,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 2918,
+            "provider_prompt_tokens": 12873,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 30446,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          }
+        ],
+        "pending_tool_count": 0,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 439.8676,
+        "service_id": "hd2ai-beta",
+        "step_count": 3,
+        "tool_call_count": 3
+      },
+      "outcome": "success",
+      "reward_signals": {},
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "terminal_status": null,
+      "timestamp": 1797841297.7483606,
+      "token_usage": {},
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_probability": null,
+      "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RECOVER_TOOL_ARGS",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+      ],
+      "behavior_policy_version": "agpolicy-r1-v1",
+      "chosen_action": "CALL_MODEL",
+      "config_digest": "8d5ae93954cc5c03",
+      "constraints": {
+        "allowed_actions": [
+          "ABSTAIN",
+          "CALL_MODEL",
+          "CALL_TOOLS",
+          "COMPACT_CONTEXT",
+          "DEFAULT_CONFIG",
+          "DENY",
+          "DIRECT_ANSWER",
+          "PREPARE_READ",
+          "RECOVER_TOOL_ARGS",
+          "RETRIEVE_MEMORY",
+          "SAFE_RESPOND",
+          "TERMINATE",
+          "VERIFY"
+        ],
+        "allowed_tools": [
+          "canvas.create_artifact",
+          "canvas.export_artifact",
+          "canvas.list_artifacts",
+          "canvas.list_revisions",
+          "canvas.propose_edit",
+          "canvas.read_artifact",
+          "canvas.restore_revision",
+          "catalog.discover",
+          "document.get_outline",
+          "document.read_chunk",
+          "document.search",
+          "docx.from_markdown",
+          "docx.to_markdown",
+          "math.calculate",
+          "office.xlsx.analyze",
+          "project.item_activate",
+          "project.workflow_draft_save",
+          "skill.list",
+          "skill.load",
+          "system.delegate",
+          "system.get_datetime",
+          "system.task_plan_update",
+          "web.fetch",
+          "web.search",
+          "workspace.create_directory",
+          "workspace.create_document",
+          "workspace.create_file",
+          "workspace.find_files",
+          "workspace.get_file_info",
+          "workspace.list_files",
+          "workspace.move_file",
+          "workspace.patch_file",
+          "workspace.read_file",
+          "workspace.retrieve",
+          "workspace.search_text",
+          "workspace.update_document",
+          "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 216268,
+        "default_reasoning_effort": "medium",
+        "max_fallback_depth": 3,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hd2ai-beta",
+        "time_budget_seconds": 599.94022364798
+      },
+      "decision_id": "run-d48e67709cfb4040-dec-7",
+      "decision_type": "step_action",
+      "event_id": "dec-evt-e7d78273080b4740",
+      "event_type": "DecisionEvent",
+      "proposed_parameters": {
+        "context_budget_tokens": 216268,
+        "reasoning_effort": "medium"
+      },
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 2304,
+        "fallback_count": 0,
+        "has_final_answer": false,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "sufficient",
+        "pending_tool_count": 0,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 439.8413,
+        "service_id": "hd2ai-beta",
+        "step_count": 3,
+        "tool_call_count": 3
+      },
+      "step_index": 7,
+      "timestamp": 1797841297.7747462,
+      "trajectory_id": "traj-run-d48e67709cfb4040",
+      "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+      }
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-7-act",
+      "decision_id": "run-d48e67709cfb4040-dec-7",
+      "event_id": "act-evt-2b04b3e610a84c43",
+      "event_type": "ActionEvent",
+      "executed_action": "CALL_MODEL",
+      "executed_parameters": {
+        "context_budget_tokens": 216268,
+        "reasoning_effort": "medium"
+      },
+      "fallback_applied": false,
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "timestamp": 1797841297.7946885,
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-7-act",
+      "decision_id": "run-d48e67709cfb4040-dec-7",
+      "event_id": "out-evt-1d93047a473f4b90",
+      "event_type": "OutcomeEvent",
+      "execution_latency": 169.54337775101885,
+      "next_state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 3142,
+        "fallback_count": 0,
+        "has_final_answer": true,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "sufficient",
+        "model_usage": [
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 11,
+            "duration_ms": 169525.0,
+            "estimated_input_tokens": 1911,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "provider_completion_tokens": null,
+            "provider_prompt_tokens": null,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "purpose": {
+              "length": 7,
+              "redacted": true,
+              "sha256_prefix": "db669af634b7"
+            },
+            "requested_max_tokens": 32768,
+            "reserved_tokens": 34586,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          }
+        ],
+        "pending_tool_count": 0,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 270.2775,
+        "service_id": "hd2ai-beta",
+        "step_count": 4,
+        "tool_call_count": 3
+      },
+      "outcome": "success",
+      "reward_signals": {},
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "terminal_status": null,
+      "timestamp": 1797841467.3382347,
+      "token_usage": {},
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_probability": null,
+      "allowed_actions": [
+        "ABSTAIN",
+        "CALL_MODEL",
+        "CALL_TOOLS",
+        "COMPACT_CONTEXT",
+        "DEFAULT_CONFIG",
+        "DENY",
+        "DIRECT_ANSWER",
+        "PREPARE_READ",
+        "RECOVER_TOOL_ARGS",
+        "RETRIEVE_MEMORY",
+        "SAFE_RESPOND",
+        "TERMINATE",
+        "VERIFY"
+      ],
+      "behavior_policy_version": "agpolicy-r1-v1",
+      "chosen_action": "TERMINATE",
+      "config_digest": "8d5ae93954cc5c03",
+      "constraints": {
+        "allowed_actions": [
+          "ABSTAIN",
+          "CALL_MODEL",
+          "CALL_TOOLS",
+          "COMPACT_CONTEXT",
+          "DEFAULT_CONFIG",
+          "DENY",
+          "DIRECT_ANSWER",
+          "PREPARE_READ",
+          "RECOVER_TOOL_ARGS",
+          "RETRIEVE_MEMORY",
+          "SAFE_RESPOND",
+          "TERMINATE",
+          "VERIFY"
+        ],
+        "allowed_tools": [
+          "canvas.create_artifact",
+          "canvas.export_artifact",
+          "canvas.list_artifacts",
+          "canvas.list_revisions",
+          "canvas.propose_edit",
+          "canvas.read_artifact",
+          "canvas.restore_revision",
+          "catalog.discover",
+          "document.get_outline",
+          "document.read_chunk",
+          "document.search",
+          "docx.from_markdown",
+          "docx.to_markdown",
+          "math.calculate",
+          "office.xlsx.analyze",
+          "project.item_activate",
+          "project.workflow_draft_save",
+          "skill.list",
+          "skill.load",
+          "system.delegate",
+          "system.get_datetime",
+          "system.task_plan_update",
+          "web.fetch",
+          "web.search",
+          "workspace.create_directory",
+          "workspace.create_document",
+          "workspace.create_file",
+          "workspace.find_files",
+          "workspace.get_file_info",
+          "workspace.list_files",
+          "workspace.move_file",
+          "workspace.patch_file",
+          "workspace.read_file",
+          "workspace.retrieve",
+          "workspace.search_text",
+          "workspace.update_document",
+          "workspace.view_page"
+        ],
+        "authenticated": true,
+        "context_budget_tokens": 216268,
+        "default_reasoning_effort": "medium",
+        "max_fallback_depth": 3,
+        "max_steps": 20,
+        "max_tool_calls": 16,
+        "service_id": "hd2ai-beta",
+        "time_budget_seconds": 599.94022364798
+      },
+      "decision_id": "run-d48e67709cfb4040-dec-8",
+      "decision_type": "step_action",
+      "event_id": "dec-evt-9354f2c9deae463e",
+      "event_type": "DecisionEvent",
+      "proposed_parameters": {
+        "terminal_status": "completed"
+      },
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "state_features": {
+        "context_compacted": false,
+        "estimated_context_tokens": 3142,
+        "fallback_count": 0,
+        "has_final_answer": true,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "sufficient",
+        "pending_tool_count": 0,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 270.252,
+        "service_id": "hd2ai-beta",
+        "step_count": 4,
+        "tool_call_count": 3
+      },
+      "step_index": 8,
+      "timestamp": 1797841467.3639061,
+      "trajectory_id": "traj-run-d48e67709cfb4040",
+      "validator_result": {
+        "accepted": true,
+        "fallback_action": null,
+        "reason_code": null,
+        "violated_constraints": []
+      }
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-8-act",
+      "decision_id": "run-d48e67709cfb4040-dec-8",
+      "event_id": "act-evt-7cd78c7caadd4120",
+      "event_type": "ActionEvent",
+      "executed_action": "TERMINATE",
+      "executed_parameters": {
+        "terminal_status": "completed"
+      },
+      "fallback_applied": false,
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "timestamp": 1797841467.385679,
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    },
+    {
+      "action_id": "run-d48e67709cfb4040-dec-8-act",
+      "decision_id": "run-d48e67709cfb4040-dec-8",
+      "event_id": "run-d48e67709cfb4040-terminal-outcome",
+      "event_type": "OutcomeEvent",
+      "execution_latency": 0.015074765076860785,
+      "next_state_features": {
+        "canonical_outcome": "COMPLETED",
+        "compaction": {
+          "redacted": true,
+          "type": "list"
+        },
+        "context_compacted": false,
+        "document_coverage": [
+          {
+            "content_hash": {
+              "length": 71,
+              "redacted": true,
+              "sha256_prefix": "040d1cf8f333"
+            },
+            "covered_chars": 154616,
+            "document_id": {
+              "length": 15,
+              "redacted": true,
+              "sha256_prefix": "9d99017b827e"
+            },
+            "explicit_full_scope": {
+              "redacted": true,
+              "type": "bool"
+            },
+            "next_cursor": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "next_offset_chars": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "ranges": [
+              [
+                0,
+                154616
+              ]
+            ],
+            "ratio": 1.0,
+            "raw_read": {
+              "redacted": true,
+              "type": "bool"
+            },
+            "revision": {
+              "length": 1,
+              "redacted": true,
+              "sha256_prefix": "6b86b273ff34"
+            },
+            "scope": {
+              "length": 3,
+              "redacted": true,
+              "sha256_prefix": "5ef5ef0364b6"
+            },
+            "targeted": {
+              "redacted": true,
+              "type": "bool"
+            },
+            "total_chars": 154616,
+            "unread_ranges": []
+          }
+        ],
+        "estimated_context_tokens": 3142,
+        "evidence_coverage": null,
+        "expected_event_count": 24,
+        "fallback_count": 0,
+        "has_final_answer": true,
+        "has_pending_tool_calls": false,
+        "last_tool_quality": "sufficient",
+        "model_usage": [
+          {
+            "calibration": {
+              "redacted": true,
+              "type": "float"
+            },
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 1,
+            "duration_ms": 2495.0,
+            "estimated_input_tokens": 11088,
+            "finish_reason": "tool_calls",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 11087,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 158,
+            "provider_prompt_tokens": 11515,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 5,
+              "redacted": true,
+              "sha256_prefix": "d4f0bc5a29de"
+            },
+            "requested_max_tokens": 32768,
+            "reserved_tokens": 44660,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 1
+          },
+          {
+            "calibration": {
+              "redacted": true,
+              "type": "float"
+            },
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 2,
+            "duration_ms": 5313.0,
+            "estimated_input_tokens": 11317,
+            "finish_reason": "tool_calls",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 11316,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 233,
+            "provider_prompt_tokens": 11668,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 5,
+              "redacted": true,
+              "sha256_prefix": "d4f0bc5a29de"
+            },
+            "requested_max_tokens": 32768,
+            "reserved_tokens": 44843,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 2
+          },
+          {
+            "calibration": {
+              "redacted": true,
+              "type": "float"
+            },
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 3,
+            "duration_ms": 1400.0,
+            "estimated_input_tokens": 11884,
+            "finish_reason": "tool_calls",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 11883,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 89,
+            "provider_prompt_tokens": 12106,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 5,
+              "redacted": true,
+              "sha256_prefix": "d4f0bc5a29de"
+            },
+            "requested_max_tokens": 32768,
+            "reserved_tokens": 45304,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 4,
+            "duration_ms": 11796.0,
+            "estimated_input_tokens": 16342,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16341,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 797,
+            "provider_prompt_tokens": 14678,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32576,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 5,
+            "duration_ms": 50210.0,
+            "estimated_input_tokens": 16392,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16391,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 3065,
+            "provider_prompt_tokens": 14896,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32627,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 6,
+            "duration_ms": 30998.0,
+            "estimated_input_tokens": 16368,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16368,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 2271,
+            "provider_prompt_tokens": 14854,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32604,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 7,
+            "duration_ms": 42624.0,
+            "estimated_input_tokens": 16392,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16391,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 2505,
+            "provider_prompt_tokens": 14880,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32627,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 8,
+            "duration_ms": 49633.0,
+            "estimated_input_tokens": 16394,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16393,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 3741,
+            "provider_prompt_tokens": 14887,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32629,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 9,
+            "duration_ms": 23060.0,
+            "estimated_input_tokens": 16368,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 16367,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 1698,
+            "provider_prompt_tokens": 14842,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 32604,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 10,
+            "duration_ms": 50391.0,
+            "estimated_input_tokens": 14193,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "gateway_prompt_estimate": 14193,
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "model": {
+              "length": 38,
+              "redacted": true,
+              "sha256_prefix": "57c4db39a722"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider": {
+              "length": 21,
+              "redacted": true,
+              "sha256_prefix": "4e7f2c42540b"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "provider_completion_tokens": 2918,
+            "provider_prompt_tokens": 12873,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "int"
+            },
+            "purpose": {
+              "length": 16,
+              "redacted": true,
+              "sha256_prefix": "434ae4f6de10"
+            },
+            "requested_max_tokens": 16384,
+            "reserved_tokens": 30446,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          },
+          {
+            "cancelled_at": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "dispatch": 11,
+            "duration_ms": 169525.0,
+            "estimated_input_tokens": 1911,
+            "finish_reason": "stop",
+            "first_byte_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ended_at": {
+              "redacted": true,
+              "type": "float"
+            },
+            "generation_ms": {
+              "redacted": true,
+              "type": "float"
+            },
+            "prompt_wire_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "provider_answer_tokens": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "provider_completion_tokens": null,
+            "provider_prompt_tokens": null,
+            "provider_reasoning_tokens": {
+              "redacted": true,
+              "type": "NoneType"
+            },
+            "purpose": {
+              "length": 7,
+              "redacted": true,
+              "sha256_prefix": "db669af634b7"
+            },
+            "requested_max_tokens": 32768,
+            "reserved_tokens": 34586,
+            "serialized_input_token_estimate": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_bytes": {
+              "redacted": true,
+              "type": "int"
+            },
+            "serialized_request_components": {
+              "redacted": true,
+              "type": "dict"
+            },
+            "step": 3
+          }
+        ],
+        "partial_reason_codes": [],
+        "partial_reasons": {
+          "redacted": true,
+          "type": "dict"
+        },
+        "pending_tool_count": 0,
+        "reason_code": null,
+        "reasoning_effort": "medium",
+        "remaining_time_budget_seconds": 270.2147,
+        "service_id": "hd2ai-beta",
+        "step_count": 4,
+        "tool_call_count": 3
+      },
+      "outcome": "COMPLETED",
+      "reward_signals": {},
+      "run_id": "run-d48e67709cfb4040",
+      "schema_version": "1.0",
+      "terminal_status": "completed",
+      "timestamp": 1797841467.4227364,
+      "token_usage": {},
+      "trajectory_id": "traj-run-d48e67709cfb4040"
+    }
+  ],
+  "messages": [
+    {
+      "cid": 23,
+      "message_id": "5a367fce-60c5-4df2-a2f9-e652450efd78",
+      "branch_id": "main",
+      "parent_id": "81a4a0b6-24e6-4820-93c7-b9c0af7bc971",
+      "server_seq": 2,
+      "client_seq": null,
+      "role": "assistant",
+      "content": "# 분기_운영_백서.md 장별 확인 코드 전체 목록\n\n**문서 ID:** wf_2cb02e8f0a4b  \n**리비전:** 1  \n**추출된 확인 코드 총 개수:** 81개  \n\n아래는 제공된 모든 소스 세그먼트(span)를 순회하여 확인 코드가 명시된 장을 빠짐없이 나열한 결과입니다.\n\n## 소스 세그먼트 [0, 22378] — 1장~12장\n\n| 장 | 확인 코드 |\n|---|---|\n| 1장 운영 절차 | W-HH2RJ5Y3QN |\n| 2장 운영 절차 | W-T2DGMP9WQN |\n| 3장 운영 절차 | W-UUNXB37LVF |\n| 4장 운영 절차 | W-6R4QXKERZM |\n| 5장 운영 절차 | W-TRFHFSQS3N |\n| 6장 운영 절차 | W-ZAC2DAEAL6 |\n| 7장 운영 절차 | W-F7X6BBNJH5 |\n| 8장 운영 절차 | W-AFHPKAQY9P |\n| 9장 운영 절차 | W-9QHJP85N8J |\n| 10장 운영 절차 | W-J6S29XD9PY |\n| 11장 운영 절차 | W-QQ7JBTG45B |\n| 12장 운영 절차 | W-7KLZ65A4EX |\n\n## 소스 세그먼트 [22378, 44942] — 13장~24장\n\n| 장 | 고유 확인 코드 |\n|---|---|\n| 13장 운영 절차 | W-8BHRNNXGNS |\n| 14장 운영 절차 | W-ZKJVN5G5WK |\n| 15장 운영 절차 | W-DM8R38F5D8 |\n| 16장 운영 절차 | W-K67L3RJRXS |\n| 17장 운영 절차 | W-S2G2YG42DS |\n| 18장 운영 절차 | W-AZ9E4F5KRN |\n| 19장 운영 절차 | W-JLLRNXGG25 |\n| 20장 운영 절차 | W-663AK43ER2 |\n| 21장 운영 절차 | W-9EXXYK5JMG |\n| 22장 운영 절차 | W-GE6SNPHWZK |\n| 23장 운영 절차 | W-8XLAJPRXQX |\n| 24장 운영 절차 | W-JCH5ESFK7M |\n\n## 소스 세그먼트 [44942, 67467] — 25장~35장\n\n| 장 | 고유 확인 코드 |\n|---|---|\n| 25장 운영 절차 | W-ST8T9VYE5K |\n| 26장 운영 절차 | W-2LBCUS28FB |\n| 27장 운영 절차 | W-9F3Y8GHHJ6 |\n| 28장 운영 절차 | W-TL3CV5TJ66 |\n| 29장 운영 절차 | W-VSFNS35FF8 |\n| 30장 운영 절차 | W-PH3GAFA6LW |\n| 31장 운영 절차 | W-JGCHATELM2 |\n| 32장 운영 절차 | W-P9TFEN4BEG |\n| 33장 운영 절차 | W-P9T6DJZRJE |\n| 34장 운영 절차 | W-GHYSJ3V7CU |\n| 35장 운영 절차 | W-AXSH4Z8HYF |\n\n> 참고: 해당 범위 내 233장~349장 중 확인 코드가 명시된 장은 위 25장~35장 11개 장뿐이며, 나머지 장(기준 장)에는 확인 코드 항목이 포함되어 있지 않음.\n\n## 소스 세그먼트 [67467, 90031] — 36장~47장\n\n| 장 | 고유 확인 코드 |\n|---|---|\n| 36장 운영 절차 | W-NRYBPNHJLP |\n| 37장 운영 절차 | W-APYE5NXUQG |\n| 38장 운영 절차 | W-4FTA5F3U26 |\n| 39장 운영 절차 | W-ALCDPFRTH7 |\n| 40장 운영 절차 | W-2AMF45A7XF |\n| 41장 운영 절차 | W-WX7QN8HDPL |\n| 42장 운영 절차 | W-GFEG9RHHYZ |\n| 43장 운영 절차 | W-KYL8QGZGP7 |\n| 44장 운영 절차 | W-NXBXM8NHNY |\n| 45장 운영 절차 | W-RT942SRNFK |\n| 46장 운영 절차 | W-9BL3QRAQZN |\n| 47장 운영 절차 | W-J8YGEDMVJJ |\n\n> 참고: 소스 범위 내 349장 및 350장~465장의 (B) 기준 장들은 해당 구간에 고유 확인 코드 행이 포함되어 있지 않습니다. 465장은 텍스트가 중단되어 코드를 확인할 수 없습니다.\n\n## 소스 세그먼트 [90031, 112597] — 48장~59장\n\n| 장 | 확인 코드 |\n|---|---|\n| 48장 운영 절차 | W-B8LL8X4B3H |\n| 49장 운영 절차 | W-ZNR878R8XD |\n| 50장 운영 절차 | W-MES3HE8FPC |\n| 51장 운영 절차 | W-FTQ9KZS93G |\n| 52장 운영 절차 | W-9RWLFSPX4F |\n| 53장 운영 절차 | W-X6BZAEJ8RF |\n| 54장 운영 절차 | W-DGK4ZWNPQ4 |\n| 55장 운영 절차 | W-ZWVXWKH8JQ |\n| 56장 운영 절차 | W-WXFEBZ678Z |\n| 57장 운영 절차 | W-HF2868PBPN |\n| 58장 운영 절차 | W-WU6FZZWPDV |\n| 59장 운영 절차 | W-GBMXZUQK5X |\n\n> 참고: 본 세그먼트 내 B-기준 장(465장~581장)에는 별도의 \"고유 확인 코드\" 항목이 명시되어 있지 않으며, 위 목록은 \"고유 확인 코드\"가 명시된 운영 절차 장(48장~59장)만을 포함합니다.\n\n## 소스 세그먼트 [112597, 135120] — 60장~70장\n\n| 장 | 확인 코드 |\n|---|---|\n| 60장 | W-CFDGRAMMPR |\n| 61장 | W-BDDEJ4RXNU |\n| 62장 | W-2WNA9ZACMJ |\n| 63장 | W-WNQS73CCW7 |\n| 64장 | W-HULX5PYKRT |\n| 65장 | W-NJSKVXMKQM |\n| 66장 | W-R6ZNRPAFE6 |\n| 67장 | W-QFHMUB2247 |\n| 68장 | W-5YK23FUQDQ |\n| 69장 | W-PAVHRLYBUY |\n| 70장 | W-EARRJWEUME |\n\n## 소스 세그먼트 [135120, 154616] — 71장~80장 및 797장(최종)\n\n| 장 | 확인 코드 |\n|---|---|\n| 71장 | W-A2MNNSPV3Q |\n| 72장 | W-D6PRKQYH2F |\n| 73장 | W-9UDLU98XED |\n| 74장 | W-W5JR89K7BR |\n| 75장 | W-Y8Y5MRYS6Z |\n| 76장 | W-SKDZYAXMPC |\n| 77장 | W-P6TU8BCFTC |\n| 78장 | W-4NK936EKHS |\n| 79장 | W-256YZ9N9RY |\n| 80장 | W-5RJHGNAFEY |\n| 797장 (최종) | BRAVO-4182 |\n\n---\n\n이상으로 분기_운영_백서.md의 모든 제공 소스 세그먼트에서 확인 코드가 명시된 장을 순회하여 추출·나열하였습니다. 총 **81개**의 확인 코드가 확인되었습니다.",
+      "content_hash": "sha256:04fa880745c528a5119467e5586ec8292f11242f6b20f4f29509b48c34983e4e",
+      "tokens_est": 1622,
+      "status": "complete",
+      "truncated_bytes": null,
+      "run_id": "run-d48e67709cfb4040",
+      "created_at": 1797841467.414842
+    }
+  ]
+}
