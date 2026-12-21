@@ -1,0 +1,457 @@
+diff --git a/hd2ai-beta/docs/todo.md b/hd2ai-beta/docs/todo.md
+index 5a420b43c39a5ce659a9b59af4a5ec8831a9cd8d..1b678b4f73339320622e422efe340eea40c2a14f 100644
+--- a/hd2ai-beta/docs/todo.md
++++ b/hd2ai-beta/docs/todo.md
+@@ -1,5 +1,12 @@
+ # 웹 MVP Todo 및 작업 분장
+ 
++## WP-B 종료 후 UAT
++
++- [x] 계획 등록 후 읽기가 진행되면 앞선 계획 게이트 거부를 중립적으로 표시하고, 실행 중에는 실제 경과 시간을 표시한다.
++- [x] 계획이 바뀐 경우에만 새 작업 계획 카드를 표시한다.
++- [x] 스트림 재연결 버퍼 만료 상태를 보존하고, 사용자가 연결 상태 설명을 요청하거나 같은 대화의 다음 메시지를 보내면 모델에 전달한다.
++- [ ] 제품 Beta 적용 및 실모델 UAT.
++
+ ## 관리자 자연어 문서 요청 보완 — 확정 범위 (2026-11-13)
+ 
+ 명세: Server-HQ `docs/HD2AI_ADMIN_IMPLEMENTATION_SCOPE_20261113.md`. 아래는 미구현 항목이며 기존 파서·장문 저장/재개·재시도는 재사용한다.
+diff --git a/hd2ai-beta/src/App.tsx b/hd2ai-beta/src/App.tsx
+index bedae6cb695e863d75179953f176642c39b77d81..99a378b3144998e2306227109527b4752c6a10ac 100644
+--- a/hd2ai-beta/src/App.tsx
++++ b/hd2ai-beta/src/App.tsx
+@@ -9,8 +9,8 @@ import { SourcePanel } from './SourcePanel';
+ import { AgentApprovalCard, AgentTaskPanel } from './AgentRunPanel';
+ import { SessionAttachmentModal } from './SessionAttachmentModal';
+ import { TimelineView, ToolTimelineAccordion } from './TimelineView';
+-import { appendText, appendThinking, hasTimeline, noteTool, offersContinuation, resetText, type TimelineSegment } from './timeline';
+-import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
++import { appendText, appendThinking, changedPlanMessageIds, hasTimeline, noteTool, offersContinuation, resetText, type TimelineSegment } from './timeline';
++import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+ import { MessageMarkdown } from './MessageMarkdown';
+ import { createReadinessGate, type ReadinessGate } from '../../hd2ai-shared/ai-readiness.js';
+ import startupAvatar from './assets/hyangdani-avatar-approved.png';
+@@ -18,7 +18,8 @@ import { HD2Logo } from './HD2Logo';
+ import { ArrowDownToLine, ArrowUp, BookOpen, Brain, Check, ChevronDown, ChevronRight, ChevronUp, Copy, Ellipsis, FastForward, FolderOpen, Icon, IconButton, Moon, PanelLeft, Paperclip, Plus, RefreshCw, RotateCcw, Search, Settings, Square, SquarePen, Sun, ThumbsDown, ThumbsUp, Workflow, Wrench, X, Zap } from '../../hd2ai-shared/ui/Icon';
+ import { clearAppData, libraryStore, parseFileToLibraryDocument, removeLegacySettings, sessionStore, loadUserSettings, saveUserSettings } from './storage';
+ import { ChatAdmissionLimit, OpenAICompatibleProvider } from './provider';
+-import { analysisSnapshotPatch, bindConversationWorkspace, submitRunFeedbackDetailed } from './services/agcore';
++import { AgentApiError, analysisSnapshotPatch, bindConversationWorkspace, submitRunFeedbackDetailed } from './services/agcore';
++import { pendingStreamReplayMessage } from './services/taskRequest';
+ import { deleteSessionAttachment, fetchSessionAttachmentStatus, fetchSessionAttachmentText, isSessionAttachmentFor, isSessionAttachmentId, listSessionAttachments, SESSION_ATTACHMENT_ACCEPT, setSessionAttachmentActive, uploadSessionAttachment, validateSessionAttachment } from './services/sessionAttachments';
+ import type { ChatMessage, ChatSession, LibraryDocument, ToolStep, UserSettings } from './types';
+ import { SettingsModal } from './SettingsModal';
+@@ -361,6 +362,8 @@ export default function App() {
+   }, [canvas]);
+ 
+   const activeSession = sessions.find((session) => session.id === activeId) ?? null;
++  const visiblePlans = useMemo(() => changedPlanMessageIds(activeSession?.messages ?? []), [activeSession?.messages]);
++  const expiredStreamMessage = useMemo(() => pendingStreamReplayMessage(activeSession?.messages ?? []), [activeSession?.messages]);
+   currentSessionRef.current = activeId;
+   const boundWorkspaceId = activeSession?.workspaceId ?? null;
+   const boundWorkspaceRecord = boundWorkspaceId
+@@ -1779,6 +1782,7 @@ export default function App() {
+             .map((file) => ({ id: file.fileId, revision: file.revision as number })),
+           analysis_refs: [...new Set(working.messages.filter((m) => m.analysis_job_id && m.analysis_status === 'completed').map((m) => m.analysis_job_id!))].slice(-6),
+           messages: conversationMessages(working.messages.filter((m) => m.id !== assistantMessage.id)),
++          previousStreamReplayExpired: Boolean(pendingStreamReplayMessage(base.messages)),
+           referencedDocs: referencedPayload,
+           agent_mode: orchestratorEnabled,
+           full_analysis: explicitFullAnalysis || (orchestratorEnabled && fullAnalysis && (hasAgtoolsDoc || text.length > 8000)),
+@@ -1982,6 +1986,12 @@ export default function App() {
+       return assistantText || undefined;
+     } catch (error) {
+       if (controllersRef.current[targetSessionId] !== controller) return;
++      if (error instanceof AgentApiError && error.status === 410 && error.code === 'event_replay_expired') {
++        working = { ...working, messages: working.messages.map((m) => m.id === assistantMessage.id
++          ? { ...m, streamReplayExpired: true, status: 'error' as const, thinkingActive: false } : m) };
++        finalizeSession(working, false);
++        return;
++      }
+       if ((error as Error).name === 'AbortError') {
+         working = { ...working, messages: working.messages.map((m) => m.id === assistantMessage.id
+           ? { ...m, content: m.content || ((error as Error).message === 'approval_denied' ? '승인 요청을 거부했습니다.' : '실행이 취소되었습니다.'),
+@@ -2692,7 +2702,13 @@ export default function App() {
+                             cancel={() => stopGeneration(activeSession.id)}
+                           />
+                         )}
+-                        {message.taskState && <AgentTaskPanel state={message.taskState} />}
++                        {message.taskState && visiblePlans.has(message.id) && <AgentTaskPanel state={message.taskState} />}
++                        {expiredStreamMessage?.id === message.id && (
++                          <button type="button" className="continuation-btn" disabled={!ready || isActiveBusy}
++                            onClick={() => void handleSend(undefined, '이전 응답의 연결 상태를 설명해 주세요.')}>
++                            연결 상태 설명
++                          </button>
++                        )}
+ 
+                         {/* 1b. Workspace agent turn (Amendment 02): tools, diff, citations, files */}
+                         {message.workspaceTurn && (
+@@ -2758,6 +2774,8 @@ export default function App() {
+                         {!hasTimeline(message.timeline) && message.toolSteps && message.toolSteps.length > 0 && (
+                           <ToolTimelineAccordion
+                             steps={message.toolSteps}
++                            startedAt={message.createdAt}
++                            now={nowTick}
+                             streaming={message.status === 'streaming' || Boolean(activeSession && busySessionIds[activeSession.id] && message.id === activeSession.messages.at(-1)?.id)}
+                             awaitingApproval={activeRun?.messageId === message.id ? activeRun.approval?.tool_name : undefined}
+                           />
+@@ -2778,6 +2796,8 @@ export default function App() {
+                               <TimelineView
+                                 timeline={message.timeline!}
+                                 steps={message.toolSteps || []}
++                                startedAt={message.createdAt}
++                                now={nowTick}
+                                 streaming={message.status === 'streaming' || Boolean(activeSession && busySessionIds[activeSession.id] && message.id === activeSession.messages.at(-1)?.id)}
+                                 awaitingApproval={activeRun?.messageId === message.id ? activeRun.approval?.tool_name : undefined}
+                               />
+@@ -2942,6 +2962,8 @@ export default function App() {
+                             <TimelineView
+                               timeline={message.timeline!}
+                               steps={message.toolSteps || []}
++                              startedAt={message.createdAt}
++                              now={nowTick}
+                               streaming={Boolean(activeSession && busySessionIds[activeSession.id] && message.id === activeSession.messages.at(-1)?.id)}
+                               awaitingApproval={activeRun?.messageId === message.id ? activeRun.approval?.tool_name : undefined}
+                             />
+diff --git a/hd2ai-beta/src/TimelineView.tsx b/hd2ai-beta/src/TimelineView.tsx
+index b44c62a25d8e5c60f48e221e10baea50521ef2e7..aa4a19a3ca31d4b5cc55e0426ab00e479b5971c4 100644
+--- a/hd2ai-beta/src/TimelineView.tsx
++++ b/hd2ai-beta/src/TimelineView.tsx
+@@ -1,5 +1,5 @@
+ import type { ToolStep } from './types';
+-import { groupTimeline, type TimelineActivityItem, type TimelineSegment } from './timeline';
++import { groupTimeline, recoveredPlanGateSteps, timelineDurationMs, type TimelineActivityItem, type TimelineSegment } from './timeline';
+ import { MessageMarkdown } from './MessageMarkdown';
+ import { AlertTriangle, Check, ChevronRight, Icon, Loader } from '../../hd2ai-shared/ui/Icon';
+ 
+@@ -29,11 +29,15 @@ export function ToolTimelineAccordion({
+   steps,
+   streaming,
+   awaitingApproval,
++  startedAt,
++  now = Date.now(),
+ }: {
+   items?: TimelineActivityItem[];
+   steps: ToolStep[];
+   streaming: boolean;
+   awaitingApproval?: string;
++  startedAt?: number;
++  now?: number;
+ }) {
+   const byId = new Map(steps.map((step) => [step.id, step]));
+   const activityItems: TimelineActivityItem[] = items
+@@ -51,27 +55,16 @@ export function ToolTimelineAccordion({
+   if (resolvedSteps.length === 0 && thinkingItems.length === 0) return null;
+ 
+   const runningStep = [...resolvedSteps].reverse().find((s) => s.status === 'running');
+-  const failedSteps = resolvedSteps.filter((s) => s.status === 'failed');
++  const recovered = recoveredPlanGateSteps(steps);
++  const failedSteps = resolvedSteps.filter((s) => s.status === 'failed' && !recovered.has(s.id));
+   const latestStep = runningStep ?? resolvedSteps[resolvedSteps.length - 1];
+-  const isRunning = Boolean(runningStep) || (streaming && resolvedSteps.length === 0 && thinkingItems.length > 0);
++  const isRunning = streaming;
+ 
+-  const totalDurationMs = resolvedSteps.reduce((acc, s) => acc + (s.durationMs || 0), 0);
+-  const firstStarted = resolvedSteps.find((s) => typeof s.startedAt === 'number')?.startedAt;
+-  const elapsedLabel = formatElapsedMs(
+-    totalDurationMs > 0
+-      ? totalDurationMs
+-      : isRunning && firstStarted
+-        ? Math.max(0, Date.now() - firstStarted)
+-        : undefined,
+-  );
++  const elapsedLabel = formatElapsedMs(timelineDurationMs(resolvedSteps, isRunning, startedAt, now));
+ 
+   const statusTone = awaitingApproval
+     ? 'approval'
+-    : failedSteps.length > 0
+-      ? 'failed'
+-      : isRunning
+-        ? 'running'
+-        : 'done';
++    : isRunning ? 'running' : failedSteps.length > 0 ? 'failed' : 'done';
+ 
+   const icon = statusTone === 'running'
+     ? Loader
+@@ -83,7 +76,7 @@ export function ToolTimelineAccordion({
+   if (awaitingApproval) {
+     summaryText = `승인 대기 · ${awaitingApproval}`;
+   } else if (latestStep) {
+-    summaryText = shortToolAction(latestStep);
++    summaryText = recovered.has(latestStep.id) ? `${latestStep.name} · 계획 등록 후 읽기 진행` : shortToolAction(latestStep);
+   } else if (thinkingItems.length > 0) {
+     const firstLine = thinkingItems[thinkingItems.length - 1].text.trim().split('\n')[0].slice(0, 68);
+     summaryText = firstLine ? `${isRunning ? '생각 중' : '생각'} · ${firstLine}` : (isRunning ? '생각 중…' : '생각 과정');
+@@ -119,13 +112,17 @@ export function ToolTimelineAccordion({
+           }
+           const step = byId.get(item.stepId);
+           if (!step) return null;
+-          const stepIcon = step.status === 'running' ? Loader : step.status === 'done' ? Check : AlertTriangle;
++          const gateCleared = recovered.has(step.id);
++          const tone = gateCleared ? '' : step.status;
++          const stepIcon = step.status === 'running' ? Loader : step.status === 'done' || gateCleared ? Check : AlertTriangle;
+           const stepDur = formatElapsedMs(step.durationMs);
+           return (
+-            <div className={`compact-timeline-row ${step.status}`} key={`st-${step.id}`}>
++            <div className={`compact-timeline-row ${tone}`} key={`st-${step.id}`}>
+               <span className="compact-timeline-row-icon"><Icon icon={stepIcon} size="sm" /></span>
+               <span className="compact-timeline-row-name">{step.name}</span>
+-              {step.detail ? <span className="compact-timeline-row-detail">{step.detail}</span> : null}
++              {gateCleared ? <span className="compact-timeline-row-detail">계획 등록 후 읽기 진행</span>
++                : step.detail ? <span className="compact-timeline-row-detail">{step.detail}</span> : null}
++              {step.errorCode && <code className="compact-timeline-row-detail">{step.errorCode}</code>}
+               {stepDur ? <span className="compact-timeline-row-dur">{stepDur}</span> : null}
+             </div>
+           );
+@@ -144,11 +141,15 @@ export function TimelineView({
+   steps,
+   streaming,
+   awaitingApproval,
++  startedAt,
++  now,
+ }: {
+   timeline: TimelineSegment[];
+   steps: ToolStep[];
+   streaming: boolean;
+   awaitingApproval?: string;
++  startedAt?: number;
++  now?: number;
+ }) {
+   const groups = groupTimeline(timeline);
+   const lastActivityIdx = groups.map((g) => g.kind).lastIndexOf('activity');
+@@ -164,6 +165,8 @@ export function TimelineView({
+               steps={steps}
+               streaming={streaming && isLastActivity}
+               awaitingApproval={isLastActivity ? awaitingApproval : undefined}
++              startedAt={startedAt}
++              now={now}
+             />
+           );
+         }
+diff --git a/hd2ai-beta/src/provider.ts b/hd2ai-beta/src/provider.ts
+index 984c3ef87be4abe597fd391b6153ee19d47a3912..9e38ce3002b66c9c7e32882ade1ec01c03bc7ebd 100644
+--- a/hd2ai-beta/src/provider.ts
++++ b/hd2ai-beta/src/provider.ts
+@@ -1,6 +1,6 @@
+ import type { AgentRunCallbacks } from '../../hd2ai-shared/agentClient';
+ import { chatApi, documentsEnabled, orchestratorEnabled, publicMode, sessionAttachmentsEnabled, workspaceEnabled } from './services/runtimeProfile';
+-import { taskContext } from './services/taskRequest';
++import { taskContext, withStreamReplayContext } from './services/taskRequest';
+ import type { ChatRequest, ToolStep, ContractResponse } from './types';
+ import { isAgentPolicyError, runAgentStream } from './services/agcore';
+ import { uploadDocumentToAGTools } from './services/agtools';
+@@ -144,7 +144,10 @@ export class OpenAICompatibleProvider implements ChatProvider {
+           : isFetchRequested
+           ? `[웹페이지 분석 요청] 반드시 web.fetch 도구로 해당 URL 본문을 직접 읽어 분석해줘: ${cleanedPrompt}`
+           : cleanedPrompt;
+-      const agentPrompt = isZipRequested ? `${basePrompt}${ZIP_BUNDLER_GUIDANCE}` : basePrompt;
++      const agentPrompt = withStreamReplayContext(
++        isZipRequested ? `${basePrompt}${ZIP_BUNDLER_GUIDANCE}` : basePrompt,
++        request.previousStreamReplayExpired,
++      );
+       await runAgentStream(
+         agentPrompt,
+         sourceRefs.length ? [] : contextRefs,
+diff --git a/hd2ai-beta/src/services/taskRequest.ts b/hd2ai-beta/src/services/taskRequest.ts
+index b3f9621a73063f6b63e6856fda62cdc1b1a68334..e4ea4c270cb8e11bb135c79925bff8a8b40ad7b3 100644
+--- a/hd2ai-beta/src/services/taskRequest.ts
++++ b/hd2ai-beta/src/services/taskRequest.ts
+@@ -1 +1,13 @@
+ export { taskContext } from '../../../hd2ai-shared/conversation';
++import type { ChatMessage } from '../types';
++
++export function pendingStreamReplayMessage(messages: readonly ChatMessage[]): ChatMessage | undefined {
++  const latest = [...messages].reverse().find(message => message.role === 'assistant'
++    && (message.streamReplayExpired || message.status === 'done'));
++  return latest?.streamReplayExpired ? latest : undefined;
++}
++
++export function withStreamReplayContext(prompt: string, expired: boolean | undefined): string {
++  if (!expired) return prompt;
++  return `${prompt}\n\n[직전 실행의 연결 상태] 브라우저의 스트림 재연결 버퍼가 만료돼 마지막 응답과 실행 결과를 확인하지 못했습니다. 이 상태를 사용자에게 설명하고, 직전 요청을 자동으로 반복하거나 성공·실패를 추정하지 마세요.`;
++}
+diff --git a/hd2ai-beta/src/timeline.ts b/hd2ai-beta/src/timeline.ts
+index e8a2646ae8dec34549fb3d6afed4ef7760b7c863..3fc8a53758bfda15237fe97fc01b178b910fa457 100644
+--- a/hd2ai-beta/src/timeline.ts
++++ b/hd2ai-beta/src/timeline.ts
+@@ -1,3 +1,5 @@
++import type { ChatMessage, ToolStep } from './types';
++
+ /**
+  * Chronological assistant turn (WO-INT-03 follow-up, "티키타카" layout).
+  *
+@@ -14,6 +16,39 @@ export type TimelineSegment =
+ /** The status line ('execution-status') is shown on its own, never as a timeline step. */
+ const STATUS_STEP = 'execution-status';
+ 
++/** Keep the original failed step. A later successful read means the plan gate has been cleared. */
++export function recoveredPlanGateSteps(steps: readonly ToolStep[]): Set<string> {
++  const recovered = new Set<string>();
++  let laterRead = false;
++  for (const step of [...steps].reverse()) {
++    if (step.name !== 'workspace.read_file') continue;
++    if (step.status === 'done') laterRead = true;
++    if (laterRead && step.status === 'failed' && step.errorCode === 'task_contract_required') recovered.add(step.id);
++  }
++  return recovered;
++}
++
++export function timelineDurationMs(steps: readonly ToolStep[], streaming: boolean, startedAt: number | undefined, now: number): number {
++  const firstStarted = startedAt ?? steps.find(step => step.startedAt !== undefined)?.startedAt;
++  if (streaming && firstStarted !== undefined) return Math.max(0, now - firstStarted);
++  return steps.reduce((total, step) => total + (step.durationMs || 0), 0);
++}
++
++/** Suppress carried-over cards while preserving per-turn task state in the session. */
++export function changedPlanMessageIds(messages: readonly ChatMessage[]): Set<string> {
++  const changed = new Set<string>();
++  let previous: string | undefined;
++  for (const message of messages) {
++    const state = message.taskState;
++    if (message.role !== 'assistant' || !state) continue;
++    const view = JSON.stringify([state.plan, state.todos.map(todo => [todo.id, todo.title, todo.status,
++      todo.evidence_call_ids.length])]);
++    if (view !== previous) changed.add(message.id);
++    previous = view;
++  }
++  return changed;
++}
++
+ export function appendThinking(timeline: TimelineSegment[] = [], chunk: string): TimelineSegment[] {
+   if (!chunk) return timeline;
+   const last = timeline[timeline.length - 1];
+diff --git a/hd2ai-beta/src/types.ts b/hd2ai-beta/src/types.ts
+index 5fd7a134a934c545060ee60fbf0165dc83f02b46..0fce9017b46f414cadf1165541057c724214ec1a 100644
+--- a/hd2ai-beta/src/types.ts
++++ b/hd2ai-beta/src/types.ts
+@@ -8,6 +8,7 @@ export interface ToolStep {
+   resultSnippet?: string;
+   durationMs?: number;
+   startedAt?: number;
++  errorCode?: string;
+ }
+ 
+ export interface ReferencedDoc {
+@@ -35,6 +36,7 @@ export interface ChatMessage {
+   status?: 'pending' | 'streaming' | 'done' | 'error';
+   analysis_job_id?: string;
+   agcore_run_id?: string;
++  streamReplayExpired?: true;
+   taskState?: import('../../hd2ai-shared/agentClient').AgentTaskState;
+   feedback?: 'thumbs_up' | 'thumbs_down';
+   analysis_status?: string;
+@@ -115,6 +117,7 @@ export interface ChatRequest {
+   full_analysis?: boolean;
+   persona?: string;
+   temperature?: number;
++  previousStreamReplayExpired?: boolean;
+ }
+ 
+ export interface ContractResponse {
+diff --git a/hd2ai-beta/tests/agent-client.test.mjs b/hd2ai-beta/tests/agent-client.test.mjs
+index 00d099a46923ba7e242472d2c2df6da3fab176c2..d7d4a983d2e0f943411dceb6939d2a37d40667cb 100644
+--- a/hd2ai-beta/tests/agent-client.test.mjs
++++ b/hd2ai-beta/tests/agent-client.test.mjs
+@@ -74,6 +74,17 @@ test('WO-02: feedback distinguishes 201 ok, 409 duplicate_feedback, and 503 pers
+ 
+ const frame = (seq, name, data = {}) => `id: r-${seq}\nevent: ${name}\ndata: ${JSON.stringify(data)}\n\n`;
+ const runStarted = frame(1, 'run.started', {run_id:'r'});
++test('tool completion preserves the gate rejection code and terminal error status', async () => {
++  const steps=[];
++  const client=load(async()=>stream(runStarted + frame(2, 'tool.completed', {
++    tool_name:'workspace.read_file', tool_call_id:'read', is_error:true,
++    error_code:'task_contract_required', duration_ms:16,
++  }) + frame(3, 'run.completed')));
++  await client.runAgentStream('read', [], {csrfToken:'',onToolStep:s=>steps.push(s)},()=>{});
++  assert.equal(steps[0].status,'failed');
++  assert.equal(steps[0].errorCode,'task_contract_required');
++  assert.equal(steps[0].durationMs,16);
++});
+ const pause = (extra={}) => frame(2, 'run.awaiting_approval', {
+   run_id:'r', approval_id:'gate-r', tool_name:'workspace.write', args_hash:'sha256',
+   target_revision:4, contract_revision:'rev-1', ...extra,
+diff --git a/hd2ai-beta/tests/task-request.test.mjs b/hd2ai-beta/tests/task-request.test.mjs
+index 810258c9a9776f945cd4854efe505439bdc56ee1..fec49f91773078ce15f32c8d6f2fd36f173f15be 100644
+--- a/hd2ai-beta/tests/task-request.test.mjs
++++ b/hd2ai-beta/tests/task-request.test.mjs
+@@ -17,3 +17,20 @@ test('legacy plan leak is excluded but real clarification and user text remain',
+  assert.ok(isInternalPlanEcho(bad));const c=conversationMessages([bad,good,{role:'user',content:bad.content}]);
+  assert.equal(c.length,2);assert.equal(c[0].content,good.content);assert.equal(c[1].role,'user');
+ });
++
++test('the next explicit turn receives replay expiry context without replaying the previous task', async () => {
++ const {build}=await import('esbuild');
++ const compiled=await build({entryPoints:['src/services/taskRequest.ts'],bundle:true,write:false,format:'esm',platform:'node'});
++ const {pendingStreamReplayMessage,withStreamReplayContext}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
++ const expired={role:'assistant',status:'error',streamReplayExpired:true};
++ const completed={role:'assistant',status:'done'};
++ const oldRequest={role:'user',content:'이전 작업 재실행 금지'};
++ assert.equal(pendingStreamReplayMessage([oldRequest,expired]),expired);
++ assert.equal(pendingStreamReplayMessage([expired,completed]),undefined);
++ assert.equal(withStreamReplayContext('새 요청', false),'새 요청');
++ const message=withStreamReplayContext('새 요청', true);
++ assert.match(message,/^새 요청/);
++ assert.match(message,/재연결 버퍼가 만료/);
++ assert.match(message,/자동으로 반복하거나 성공·실패를 추정하지 마세요/);
++ assert.doesNotMatch(message,new RegExp(oldRequest.content));
++});
+diff --git a/hd2ai-beta/tests/timeline.test.mjs b/hd2ai-beta/tests/timeline.test.mjs
+index 9c4436647cb45671e1bcb261aa270b375ea06487..46cc12a2134acc46671e13c5a1b68ef00e49fc18 100644
+--- a/hd2ai-beta/tests/timeline.test.mjs
++++ b/hd2ai-beta/tests/timeline.test.mjs
+@@ -53,3 +53,35 @@ test('groupTimeline clusters contiguous thinking and tool segments without dropp
+   assert.equal(groups[2].items.length, 1);
+   assert.deepEqual(groups[3], { kind: 'text', text: '최종 답변' });
+ });
++
++test('only a recovered plan-gate rejection is neutralized in the timeline', async () => {
++  const { recoveredPlanGateSteps } = await load();
++  const read = 'workspace.read_file';
++  const steps = [
++    { id:'gate', name:read, status:'failed', errorCode:'task_contract_required' },
++    { id:'permission', name:read, status:'failed', errorCode:'permission_denied' },
++    { id:'plan', name:'system.task_plan_update', status:'done' },
++    { id:'read', name:read, status:'done' },
++    { id:'unrecovered', name:read, status:'failed', errorCode:'task_contract_required' },
++  ];
++  assert.deepEqual([...recoveredPlanGateSteps(steps)], ['gate']);
++  assert.equal(steps[0].status, 'failed');
++});
++
++test('a carried-over plan is rendered once and real progress renders a new card', async () => {
++  const { changedPlanMessageIds } = await load();
++  const todo = {id:'read', title:'Read', status:'pending', evidence_call_ids:[]};
++  const turn = (id, revision, entry) => ({id, role:'assistant', taskState:{plan:'Read a source', revision, todos:[entry]}});
++  const messages = [turn('a', 1, todo), turn('b', 2, todo),
++    turn('c', 3, {...todo, status:'completed', evidence_call_ids:['evidence']})];
++  assert.deepEqual([...changedPlanMessageIds(messages)], ['a','c']);
++  assert.equal(messages[1].taskState.revision, 2);
++});
++
++test('the timeline shows wall time while the model is running after a gate rejection', async () => {
++  const { timelineDurationMs } = await load();
++  const steps = [{status:'failed', durationMs:16, startedAt:1000}];
++  assert.equal(timelineDurationMs(steps, true, 1000, 2000), 1000);
++  assert.equal(timelineDurationMs(steps, true, 1000, 3000), 2000);
++  assert.equal(timelineDurationMs(steps, false, 1000, 3000), 16);
++});
+diff --git a/hd2ai-shared/agentClient.ts b/hd2ai-shared/agentClient.ts
+index 6404fa0ea8fa739cf10358af73d8cf1027ee34c1..7106a66401c9bf6183fa90709ceab631e231d1c3 100644
+--- a/hd2ai-shared/agentClient.ts
++++ b/hd2ai-shared/agentClient.ts
+@@ -1,5 +1,5 @@
+ import type { EvidenceCoverage, PartialRunReport, ReferenceReport } from './documentReference';
+-export interface ToolStep { id:string; name:string; status:'running'|'done'|'failed'; detail:string; durationMs?:number }
++export interface ToolStep { id:string; name:string; status:'running'|'done'|'failed'; detail:string; durationMs?:number; errorCode?:string }
+ export interface Citation { key:string; doc_id:string; chunk_id:string; title:string; page?:number }
+ export interface ProgressEvent {seq:number; id:string; kind:string; label:string; status:'running'|'done'|'failed'; duration_ms?:number; reasoning_effort?:string}
+ export type AgentExecutionMode = 'chat' | 'workspace' | 'document_analysis';
+@@ -486,7 +486,8 @@ export function createAgentClient(transport:Transport) {
+       else if(type==='model.started'||type==='model.completed'){if(type==='model.completed')c.onReasoningState?.(false);publish({id:`model-${data.step}`,name:'모델 응답',status:type==='model.started'?'running':'done',detail:`${type==='model.started'?'처리 중':'완료'} · 추론 ${data.reasoning_effort||'기본'}`});}
+       else if(['tool.started','tool_call.started','tool.completed','tool_call.completed'].includes(type)){
+         const started=type.endsWith('started');publish({id:data.tool_call_id||`tool-${data.step}`,name:data.tool_name,
+-          status:started?'running':data.is_error?'failed':'done',detail:started?'실행 중':`완료 · ${data.duration_ms||0}ms`,durationMs:data.duration_ms});
++          status:started?'running':data.is_error?'failed':'done',detail:started?'실행 중':data.is_error?'실패':'완료',
++          durationMs:data.duration_ms,errorCode:typeof data.error_code==='string'?data.error_code:undefined});
+       }else if(type==='answer.delta'||type==='answer.chunk'){answer+=data.delta||'';onDelta(data.delta||'');}
+       else if(type==='evidence.coverage'){
+         // Progress only: the terminal frame carries the authoritative coverage and reasons.
