@@ -1,0 +1,80 @@
+    response = await handler(conn, exc)  # type: ignore[arg-type]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/components/dta/provider_adapter/service.py", line 179, in handle_inference_error
+    status = exc.status or taxonomy.http_status(exc.code)
+                           ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'provider_adapter.taxonomy' has no attribute 'http_status'
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 152, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 745, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 372, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/components/dta/provider_adapter/api.py", line 558, in embeddings
+    raw_payload, _ = await inference.request_json(transport, wire, timeout=timeout_seconds)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/components/dta/provider_adapter/inference.py", line 71, in request_json
+    raise InferenceError(code, 'provider_unreachable', upstream_error_class=error_class,
+provider_adapter.inference.InferenceError: provider_unreachable
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 422, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/fastapi/applications.py", line 1194, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/components/dta/provider_adapter/service.py", line 146, in request_guard
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 2811, in app
+    await route.handle(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 1330, in handle
+    await super().handle(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/routing.py", line 289, in handle
+    await self.app(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 166, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 59, in wrapped_app
+    response = await handler(conn, exc)  # type: ignore[arg-type]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jhshim/AGWS/HDAI/Antigravity-WPB/hdai-wpb-767d7d6/components/dta/provider_adapter/service.py", line 179, in handle_inference_error
+    status = exc.status or taxonomy.http_status(exc.code)
+                           ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'provider_adapter.taxonomy' has no attribute 'http_status'
