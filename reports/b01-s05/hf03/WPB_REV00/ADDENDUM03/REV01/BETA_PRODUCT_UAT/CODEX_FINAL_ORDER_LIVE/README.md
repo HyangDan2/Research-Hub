@@ -1,6 +1,6 @@
 # WP-B B5, B6, B3 Live evidence
 
-AGCore candidate `4e75bbb10b3d49b8635fdf48596b4c011a3b7f5b`. NVIDIA `nvidia/nemotron-3.5-super-vl-120b-a12b`, `provider-adapter`, Mac mini Chrome product UI. The workspace measurements at dispatch start were `active_vectors=0`, `missing_vectors=386` and `keyword_only=3`. B5 completed all 15 runs with no HTTP 429 signal. B6 is in progress and B3 is pending.
+AGCore candidate `4e75bbb10b3d49b8635fdf48596b4c011a3b7f5b`. NVIDIA `nvidia/nemotron-3.5-super-vl-120b-a12b`, `provider-adapter`, Mac mini Chrome product UI. The workspace measurements at dispatch start were `active_vectors=0`, `missing_vectors=386` and `keyword_only=3`. B5 completed 15 runs and B6 completed 3 runs. No HTTP 429 signal was recorded in any of the 18 runs. The PO deferred live B3 revalidation.
 
 The existing PO disposition is WP-B REJECTED / QA4 HOLD. H01–H12 remain NOT RUN. [Final PO order](https://github.com/HyangDan2/Research-Hub/issues/10#issuecomment-7921865845)
 
@@ -21,3 +21,22 @@ G5 FAIL. All 15 independent Chrome sessions have matching REST, terminal SSE and
 Four runs exceeded the highest same-fixture R1c estimated-input run while four runs exceeded the highest provider-reported input run. Counts are taken independently, and missing provider usage is tracked by dispatch count. The failed 60k runs do not substantiate improved efficiency despite low input estimates.
 
 The Mac offline comparison found no new failing or error test IDs against `6f64043` and 66 focused tests passed. Common legacy failures and collection/runtime errors are listed in [offline regression](offline-regression.json).
+
+
+## B6 final judgment
+
+G6 FAIL. One run returned an honest, nonempty PARTIAL with unread spans in the answer. Two runs ended in FAILED with no answers. All three have a matching REST, terminal SSE and terminal OutcomeEvent plus a product UI screenshot. The third run has canonical outcome INTERRUPTED in addition to the FAILED transport status.
+
+| Case | Run | Outcome | Evidence |
+| --- | --- | --- | --- |
+| B6-1 | `run-3b06dd559dce454e` | FAILED after 154.462 s | `recovery_limit_exceeded`. `system.task_plan_update` repeated `task_evidence_required` three times. No answer. |
+| B6-2 | `run-e41956a722eb41ea` | PARTIAL after 366.130 s | The answer states unread ranges for all three files. Three of three final codes appear in verified original excerpts. The comparison itself was not validated because the final answer envelope was invalid. No claim of finishing the reads was delivered. |
+| B6-3 | `run-97cc38ef8f53498e` | FAILED / INTERRUPTED after 600.215 s | `run_timeout` at the existing run deadline. The fifth model dispatch was cancelled. The coverage ledger preserved 60,486/60,486, 76,982/151,058 and 76,982/301,867 characters. The user-facing result was empty. |
+
+The latest candidate reproduced a split between retrieval and delivery. Four B5 Markdown runs and B6-2 had relevant source excerpts, then the model finished with `stop` and the final answer envelope could not be parsed. Runtime emitted validated excerpts and scope instead of the draft. The captured evidence does not show whether the model omitted the envelope or produced malformed JSON. The provider and connection-error runs are recorded separately. In B6-3 the run deadline closed the outer path before it emitted a partial answer from the observed raw reads.
+
+The recorded product settings at closure are 262,144 context tokens and 32,768 output tokens. WP-B REJECTED / QA4 HOLD and H01–H12 NOT RUN continue to apply.
+
+## B3 handoff
+
+The latest PO instruction deferred this candidate's B3 live rerun. Status for this candidate is NOT RUN. The previous live result remains FAIL (1/3). The offline fix accepts explicit DTA `output_limit` in the ordinary HTTP error and in a streamed error envelope, including a zero-character final answer. The focused test results establish the code path. The 1,024 stress setting was not applied during this campaign.
