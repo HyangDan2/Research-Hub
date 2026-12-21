@@ -1,0 +1,1394 @@
+[
+  [
+    "Runtime",
+    {
+      "complete": true,
+      "sources": {
+        "workflows": "ok",
+        "workspace_skills": "ok"
+      },
+      "workflows": [
+        {
+          "checksum": "sha256:906eb9ad2ddf999ce85759de0a3ac7b5147fe81bb97302771fdc67605fc2fa54",
+          "enabled": false,
+          "errors": [],
+          "id": "disabled",
+          "name": "WF disabled",
+          "source": "project",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:92072df399cb74703f8e86f450d552bc0bb01eeeb98a90985a1b7772c8fd0016",
+          "enabled": true,
+          "errors": [
+            "invalid_json: Expecting property name enclosed in double quotes"
+          ],
+          "id": "malformed",
+          "name": null,
+          "source": "project",
+          "valid": false,
+          "version": null
+        },
+        {
+          "checksum": "sha256:f6be865409a8edb0644ef559a382ab642969fd978d62fba81ad5d7e8b418fadc",
+          "enabled": true,
+          "errors": [
+            "workflow_id_mismatch"
+          ],
+          "id": "mismatch",
+          "name": "WF another-id",
+          "source": "project",
+          "valid": false,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:494febac1b770c68cd7799132311dc990043b156f84149c13ceec6c2aba25d42",
+          "enabled": true,
+          "errors": [],
+          "id": "ready",
+          "name": "WF ready",
+          "source": "project",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:36d4b9b010b5290c5a4feca447209f226beb51f3d2fe1f78fd67593dfa5b2c2a",
+          "enabled": true,
+          "errors": [],
+          "id": "artifact-verification",
+          "name": "결과물 검증",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:e242b41a93cb92d112e10ab591c94c0a9de25625716819f2033b2c042c5b3341",
+          "enabled": true,
+          "errors": [],
+          "id": "document-analysis",
+          "name": "문서 분석",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:8b57944e125f4b9722c12b407c06cb0b402bca278d0fa2c086405680a8efcc64",
+          "enabled": true,
+          "errors": [],
+          "id": "document-comparison",
+          "name": "문서 비교",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:803d7a08336189b54fe4159f787145dc71a9699eb634a0637caa2dfb182e4fd0",
+          "enabled": true,
+          "errors": [],
+          "id": "presentation-generation",
+          "name": "발표 자료 생성",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:8d0a78dd425deac5e52a3c3fedba29da124414d63317cb625a64626e1e058ccd",
+          "enabled": true,
+          "errors": [],
+          "id": "report-generation",
+          "name": "보고서 작성",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:a7193fc48c5800c0e2b3fe465a65e44e2fe20ab063559f36ee9edddb450be065",
+          "enabled": true,
+          "errors": [],
+          "id": "spreadsheet-analysis",
+          "name": "스프레드시트 분석",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:c939c5e81c0e12c76411b6bbb6697db819881b05d24fe38b9513e13cb5add2d4",
+          "enabled": true,
+          "errors": [],
+          "id": "workspace-research",
+          "name": "Workspace 리서치",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        }
+      ],
+      "workflows_total": 11
+    }
+  ],
+  [
+    "HTTP",
+    "GET",
+    "/workflow-library",
+    200,
+    {
+      "workflows": [
+        {
+          "approval_gates": [],
+          "checksum": "sha256:36d4b9b010b5290c5a4feca447209f226beb51f3d2fe1f78fd67593dfa5b2c2a",
+          "description": "Workspace 결과물을 렌더링해 요구 기준으로 GO/NO-GO를 판정합니다(시각 검증은 가능할 때만).",
+          "errors": [],
+          "id": "artifact-verification",
+          "inputs": [
+            {
+              "name": "file_id",
+              "required": true,
+              "type": "workspace_file_id"
+            },
+            {
+              "name": "requirements",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "결과물 검증",
+          "required_capabilities": [
+            "artifact.verify"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": []
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:e242b41a93cb92d112e10ab591c94c0a9de25625716819f2033b2c042c5b3341",
+          "description": "Workspace 문서를 검색해 핵심 내용을 정리하고 보고서 파일로 저장합니다.",
+          "errors": [],
+          "id": "document-analysis",
+          "inputs": [
+            {
+              "description": "분석할 질문",
+              "name": "question",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "default": "reports/document-analysis.md",
+              "description": "저장 경로",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "문서 분석",
+          "required_capabilities": [
+            "workspace.file.write",
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:8b57944e125f4b9722c12b407c06cb0b402bca278d0fa2c086405680a8efcc64",
+          "description": "두 DOCX 문서를 비교해 추가·삭제·변경을 보고합니다.",
+          "errors": [],
+          "id": "document-comparison",
+          "inputs": [
+            {
+              "description": "기준 문서",
+              "name": "base_ref",
+              "required": true,
+              "type": "document_id"
+            },
+            {
+              "description": "비교 문서",
+              "name": "target_ref",
+              "required": true,
+              "type": "document_id"
+            },
+            {
+              "default": "reports/document-comparison.md",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "문서 비교",
+          "required_capabilities": [
+            "office.docx.compare",
+            "workspace.file.write"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: office.docx.compare",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [
+            "s2_deck"
+          ],
+          "checksum": "sha256:803d7a08336189b54fe4159f787145dc71a9699eb634a0637caa2dfb182e4fd0",
+          "description": "Workspace 리서치 결과로 발표 자료(PPTX)를 생성합니다. 덱 생성 전에 승인을 받습니다.",
+          "errors": [],
+          "id": "presentation-generation",
+          "inputs": [
+            {
+              "name": "title",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "name": "topic",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "발표 자료 생성",
+          "required_capabilities": [
+            "office.pptx.generate",
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search",
+            "capability_unavailable: office.pptx.generate"
+          ]
+        },
+        {
+          "approval_gates": [
+            "s2_write"
+          ],
+          "checksum": "sha256:8d0a78dd425deac5e52a3c3fedba29da124414d63317cb625a64626e1e058ccd",
+          "description": "Workspace 리서치 결과로 출처가 있는 보고서를 작성해 저장합니다.",
+          "errors": [],
+          "id": "report-generation",
+          "inputs": [
+            {
+              "name": "topic",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "default": "reports/report.md",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "보고서 작성",
+          "required_capabilities": [
+            "workspace.file.write",
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:a7193fc48c5800c0e2b3fe465a65e44e2fe20ab063559f36ee9edddb450be065",
+          "description": "XLSX의 구조와 통계를 분석해 결과를 저장합니다.",
+          "errors": [],
+          "id": "spreadsheet-analysis",
+          "inputs": [
+            {
+              "description": "분석할 통합 문서",
+              "name": "file_ref",
+              "required": true,
+              "type": "document_id"
+            },
+            {
+              "name": "sheet",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": "reports/spreadsheet-analysis.md",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "스프레드시트 분석",
+          "required_capabilities": [
+            "office.xlsx.analyze",
+            "workspace.file.write"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: office.xlsx.analyze",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:c939c5e81c0e12c76411b6bbb6697db819881b05d24fe38b9513e13cb5add2d4",
+          "description": "Workspace에서 질문의 근거를 찾아 출처와 함께 정리합니다(파일을 바꾸지 않음).",
+          "errors": [],
+          "id": "workspace-research",
+          "inputs": [
+            {
+              "name": "question",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "Workspace 리서치",
+          "required_capabilities": [
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    "HTTP",
+    "GET",
+    "/workflow-library",
+    200,
+    {
+      "workflows": [
+        {
+          "approval_gates": [
+            "lookup"
+          ],
+          "checksum": "sha256:5066bfa9361486b02ed116bb9f3529dfaebdab5bd24f20c857def5f284182650",
+          "description": null,
+          "errors": [],
+          "id": "other-only",
+          "inputs": [
+            {
+              "name": "subject",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "WF other-only",
+          "required_capabilities": [],
+          "source": "project",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:36d4b9b010b5290c5a4feca447209f226beb51f3d2fe1f78fd67593dfa5b2c2a",
+          "description": "Workspace 결과물을 렌더링해 요구 기준으로 GO/NO-GO를 판정합니다(시각 검증은 가능할 때만).",
+          "errors": [],
+          "id": "artifact-verification",
+          "inputs": [
+            {
+              "name": "file_id",
+              "required": true,
+              "type": "workspace_file_id"
+            },
+            {
+              "name": "requirements",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "결과물 검증",
+          "required_capabilities": [
+            "artifact.verify"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": []
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:e242b41a93cb92d112e10ab591c94c0a9de25625716819f2033b2c042c5b3341",
+          "description": "Workspace 문서를 검색해 핵심 내용을 정리하고 보고서 파일로 저장합니다.",
+          "errors": [],
+          "id": "document-analysis",
+          "inputs": [
+            {
+              "description": "분석할 질문",
+              "name": "question",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "default": "reports/document-analysis.md",
+              "description": "저장 경로",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "문서 분석",
+          "required_capabilities": [
+            "workspace.file.write",
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:8b57944e125f4b9722c12b407c06cb0b402bca278d0fa2c086405680a8efcc64",
+          "description": "두 DOCX 문서를 비교해 추가·삭제·변경을 보고합니다.",
+          "errors": [],
+          "id": "document-comparison",
+          "inputs": [
+            {
+              "description": "기준 문서",
+              "name": "base_ref",
+              "required": true,
+              "type": "document_id"
+            },
+            {
+              "description": "비교 문서",
+              "name": "target_ref",
+              "required": true,
+              "type": "document_id"
+            },
+            {
+              "default": "reports/document-comparison.md",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "문서 비교",
+          "required_capabilities": [
+            "office.docx.compare",
+            "workspace.file.write"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: office.docx.compare",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [
+            "s2_deck"
+          ],
+          "checksum": "sha256:803d7a08336189b54fe4159f787145dc71a9699eb634a0637caa2dfb182e4fd0",
+          "description": "Workspace 리서치 결과로 발표 자료(PPTX)를 생성합니다. 덱 생성 전에 승인을 받습니다.",
+          "errors": [],
+          "id": "presentation-generation",
+          "inputs": [
+            {
+              "name": "title",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "name": "topic",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "발표 자료 생성",
+          "required_capabilities": [
+            "office.pptx.generate",
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search",
+            "capability_unavailable: office.pptx.generate"
+          ]
+        },
+        {
+          "approval_gates": [
+            "s2_write"
+          ],
+          "checksum": "sha256:8d0a78dd425deac5e52a3c3fedba29da124414d63317cb625a64626e1e058ccd",
+          "description": "Workspace 리서치 결과로 출처가 있는 보고서를 작성해 저장합니다.",
+          "errors": [],
+          "id": "report-generation",
+          "inputs": [
+            {
+              "name": "topic",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "default": "reports/report.md",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "보고서 작성",
+          "required_capabilities": [
+            "workspace.file.write",
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:a7193fc48c5800c0e2b3fe465a65e44e2fe20ab063559f36ee9edddb450be065",
+          "description": "XLSX의 구조와 통계를 분석해 결과를 저장합니다.",
+          "errors": [],
+          "id": "spreadsheet-analysis",
+          "inputs": [
+            {
+              "description": "분석할 통합 문서",
+              "name": "file_ref",
+              "required": true,
+              "type": "document_id"
+            },
+            {
+              "name": "sheet",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": "reports/spreadsheet-analysis.md",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "스프레드시트 분석",
+          "required_capabilities": [
+            "office.xlsx.analyze",
+            "workspace.file.write"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: office.xlsx.analyze",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:c939c5e81c0e12c76411b6bbb6697db819881b05d24fe38b9513e13cb5add2d4",
+          "description": "Workspace에서 질문의 근거를 찾아 출처와 함께 정리합니다(파일을 바꾸지 않음).",
+          "errors": [],
+          "id": "workspace-research",
+          "inputs": [
+            {
+              "name": "question",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "Workspace 리서치",
+          "required_capabilities": [
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    "HTTP",
+    "GET",
+    "/workflow-library",
+    200,
+    {
+      "workflows": [
+        {
+          "approval_gates": [],
+          "checksum": "sha256:92072df399cb74703f8e86f450d552bc0bb01eeeb98a90985a1b7772c8fd0016",
+          "description": null,
+          "errors": [
+            "invalid_json: Expecting property name enclosed in double quotes"
+          ],
+          "id": "malformed",
+          "inputs": [],
+          "name": null,
+          "required_capabilities": [],
+          "source": "project",
+          "valid": false,
+          "version": null,
+          "warnings": []
+        },
+        {
+          "approval_gates": [
+            "lookup"
+          ],
+          "checksum": "sha256:f6be865409a8edb0644ef559a382ab642969fd978d62fba81ad5d7e8b418fadc",
+          "description": null,
+          "errors": [
+            "workflow_id_mismatch"
+          ],
+          "id": "mismatch",
+          "inputs": [
+            {
+              "name": "subject",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "WF another-id",
+          "required_capabilities": [],
+          "source": "project",
+          "valid": false,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search"
+          ]
+        },
+        {
+          "approval_gates": [
+            "lookup"
+          ],
+          "checksum": "sha256:494febac1b770c68cd7799132311dc990043b156f84149c13ceec6c2aba25d42",
+          "description": null,
+          "errors": [],
+          "id": "ready",
+          "inputs": [
+            {
+              "name": "subject",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "WF ready",
+          "required_capabilities": [],
+          "source": "project",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:36d4b9b010b5290c5a4feca447209f226beb51f3d2fe1f78fd67593dfa5b2c2a",
+          "description": "Workspace 결과물을 렌더링해 요구 기준으로 GO/NO-GO를 판정합니다(시각 검증은 가능할 때만).",
+          "errors": [],
+          "id": "artifact-verification",
+          "inputs": [
+            {
+              "name": "file_id",
+              "required": true,
+              "type": "workspace_file_id"
+            },
+            {
+              "name": "requirements",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "결과물 검증",
+          "required_capabilities": [
+            "artifact.verify"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": []
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:e242b41a93cb92d112e10ab591c94c0a9de25625716819f2033b2c042c5b3341",
+          "description": "Workspace 문서를 검색해 핵심 내용을 정리하고 보고서 파일로 저장합니다.",
+          "errors": [],
+          "id": "document-analysis",
+          "inputs": [
+            {
+              "description": "분석할 질문",
+              "name": "question",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "default": "reports/document-analysis.md",
+              "description": "저장 경로",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "문서 분석",
+          "required_capabilities": [
+            "workspace.file.write",
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:8b57944e125f4b9722c12b407c06cb0b402bca278d0fa2c086405680a8efcc64",
+          "description": "두 DOCX 문서를 비교해 추가·삭제·변경을 보고합니다.",
+          "errors": [],
+          "id": "document-comparison",
+          "inputs": [
+            {
+              "description": "기준 문서",
+              "name": "base_ref",
+              "required": true,
+              "type": "document_id"
+            },
+            {
+              "description": "비교 문서",
+              "name": "target_ref",
+              "required": true,
+              "type": "document_id"
+            },
+            {
+              "default": "reports/document-comparison.md",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "문서 비교",
+          "required_capabilities": [
+            "office.docx.compare",
+            "workspace.file.write"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: office.docx.compare",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [
+            "s2_deck"
+          ],
+          "checksum": "sha256:803d7a08336189b54fe4159f787145dc71a9699eb634a0637caa2dfb182e4fd0",
+          "description": "Workspace 리서치 결과로 발표 자료(PPTX)를 생성합니다. 덱 생성 전에 승인을 받습니다.",
+          "errors": [],
+          "id": "presentation-generation",
+          "inputs": [
+            {
+              "name": "title",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "name": "topic",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "발표 자료 생성",
+          "required_capabilities": [
+            "office.pptx.generate",
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search",
+            "capability_unavailable: office.pptx.generate"
+          ]
+        },
+        {
+          "approval_gates": [
+            "s2_write"
+          ],
+          "checksum": "sha256:8d0a78dd425deac5e52a3c3fedba29da124414d63317cb625a64626e1e058ccd",
+          "description": "Workspace 리서치 결과로 출처가 있는 보고서를 작성해 저장합니다.",
+          "errors": [],
+          "id": "report-generation",
+          "inputs": [
+            {
+              "name": "topic",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "default": "reports/report.md",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "보고서 작성",
+          "required_capabilities": [
+            "workspace.file.write",
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:a7193fc48c5800c0e2b3fe465a65e44e2fe20ab063559f36ee9edddb450be065",
+          "description": "XLSX의 구조와 통계를 분석해 결과를 저장합니다.",
+          "errors": [],
+          "id": "spreadsheet-analysis",
+          "inputs": [
+            {
+              "description": "분석할 통합 문서",
+              "name": "file_ref",
+              "required": true,
+              "type": "document_id"
+            },
+            {
+              "name": "sheet",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": "reports/spreadsheet-analysis.md",
+              "name": "output_path",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "name": "스프레드시트 분석",
+          "required_capabilities": [
+            "office.xlsx.analyze",
+            "workspace.file.write"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: office.xlsx.analyze",
+            "capability_unavailable: workspace.file.write"
+          ]
+        },
+        {
+          "approval_gates": [],
+          "checksum": "sha256:c939c5e81c0e12c76411b6bbb6697db819881b05d24fe38b9513e13cb5add2d4",
+          "description": "Workspace에서 질문의 근거를 찾아 출처와 함께 정리합니다(파일을 바꾸지 않음).",
+          "errors": [],
+          "id": "workspace-research",
+          "inputs": [
+            {
+              "name": "question",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "name": "Workspace 리서치",
+          "required_capabilities": [
+            "workspace.rag.search"
+          ],
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": [
+            "capability_unavailable: workspace.rag.search"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    "Runtime",
+    {
+      "complete": true,
+      "sources": {
+        "workflows": "ok",
+        "workspace_skills": "ok"
+      },
+      "workflows": [
+        {
+          "checksum": "sha256:5066bfa9361486b02ed116bb9f3529dfaebdab5bd24f20c857def5f284182650",
+          "enabled": true,
+          "errors": [],
+          "id": "other-only",
+          "name": "WF other-only",
+          "source": "project",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:36d4b9b010b5290c5a4feca447209f226beb51f3d2fe1f78fd67593dfa5b2c2a",
+          "enabled": true,
+          "errors": [],
+          "id": "artifact-verification",
+          "name": "결과물 검증",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:e242b41a93cb92d112e10ab591c94c0a9de25625716819f2033b2c042c5b3341",
+          "enabled": true,
+          "errors": [],
+          "id": "document-analysis",
+          "name": "문서 분석",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:8b57944e125f4b9722c12b407c06cb0b402bca278d0fa2c086405680a8efcc64",
+          "enabled": true,
+          "errors": [],
+          "id": "document-comparison",
+          "name": "문서 비교",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:803d7a08336189b54fe4159f787145dc71a9699eb634a0637caa2dfb182e4fd0",
+          "enabled": true,
+          "errors": [],
+          "id": "presentation-generation",
+          "name": "발표 자료 생성",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:8d0a78dd425deac5e52a3c3fedba29da124414d63317cb625a64626e1e058ccd",
+          "enabled": true,
+          "errors": [],
+          "id": "report-generation",
+          "name": "보고서 작성",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:a7193fc48c5800c0e2b3fe465a65e44e2fe20ab063559f36ee9edddb450be065",
+          "enabled": true,
+          "errors": [],
+          "id": "spreadsheet-analysis",
+          "name": "스프레드시트 분석",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:c939c5e81c0e12c76411b6bbb6697db819881b05d24fe38b9513e13cb5add2d4",
+          "enabled": true,
+          "errors": [],
+          "id": "workspace-research",
+          "name": "Workspace 리서치",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        }
+      ],
+      "workflows_total": 8
+    }
+  ],
+  [
+    "Runtime",
+    {
+      "complete": true,
+      "sources": {
+        "workflows": "ok",
+        "workspace_skills": "not_bound"
+      },
+      "workflows": [
+        {
+          "checksum": "sha256:36d4b9b010b5290c5a4feca447209f226beb51f3d2fe1f78fd67593dfa5b2c2a",
+          "enabled": true,
+          "errors": [],
+          "id": "artifact-verification",
+          "name": "결과물 검증",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:e242b41a93cb92d112e10ab591c94c0a9de25625716819f2033b2c042c5b3341",
+          "enabled": true,
+          "errors": [],
+          "id": "document-analysis",
+          "name": "문서 분석",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:8b57944e125f4b9722c12b407c06cb0b402bca278d0fa2c086405680a8efcc64",
+          "enabled": true,
+          "errors": [],
+          "id": "document-comparison",
+          "name": "문서 비교",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:803d7a08336189b54fe4159f787145dc71a9699eb634a0637caa2dfb182e4fd0",
+          "enabled": true,
+          "errors": [],
+          "id": "presentation-generation",
+          "name": "발표 자료 생성",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:8d0a78dd425deac5e52a3c3fedba29da124414d63317cb625a64626e1e058ccd",
+          "enabled": true,
+          "errors": [],
+          "id": "report-generation",
+          "name": "보고서 작성",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:a7193fc48c5800c0e2b3fe465a65e44e2fe20ab063559f36ee9edddb450be065",
+          "enabled": true,
+          "errors": [],
+          "id": "spreadsheet-analysis",
+          "name": "스프레드시트 분석",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        },
+        {
+          "checksum": "sha256:c939c5e81c0e12c76411b6bbb6697db819881b05d24fe38b9513e13cb5add2d4",
+          "enabled": true,
+          "errors": [],
+          "id": "workspace-research",
+          "name": "Workspace 리서치",
+          "source": "library",
+          "valid": true,
+          "version": "1.0.0"
+        }
+      ],
+      "workflows_total": 7
+    }
+  ],
+  [
+    "HTTP",
+    "GET",
+    "/workflow-library/ready",
+    200,
+    {
+      "approval_gates": [
+        "lookup"
+      ],
+      "checksum": "sha256:494febac1b770c68cd7799132311dc990043b156f84149c13ceec6c2aba25d42",
+      "definition": {
+        "approval_gates": [
+          "lookup"
+        ],
+        "id": "ready",
+        "inputs": [
+          {
+            "name": "subject",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "name": "WF ready",
+        "steps": [
+          {
+            "capability": "workspace.rag.search",
+            "input_bindings": {
+              "query": "$context.inputs.subject"
+            },
+            "step_id": "lookup"
+          }
+        ],
+        "version": "1.0.0"
+      },
+      "description": null,
+      "errors": [],
+      "id": "ready",
+      "inputs": [
+        {
+          "name": "subject",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "name": "WF ready",
+      "required_capabilities": [],
+      "source": "project",
+      "valid": true,
+      "validation": {
+        "capabilities": [
+          "workspace.rag.search"
+        ],
+        "errors": [],
+        "warnings": [
+          "capability_unavailable: workspace.rag.search"
+        ]
+      },
+      "version": "1.0.0",
+      "warnings": [
+        "capability_unavailable: workspace.rag.search"
+      ]
+    }
+  ],
+  [
+    "HTTP",
+    "GET",
+    "/workflow-library/disabled",
+    404,
+    {
+      "detail": {
+        "code": "workflow_definition_not_found",
+        "context": {},
+        "message": "disabled",
+        "retryable": false
+      }
+    }
+  ],
+  [
+    "HTTP",
+    "GET",
+    "/workflow-library/malformed",
+    200,
+    {
+      "approval_gates": [],
+      "checksum": "sha256:92072df399cb74703f8e86f450d552bc0bb01eeeb98a90985a1b7772c8fd0016",
+      "definition": {},
+      "description": null,
+      "errors": [
+        "invalid_json: Expecting property name enclosed in double quotes"
+      ],
+      "id": "malformed",
+      "inputs": [],
+      "name": null,
+      "required_capabilities": [],
+      "source": "project",
+      "valid": false,
+      "validation": {
+        "capabilities": [],
+        "errors": [
+          "invalid_json: Expecting property name enclosed in double quotes"
+        ],
+        "warnings": []
+      },
+      "version": null,
+      "warnings": []
+    }
+  ],
+  [
+    "HTTP",
+    "GET",
+    "/workflow-library/mismatch",
+    200,
+    {
+      "approval_gates": [
+        "lookup"
+      ],
+      "checksum": "sha256:f6be865409a8edb0644ef559a382ab642969fd978d62fba81ad5d7e8b418fadc",
+      "definition": {
+        "approval_gates": [
+          "lookup"
+        ],
+        "id": "another-id",
+        "inputs": [
+          {
+            "name": "subject",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "name": "WF another-id",
+        "steps": [
+          {
+            "capability": "workspace.rag.search",
+            "input_bindings": {
+              "query": "$context.inputs.subject"
+            },
+            "step_id": "lookup"
+          }
+        ],
+        "version": "1.0.0"
+      },
+      "description": null,
+      "errors": [
+        "workflow_id_mismatch"
+      ],
+      "id": "mismatch",
+      "inputs": [
+        {
+          "name": "subject",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "name": "WF another-id",
+      "required_capabilities": [],
+      "source": "project",
+      "valid": false,
+      "validation": {
+        "capabilities": [
+          "workspace.rag.search"
+        ],
+        "errors": [
+          "workflow_id_mismatch"
+        ],
+        "warnings": [
+          "capability_unavailable: workspace.rag.search"
+        ]
+      },
+      "version": "1.0.0",
+      "warnings": [
+        "capability_unavailable: workspace.rag.search"
+      ]
+    }
+  ],
+  [
+    "HTTP",
+    "GET",
+    "/workflow-library/artifact-verification",
+    200,
+    {
+      "approval_gates": [],
+      "checksum": "sha256:36d4b9b010b5290c5a4feca447209f226beb51f3d2fe1f78fd67593dfa5b2c2a",
+      "definition": {
+        "approval_gates": [],
+        "description": "Workspace 결과물을 렌더링해 요구 기준으로 GO/NO-GO를 판정합니다(시각 검증은 가능할 때만).",
+        "id": "artifact-verification",
+        "inputs": [
+          {
+            "name": "file_id",
+            "required": true,
+            "type": "workspace_file_id"
+          },
+          {
+            "name": "requirements",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "name": "결과물 검증",
+        "output": {
+          "kind": "run_result"
+        },
+        "recovery": {
+          "max_retries": 1,
+          "replan_on_failure": false
+        },
+        "required_capabilities": [
+          "artifact.verify"
+        ],
+        "schema": "agcore.workflow/1",
+        "steps": [
+          {
+            "capability": "artifact.verify",
+            "depends_on": [],
+            "input_bindings": {
+              "file_id": "$context.inputs.file_id",
+              "requirements": "$context.inputs.requirements",
+              "workspace_id": "$scope.workspace_id"
+            },
+            "name": "결과물 검증",
+            "step_id": "s1_verify",
+            "timeout_seconds": 300
+          }
+        ],
+        "verification": {
+          "criteria": [
+            {
+              "description": "검증 판정과 증거가 반환됨",
+              "id": "verdict",
+              "required": true,
+              "type": "functional"
+            }
+          ]
+        },
+        "version": "1.0.0"
+      },
+      "description": "Workspace 결과물을 렌더링해 요구 기준으로 GO/NO-GO를 판정합니다(시각 검증은 가능할 때만).",
+      "errors": [],
+      "id": "artifact-verification",
+      "inputs": [
+        {
+          "name": "file_id",
+          "required": true,
+          "type": "workspace_file_id"
+        },
+        {
+          "name": "requirements",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "name": "결과물 검증",
+      "required_capabilities": [
+        "artifact.verify"
+      ],
+      "source": "library",
+      "valid": true,
+      "validation": {
+        "capabilities": [
+          "artifact.verify"
+        ],
+        "errors": [],
+        "warnings": []
+      },
+      "version": "1.0.0",
+      "warnings": []
+    }
+  ],
+  [
+    "HTTP",
+    "POST",
+    "/workflow-library/validate",
+    200,
+    {
+      "capabilities": [],
+      "errors": [
+        "steps_required"
+      ],
+      "ok": false,
+      "warnings": []
+    }
+  ]
+]
