@@ -1,0 +1,77 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_______ test_a_saved_file_that_is_not_listed_is_reported[record_failed] ________
+tests/test_b01_s06_rc2_deliverable_state.py:60: in test_a_saved_file_that_is_not_listed_is_reported
+    assert event["deliverable_record"] == snapshot["deliverable_record"] == expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deliverable_record'
+------------------------------ Captured log call -------------------------------
+ERROR    app.workspace.deliverables:deliverables.py:72 Could not record verified deliverables for run run-72cbde1536874c91
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/app/workspace/deliverables.py", line 70, in record_safely
+    record_verified_deliverables(state)
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/app/workspace/deliverables.py", line 63, in record_verified_deliverables
+    runtime.store.add_deliverables(rows)
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/tests/test_b01_s06_rc2_deliverable_state.py", line 32, in broken
+    raise sqlite3.OperationalError("database is locked")
+sqlite3.OperationalError: database is locked
+______ test_a_saved_file_that_is_not_listed_is_reported[metadata_failed] _______
+tests/test_b01_s06_rc2_deliverable_state.py:60: in test_a_saved_file_that_is_not_listed_is_reported
+    assert event["deliverable_record"] == snapshot["deliverable_record"] == expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deliverable_record'
+------------------------------ Captured log call -------------------------------
+ERROR    app.workspace.deliverables:deliverables.py:72 Could not record verified deliverables for run run-7272fcc6ed5c44af
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/app/workspace/deliverables.py", line 70, in record_safely
+    record_verified_deliverables(state)
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/tests/test_b01_s06_rc2_deliverable_state.py", line 46, in during
+    return real(state)
+           ^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/app/workspace/deliverables.py", line 52, in record_verified_deliverables
+    identity = runtime.manager.get_file_metadata(state.workspace_id, str(file_id), state.execution_scope)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/tests/test_b01_s06_rc2_deliverable_state.py", line 32, in broken
+    raise sqlite3.OperationalError("database is locked")
+sqlite3.OperationalError: database is locked
+_____ test_a_saved_file_that_is_not_listed_is_reported[version_not_found] ______
+tests/test_b01_s06_rc2_deliverable_state.py:60: in test_a_saved_file_that_is_not_listed_is_reported
+    assert event["deliverable_record"] == snapshot["deliverable_record"] == expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deliverable_record'
+____________ test_a_saved_file_that_is_not_listed_is_reported[None] ____________
+tests/test_b01_s06_rc2_deliverable_state.py:60: in test_a_saved_file_that_is_not_listed_is_reported
+    assert event["deliverable_record"] == snapshot["deliverable_record"] == expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deliverable_record'
+_______________ test_a_run_without_a_saved_file_reports_nothing ________________
+tests/test_b01_s06_rc2_deliverable_state.py:72: in test_a_run_without_a_saved_file_reports_nothing
+    assert "deliverable_record" not in event and snapshot["deliverable_record"] is None
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deliverable_record'
+____ test_the_last_write_is_the_highest_revision_of_a_file_in_its_workspace ____
+tests/test_b01_s06_rc2_deliverable_state.py:84: in test_the_last_write_is_the_highest_revision_of_a_file_in_its_workspace
+    chosen = gate.last_writes(items, run_id="r", workspace_id="a")
+             ^^^^^^^^^^^^^^^^
+E   AttributeError: module 'app.runtime.delivery_gate' has no attribute 'last_writes'
+_________ test_a_file_without_access_keeps_its_row_but_not_its_details _________
+tests/test_b01_s06_rc2_deliverable_state.py:100: in test_a_file_without_access_keeps_its_row_but_not_its_details
+    assert row == {**before, "state": "no_access", "path": "", "content_hash": "", "mime_type": None, "size_bytes": 0}
+E   AssertionError: assert {'workspace_i...a61d0ee', ...} == {'workspace_i...ash': '', ...}
+E     
+E     Omitting 7 identical items, use -vv to show
+E     Differing items:
+E     {'path': '인사/평가.md'} != {'path': ''}
+E     {'content_hash': 'sha256:ec571bf3d5d54cc992f1aa88e1757637ecca7d14579e84ad49b6e2020a61d0ee'} != {'content_hash': ''}
+E     {'mime_type': 'text/markdown'} != {'mime_type': None}
+E     {'size_bytes': 32} != {'size_bytes': 0}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_b01_s06_rc2_deliverable_state.py::test_a_saved_file_that_is_not_listed_is_reported[record_failed]
+FAILED tests/test_b01_s06_rc2_deliverable_state.py::test_a_saved_file_that_is_not_listed_is_reported[metadata_failed]
+FAILED tests/test_b01_s06_rc2_deliverable_state.py::test_a_saved_file_that_is_not_listed_is_reported[version_not_found]
+FAILED tests/test_b01_s06_rc2_deliverable_state.py::test_a_saved_file_that_is_not_listed_is_reported[None]
+FAILED tests/test_b01_s06_rc2_deliverable_state.py::test_a_run_without_a_saved_file_reports_nothing
+FAILED tests/test_b01_s06_rc2_deliverable_state.py::test_the_last_write_is_the_highest_revision_of_a_file_in_its_workspace
+FAILED tests/test_b01_s06_rc2_deliverable_state.py::test_a_file_without_access_keeps_its_row_but_not_its_details
+7 failed in 1.07s

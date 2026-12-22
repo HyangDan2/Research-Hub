@@ -1,0 +1,69 @@
+python /private/tmp/claude-501/s/035365726350/scratchpad/rc2/설치 본/HDAI-B0.1-macos-arm64/runtime/bin/python3
+app /private/tmp/claude-501/s/035365726350/scratchpad/rc2/설치 본/HDAI-B0.1-macos-arm64/app
+work /private/var/folders/65/k06b0dh162v_7yzrh_stdd700000gn/T/hdai smoke 한글 n0_1jrin
+PASS pre: smoke ports free
+PASS platform recorded
+PASS W-AG-01 os.open byte-exact (non-Windows, shim inactive)
+PASS run 1: hdai start exit 0
+PASS run 1: hdai package and all components loaded from --app
+PASS services.json records pid + create_time for 4 services
+PASS status: running, 4/4 alive (no process killed by status)
+PASS duplicate start reuses the running stack (same PIDs)
+PASS DTA health 200
+PASS DTA operator console (Model Settings) page served
+PASS AGTools manifest reachable (200/401/403)
+PASS AGCore health 200
+PASS Shell health: shell/agcore/agtools/dta ok
+PASS frontend index served with desktop profile
+PASS desktop session authenticated (hdai-desktop)
+PASS allowed root lives under the smoke state dir (Korean + space path)
+PASS managed workspace created (Korean name)
+PASS upload binary file (Korean name) -> revision 1
+PASS stored content_hash == sha256 of sent bytes
+PASS W-AG-01 managed blob read back byte-exact (LF/CRLF/CR/0x1A/NUL)
+PASS overwrite keeps file_id, revision 1 -> 2
+PASS rename keeps file_id (identity)
+PASS session binding recorded (managed)
+PASS HF01 authenticated conversation bound to managed workspace
+PASS HF01 managed attachment accepted
+FAIL open-folder binds a Korean + space folder  -> {'detail': {'code': 'metadata_overlap', 'message': 'workspace root would contain the workspace metadata store', 'retryable': False, 'context': {}}}
+FAIL folder listing sees the Korean file  -> []
+FAIL W-AG-01 folder write (base64) lands byte-exact on disk  -> {'status': 404, 'body': {'detail': {'code': 'workspace_not_found', 'message': 'workspace_not_found', 'retryable': False, 'context': {'workspace_id': 'None'}}}}
+FAIL folder text write keeps LF (no CRLF translation)  -> 404
+FAIL session binding recorded (folder)  -> {'detail': {'code': 'workspace_not_found', 'message': 'workspace_not_found', 'retryable': False, 'context': {'workspace_id': 'None'}}}
+PASS agent catalogue reachable (no run started)
+PASS no non-loopback connections from services (no provider calls)
+PASS run 1: hdai stop exit 0
+PASS run 1: every service process and descendant gone
+PASS run 1: all 4 ports released
+PASS run 1: orphan processes referencing app/state = 0
+PASS run 1: status reports not running
+PASS run 2: hdai start exit 0
+PASS run 2: hdai package and all components loaded from --app
+PASS restart: released ports re-bound by the new run (no fallback port)
+FAIL restart: both workspaces persisted  -> ['ws_b23697c98b49']
+PASS restart: file identity/name/revision persisted
+PASS restart: revision-2 content byte-exact
+PASS restart: session binding persisted
+PASS HF01 restart: managed attachment original byte-exact
+PASS HF01 stale attachment revision refused
+PASS HF01 managed attachment detached
+PASS HF01 detached original refused
+FAIL disconnect with source delete refused  -> 404
+FAIL normal disconnect deletes no source file  -> {'detail': {'code': 'workspace_not_found', 'message': 'workspace_not_found', 'retryable': False, 'context': {'workspace_id': 'None'}}}
+
+42/50 PASS  (result: /private/tmp/claude-501/s/035365726350/scratchpad/rc2/smoke.json)
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc2/설치 본/HDAI-B0.1-macos-arm64/tools/smoke_b01.py", line 463, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc2/설치 본/HDAI-B0.1-macos-arm64/tools/smoke_b01.py", line 421, in main
+    check("originals preserved byte-exact after disconnect", memo.read_bytes() == memo_bytes and disk.read_bytes() == PROBE)
+                                                                                                 ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc2/설치 본/HDAI-B0.1-macos-arm64/runtime/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/rc2/설치 본/HDAI-B0.1-macos-arm64/runtime/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/65/k06b0dh162v_7yzrh_stdd700000gn/T/hdai smoke 한글 n0_1jrin/상태 폴더 state/workspace/default/local-user/한글 프로젝트 폴더/notes/스모크 결과.bin'

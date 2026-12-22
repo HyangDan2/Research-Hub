@@ -1,0 +1,131 @@
+FEFEFEFEFEFEFEFEFEFEF                                                    [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_a_file_over_the_limit_downloads_as_its_current_version[False] _
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+_ ERROR at teardown of test_a_file_over_the_limit_downloads_as_its_current_version[True] _
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+_ ERROR at teardown of test_an_original_that_changes_while_it_is_copied_is_refused[False] _
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+_ ERROR at teardown of test_an_original_that_changes_while_it_is_copied_is_refused[True] _
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+______ ERROR at teardown of test_access_lost_while_copying_sends_nothing _______
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+_ ERROR at teardown of test_a_full_disk_fails_before_anything_is_sent[before] __
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+_ ERROR at teardown of test_a_full_disk_fails_before_anything_is_sent[during] __
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+_ ERROR at teardown of test_the_checked_copy_is_sent_even_if_the_original_changes_afterwards _
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+_ ERROR at teardown of test_downloads_at_once_are_limited_and_the_place_comes_back _
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+________ ERROR at teardown of test_a_client_that_leaves_frees_the_copy _________
+tests/test_b01_s06_rc2_f03_download.py:36: in big
+    area = env.manager.downloads  # whatever happened, nothing is left
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+=================================== FAILURES ===================================
+______ test_a_file_over_the_limit_downloads_as_its_current_version[False] ______
+tests/test_b01_s06_rc2_f03_download.py:52: in test_a_file_over_the_limit_downloads_as_its_current_version
+    assert done.status_code == 200, done.text
+E   AssertionError: {"detail":{"code":"file_too_large","message":"file exceeds size limit","retryable":false,"context":{}}}
+E   assert 413 == 200
+E    +  where 413 = <Response [413 Request Entity Too Large]>.status_code
+______ test_a_file_over_the_limit_downloads_as_its_current_version[True] _______
+tests/test_b01_s06_rc2_f03_download.py:52: in test_a_file_over_the_limit_downloads_as_its_current_version
+    assert done.status_code == 200, done.text
+E   AssertionError: {"detail":{"code":"file_too_large","message":"file exceeds size limit","retryable":false,"context":{}}}
+E   assert 413 == 200
+E    +  where 413 = <Response [413 Request Entity Too Large]>.status_code
+______ test_an_original_that_changes_while_it_is_copied_is_refused[False] ______
+tests/test_b01_s06_rc2_f03_download.py:92: in test_an_original_that_changes_while_it_is_copied_is_refused
+    assert failed.status_code == 409 and failed.json()["detail"]["context"]["reason"] == "version_mismatch"
+E   assert (413 == 409)
+E    +  where 413 = <Response [413 Request Entity Too Large]>.status_code
+______ test_an_original_that_changes_while_it_is_copied_is_refused[True] _______
+tests/test_b01_s06_rc2_f03_download.py:89: in test_an_original_that_changes_while_it_is_copied_is_refused
+    pin = {"revision": first.headers["x-content-revision"], "content_hash": sha(data)} if pinned else {}
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Volumes/Storage/CLDWS/.venv-agcore/lib/python3.12/site-packages/httpx/_models.py:302: in __getitem__
+    raise KeyError(key)
+E   KeyError: 'x-content-revision'
+_________________ test_access_lost_while_copying_sends_nothing _________________
+tests/test_b01_s06_rc2_f03_download.py:101: in test_access_lost_while_copying_sends_nothing
+    assert failed.status_code in (403, 404, 409) and "x-content-hash" not in failed.headers
+E   assert (413 in (403, 404, 409))
+E    +  where 413 = <Response [413 Request Entity Too Large]>.status_code
+____________ test_a_full_disk_fails_before_anything_is_sent[before] ____________
+tests/test_b01_s06_rc2_f03_download.py:107: in test_a_full_disk_fails_before_anything_is_sent
+    from app.workspace import download
+E   ImportError: cannot import name 'download' from 'app.workspace' (/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/app/workspace/__init__.py)
+____________ test_a_full_disk_fails_before_anything_is_sent[during] ____________
+tests/test_b01_s06_rc2_f03_download.py:107: in test_a_full_disk_fails_before_anything_is_sent
+    from app.workspace import download
+E   ImportError: cannot import name 'download' from 'app.workspace' (/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/app/workspace/__init__.py)
+____ test_the_checked_copy_is_sent_even_if_the_original_changes_afterwards _____
+tests/test_b01_s06_rc2_f03_download.py:138: in test_the_checked_copy_is_sent_even_if_the_original_changes_afterwards
+    _, copy, _ = env.manager.open_download(ws, file_id, scope())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'open_download'
+_________ test_downloads_at_once_are_limited_and_the_place_comes_back __________
+tests/test_b01_s06_rc2_f03_download.py:148: in test_downloads_at_once_are_limited_and_the_place_comes_back
+    from app.workspace import download
+E   ImportError: cannot import name 'download' from 'app.workspace' (/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/app/workspace/__init__.py)
+___________________ test_a_client_that_leaves_frees_the_copy ___________________
+tests/test_b01_s06_rc2_f03_download.py:167: in test_a_client_that_leaves_frees_the_copy
+    from app.workspace.api import _open_download
+E   ImportError: cannot import name '_open_download' from 'app.workspace.api' (/private/tmp/claude-501/s/035365726350/scratchpad/rc1copy/app/workspace/api.py)
+__________________________ test_small_and_empty_files __________________________
+tests/test_b01_s06_rc2_f03_download.py:215: in test_small_and_empty_files
+    assert env.manager.downloads.active == 0
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'WorkspaceManager' object has no attribute 'downloads'
+=========================== short test summary info ============================
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_a_file_over_the_limit_downloads_as_its_current_version[False]
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_a_file_over_the_limit_downloads_as_its_current_version[True]
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_an_original_that_changes_while_it_is_copied_is_refused[False]
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_an_original_that_changes_while_it_is_copied_is_refused[True]
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_access_lost_while_copying_sends_nothing
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_a_full_disk_fails_before_anything_is_sent[before]
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_a_full_disk_fails_before_anything_is_sent[during]
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_the_checked_copy_is_sent_even_if_the_original_changes_afterwards
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_downloads_at_once_are_limited_and_the_place_comes_back
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_a_client_that_leaves_frees_the_copy
+FAILED tests/test_b01_s06_rc2_f03_download.py::test_small_and_empty_files - A...
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_a_file_over_the_limit_downloads_as_its_current_version[False]
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_a_file_over_the_limit_downloads_as_its_current_version[True]
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_an_original_that_changes_while_it_is_copied_is_refused[False]
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_an_original_that_changes_while_it_is_copied_is_refused[True]
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_access_lost_while_copying_sends_nothing
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_a_full_disk_fails_before_anything_is_sent[before]
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_a_full_disk_fails_before_anything_is_sent[during]
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_the_checked_copy_is_sent_even_if_the_original_changes_afterwards
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_downloads_at_once_are_limited_and_the_place_comes_back
+ERROR tests/test_b01_s06_rc2_f03_download.py::test_a_client_that_leaves_frees_the_copy
+11 failed, 10 errors in 0.75s

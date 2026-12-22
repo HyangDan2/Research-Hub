@@ -1,0 +1,73 @@
+FFFFFFFFFF..                                                             [100%]
+=================================== FAILURES ===================================
+_________ test_child_is_gone_when_registration_returns[worker thread] __________
+tests/test_b01_s06_rc2_f01_boundary.py:73: in test_child_is_gone_when_registration_returns
+    assert gone(pid)  # nothing was sent to the child in between
+    ^^^^^^^^^^^^^^^^
+E   assert False
+E    +  where False = gone(15478)
+___________ test_child_is_gone_when_registration_returns[event loop] ___________
+tests/test_b01_s06_rc2_f01_boundary.py:73: in test_child_is_gone_when_registration_returns
+    assert gone(pid)  # nothing was sent to the child in between
+    ^^^^^^^^^^^^^^^^
+E   assert False
+E    +  where False = gone(15479)
+_______ test_child_is_gone_when_registration_returns[new folder inside] ________
+tests/test_b01_s06_rc2_f01_boundary.py:73: in test_child_is_gone_when_registration_returns
+    assert gone(pid)  # nothing was sent to the child in between
+    ^^^^^^^^^^^^^^^^
+E   assert False
+E    +  where False = gone(15480)
+_____________ test_child_is_gone_when_registration_returns[parent] _____________
+tests/test_b01_s06_rc2_f01_boundary.py:73: in test_child_is_gone_when_registration_returns
+    assert gone(pid)  # nothing was sent to the child in between
+    ^^^^^^^^^^^^^^^^
+E   assert False
+E    +  where False = gone(15481)
+_____________ test_registration_during_a_call_leaves_nothing_saved _____________
+tests/test_b01_s06_rc2_f01_boundary.py:93: in test_registration_during_a_call_leaves_nothing_saved
+    assert (await _wait_for_status(http, run_id, headers(), END))["status"] in ("partial", "failed")
+E   AssertionError: assert 'completed' in ('partial', 'failed')
+_ test_boundary_change_between_reply_and_write_leaves_nothing_saved[registered] _
+tests/test_b01_s06_rc2_f01_boundary.py:123: in test_boundary_change_between_reply_and_write_leaves_nothing_saved
+    await run(env, http, ws, ("mcp.fix.text", {"output_path": "late.md"}), expect=("partial", "failed"))
+tests/test_b01_s06_phase_a_deliverables.py:93: in run
+    assert state["status"] in expect, state
+E   AssertionError: {'root_run_id': 'run-ccbd3fc1e0fc45f1', 'parent_run_id': None, 'children': [], 'workflow_status': None, ...}
+E   assert 'completed' in ('partial', 'failed')
+_ test_boundary_change_between_reply_and_write_leaves_nothing_saved[unreadable] _
+tests/test_b01_s06_rc2_f01_boundary.py:123: in test_boundary_change_between_reply_and_write_leaves_nothing_saved
+    await run(env, http, ws, ("mcp.fix.text", {"output_path": "late.md"}), expect=("partial", "failed"))
+tests/test_b01_s06_phase_a_deliverables.py:93: in run
+    assert state["status"] in expect, state
+E   AssertionError: {'root_run_id': 'run-c82c72619b6d47fd', 'parent_run_id': None, 'children': [], 'workflow_status': None, ...}
+E   assert 'completed' in ('partial', 'failed')
+_ test_boundary_change_between_reply_and_write_leaves_nothing_saved[registered after exit] _
+tests/test_b01_s06_rc2_f01_boundary.py:123: in test_boundary_change_between_reply_and_write_leaves_nothing_saved
+    await run(env, http, ws, ("mcp.fix.text", {"output_path": "late.md"}), expect=("partial", "failed"))
+tests/test_b01_s06_phase_a_deliverables.py:93: in run
+    assert state["status"] in expect, state
+E   AssertionError: {'root_run_id': 'run-832384ef368243ab', 'parent_run_id': None, 'children': [], 'workflow_status': None, ...}
+E   assert 'completed' in ('partial', 'failed')
+________ test_registration_is_refused_when_the_child_cannot_be_stopped _________
+tests/test_b01_s06_rc2_f01_boundary.py:134: in test_registration_is_refused_when_the_child_cannot_be_stopped
+    with pytest.raises(WorkspaceFailure):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE WorkspaceFailure
+_ test_registration_racing_a_start_never_leaves_a_child_with_the_old_boundary __
+tests/test_b01_s06_rc2_f01_boundary.py:165: in test_registration_racing_a_start_never_leaves_a_child_with_the_old_boundary
+    assert seen["registered"] is False  # otherwise this child was born with the old boundary
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert True is False
+=========================== short test summary info ============================
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_child_is_gone_when_registration_returns[worker thread]
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_child_is_gone_when_registration_returns[event loop]
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_child_is_gone_when_registration_returns[new folder inside]
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_child_is_gone_when_registration_returns[parent]
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_registration_during_a_call_leaves_nothing_saved
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_boundary_change_between_reply_and_write_leaves_nothing_saved[registered]
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_boundary_change_between_reply_and_write_leaves_nothing_saved[unreadable]
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_boundary_change_between_reply_and_write_leaves_nothing_saved[registered after exit]
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_registration_is_refused_when_the_child_cannot_be_stopped
+FAILED tests/test_b01_s06_rc2_f01_boundary.py::test_registration_racing_a_start_never_leaves_a_child_with_the_old_boundary
+10 failed, 2 passed in 1.69s

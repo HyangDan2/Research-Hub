@@ -1,0 +1,23 @@
+.............................F                                           [100%]
+=================================== FAILURES ===================================
+__________________ test_the_guide_can_be_followed_as_written ___________________
+
+site = {'root': PosixPath('/private/var/folders/65/k06b0dh162v_7yzrh_stdd700000gn/T/pytest-of-USER/pytest-508/test_the_guid...ders/65/k06b0dh162v_7yzrh_stdd700000gn/T/pytest-of-USER/pytest-508/test_the_guide_can_be_followed0/ws/storage'], ...}
+
+    def test_the_guide_can_be_followed_as_written(site):
+        """REV.01 F-04: the three commands of the guide, one after another, in one folder."""
+        import re
+        import shlex
+        import subprocess
+        import sys
+    
+        guide = (REPO / "docs/B01-S06_CANVAS_DATA_CLEANUP.md").read_text(encoding="utf-8")
+        commands = re.findall(r"```bash\n\s*python (scripts/\S+)(.*)\n", guide)
+>       assert len(commands) == 3
+E       AssertionError: assert 2 == 3
+E        +  where 2 = len([('scripts/cleanup_retired_canvas_data.py', ' --canvas-dir <Canvas 폴더> --workspace-db <workspace.db> --storage-root <W...pace-db <workspace.db> --storage-root <Workspace 저장소 루트> --execute --expect-digest <digest> --manifest executed.json')])
+
+tests/test_b01_s06_phase0_canvas_retired.py:264: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_b01_s06_phase0_canvas_retired.py::test_the_guide_can_be_followed_as_written
+1 failed, 29 passed in 0.77s
