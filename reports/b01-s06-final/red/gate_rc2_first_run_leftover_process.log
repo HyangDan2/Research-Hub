@@ -1,0 +1,36 @@
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/gate_rc2.py", line 13, in deco
+    try: f(); res.append((name,"PASS"))
+         ^^^
+  File "/private/tmp/claude-501/s/035365726350/scratchpad/gate_rc2.py", line 26, in _
+    r=ok(c.post(B+"/workspaces/open-folder",json={"path":str(PKG/"app/components")})).json(); left=children(); print("children right after the response:",left); assert not left
+                                                                                                                                                                        ^^^^^^^^
+AssertionError
+children right after the response: ['36207 /private/tmp/claude-501/s/035365726350/scratchpad/fin/native/pkg/runtime/bin/python3.12 /private/tmp/claude-501/s/035365726350/scratchpad/fin/native/pkg/app/components/agcore/app/workflow/mcp_samples/text_report_server.py']
+--- F-01 the child is gone when the folder connection returns; calls stay closed while it is connected
+FAIL F-01 the child is gone when the folder connection returns; calls stay closed while it is connected
+PASS F-01 an unrelated folder leaves the running child alone
+listed: ['큰 자료.bin']
+{'status': 200, 'header': 'sha256:07526aafe82f118d3c151e813ecba0e3061ffde89fc7eb68c1e4d81067a77021', 'length': '167772283', 'sha': 'sha256:07526aafe82f118d3c151e813ecba0e3061ffde89fc7eb68c1e4d81067a77021', 'bytes': 167772283}
+PASS F-03 160 MiB: hash equal, header equal, exact length (the limit is 50 MiB)
+RSS MiB before {'agcore': 219.1, 'shell': 73.4} growth at peak {'agcore': 4.4, 'shell': 4.1} for 4 x 160 MiB
+PASS F-03 four at once: hashes equal, peak memory growth small, no temporary file left
+PASS F-03 clients that leave free their place (12 in a row, limit 8)
+413 {"detail":{"code":"file_too_large","message":"file_too_large","retryable":false,"context":{"limit_bytes":52428800}}}
+PASS F-03 preview limit stays
+파일은 저장됐지만 산출물 목록에 올리지 못했습니다: 경고.md. 파일은 워크스페이스의 파일 목록에서 열 수 있습니다.
+PASS F-02 the list cannot be written: file kept, warning shown, no chip; the warning survives a reload
+PASS F-02 the next normal save is listed and has no warning of its own
+PASS F-03 browser download of the 160 MiB file
+PASS no page error
+
+FAIL F-01 the child is gone when the folder connection returns; calls stay closed while it is connected
+PASS F-01 an unrelated folder leaves the running child alone
+PASS F-03 160 MiB: hash equal, header equal, exact length (the limit is 50 MiB)
+PASS F-03 four at once: hashes equal, peak memory growth small, no temporary file left
+PASS F-03 clients that leave free their place (12 in a row, limit 8)
+PASS F-03 preview limit stays
+PASS F-02 the list cannot be written: file kept, warning shown, no chip; the warning survives a reload
+PASS F-02 the next normal save is listed and has no warning of its own
+PASS F-03 browser download of the 160 MiB file
+PASS no page error

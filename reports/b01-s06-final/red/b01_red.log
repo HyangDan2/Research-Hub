@@ -1,0 +1,59 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_contract_survives_an_unproven_completed_todo _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108f82720>
+
+    @pytest.mark.asyncio
+    async def test_contract_survives_an_unproven_completed_todo(monkeypatch):
+        _, prompts = setup(monkeypatch, [
+            reply(plan("p1", "completed", contract=CONTRACT)),
+            reply(call("work", "math.calculate", expression="6*7")),
+            reply(content="42"),
+        ])
+        final, _ = await finish()
+        assert errors(final)["p1"] == "task_evidence_required"  # the claim itself is still refused
+>       assert final["task_state"]["contract"]["scope"] == "targeted"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_b01_s06_final_gate_b.py:44: TypeError
+________________ test_refusal_names_the_calls_that_can_be_cited ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10908f020>
+
+    @pytest.mark.asyncio
+    async def test_refusal_names_the_calls_that_can_be_cited(monkeypatch):
+        _, prompts = setup(monkeypatch, [
+            reply(call("work", "math.calculate", expression="6*7")),
+            reply(plan("p1", "completed", ["no-such-call"])),
+            reply(plan("p2", "completed", ["work"])),
+            reply(content="42"),
+        ])
+        final, _ = await finish()
+        refusal = next(m.content for m in prompts[2]["messages"] if getattr(m, "tool_call_id", None) == "p1")
+>       assert "work" in refusal and "math.calculate" in refusal
+E       assert ('work' in '{"error": true, "code": "task_evidence_required", "message": "task_evidence_required: Use completed tool-call IDs for...report the failure", "attempt": 1, "hint_limit": 2, "final": false, "on_repeat": "one more hint, then the run stops"}}')
+
+tests/test_b01_s06_final_gate_b.py:59: AssertionError
+________ test_plan_only_refusal_keeps_the_answer_as_partial_everywhere _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1090355b0>
+
+    @pytest.mark.asyncio
+    async def test_plan_only_refusal_keeps_the_answer_as_partial_everywhere(monkeypatch):
+        setup(monkeypatch, [reply(plan("p1", "completed")), reply(content="Here is the list.")])
+        final, events = await finish()
+>       assert (final["status"], final["answer"]) == ("partial", "Here is the list."), final["error"]
+E       AssertionError: {'code': 'tool_failed_unrecovered', 'message': 'task_evidence_required'}
+E       assert ('failed', 'H...is the list.') == ('partial', '...is the list.')
+E         
+E         At index 0 diff: 'failed' != 'partial'
+E         Use -v to get more diff
+
+tests/test_b01_s06_final_gate_b.py:68: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_b01_s06_final_gate_b.py::test_contract_survives_an_unproven_completed_todo
+FAILED tests/test_b01_s06_final_gate_b.py::test_refusal_names_the_calls_that_can_be_cited
+FAILED tests/test_b01_s06_final_gate_b.py::test_plan_only_refusal_keeps_the_answer_as_partial_everywhere
+3 failed in 0.54s

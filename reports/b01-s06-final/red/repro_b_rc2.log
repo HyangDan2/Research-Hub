@@ -1,0 +1,15 @@
+['short.docx', 'short.md', 'short.pdf', 'short.pptx', 'short.txt', 'short.xlsx']
+== plan then read, no todo claims {"status": "completed", "answer": "승인된 예산은 1,250만원입니다."}
+   [('system.task_plan_update', 'completed', None), ('workspace.read_file', 'completed', None)]
+== first plan already marks the todo completed, then read {"status": "failed", "error": {"code": "tool_failed_unrecovered", "message": "task_evidence_required"}, "answer": "{\"answer\": \"승인된 예산은 1,250만원입니다.\", \"claims\": [{\"target\": 1, \"value\": \"1,250만원\", \"document_id\": \"wf_c235df27cd15\", \"revision\": 1, \"quote\": \"승인된 예산은 1,250만원이며 담당 부서는 시설팀입니다.\"}]}"}
+   [('system.task_plan_update', 'failed', 'task_evidence_required'), ('workspace.read_file', 'failed', 'task_contract_required')]
+== same batch: plan completed citing the read, then read again {"status": "failed", "error": {"code": "tool_failed_unrecovered", "message": "task_evidence_required"}, "answer": "{\"answer\": \"승인된 예산은 1,250만원입니다.\", \"claims\": [{\"target\": 1, \"value\": \"1,250만원\", \"document_id\": \"wf_c235df27cd15\", \"revision\": 1, \"quote\": \"승인된 예산은 1,250만원이며 담당 부서는 시설팀입니다.\"}]}"}
+   [('system.task_plan_update', 'failed', 'task_evidence_required'), ('workspace.read_file', 'failed', 'task_contract_required')]
+== read, then plan completed without the call id {"status": "completed", "answer": "승인된 예산은 1,250만원입니다."}
+   [('system.task_plan_update', 'completed', None), ('workspace.read_file', 'completed', None), ('system.task_plan_update', 'failed', 'task_evidence_required')]
+== no document: plan marks completed, plain answer {"status": "failed", "error": {"code": "tool_failed_unrecovered", "message": "task_evidence_required"}, "answer": "안녕하세요. 정리했습니다."}
+   [('system.task_plan_update', 'failed', 'task_evidence_required')]
+== read without a plan first {"status": "completed", "answer": "승인된 예산은 1,250만원입니다."}
+   [('workspace.read_file', 'failed', 'task_contract_required'), ('system.task_plan_update', 'completed', None), ('workspace.read_file', 'completed', None)]
+== browser-connected folder, PDF read {"status": "partial", "answer": "승인된 예산은 1,250만원입니다."}
+   [('system.task_plan_update', 'completed', None), ('workspace.read_file', 'failed', 'provider_mismatch')]

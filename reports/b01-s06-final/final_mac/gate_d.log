@@ -1,0 +1,13 @@
+PASS agent saves both drafts [('project.skill_draft_save', 'completed', None), ('project.workflow_draft_save', 'completed', None)]
+sha256:91f40a0a4ace5fbd4057408700c8ac1b610718b229cdf0392272094d7468f46d sha256:d56ef4a41aeac624618ac99fff086f99c1ceb6ae024403419598945e0277da93
+PASS denied activation: nothing active ['cancelled', [('project.item_activate', 'awaiting_approval', 'approval_required')]]
+PASS skills: approval card closes and the run ends 
+PASS workflows: approval card closes and the run ends 
+PASS catalogue lists the activated skill and workflow 
+PASS /skills opens the picker and lists it 
+PASS /workflows opens the picker and lists it 
+PASS choosing one selects it for this request 
+PASS no page error []
+PASS new conversation: skill loads with its full text [('skill.load', 'completed', None), ('skill.list', 'completed', None)]
+PASS activation with a stale hash is refused ['failed', [('project.item_activate', 'failed', 'edit_conflict')]]
+failed 0

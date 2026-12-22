@@ -1,0 +1,15 @@
+== empty search only, invented figure 0.3s {"status": "partial", "answer": "예산은 9,999만원입니다."}
+   calls {('system.task_plan_update', 'completed', None): 1, ('workspace.retrieve', 'completed', None): 1}
+   events 20 last [('step.completed', 'running'), ('run.completed', 'partial')] terminal events ['run.completed'] | trajectory {'terminal_status': 'partial'} ['trajectory_id', 'run_id', 'steps', 'run_outcomes', 'feedback', 'terminal_status', 'eligible_for_training', 'incomplete_reasons', 'integrity']
+== contract only, nothing read, invented figure 0.3s {"status": "completed", "answer": "예산은 9,999만원입니다."}
+   calls {('system.task_plan_update', 'completed', None): 1}
+   events 14 last [('step.completed', 'running'), ('run.completed', 'completed')] terminal events ['run.completed'] | trajectory {'terminal_status': 'completed'} ['trajectory_id', 'run_id', 'steps', 'run_outcomes', 'feedback', 'terminal_status', 'eligible_for_training', 'incomplete_reasons', 'integrity']
+== all-scope contract, nothing read 0.3s {"status": "completed", "answer": "예산은 9,999만원입니다."}
+   calls {('system.task_plan_update', 'completed', None): 1}
+   events 14 last [('step.completed', 'running'), ('run.completed', 'completed')] terminal events ['run.completed'] | trajectory {'terminal_status': 'completed'} ['trajectory_id', 'run_id', 'steps', 'run_outcomes', 'feedback', 'terminal_status', 'eligible_for_training', 'incomplete_reasons', 'integrity']
+== no contract, no tools 0.3s {"status": "completed", "answer": "안녕하세요."}
+   calls {}
+   events 7 last [('step.completed', 'running'), ('run.completed', 'completed')] terminal events ['run.completed'] | trajectory {'terminal_status': 'completed'} ['trajectory_id', 'run_id', 'steps', 'run_outcomes', 'feedback', 'terminal_status', 'eligible_for_training', 'incomplete_reasons', 'integrity']
+== empty search without contract 0.3s {"status": "failed", "error": {"code": "tool_failed_unrecovered", "message": "task_contract_required"}, "answer": "예산은 9,999만원입니다."}
+   calls {('workspace.retrieve', 'failed', 'task_contract_required'): 1}
+   events 13 last [('step.completed', 'running'), ('run.failed', 'failed')] terminal events ['run.failed'] | trajectory {'terminal_status': 'failed'} ['trajectory_id', 'run_id', 'steps', 'run_outcomes', 'feedback', 'terminal_status', 'eligible_for_training', 'incomplete_reasons', 'integrity']

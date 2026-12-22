@@ -1,0 +1,1 @@
+cd /Volumes/Storage/CLDWS/wt-s06-fe/hd2ai-beta && VITE_BASE_PATH=/ VITE_ENABLE_WORKSPACE=true VITE_ENABLE_SESSION_ATTACHMENTS=true ./node_modules/.bin/vite build --outDir /private/tmp/claude-501/s/035365726350/scratchpad/fin/dist --emptyOutDir 2>&1 | tail -3

@@ -1,0 +1,6 @@
+exec(open("fin/loops.py").read().split("rd=[R")[0])
+s,ev,t=go("all scope, long doc",[con("all"),[R,{"workspace_id":w,"path":"long.md"}]],"전체를 확인했습니다.")
+print(json.dumps({k:v for k,v in s.items() if k not in("traces",)},ensure_ascii=False)[:3500])
+print(json.dumps(s["traces"][1],ensure_ascii=False)[:1200])
+s,ev,t=go("range scope one page of long doc",[con("range"),[R,{"workspace_id":w,"path":"long.md","max_tokens":2000}]],"앞부분만 확인했습니다.")
+s,ev,t=go("range scope, same page 20x",[con("range")]+[[R,{"workspace_id":w,"path":"long.md","max_tokens":2000}]]*20,"앞부분만 확인했습니다.")
