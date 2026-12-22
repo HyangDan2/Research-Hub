@@ -1,0 +1,60 @@
+{
+  "release": "B0.1-S06-RC1",
+  "pins": {
+    "AGCORE_SHA": "5097ace2084cb128fbffc03feb2c3e431703bd93",
+    "AGTOOLS_SHA": "374b97df06e20cd2d54dcd0c82973792a33014b7",
+    "DTA_SHA": "fd23dc1d57a41a1cb9f392cf1ddfa1ac679a00c8",
+    "ENGINE_SHA": "70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7",
+    "FRONTEND_SHA": "4c23f986078a2d06fea1ec683a31376904aa0fd8"
+  },
+  "network_freeze": {
+    "dta": {
+      "repo": "https://github.com/HyangDan2/CDXPilot0007",
+      "branch": "feat/b01-net01",
+      "sha": "d3838bbf884bda04e66be828f042a0d3f20430b6"
+    },
+    "gateway": {
+      "repo": "https://github.com/HyangDan2/AGPilot0010",
+      "branch": "fix/b01-uat-hf03.1",
+      "sha": "70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7",
+      "note": "Server AI Gateway; not bundled in the Desktop package. Desktop bundles only its packages/hd2_inference_engine."
+    },
+    "policy": "network sources are frozen; no modification"
+  },
+  "blocked": {
+    "macos-x64": [
+      "onnxruntime==1.32.0",
+      "pymupdf==2.2"
+    ]
+  },
+  "packages": [
+    {
+      "target": "macos-arm64",
+      "package": "HDAI-B0.1-macos-arm64",
+      "components": {
+        "agcore": "5097ace2084cb128fbffc03feb2c3e431703bd93",
+        "agtools": "374b97df06e20cd2d54dcd0c82973792a33014b7",
+        "dta": "fd23dc1d57a41a1cb9f392cf1ddfa1ac679a00c8",
+        "inference_engine": "70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7",
+        "frontend": "4c23f986078a2d06fea1ec683a31376904aa0fd8"
+      },
+      "zip": "HDAI-B0.1-macos-arm64.zip",
+      "zip_sha256": "0f1771548882341c88ba66eb3c08cdc2b709cb1aec2590b6d8c9704dcad47d69",
+      "zip_bytes": 191901553
+    },
+    {
+      "target": "win-x64",
+      "package": "HDAI-B0.1-win-x64",
+      "components": {
+        "agcore": "5097ace2084cb128fbffc03feb2c3e431703bd93",
+        "agtools": "374b97df06e20cd2d54dcd0c82973792a33014b7",
+        "dta": "fd23dc1d57a41a1cb9f392cf1ddfa1ac679a00c8",
+        "inference_engine": "70eb0c3cfa58f9022e55cc5fd7899b159d7d94a7",
+        "frontend": "4c23f986078a2d06fea1ec683a31376904aa0fd8"
+      },
+      "zip": "HDAI-B0.1-win-x64.zip",
+      "zip_sha256": "b4bb7112a256285cb3c78f97b41d6ee78879d58e8cefb5ce26ce65eb26afbc42",
+      "zip_bytes": 182103599
+    }
+  ]
+}
