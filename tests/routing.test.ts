@@ -1,58 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { matchRoutes } from 'react-router-dom';
-import { NAV_ITEMS, ROUTE_PATHS } from '../src/app/navigation';
+import { NAV_ITEMS, ROUTE_PATHS, docPath } from '../src/app/navigation';
+import { stepStates } from '../src/domain/schema';
 
-const patterns = ROUTE_PATHS.filter((path) => path !== '*').map((path) => ({ path }));
-
-/** Deep links from DEPLOY-01 that must survive a direct visit and a reload. */
-const DEEP_LINKS: Array<[string, string]> = [
-  ['/overview', '/overview'],
-  ['/', '/'],
-  ['/research/R-001', '/research/:researchId'],
-  ['/benchmarks/R-001', '/benchmarks/:researchId'],
-  ['/publications', '/publications'],
-  ['/publications/PR-001', '/publications/:publicationId'],
-  ['/evidence', '/evidence'],
-  ['/roadmap', '/roadmap'],
-];
-
-describe('hash routing (QA-18)', () => {
-  it.each(DEEP_LINKS)('resolves %s to %s', (url, pattern) => {
-    const match = matchRoutes(patterns, url);
-    expect(match?.[0]?.route.path).toBe(pattern);
-    expect(match?.[0]?.params).toBeDefined();
-  });
-
-  it('parses the research id from a deep link', () => {
-    const match = matchRoutes(patterns, '/research/R-001');
-    expect(match?.[0]?.params.researchId).toBe('R-001');
-  });
-
-  it('parses the publication id from a deep link', () => {
-    const match = matchRoutes(patterns, '/publications/PR-002');
-    expect(match?.[0]?.params.publicationId).toBe('PR-002');
-  });
-
-  it('leaves unknown paths to the not-found route', () => {
-    expect(matchRoutes(patterns, '/unknown')).toBeNull();
-  });
-});
-
-describe('top navigation (UI-02)', () => {
-  it('has exactly the six required workspaces in order', () => {
-    expect(NAV_ITEMS.map((item) => item.label)).toEqual([
-      'Overview',
-      'Research',
-      'Benchmarks',
-      'Publications',
-      'Evidence',
-      'Roadmap',
+describe('Research Hub routing contract', () => {
+  it('exposes exactly the two views (progress board + document viewer)', () => {
+    expect(NAV_ITEMS).toEqual([
+      { id: 'board', label: '진행현황판', path: '/' },
+      { id: 'docs', label: '문서함', path: '/docs' },
     ]);
   });
 
-  it('routes every menu item to a registered path', () => {
-    for (const item of NAV_ITEMS) {
-      expect(ROUTE_PATHS).toContain(item.path);
-    }
+  it('keeps deep-link routes for the docs viewer', () => {
+    expect(ROUTE_PATHS).toContain('/');
+    expect(ROUTE_PATHS).toContain('/docs');
+    expect(ROUTE_PATHS).toContain('/docs/:docId');
+    expect(docPath('hdai')).toBe('/docs/hdai');
+    expect(docPath('microagent')).toBe('/docs/microagent');
+  });
+
+  it('derives the five-step timeline state from the active index', () => {
+    expect(stepStates(5, 3)).toEqual(['done', 'done', 'done', 'active', 'todo']);
+    expect(stepStates(5, 0)).toEqual(['active', 'todo', 'todo', 'todo', 'todo']);
+    expect(stepStates(5, 4)).toEqual(['done', 'done', 'done', 'done', 'active']);
   });
 });

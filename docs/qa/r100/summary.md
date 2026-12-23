@@ -1,29 +1,22 @@
-# Browser QA — 2026-12-10T08:19:13.567Z
+# Browser QA — 2026-12-23T02:03:27.718Z
 
 | Check | Result | Detail |
 | --- | --- | --- |
-| QA-08 Desktop scroll — document overflow 없음 (1920~1024) | PASS | 5 desktop viewports × 2 themes: document scrollHeight/scrollWidth equal the viewport, header and status bar stay inside it. |
-| QA-09 Mobile scroll — document overflow 없음 (430/390/320, 768 tablet) | PASS | Tablet and mobile viewports keep the document at the viewport size; workspace panels scroll internally only. |
-| QA-11 Responsive — 지정 9개 해상도 전부 접근 가능 | PASS | All 9 required viewports × light/dark: no document overflow, no horizontal overflow, no clipped text, and the bottom-right share button never covers status-bar text (explicit 390×844 / 320×568 check). |
-| QA-01 공식 로고 — 원본 Geometry / Wordmark 일치 | PASS | The CSS Skew Mark (17×22, skewY(-23deg), 3px/2px) and the 25px/800/-1.5px wordmark match the live Web-HQ baseline (docs/qa/baseline/measurements.json). Lockup reads "HD2Lab \| Research Hub". |
-| QA-02 Light Theme — Soft Iris 원본 Token 계승 | PASS | Computed --bg/--surface/--border/--text/--accent/--accent-text equal the live Web-HQ Soft Iris values. |
-| QA-03 Dark Theme — Navy & Lavender 원본 Token 계승 | PASS | Computed dark tokens equal the live Web-HQ Navy & Lavender values. |
-| QA-04 Theme Switch — 공식 HD2Lab UI 및 동작 일치 | PASS | The official 58×30 sun/moon slide switch from hd2-theme.js docks into the React header slot (id hd2ThemeToggle, role=switch, is-docked) with the same aria contract as Web-HQ. |
-| QA-05 Theme Persistence — reload 및 페이지 이동 후 유지 | PASS | Switch → dark is written to hd2-theme and survives a reload and a workspace change (theme-color meta follows). |
-| QA-06 Cross-tab Sync — 동일 Origin 테마 동기화 | PASS | Two tabs at the same origin follow each other through the storage event in both directions. |
-| QA-07 Initial Render — Theme Flash 없음 | PASS | Built index.html applies the stored theme from an inline <head> script before the bundle; with the bundle blocked the page still paints Navy & Lavender (body #0B1020). |
-| QA-15 Chart Theme — 테마 변경 즉시 반영 | PASS | Every ECharts instance re-initialises with token-derived colours: the benchmark chart canvas pixels differ between Soft Iris and Navy & Lavender. |
-| QA-10 Navigation — 6개 Workspace 정상 전환 | PASS | Header tabs switch all six workspaces without a page load, and each workspace renders without clipping or overflow at 1440×900, 390×844, 1366×768 and 320×568 (54 route renders). |
-| QA-18 Deep Link — 직접 접근 및 새로고침 정상 | PASS | All six documented hash URLs open directly and keep the same workspace after F5 (no server rewrite needed on the Pages subpath). |
-| QA-12 Radar Chart — 미측정 상태에서 가짜 Polygon 없음 | PASS | Pending benchmarks render the empty radar grid only (5 rings + 6 axes, zero filled polygon, zero series shape, no ECharts canvas). No score is invented before measurement (BENCH-03). |
-| QA-13 Missing Data — null / N/A 정상 처리 | PASS | All six scorecard dimensions and every benchmark cell render N/A; no NaN/null/undefined leaks into the UI. |
-| QA-16 Report Viewer — Markdown 및 수학 수식 렌더링 | PASS | The Reader panel renders Markdown (headings, tables, links) and KaTeX formulas inside its own scroll area, so long reports never move the application shell. |
-| QA-17 Evidence — Benchmark Run 연결 검증 | PASS | Evidence renders experiment/dataset/model/revision context; every benchmarkRunId in evidence.json resolves to a run in benchmark.json (and scripts/validate-data.mjs blocks the inverse case). |
-| QA-19 Accessibility — Keyboard Navigation 및 Focus | PASS | Skip link is the first tab stop, all six nav tabs are reachable with visible focus outlines, Enter activates navigation, the Conditions dialog and the mobile drawer open from the keyboard and close on Escape. |
-| QA-20 Public Security — 민감 정보 노출 없음 | PASS | Scanner over dist/ + public/ + src/ (133 files) finds no credential, token, private URL, internal address or local path. R-001 HDAI stays unmeasured (0 values published), and R-004 CHAI publishes 10 values that every completed run in that file also carries — no synthetic number is published. |
-| QA-21 GitHub Pages — Subpath Asset 정상 로딩 | PASS | Every request of the built app stays under /Research-Hub/ and returns 200; hashed JS/CSS are loaded from the Pages subpath. |
-| QA-14 Schema Validation — 비정상 데이터 검출 | PASS | The validator accepts the published dataset and rejects all 5 mutated copies (fabricated metric, dangling run reference, verified-but-unsanitized artifact, forbidden aggregate score, broken schema). |
-| QA-SELF Instrument control — 결함 주입 시 QA가 실제로 검출하는지 | PASS | With three deliberate defects injected at 390×844 the runner reports all of them (statusTextCollision, clippedText, documentScroll, contentUnderShare), so the passing matrix is not a blind pass. |
+| BOARD-01 진행현황판 — 3개 프로젝트 카드 · 통합 현황표 · 마일스톤 렌더링 | PASS | HDAI · CHAI · MicroAgent 카드 3장(각 단계 타임라인·막힌 점·문서 링크), 통합 현황표 3행, 마일스톤 8건, 상단 탭 2개(진행현황판·문서함)가 렌더링됩니다. |
+| BOARD-02 진행현황판 데스크톱 — 3열 카드 배치 · 1440/1920 · Light/Dark | PASS | 1440·1920 데스크톱, 라이트·다크 모두 카드 3장이 한 행에 나란히 놓이고, 문서 가로 넘침·텍스트 잘림·공유 버튼 가림이 0건입니다. |
+| BOARD-03 진행현황판 모바일 390 — 1열 스택 · 현황표 카드형 전환 · 가로 넘침 0 | PASS | 390px 휴대폰에서 카드 3장이 1열로 쌓이고, 통합 현황표는 헤더를 숨기고 항목별 카드형(라벨+값)으로 바뀝니다. 상단 탭은 햄버거 메뉴로 접힙니다. |
+| DOCS-01 문서함 데스크톱 — 좌측 문서 목록 · 전체 폭 본문 · 우측 목차 | PASS | 1440·1920에서 좌측 문서 목록(4분류·5편)과 우측 목차가 보이고, 본문은 좁은 박스 없이 전체 폭(1440에서 약 880px, 1920에서 약 1350px)으로 읽히며 keep-all 줄바꿈을 씁니다. |
+| DOCS-02 문서 선택 — 사이드바 전환 · 이전/다음 문서 · 없는 문서 안내 | PASS | 사이드바에서 CHAI 문서를 고르면 해시·제목·활성 표시·목차가 함께 바뀌고, 다음 문서 링크로 MicroAgent 문서로 이동합니다. 없는 문서 주소는 안내 화면과 되돌아가기 버튼을 보여 줍니다. |
+| DOCS-03 문서 뷰어 — 체크리스트 · 표 스크롤 · 코드 복사 · 목차 이동 | PASS | 체크리스트는 블록 흐름을 유지(항목 높이 20px 이상, 비활성 체크박스), 표는 .table-wrap 안에서만 가로 스크롤, 코드 블록은 언어 배지와 복사 버튼이 동작합니다. 목차 클릭 시 본문이 해당 제목으로 스크롤됩니다. |
+| DOCS-04 문서함 모바일 390 — 목차가 본문을 밀지 않음 · 서랍에서 문서/목차 선택 | PASS | 390px에서 사이드바·우측 목차는 숨겨지고, 문서 제목이 상단 200px 안에 바로 보입니다. 상단 "문서 목록" 버튼으로 여는 서랍에 문서 5편과 목차가 함께 있으며, 문서를 고르면 서랍이 닫히고 본문이 바뀝니다. |
+| THEME-01 테마 토글 — 헤더 슬롯 · 다크 저장 · 새로고침 유지 · 깜빡임 없음 | PASS | 공식 58×30 선·달 슬라이드 스위치가 헤더의 HQ 왼쪽 슬롯에 붙고, 다크 전환 → 새로고침 → 문서함 이동까지 유지됩니다. 앱 번들을 막아도 인라인 스크립트가 다크 배경(#0B1020)을 먼저 칠합니다. |
+| BRAND-01 브랜드·토큰 — 공식 HD2Lab 로고 기하와 Soft Iris / Navy & Lavender | PASS | CSS Skew Mark(17×22, 3px, skewY(-23deg)), 25px/800/-1.5px 워드마크, "HD2Lab \| Research Hub" 락업이 유지되고, 토큰은 라이트 Soft Iris(#FAFAFD/#8B6CE8)와 다크 Navy & Lavender(#0B1020/#A78BFA)입니다. |
+| A11Y-01 키보드 내비게이션 — 스킵 링크 · 탭 2개 · 햄버거 서랍 · Escape | PASS | 첫 탭 정지는 스킵 링크, 상단 탭 2개(진행현황판·문서함)가 키보드로 닿고 Enter로 문서함에 들어갑니다. 모바일 햄버거 서랍은 Enter로 열리고 Escape로 닫힙니다. |
+| DEEP-01 직접 접근·새로고침 — 해시 경로 + 하위 경로 서빙 유지 | PASS | 해시 경로 5개를 직접 열어도 새로고침 후 같은 화면(진행현황판 또는 같은 문서)을 유지하고, 알 수 없는 경로는 404 안내를 보여 줍니다. |
+| PUBLIC-01 공개 안전 — 민감 정보 0 · Pages 하위 경로 자산 200 | PASS | dist·public·src 50개 파일에서 자격증명·비공개 주소·내부 IP·로컬 경로 0건. 빌드된 사이트의 모든 요청이 /Research-Hub/ 하위에서 200으로 응답하고 외부 호스트 요청이 없습니다. |
+| QA-SELF 장비 점검 — 결함을 심으면 QA가 실제로 검출하는지 | PASS | 390px에서 가로 넘침·세로 문서 스크롤·텍스트 잘림을 일부러 심으면 모두 검출됩니다(horizontalOverflow, verticalScroll, clippedText). |
+| RUNTIME-01 런타임 오류 0 — 콘솔 오류 · 실패 요청 없음 | PASS | 전체 브라우저 세션(3 뷰포트 × 2 테마 × 2 화면 + 상호작용 검사)에서 콘솔 오류 0건, 실패 요청 0건입니다. |
 
 Console errors: 0
 Failed requests: 0
+Screenshots: 14

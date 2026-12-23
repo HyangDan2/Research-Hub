@@ -1,9 +1,9 @@
 {
   "name": "hd2lab-research-hub",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "HD2Lab Research Hub — research workbench for hypotheses, benchmarks, publications and evidence (WO-RESEARCH-HUB-R100)",
+  "description": "HD2Lab Research Hub — HDAI · CHAI · MicroAgent progress board and PKPilot0008-style document viewer",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -13,12 +13,9 @@
     "validate:data": "node scripts/validate-data.mjs",
     "check": "npm run typecheck && npm run test && npm run validate:data && vite build",
     "qa:browser": "node scripts/qa-browser.mjs",
-    "qa:negative": "node scripts/qa-negative.mjs",
     "audit:public": "node scripts/audit-public.mjs --strict",
-    "verify": "npm run typecheck && npm run test && npm run validate:data && npm run qa:negative && npm run audit:public && npm run build",
-    "qa": "npm run build && npm run qa:browser",
-    "qa:hf02": "node scripts/qa-hf02.mjs",
-    "audit:hf02": "node scripts/hf02-audit.mjs --phase=after --full"
+    "verify": "npm run typecheck && npm run test && npm run validate:data && npm run audit:public && npm run build",
+    "qa": "npm run build && npm run qa:browser"
   },
   "dependencies": {
     "dompurify": "^3.2.4",

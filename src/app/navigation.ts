@@ -1,4 +1,4 @@
-/** Single source for the six workspaces (UI-02) and the route table (QA-18). */
+/** Single source for the two views of Research Hub and the route table. */
 
 export interface NavItem {
   id: string;
@@ -6,31 +6,18 @@ export interface NavItem {
   path: string;
 }
 
+export const HQ_URL = 'https://hyangdan2.github.io/';
+export const GITHUB_URL = 'https://github.com/HyangDan2/Research-Hub';
+
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'overview', label: 'Overview', path: '/overview' },
-  { id: 'research', label: 'Research', path: '/research' },
-  { id: 'benchmarks', label: 'Benchmarks', path: '/benchmarks' },
-  { id: 'publications', label: 'Publications', path: '/publications' },
-  { id: 'evidence', label: 'Evidence', path: '/evidence' },
-  { id: 'roadmap', label: 'Roadmap', path: '/roadmap' },
+  { id: 'board', label: '진행현황판', path: '/' },
+  { id: 'docs', label: '문서함', path: '/docs' },
 ];
 
-/** Route patterns that must survive a direct visit and a reload (DEPLOY-01). */
-export const ROUTE_PATHS = [
-  '/',
-  '/overview',
-  '/research',
-  '/research/:researchId',
-  '/benchmarks',
-  '/benchmarks/:researchId',
-  '/publications',
-  '/publications/:publicationId',
-  '/evidence',
-  '/evidence/:researchId',
-  '/roadmap',
-  '/roadmap/:researchId',
-  '*',
-] as const;
+/** Route patterns that must survive a direct visit and a reload (hash router). */
+export const ROUTE_PATHS = ['/', '/docs', '/docs/:docId', '*'] as const;
 
-export const HQ_URL = 'https://hyangdan2.github.io/';
-export const GITHUB_URL = 'https://github.com/HyangDan2';
+/** The project tabs that open the document viewer from a board card. */
+export function docPath(docId: string): string {
+  return `/docs/${docId}`;
+}
