@@ -1,4251 +1,776 @@
 {
-  "generatedAt": "2026-12-10T08:19:13.567Z",
-  "base": "http://127.0.0.1:34231/Research-Hub/",
+  "generatedAt": "2026-12-23T02:03:27.718Z",
+  "base": "http://127.0.0.1:45327/Research-Hub/",
   "viewports": [
-    "1920x1080",
     "1440x900",
-    "1366x768",
-    "1280x720",
-    "1024x768",
-    "768x1024",
-    "430x932",
-    "390x844",
-    "320x568"
+    "1920x1080",
+    "390x844"
+  ],
+  "themes": [
+    "light",
+    "dark"
   ],
   "routes": [
-    "#/overview",
-    "#/research/R-001",
-    "#/benchmarks/R-001",
-    "#/publications",
-    "#/evidence",
-    "#/research/R-004",
-    "#/benchmarks/R-004",
-    "#/evidence/R-004",
-    "#/roadmap"
+    "#/",
+    "#/docs/overview",
+    "#/docs/hdai",
+    "#/docs/chai",
+    "#/docs/microagent"
   ],
   "checks": [
     {
-      "id": "QA-08",
-      "title": "Desktop scroll — document overflow 없음 (1920~1024)",
+      "id": "BOARD-01",
+      "title": "진행현황판 — 3개 프로젝트 카드 · 통합 현황표 · 마일스톤 렌더링",
       "status": "PASS",
-      "detail": "5 desktop viewports × 2 themes: document scrollHeight/scrollWidth equal the viewport, header and status bar stay inside it.",
-      "data": [
-        {
-          "viewport": "1920x1080",
-          "theme": "light",
-          "doc": {
-            "scrollWidth": 1920,
-            "scrollHeight": 1080
+      "detail": "HDAI · CHAI · MicroAgent 카드 3장(각 단계 타임라인·막힌 점·문서 링크), 통합 현황표 3행, 마일스톤 8건, 상단 탭 2개(진행현황판·문서함)가 렌더링됩니다.",
+      "data": {
+        "cards": [
+          {
+            "name": "HDAI",
+            "activeStep": "검증",
+            "doneSteps": 3,
+            "blockers": 3,
+            "docHref": "#/docs/hdai"
+          },
+          {
+            "name": "CHAI",
+            "activeStep": "검증",
+            "doneSteps": 3,
+            "blockers": 3,
+            "docHref": "#/docs/chai"
+          },
+          {
+            "name": "MicroAgent",
+            "activeStep": "검증",
+            "doneSteps": 3,
+            "blockers": 2,
+            "docHref": "#/docs/microagent"
           }
-        },
-        {
-          "viewport": "1920x1080",
-          "theme": "dark",
-          "doc": {
-            "scrollWidth": 1920,
-            "scrollHeight": 1080
+        ],
+        "milestones": 8
+      },
+      "ms": 0
+    },
+    {
+      "id": "BOARD-02",
+      "title": "진행현황판 데스크톱 — 3열 카드 배치 · 1440/1920 · Light/Dark",
+      "status": "PASS",
+      "detail": "1440·1920 데스크톱, 라이트·다크 모두 카드 3장이 한 행에 나란히 놓이고, 문서 가로 넘침·텍스트 잘림·공유 버튼 가림이 0건입니다.",
+      "data": {
+        "cards": [
+          {
+            "name": "HDAI",
+            "left": 36,
+            "top": 263,
+            "width": 444
+          },
+          {
+            "name": "CHAI",
+            "left": 498,
+            "top": 263,
+            "width": 444
+          },
+          {
+            "name": "MicroAgent",
+            "left": 960,
+            "top": 263,
+            "width": 444
           }
-        },
-        {
-          "viewport": "1440x900",
-          "theme": "light",
-          "doc": {
-            "scrollWidth": 1440,
-            "scrollHeight": 900
-          }
-        },
-        {
-          "viewport": "1440x900",
-          "theme": "dark",
-          "doc": {
-            "scrollWidth": 1440,
-            "scrollHeight": 900
-          }
-        },
-        {
-          "viewport": "1366x768",
-          "theme": "light",
-          "doc": {
-            "scrollWidth": 1366,
-            "scrollHeight": 768
-          }
-        },
-        {
-          "viewport": "1366x768",
-          "theme": "dark",
-          "doc": {
-            "scrollWidth": 1366,
-            "scrollHeight": 768
-          }
-        },
-        {
-          "viewport": "1280x720",
-          "theme": "light",
-          "doc": {
-            "scrollWidth": 1280,
-            "scrollHeight": 720
-          }
-        },
-        {
-          "viewport": "1280x720",
-          "theme": "dark",
-          "doc": {
-            "scrollWidth": 1280,
-            "scrollHeight": 720
-          }
-        },
-        {
-          "viewport": "1024x768",
-          "theme": "light",
-          "doc": {
-            "scrollWidth": 1024,
-            "scrollHeight": 768
-          }
-        },
-        {
-          "viewport": "1024x768",
-          "theme": "dark",
-          "doc": {
-            "scrollWidth": 1024,
-            "scrollHeight": 768
-          }
-        }
-      ],
+        ]
+      },
       "ms": 1
     },
     {
-      "id": "QA-09",
-      "title": "Mobile scroll — document overflow 없음 (430/390/320, 768 tablet)",
+      "id": "BOARD-03",
+      "title": "진행현황판 모바일 390 — 1열 스택 · 현황표 카드형 전환 · 가로 넘침 0",
       "status": "PASS",
-      "detail": "Tablet and mobile viewports keep the document at the viewport size; workspace panels scroll internally only.",
-      "data": [
-        {
-          "viewport": "768x1024",
-          "theme": "light",
-          "doc": {
-            "scrollWidth": 768,
-            "scrollHeight": 1024
-          }
-        },
-        {
-          "viewport": "768x1024",
-          "theme": "dark",
-          "doc": {
-            "scrollWidth": 768,
-            "scrollHeight": 1024
-          }
-        },
-        {
-          "viewport": "430x932",
-          "theme": "light",
-          "doc": {
-            "scrollWidth": 430,
-            "scrollHeight": 932
-          }
-        },
-        {
-          "viewport": "430x932",
-          "theme": "dark",
-          "doc": {
-            "scrollWidth": 430,
-            "scrollHeight": 932
-          }
-        },
-        {
-          "viewport": "390x844",
-          "theme": "light",
-          "doc": {
-            "scrollWidth": 390,
-            "scrollHeight": 844
-          }
-        },
-        {
-          "viewport": "390x844",
-          "theme": "dark",
-          "doc": {
-            "scrollWidth": 390,
-            "scrollHeight": 844
-          }
-        },
-        {
-          "viewport": "320x568",
-          "theme": "light",
-          "doc": {
-            "scrollWidth": 320,
-            "scrollHeight": 568
-          }
-        },
-        {
-          "viewport": "320x568",
-          "theme": "dark",
-          "doc": {
-            "scrollWidth": 320,
-            "scrollHeight": 568
-          }
-        }
-      ],
-      "ms": 0
-    },
-    {
-      "id": "QA-11",
-      "title": "Responsive — 지정 9개 해상도 전부 접근 가능",
-      "status": "PASS",
-      "detail": "All 9 required viewports × light/dark: no document overflow, no horizontal overflow, no clipped text, and the bottom-right share button never covers status-bar text (explicit 390×844 / 320×568 check).",
+      "detail": "390px 휴대폰에서 카드 3장이 1열로 쌓이고, 통합 현황표는 헤더를 숨기고 항목별 카드형(라벨+값)으로 바뀝니다. 상단 탭은 햄버거 메뉴로 접힙니다.",
       "data": {
-        "shareChecks": [
+        "cards": [
           {
-            "viewport": "1920x1080",
-            "theme": "light",
-            "fabLeft": 1856,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
+            "name": "HDAI",
+            "top": 296,
+            "width": 362
           },
           {
-            "viewport": "1920x1080",
-            "theme": "dark",
-            "fabLeft": 1856,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
+            "name": "CHAI",
+            "top": 843,
+            "width": 362
           },
           {
-            "viewport": "1440x900",
-            "theme": "light",
-            "fabLeft": 1376,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "1440x900",
-            "theme": "dark",
-            "fabLeft": 1376,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "1366x768",
-            "theme": "light",
-            "fabLeft": 1302,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "1366x768",
-            "theme": "dark",
-            "fabLeft": 1302,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "1280x720",
-            "theme": "light",
-            "fabLeft": 1216,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "1280x720",
-            "theme": "dark",
-            "fabLeft": 1216,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "1024x768",
-            "theme": "light",
-            "fabLeft": 960,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "1024x768",
-            "theme": "dark",
-            "fabLeft": 960,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "768x1024",
-            "theme": "light",
-            "fabLeft": 704,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "768x1024",
-            "theme": "dark",
-            "fabLeft": 704,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "430x932",
-            "theme": "light",
-            "fabLeft": 366,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "430x932",
-            "theme": "dark",
-            "fabLeft": 366,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "390x844",
-            "theme": "light",
-            "fabLeft": 326,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "390x844",
-            "theme": "dark",
-            "fabLeft": 326,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "320x568",
-            "theme": "light",
-            "fabLeft": 256,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
-          },
-          {
-            "viewport": "320x568",
-            "theme": "dark",
-            "fabLeft": 256,
-            "fabRightInset": 16,
-            "fabStatusTextOverlap": 0,
-            "statusBarHeight": 28
+            "name": "MicroAgent",
+            "top": 1391,
+            "width": 362
           }
-        ]
-      },
-      "ms": 0
-    },
-    {
-      "id": "QA-01",
-      "title": "공식 로고 — 원본 Geometry / Wordmark 일치",
-      "status": "PASS",
-      "detail": "The CSS Skew Mark (17×22, skewY(-23deg), 3px/2px) and the 25px/800/-1.5px wordmark match the live Web-HQ baseline (docs/qa/baseline/measurements.json). Lockup reads \"HD2Lab | Research Hub\".",
-      "data": {
-        "light": {
-          "mark": {
-            "left": 32,
-            "top": 23,
-            "right": 49,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 61,
-            "top": 19,
-            "right": 146,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "baseline": {
-          "rect": {
-            "width": 17,
-            "height": 29.22,
-            "x": 48,
-            "y": 29.39
-          },
-          "style": {
-            "border-top-width": "3px",
-            "border-top-style": "solid",
-            "border-top-color": "rgb(139, 108, 232)",
-            "transform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-            "display": "block"
-          },
-          "after": {
-            "inset": "4px -8px -7px 4px",
-            "borderWidth": "2px",
-            "borderColor": "rgb(139, 108, 232)",
-            "content": "\"\""
-          }
+        ],
+        "summary": {
+          "rows": 3,
+          "headers": [
+            "프로젝트",
+            "현재 단계",
+            "최근 진척",
+            "막힌 점 · 대기",
+            "다음 단계"
+          ],
+          "theadDisplay": "none",
+          "firstCellDisplay": "grid"
         }
       },
       "ms": 0
     },
     {
-      "id": "QA-02",
-      "title": "Light Theme — Soft Iris 원본 Token 계승",
+      "id": "DOCS-01",
+      "title": "문서함 데스크톱 — 좌측 문서 목록 · 전체 폭 본문 · 우측 목차",
       "status": "PASS",
-      "detail": "Computed --bg/--surface/--border/--text/--accent/--accent-text equal the live Web-HQ Soft Iris values.",
+      "detail": "1440·1920에서 좌측 문서 목록(4분류·5편)과 우측 목차가 보이고, 본문은 좁은 박스 없이 전체 폭(1440에서 약 880px, 1920에서 약 1350px)으로 읽히며 keep-all 줄바꿈을 씁니다.",
       "data": {
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
+        "article": {
+          "left": 297,
+          "top": 342,
+          "right": 1179,
+          "bottom": 2531,
+          "width": 882,
+          "height": 2190
         },
-        "baseline": {
-          "--sans": "system-ui, -apple-system, BlinkMacSystemFont, \"Pretendard\", \"Segoe UI\", Roboto, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
-          "--mono": "ui-monospace, SFMono-Regular, \"JetBrains Mono\", Menlo, Consolas, monospace",
-          "--bg": "#FAFAFD",
-          "--background": "#FAFAFD",
-          "--surface": "#FFFFFF",
-          "--panel-soft": "#F4F1FC",
-          "--panel-raised": "#F4F1FC",
-          "--border": "#E8E4F2",
-          "--line-soft": "#EFEBF7",
-          "--text": "#1D192B",
-          "--text-body": "#544E68",
-          "--muted": "#68627A",
-          "--text-secondary": "#7C7690",
-          "--accent": "#8B6CE8",
-          "--accent-hover": "#7655D9",
-          "--accent-text": "#6B4CD6",
-          "--accent-soft": "#F1ECFE"
-        }
+        "tocLinks": [
+          "현재 위치",
+          "구성",
+          "시험 결과",
+          "배포 패키지 (B0.0 Draft)",
+          "남은 UAT 항목",
+          "다음 단계"
+        ],
+        "sidebarLinks": 5
       },
       "ms": 0
     },
     {
-      "id": "QA-03",
-      "title": "Dark Theme — Navy & Lavender 원본 Token 계승",
+      "id": "DOCS-02",
+      "title": "문서 선택 — 사이드바 전환 · 이전/다음 문서 · 없는 문서 안내",
       "status": "PASS",
-      "detail": "Computed dark tokens equal the live Web-HQ Navy & Lavender values.",
+      "detail": "사이드바에서 CHAI 문서를 고르면 해시·제목·활성 표시·목차가 함께 바뀌고, 다음 문서 링크로 MicroAgent 문서로 이동합니다. 없는 문서 주소는 안내 화면과 되돌아가기 버튼을 보여 줍니다.",
       "data": {
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
+        "afterSelect": {
+          "hash": "#/docs/chai",
+          "title": "CHAI 현황 & 검증 기준",
+          "active": "CHAI 현황 & 검증 기준",
+          "toc": 6
         },
-        "baseline": {
-          "--sans": "system-ui, -apple-system, BlinkMacSystemFont, \"Pretendard\", \"Segoe UI\", Roboto, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
-          "--mono": "ui-monospace, SFMono-Regular, \"JetBrains Mono\", Menlo, Consolas, monospace",
-          "--bg": "#0B1020",
-          "--background": "#0B1020",
-          "--surface": "#12192E",
-          "--panel-soft": "#1A2340",
-          "--panel-raised": "#1A2340",
-          "--border": "#253154",
-          "--line-soft": "#1E2947",
-          "--text": "#EEF2FF",
-          "--text-body": "#C6D0E9",
-          "--muted": "#94A3C4",
-          "--text-secondary": "#8494B6",
-          "--accent": "#A78BFA",
-          "--accent-hover": "#8B6CE8",
-          "--accent-text": "#C4B5FD",
-          "--accent-soft": "rgba(167, 139, 250, 0.14)"
-        }
+        "afterNext": "MicroAgent 현황 & 구성",
+        "missing": "DOCUMENTS 문서를 찾을 수 없습니다 요청한 주소의 문서가 문서함에 없습니다. 문서함 첫 문서 열기"
       },
-      "ms": 0
+      "ms": 1291
     },
     {
-      "id": "QA-04",
-      "title": "Theme Switch — 공식 HD2Lab UI 및 동작 일치",
+      "id": "DOCS-03",
+      "title": "문서 뷰어 — 체크리스트 · 표 스크롤 · 코드 복사 · 목차 이동",
       "status": "PASS",
-      "detail": "The official 58×30 sun/moon slide switch from hd2-theme.js docks into the React header slot (id hd2ThemeToggle, role=switch, is-docked) with the same aria contract as Web-HQ.",
+      "detail": "체크리스트는 블록 흐름을 유지(항목 높이 20px 이상, 비활성 체크박스), 표는 .table-wrap 안에서만 가로 스크롤, 코드 블록은 언어 배지와 복사 버튼이 동작합니다. 목차 클릭 시 본문이 해당 제목으로 스크롤됩니다.",
       "data": {
-        "rect": {
-          "left": 1223,
-          "top": 23,
-          "right": 1281,
-          "bottom": 53,
+        "tasks": 5,
+        "taskHeights": [
+          31,
+          31,
+          31,
+          31,
+          31
+        ],
+        "taskDisplay": [
+          "list-item",
+          "list-item",
+          "list-item",
+          "list-item",
+          "list-item"
+        ],
+        "checkboxes": 5,
+        "tableWrapOverflow": "auto",
+        "tableCount": 4,
+        "codeLang": "text",
+        "copy": true,
+        "headingIds": 6,
+        "tocLinks": [
+          "현재 위치",
+          "구성",
+          "시험 결과",
+          "배포 패키지 (B0.0 Draft)",
+          "남은 UAT 항목",
+          "다음 단계"
+        ],
+        "copied": {
+          "text": "CDEPilot0002 (Micro Agent · Type B)\n├─ apps/                ",
+          "label": "복사됨"
+        },
+        "scroll": {
+          "beforeScroll": 626,
+          "afterScroll": 1206
+        }
+      },
+      "ms": 1604
+    },
+    {
+      "id": "DOCS-04",
+      "title": "문서함 모바일 390 — 목차가 본문을 밀지 않음 · 서랍에서 문서/목차 선택",
+      "status": "PASS",
+      "detail": "390px에서 사이드바·우측 목차는 숨겨지고, 문서 제목이 상단 200px 안에 바로 보입니다. 상단 \"문서 목록\" 버튼으로 여는 서랍에 문서 5편과 목차가 함께 있으며, 문서를 고르면 서랍이 닫히고 본문이 바뀝니다.",
+      "data": {
+        "titleTop": 159,
+        "articleWidth": 358,
+        "drawer": {
+          "docs": 5,
+          "toc": 6,
+          "expanded": "true"
+        },
+        "afterDrawer": {
+          "drawerOpen": false,
+          "title": "CHAI 현황 & 검증 기준",
+          "overflow": 0
+        }
+      },
+      "ms": 1902
+    },
+    {
+      "id": "THEME-01",
+      "title": "테마 토글 — 헤더 슬롯 · 다크 저장 · 새로고침 유지 · 깜빡임 없음",
+      "status": "PASS",
+      "detail": "공식 58×30 선·달 슬라이드 스위치가 헤더의 HQ 왼쪽 슬롯에 붙고, 다크 전환 → 새로고침 → 문서함 이동까지 유지됩니다. 앱 번들을 막아도 인라인 스크립트가 다크 배경(#0B1020)을 먼저 칠합니다.",
+      "data": {
+        "before": {
+          "toggle": true,
+          "className": "hd2-theme-toggle hd2-theme-toggle--slide",
           "width": 58,
-          "height": 30
+          "theme": "light"
         },
-        "className": "hd2-theme-switch is-docked",
-        "role": "switch",
-        "ariaChecked": "false",
-        "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-        "svg": 2
-      },
-      "ms": 0
-    },
-    {
-      "id": "QA-05",
-      "title": "Theme Persistence — reload 및 페이지 이동 후 유지",
-      "status": "PASS",
-      "detail": "Switch → dark is written to hd2-theme and survives a reload and a workspace change (theme-color meta follows).",
-      "data": {
-        "afterToggle": {
-          "attr": "dark",
+        "dark": {
+          "theme": "dark",
           "stored": "dark",
+          "bg": "rgb(11, 16, 32)",
           "meta": "#0B1020"
         },
-        "afterReload": {
-          "attr": "dark",
-          "stored": "dark"
+        "reloaded": "dark",
+        "docsTheme": "dark",
+        "lightAgain": {
+          "theme": "light",
+          "stored": "light"
         },
-        "afterNav": "dark"
-      },
-      "ms": 3263
-    },
-    {
-      "id": "QA-06",
-      "title": "Cross-tab Sync — 동일 Origin 테마 동기화",
-      "status": "PASS",
-      "detail": "Two tabs at the same origin follow each other through the storage event in both directions.",
-      "data": {
-        "before": "light",
-        "secondDark": {
-          "attr": "dark",
-          "stored": "dark"
-        },
-        "firstLight": "light"
-      },
-      "ms": 2531
-    },
-    {
-      "id": "QA-07",
-      "title": "Initial Render — Theme Flash 없음",
-      "status": "PASS",
-      "detail": "Built index.html applies the stored theme from an inline <head> script before the bundle; with the bundle blocked the page still paints Navy & Lavender (body #0B1020).",
-      "data": {
-        "attr": "dark",
-        "background": "rgb(11, 16, 32)",
-        "meta": "#FAFAFD"
-      },
-      "ms": 111
-    },
-    {
-      "id": "QA-15",
-      "title": "Chart Theme — 테마 변경 즉시 반영",
-      "status": "PASS",
-      "detail": "Every ECharts instance re-initialises with token-derived colours: the benchmark chart canvas pixels differ between Soft Iris and Navy & Lavender.",
-      "data": {
-        "lightColors": {
-          "sum": 4973,
-          "width": 673,
-          "height": 592
-        },
-        "darkColors": {
-          "sum": 2760,
-          "width": 673,
-          "height": 592
+        "noFlash": {
+          "theme": "dark",
+          "bg": "rgb(11, 16, 32)"
         }
       },
-      "ms": 4209
+      "ms": 2794
     },
     {
-      "id": "QA-10",
-      "title": "Navigation — 6개 Workspace 정상 전환",
+      "id": "BRAND-01",
+      "title": "브랜드·토큰 — 공식 HD2Lab 로고 기하와 Soft Iris / Navy & Lavender",
       "status": "PASS",
-      "detail": "Header tabs switch all six workspaces without a page load, and each workspace renders without clipping or overflow at 1440×900, 390×844, 1366×768 and 320×568 (54 route renders).",
-      "data": [
-        {
-          "item": "Overview",
-          "hash": "#/overview",
-          "current": "Overview",
-          "error": false,
-          "text": 2941
-        },
-        {
-          "item": "Research",
-          "hash": "#/research/R-004",
-          "current": "Research",
-          "error": false,
-          "text": 7433
-        },
-        {
-          "item": "Benchmarks",
-          "hash": "#/benchmarks/R-004",
-          "current": "Benchmarks",
-          "error": false,
-          "text": 1843
-        },
-        {
-          "item": "Publications",
-          "hash": "#/publications",
-          "current": "Publications",
-          "error": false,
-          "text": 3738
-        },
-        {
-          "item": "Evidence",
-          "hash": "#/evidence/R-004",
-          "current": "Evidence",
-          "error": false,
-          "text": 1345
-        },
-        {
-          "item": "Roadmap",
-          "hash": "#/roadmap/R-004",
-          "current": "Roadmap",
-          "error": false,
-          "text": 1715
-        }
-      ],
-      "ms": 3447
-    },
-    {
-      "id": "QA-18",
-      "title": "Deep Link — 직접 접근 및 새로고침 정상",
-      "status": "PASS",
-      "detail": "All six documented hash URLs open directly and keep the same workspace after F5 (no server rewrite needed on the Pages subpath).",
-      "data": [
-        {
-          "route": "overview",
-          "first": {
-            "hash": "#/overview",
-            "heading": "Research Hub",
-            "error": false
+      "detail": "CSS Skew Mark(17×22, 3px, skewY(-23deg)), 25px/800/-1.5px 워드마크, \"HD2Lab | Research Hub\" 락업이 유지되고, 토큰은 라이트 Soft Iris(#FAFAFD/#8B6CE8)와 다크 Navy & Lavender(#0B1020/#A78BFA)입니다.",
+      "data": {
+        "light": {
+          "brand": {
+            "mark": {
+              "left": 32,
+              "top": 23,
+              "right": 49,
+              "bottom": 52,
+              "width": 17,
+              "height": 29
+            },
+            "markSize": {
+              "width": 17,
+              "height": 22
+            },
+            "markStyle": {
+              "display": "block",
+              "overflowX": "visible",
+              "overflowY": "visible",
+              "wordBreak": "normal",
+              "overflowWrap": "normal",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontSize": "25px",
+              "fontWeight": "800",
+              "letterSpacing": "-1.5px",
+              "borderTopWidth": "3px",
+              "transform": "matrix(1, -0.424475, 0, 1, 0, 0)"
+            },
+            "nameStyle": {
+              "display": "block",
+              "overflowX": "visible",
+              "overflowY": "visible",
+              "wordBreak": "normal",
+              "overflowWrap": "normal",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontSize": "25px",
+              "fontWeight": "800",
+              "letterSpacing": "-1.5px",
+              "borderTopWidth": "0px",
+              "transform": "none"
+            },
+            "tag": "Research Hub"
           },
-          "second": {
-            "hash": "#/overview",
-            "heading": "Research Hub",
-            "error": false
+          "tokens": {
+            "bg": "#fafafd",
+            "accent": "#8b6ce8",
+            "surface": "#ffffff"
           }
         },
-        {
-          "route": "research",
-          "first": {
-            "hash": "#/research/R-001",
-            "heading": "HDAI — Intelligence Augmentation through Agent Orchestration",
-            "error": false
+        "dark": {
+          "brand": {
+            "mark": {
+              "left": 32,
+              "top": 23,
+              "right": 49,
+              "bottom": 52,
+              "width": 17,
+              "height": 29
+            },
+            "markSize": {
+              "width": 17,
+              "height": 22
+            },
+            "markStyle": {
+              "display": "block",
+              "overflowX": "visible",
+              "overflowY": "visible",
+              "wordBreak": "normal",
+              "overflowWrap": "normal",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontSize": "25px",
+              "fontWeight": "800",
+              "letterSpacing": "-1.5px",
+              "borderTopWidth": "3px",
+              "transform": "matrix(1, -0.424475, 0, 1, 0, 0)"
+            },
+            "nameStyle": {
+              "display": "block",
+              "overflowX": "visible",
+              "overflowY": "visible",
+              "wordBreak": "normal",
+              "overflowWrap": "normal",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontSize": "25px",
+              "fontWeight": "800",
+              "letterSpacing": "-1.5px",
+              "borderTopWidth": "0px",
+              "transform": "none"
+            },
+            "tag": "Research Hub"
           },
-          "second": {
-            "hash": "#/research/R-001",
-            "heading": "HDAI — Intelligence Augmentation through Agent Orchestration",
-            "error": false
-          }
-        },
-        {
-          "route": "benchmarks",
-          "first": {
-            "hash": "#/benchmarks/R-001",
-            "heading": "HDAI Core Suite",
-            "error": false
-          },
-          "second": {
-            "hash": "#/benchmarks/R-001",
-            "heading": "HDAI Core Suite",
-            "error": false
-          }
-        },
-        {
-          "route": "publications",
-          "first": {
-            "hash": "#/publications",
-            "heading": "CHAI B0.2 HF01 — Session Recovery & UI Refinement (세션 복원·컴포저·테마·도구 UX)",
-            "error": false
-          },
-          "second": {
-            "hash": "#/publications",
-            "heading": "CHAI B0.2 HF01 — Session Recovery & UI Refinement (세션 복원·컴포저·테마·도구 UX)",
-            "error": false
-          }
-        },
-        {
-          "route": "evidence",
-          "first": {
-            "hash": "#/evidence/R-004",
-            "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-            "error": false
-          },
-          "second": {
-            "hash": "#/evidence/R-004",
-            "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-            "error": false
-          }
-        },
-        {
-          "route": "research-chai",
-          "first": {
-            "hash": "#/research/R-004",
-            "heading": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
-            "error": false
-          },
-          "second": {
-            "hash": "#/research/R-004",
-            "heading": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
-            "error": false
-          }
-        },
-        {
-          "route": "benchmarks-chai",
-          "first": {
-            "hash": "#/benchmarks/R-004",
-            "heading": "CHAI Core Suite",
-            "error": false
-          },
-          "second": {
-            "hash": "#/benchmarks/R-004",
-            "heading": "CHAI Core Suite",
-            "error": false
-          }
-        },
-        {
-          "route": "evidence-chai",
-          "first": {
-            "hash": "#/evidence/R-004",
-            "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-            "error": false
-          },
-          "second": {
-            "hash": "#/evidence/R-004",
-            "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-            "error": false
-          }
-        },
-        {
-          "route": "roadmap",
-          "first": {
-            "hash": "#/roadmap/R-004",
-            "heading": "Roadmap",
-            "error": false
-          },
-          "second": {
-            "hash": "#/roadmap/R-004",
-            "heading": "Roadmap",
-            "error": false
+          "tokens": {
+            "bg": "#0b1020",
+            "accent": "#a78bfa",
+            "surface": "#12192e"
           }
         }
-      ],
-      "ms": 21895
-    },
-    {
-      "id": "QA-12",
-      "title": "Radar Chart — 미측정 상태에서 가짜 Polygon 없음",
-      "status": "PASS",
-      "detail": "Pending benchmarks render the empty radar grid only (5 rings + 6 axes, zero filled polygon, zero series shape, no ECharts canvas). No score is invented before measurement (BENCH-03).",
-      "data": {
-        "rings": 5,
-        "filledRings": 0,
-        "seriesShapes": 0,
-        "aria": "Intelligence radar — 축만 표시, 측정값 없음",
-        "legend": [],
-        "canvasCharts": 0
       },
-      "ms": 1199
+      "ms": 0
     },
     {
-      "id": "QA-13",
-      "title": "Missing Data — null / N/A 정상 처리",
+      "id": "A11Y-01",
+      "title": "키보드 내비게이션 — 스킵 링크 · 탭 2개 · 햄버거 서랍 · Escape",
       "status": "PASS",
-      "detail": "All six scorecard dimensions and every benchmark cell render N/A; no NaN/null/undefined leaks into the UI.",
-      "data": {
-        "naCells": 18,
-        "totalCells": 24,
-        "badValues": [],
-        "pendingText": true,
-        "dimensions": [
-          "N/A",
-          "N/A",
-          "N/A",
-          "N/A",
-          "N/A",
-          "N/A"
-        ]
-      },
-      "ms": 2456
-    },
-    {
-      "id": "QA-16",
-      "title": "Report Viewer — Markdown 및 수학 수식 렌더링",
-      "status": "PASS",
-      "detail": "The Reader panel renders Markdown (headings, tables, links) and KaTeX formulas inside its own scroll area, so long reports never move the application shell.",
-      "data": {
-        "katex": 19,
-        "katexHtml": 140,
-        "tables": 2,
-        "headings": 10,
-        "links": 0,
-        "scrollable": true,
-        "text": "HDAI Research Protocol v0.1\n\n문서 유형: Protocol (측정 계약)\n연구: R-001 — HDAI, Intelligence Augmentation through Agent Orchestra",
-        "publications": [
-          "PR-009CHAI B0.2 HF01 — Session Recovery ",
-          "PR-008CHAI B0.2 S01 — Workspace & UX Int",
-          "PR-007CHAI B0.1 Phase 4-WIN — Windows x6",
-          "PR-006CHAI B0.1 Phase 4 — Desktop·Server",
-          "PR-003CHAI B0.1 Phase 3 — Stabilization ",
-          "PR-004CHAI Core Suite v0.5 — Evaluation ",
-          "PR-005CHAI B0.1 Phase 2 — Functional Ver",
-          "PR-001HDAI Research Protocol v0.1 — Eval",
-          "PR-002Research Integrity and Evidence Po"
-        ]
-      },
-      "ms": 1343
-    },
-    {
-      "id": "QA-17",
-      "title": "Evidence — Benchmark Run 연결 검증",
-      "status": "PASS",
-      "detail": "Evidence renders experiment/dataset/model/revision context; every benchmarkRunId in evidence.json resolves to a run in benchmark.json (and scripts/validate-data.mjs blocks the inverse case).",
-      "data": {
-        "panels": 3,
-        "linkedRunIds": [],
-        "verificationStates": [
-          "Verified",
-          "8 experiments",
-          "26 artifacts",
-          "Completed",
-          "Verified",
-          "verified",
-          "verified",
-          "pending",
-          "Completed",
-          "Completed",
-          "Completed",
-          "Not started",
-          "Completed",
-          "Completed",
-          "Completed",
-          "Completed"
-        ]
-      },
-      "ms": 1235
-    },
-    {
-      "id": "QA-19",
-      "title": "Accessibility — Keyboard Navigation 및 Focus",
-      "status": "PASS",
-      "detail": "Skip link is the first tab stop, all six nav tabs are reachable with visible focus outlines, Enter activates navigation, the Conditions dialog and the mobile drawer open from the keyboard and close on Escape.",
+      "detail": "첫 탭 정지는 스킵 링크, 상단 탭 2개(진행현황판·문서함)가 키보드로 닿고 Enter로 문서함에 들어갑니다. 모바일 햄버거 서랍은 Enter로 열리고 Escape로 닫힙니다.",
       "data": {
         "firstFocus": {
-          "tag": "a",
           "className": "skip-link",
-          "text": "본문으로 건너뛰기",
-          "visible": true
+          "text": "본문으로 건너뛰기"
         },
-        "navTexts": [
-          "Overview",
-          "Research",
-          "Benchmarks",
-          "Publications",
-          "Evidence",
-          "Roadmap"
+        "tabs": [
+          "진행현황판",
+          "문서함"
         ],
-        "afterEnter": "#/research/R-004",
-        "modal": {
-          "modalOpen": true,
-          "modalClosed": {
-            "open": false,
-            "focus": "본문으로 건너뛰기HD2LabResearch HubOve"
-          }
-        },
         "drawer": {
-          "open": true,
           "items": [
-            "Overview",
-            "Research",
-            "Benchmarks",
-            "Publications",
-            "Evidence",
-            "Roadmap"
+            "진행현황판",
+            "문서함"
           ],
           "expanded": "true"
         },
-        "drawerClosed": {
-          "open": false,
-          "focusClass": "menu-button"
-        }
+        "closed": true
       },
-      "ms": 5001
+      "ms": 2828
     },
     {
-      "id": "QA-20",
-      "title": "Public Security — 민감 정보 노출 없음",
+      "id": "DEEP-01",
+      "title": "직접 접근·새로고침 — 해시 경로 + 하위 경로 서빙 유지",
       "status": "PASS",
-      "detail": "Scanner over dist/ + public/ + src/ (133 files) finds no credential, token, private URL, internal address or local path. R-001 HDAI stays unmeasured (0 values published), and R-004 CHAI publishes 10 values that every completed run in that file also carries — no synthetic number is published.",
+      "detail": "해시 경로 5개를 직접 열어도 새로고침 후 같은 화면(진행현황판 또는 같은 문서)을 유지하고, 알 수 없는 경로는 404 안내를 보여 줍니다.",
       "data": {
-        "scanned": 133,
-        "findings": [],
-        "r001Measured": 0,
-        "r004Measured": 10
+        "results": [
+          {
+            "route": "board",
+            "hash": "#/",
+            "heading": "HDAI · CHAI · MicroAgent 진행현황판",
+            "docTitle": ""
+          },
+          {
+            "route": "docs-overview",
+            "hash": "#/docs/overview",
+            "heading": "아키텍처 요약",
+            "docTitle": "아키텍처 요약"
+          },
+          {
+            "route": "docs-hdai",
+            "hash": "#/docs/hdai",
+            "heading": "HDAI 현황 & 로드맵",
+            "docTitle": "HDAI 현황 & 로드맵"
+          },
+          {
+            "route": "docs-chai",
+            "hash": "#/docs/chai",
+            "heading": "CHAI 현황 & 검증 기준",
+            "docTitle": "CHAI 현황 & 검증 기준"
+          },
+          {
+            "route": "docs-microagent",
+            "hash": "#/docs/microagent",
+            "heading": "MicroAgent 현황 & 구성",
+            "docTitle": "MicroAgent 현황 & 구성"
+          }
+        ],
+        "notFound": "페이지를 찾을 수 없습니다"
       },
-      "ms": 578
+      "ms": 11074
     },
     {
-      "id": "QA-21",
-      "title": "GitHub Pages — Subpath Asset 정상 로딩",
+      "id": "PUBLIC-01",
+      "title": "공개 안전 — 민감 정보 0 · Pages 하위 경로 자산 200",
       "status": "PASS",
-      "detail": "Every request of the built app stays under /Research-Hub/ and returns 200; hashed JS/CSS are loaded from the Pages subpath.",
+      "detail": "dist·public·src 50개 파일에서 자격증명·비공개 주소·내부 IP·로컬 경로 0건. 빌드된 사이트의 모든 요청이 /Research-Hub/ 하위에서 200으로 응답하고 외부 호스트 요청이 없습니다.",
       "data": {
-        "requests": 16,
+        "scanned": 50,
+        "requests": 10,
         "scripts": [
           "/Research-Hub/assets/hd2lab/hd2-share.js",
-          "/Research-Hub/assets/index-GXGmj-zR.js",
+          "/Research-Hub/assets/index-BdYsi_Dg.js",
           "/Research-Hub/assets/hd2lab/hd2-theme.js"
         ]
       },
-      "ms": 1210
-    },
-    {
-      "id": "QA-14",
-      "title": "Schema Validation — 비정상 데이터 검출",
-      "status": "PASS",
-      "detail": "The validator accepts the published dataset and rejects all 5 mutated copies (fabricated metric, dangling run reference, verified-but-unsanitized artifact, forbidden aggregate score, broken schema).",
-      "data": [
-        {
-          "case": "published-dataset (control)",
-          "expected": "accepted (exit 0)",
-          "detected": true,
-          "exitCode": 0,
-          "evidence": "PASS — 0 error(s), 0 warning(s)"
-        },
-        {
-          "case": "fabricated-metric",
-          "description": "A 0–100 score appears while the benchmark is still pending",
-          "expected": "/score-without-run|pending-with-data/",
-          "detected": true,
-          "exitCode": 1,
-          "evidence": "✕ [integrity] score-without-normalization @ benchmark.metrics.retrieval — metric \"retrieval\" has a value but no normalisation formula is defined | ✕ [integrity] score-without-run @ benchmark.metrics.retrieval — metric \"retrieval\" has a value but no completed run measures it"
-        },
-        {
-          "case": "dangling-run-reference",
-          "description": "Evidence links a benchmark run that does not exist",
-          "expected": "/missing-benchmark-run/",
-          "detected": true,
-          "exitCode": 1,
-          "evidence": "✕ [integrity] missing-benchmark-run @ evidence.experiments[0] — experiment \"E-001\" links to unknown run \"RUN-999\""
-        },
-        {
-          "case": "verified-without-sanitizing",
-          "description": "Evidence claims verification without a sanitized artifact",
-          "expected": "/verified-unsanitized|verified-without-review/",
-          "detected": true,
-          "exitCode": 1,
-          "evidence": "✕ [path] ART-999 artifact: file not found — public/data/research/R-001-HDAI/evidence/evidence/ART-999.json | ✕ [integrity] verified-unsanitized @ evidence.artifacts[0] — artifact \"ART-999\" is verified but not sanitized"
-        },
-        {
-          "case": "forbidden-aggregate-score",
-          "description": "An Overall Intelligence Score is added to the dataset",
-          "expected": "/forbidden-aggregate-score|schema/",
-          "detected": true,
-          "exitCode": 1,
-          "evidence": "✕ [R-001 benchmark.json] (root): Unrecognized key(s) in object: 'overallScore'"
-        },
-        {
-          "case": "broken-schema",
-          "description": "A required research field is removed",
-          "expected": "/question/",
-          "detected": true,
-          "exitCode": 1,
-          "evidence": "✕ [R-001 research.json] question: Required"
-        }
-      ],
-      "ms": 1504
+      "ms": 1117
     },
     {
       "id": "QA-SELF",
-      "title": "Instrument control — 결함 주입 시 QA가 실제로 검출하는지",
+      "title": "장비 점검 — 결함을 심으면 QA가 실제로 검출하는지",
       "status": "PASS",
-      "detail": "With three deliberate defects injected at 390×844 the runner reports all of them (statusTextCollision, clippedText, documentScroll, contentUnderShare), so the passing matrix is not a blind pass.",
+      "detail": "390px에서 가로 넘침·세로 문서 스크롤·텍스트 잘림을 일부러 심으면 모두 검출됩니다(horizontalOverflow, verticalScroll, clippedText).",
       "data": {
         "detected": {
-          "statusTextCollision": true,
-          "clippedText": true,
-          "documentScroll": true,
-          "contentUnderShare": true
+          "horizontalOverflow": true,
+          "verticalScroll": true,
+          "clippedText": true
         },
-        "shell": {
-          "fabTextOverlap": [
-            {
-              "text": "Benchmarks Mixed",
-              "box": {
-                "left": 290,
-                "top": 824,
-                "right": 382,
-                "bottom": 837,
-                "width": 92,
-                "height": 14
-              },
-              "overlap": 96
-            }
-          ],
-          "clipped": [
-            {
-              "selector": ".overview-hero__lede",
-              "text": "연구 가설에서 검증된 근거까지. 측정되지 않은 값은 숫자로 채우지 않고,",
-              "height": 36,
-              "visible": 22
-            }
-          ],
-          "doc": {
-            "scrollWidth": 390,
-            "scrollHeight": 1744
+        "clipped": [
+          {
+            "selector": ".project-card__desc",
+            "text": "에이전트 런타임(AGCore)·문서/도구 실행(AGTools)·로컬 모델"
+          },
+          {
+            "selector": ".project-card__desc",
+            "text": "검증된 오픈소스 에이전트 런타임을 조합해 멀티턴 오케스트레이션과 재현 가"
+          },
+          {
+            "selector": ".project-card__desc",
+            "text": "검증된 공통 엔진을 그대로 옮겨 만든 독립 배포 에이전트입니다. 프로필로"
           }
-        }
+        ]
       },
-      "ms": 1745
+      "ms": 1290
+    },
+    {
+      "id": "RUNTIME-01",
+      "title": "런타임 오류 0 — 콘솔 오류 · 실패 요청 없음",
+      "status": "PASS",
+      "detail": "전체 브라우저 세션(3 뷰포트 × 2 테마 × 2 화면 + 상호작용 검사)에서 콘솔 오류 0건, 실패 요청 0건입니다.",
+      "data": {
+        "consoleErrors": 0,
+        "failedRequests": 0
+      },
+      "ms": 0
     }
   ],
   "shotsDir": "qa-shots",
   "screenshots": [
-    "overview-1920x1080-light.png",
-    "overview-1920x1080-dark.png",
-    "overview-1440x900-light.png",
-    "brand-header-desktop-light.png",
-    "overview-1440x900-dark.png",
-    "overview-1366x768-light.png",
-    "overview-1366x768-dark.png",
-    "overview-1280x720-light.png",
-    "overview-1280x720-dark.png",
-    "overview-1024x768-light.png",
-    "overview-1024x768-dark.png",
-    "overview-768x1024-light.png",
-    "overview-768x1024-dark.png",
-    "overview-430x932-light.png",
-    "overview-430x932-dark.png",
-    "overview-390x844-light.png",
-    "brand-header-mobile-light.png",
-    "overview-390x844-dark.png",
-    "overview-320x568-light.png",
-    "overview-320x568-dark.png",
-    "theme-after-toggle-dark.png",
-    "no-flash-bootstrap-dark.png",
-    "chart-benchmarks-light.png",
-    "chart-benchmarks-dark.png",
-    "route-overview-1440x900-light.png",
-    "route-overview-1440x900-dark.png",
-    "route-overview-390x844-light.png",
-    "route-overview-390x844-dark.png",
-    "route-research-1440x900-light.png",
-    "route-research-1440x900-dark.png",
-    "route-research-390x844-light.png",
-    "route-research-390x844-dark.png",
-    "route-benchmarks-1440x900-light.png",
-    "route-benchmarks-1440x900-dark.png",
-    "route-benchmarks-390x844-light.png",
-    "route-benchmarks-390x844-dark.png",
-    "route-publications-1440x900-light.png",
-    "route-publications-1440x900-dark.png",
-    "route-publications-390x844-light.png",
-    "route-publications-390x844-dark.png",
-    "route-evidence-1440x900-light.png",
-    "route-evidence-1440x900-dark.png",
-    "route-evidence-390x844-light.png",
-    "route-evidence-390x844-dark.png",
-    "route-research-chai-1440x900-light.png",
-    "route-research-chai-1440x900-dark.png",
-    "route-research-chai-390x844-light.png",
-    "route-research-chai-390x844-dark.png",
-    "route-benchmarks-chai-1440x900-light.png",
-    "route-benchmarks-chai-1440x900-dark.png",
-    "route-benchmarks-chai-390x844-light.png",
-    "route-benchmarks-chai-390x844-dark.png",
-    "route-evidence-chai-1440x900-light.png",
-    "route-evidence-chai-1440x900-dark.png",
-    "route-evidence-chai-390x844-light.png",
-    "route-evidence-chai-390x844-dark.png",
-    "route-roadmap-1440x900-light.png",
-    "route-roadmap-1440x900-dark.png",
-    "route-roadmap-390x844-light.png",
-    "route-roadmap-390x844-dark.png",
-    "deeplink-overview.png",
-    "deeplink-research.png",
-    "deeplink-benchmarks.png",
-    "deeplink-publications.png",
-    "deeplink-evidence.png",
-    "deeplink-research-chai.png",
-    "deeplink-benchmarks-chai.png",
-    "deeplink-evidence-chai.png",
-    "deeplink-roadmap.png"
+    "board-1440x900-light.png",
+    "docs-1440x900-light.png",
+    "board-1440x900-dark.png",
+    "docs-1440x900-dark.png",
+    "board-1920x1080-light.png",
+    "docs-1920x1080-light.png",
+    "board-1920x1080-dark.png",
+    "docs-1920x1080-dark.png",
+    "board-390x844-light.png",
+    "docs-390x844-light.png",
+    "board-390x844-dark.png",
+    "docs-390x844-dark.png",
+    "docs-chai-light.png",
+    "docs-drawer-390-light.png"
   ],
   "consoleErrors": [],
   "requestProblems": [],
   "matrix": [
     {
-      "viewport": "1920x1080",
-      "kind": "desktop",
-      "theme": "light",
-      "shell": {
-        "inner": {
-          "width": 1920,
-          "height": 1080
-        },
-        "doc": {
-          "scrollWidth": 1920,
-          "scrollHeight": 1080
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "light",
-        "localStorageTheme": "light",
-        "themeColorMeta": "#FAFAFD",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1920,
-          "bottom": 1080,
-          "width": 1920,
-          "height": 1080
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1920,
-          "bottom": 76,
-          "width": 1920,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 1052,
-          "right": 1920,
-          "bottom": 1080,
-          "width": 1920,
-          "height": 28
-        },
-        "fab": {
-          "left": 1856,
-          "top": 1014,
-          "right": 1904,
-          "bottom": 1062,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": true,
-          "tabs": 6,
-          "menuButton": false
-        },
-        "workspaceText": 2941,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
-        },
-        "brand": {
-          "mark": {
-            "left": 32,
-            "top": 23,
-            "right": 49,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 61,
-            "top": 19,
-            "right": 146,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 1703,
-            "top": 23,
-            "right": 1761,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "false",
-          "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-          "svg": 2
-        },
-        "userScrollY": 0
-      },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
-    },
-    {
-      "viewport": "1920x1080",
-      "kind": "desktop",
-      "theme": "dark",
-      "shell": {
-        "inner": {
-          "width": 1920,
-          "height": 1080
-        },
-        "doc": {
-          "scrollWidth": 1920,
-          "scrollHeight": 1080
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "dark",
-        "localStorageTheme": "dark",
-        "themeColorMeta": "#0B1020",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1920,
-          "bottom": 1080,
-          "width": 1920,
-          "height": 1080
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1920,
-          "bottom": 76,
-          "width": 1920,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 1052,
-          "right": 1920,
-          "bottom": 1080,
-          "width": 1920,
-          "height": 28
-        },
-        "fab": {
-          "left": 1856,
-          "top": 1014,
-          "right": 1904,
-          "bottom": 1062,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": true,
-          "tabs": 6,
-          "menuButton": false
-        },
-        "workspaceText": 2941,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
-        },
-        "brand": {
-          "mark": {
-            "left": 32,
-            "top": 23,
-            "right": 49,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(167, 139, 250)",
-          "name": {
-            "left": 61,
-            "top": 19,
-            "right": 146,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 1703,
-            "top": 23,
-            "right": 1761,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "true",
-          "ariaLabel": "라이트 모드로 전환",
-          "svg": 2
-        },
-        "userScrollY": 0
-      },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
-    },
-    {
+      "view": "board",
       "viewport": "1440x900",
-      "kind": "desktop",
       "theme": "light",
-      "shell": {
-        "inner": {
-          "width": 1440,
-          "height": 900
-        },
-        "doc": {
-          "scrollWidth": 1440,
-          "scrollHeight": 900
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "light",
-        "localStorageTheme": "light",
-        "themeColorMeta": "#FAFAFD",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1440,
-          "bottom": 900,
-          "width": 1440,
-          "height": 900
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1440,
-          "bottom": 76,
-          "width": 1440,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 872,
-          "right": 1440,
-          "bottom": 900,
-          "width": 1440,
-          "height": 28
-        },
-        "fab": {
-          "left": 1376,
-          "top": 834,
-          "right": 1424,
-          "bottom": 882,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": true,
-          "tabs": 6,
-          "menuButton": false
-        },
-        "workspaceText": 2941,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
-        },
-        "brand": {
-          "mark": {
-            "left": 32,
-            "top": 23,
-            "right": 49,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 61,
-            "top": 19,
-            "right": 146,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 1223,
-            "top": 23,
-            "right": 1281,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "false",
-          "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 1440,
+        "scrollHeight": 900
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 1440,
+        "height": 900
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 3,
+      "docsTitle": null,
+      "articleWidth": null
     },
     {
+      "view": "docs",
       "viewport": "1440x900",
-      "kind": "desktop",
-      "theme": "dark",
-      "shell": {
-        "inner": {
-          "width": 1440,
-          "height": 900
-        },
-        "doc": {
-          "scrollWidth": 1440,
-          "scrollHeight": 900
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "dark",
-        "localStorageTheme": "dark",
-        "themeColorMeta": "#0B1020",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1440,
-          "bottom": 900,
-          "width": 1440,
-          "height": 900
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1440,
-          "bottom": 76,
-          "width": 1440,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 872,
-          "right": 1440,
-          "bottom": 900,
-          "width": 1440,
-          "height": 28
-        },
-        "fab": {
-          "left": 1376,
-          "top": 834,
-          "right": 1424,
-          "bottom": 882,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": true,
-          "tabs": 6,
-          "menuButton": false
-        },
-        "workspaceText": 2941,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
-        },
-        "brand": {
-          "mark": {
-            "left": 32,
-            "top": 23,
-            "right": 49,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(167, 139, 250)",
-          "name": {
-            "left": 61,
-            "top": 19,
-            "right": 146,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 1223,
-            "top": 23,
-            "right": 1281,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "true",
-          "ariaLabel": "라이트 모드로 전환",
-          "svg": 2
-        },
-        "userScrollY": 0
-      },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
-    },
-    {
-      "viewport": "1366x768",
-      "kind": "desktop",
       "theme": "light",
-      "shell": {
-        "inner": {
-          "width": 1366,
-          "height": 768
-        },
-        "doc": {
-          "scrollWidth": 1366,
-          "scrollHeight": 768
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "light",
-        "localStorageTheme": "light",
-        "themeColorMeta": "#FAFAFD",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1366,
-          "bottom": 768,
-          "width": 1366,
-          "height": 768
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1366,
-          "bottom": 76,
-          "width": 1366,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 740,
-          "right": 1366,
-          "bottom": 768,
-          "width": 1366,
-          "height": 28
-        },
-        "fab": {
-          "left": 1302,
-          "top": 702,
-          "right": 1350,
-          "bottom": 750,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": true,
-          "tabs": 6,
-          "menuButton": false
-        },
-        "workspaceText": 2941,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
-        },
-        "brand": {
-          "mark": {
-            "left": 30,
-            "top": 23,
-            "right": 47,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 59,
-            "top": 19,
-            "right": 144,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 1151,
-            "top": 23,
-            "right": 1209,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "false",
-          "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 1440,
+        "scrollHeight": 900
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 1440,
+        "height": 900
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 0,
+      "docsTitle": "MicroAgent 현황 & 구성",
+      "articleWidth": 882
     },
     {
-      "viewport": "1366x768",
-      "kind": "desktop",
+      "view": "board",
+      "viewport": "1440x900",
       "theme": "dark",
-      "shell": {
-        "inner": {
-          "width": 1366,
-          "height": 768
-        },
-        "doc": {
-          "scrollWidth": 1366,
-          "scrollHeight": 768
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "dark",
-        "localStorageTheme": "dark",
-        "themeColorMeta": "#0B1020",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1366,
-          "bottom": 768,
-          "width": 1366,
-          "height": 768
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1366,
-          "bottom": 76,
-          "width": 1366,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 740,
-          "right": 1366,
-          "bottom": 768,
-          "width": 1366,
-          "height": 28
-        },
-        "fab": {
-          "left": 1302,
-          "top": 702,
-          "right": 1350,
-          "bottom": 750,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": true,
-          "tabs": 6,
-          "menuButton": false
-        },
-        "workspaceText": 2941,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
-        },
-        "brand": {
-          "mark": {
-            "left": 30,
-            "top": 23,
-            "right": 47,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(167, 139, 250)",
-          "name": {
-            "left": 59,
-            "top": 19,
-            "right": 144,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 1151,
-            "top": 23,
-            "right": 1209,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "true",
-          "ariaLabel": "라이트 모드로 전환",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 1440,
+        "scrollHeight": 900
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 1440,
+        "height": 900
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 3,
+      "docsTitle": null,
+      "articleWidth": null
     },
     {
-      "viewport": "1280x720",
-      "kind": "desktop",
+      "view": "docs",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "doc": {
+        "scrollWidth": 1440,
+        "scrollHeight": 900
+      },
+      "inner": {
+        "width": 1440,
+        "height": 900
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 0,
+      "docsTitle": "MicroAgent 현황 & 구성",
+      "articleWidth": 882
+    },
+    {
+      "view": "board",
+      "viewport": "1920x1080",
       "theme": "light",
-      "shell": {
-        "inner": {
-          "width": 1280,
-          "height": 720
-        },
-        "doc": {
-          "scrollWidth": 1280,
-          "scrollHeight": 720
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "light",
-        "localStorageTheme": "light",
-        "themeColorMeta": "#FAFAFD",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1280,
-          "bottom": 720,
-          "width": 1280,
-          "height": 720
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1280,
-          "bottom": 76,
-          "width": 1280,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 692,
-          "right": 1280,
-          "bottom": 720,
-          "width": 1280,
-          "height": 28
-        },
-        "fab": {
-          "left": 1216,
-          "top": 654,
-          "right": 1264,
-          "bottom": 702,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": true,
-          "tabs": 6,
-          "menuButton": false
-        },
-        "workspaceText": 2941,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
-        },
-        "brand": {
-          "mark": {
-            "left": 28,
-            "top": 23,
-            "right": 45,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 57,
-            "top": 19,
-            "right": 142,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 1066,
-            "top": 23,
-            "right": 1124,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "false",
-          "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 1920,
+        "scrollHeight": 1080
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 1920,
+        "height": 1080
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 3,
+      "docsTitle": null,
+      "articleWidth": null
     },
     {
-      "viewport": "1280x720",
-      "kind": "desktop",
-      "theme": "dark",
-      "shell": {
-        "inner": {
-          "width": 1280,
-          "height": 720
-        },
-        "doc": {
-          "scrollWidth": 1280,
-          "scrollHeight": 720
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "dark",
-        "localStorageTheme": "dark",
-        "themeColorMeta": "#0B1020",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1280,
-          "bottom": 720,
-          "width": 1280,
-          "height": 720
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1280,
-          "bottom": 76,
-          "width": 1280,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 692,
-          "right": 1280,
-          "bottom": 720,
-          "width": 1280,
-          "height": 28
-        },
-        "fab": {
-          "left": 1216,
-          "top": 654,
-          "right": 1264,
-          "bottom": 702,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": true,
-          "tabs": 6,
-          "menuButton": false
-        },
-        "workspaceText": 2941,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
-        },
-        "brand": {
-          "mark": {
-            "left": 28,
-            "top": 23,
-            "right": 45,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(167, 139, 250)",
-          "name": {
-            "left": 57,
-            "top": 19,
-            "right": 142,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 1066,
-            "top": 23,
-            "right": 1124,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "true",
-          "ariaLabel": "라이트 모드로 전환",
-          "svg": 2
-        },
-        "userScrollY": 0
-      },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
-    },
-    {
-      "viewport": "1024x768",
-      "kind": "desktop",
+      "view": "docs",
+      "viewport": "1920x1080",
       "theme": "light",
-      "shell": {
-        "inner": {
-          "width": 1024,
-          "height": 768
-        },
-        "doc": {
-          "scrollWidth": 1024,
-          "scrollHeight": 768
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "light",
-        "localStorageTheme": "light",
-        "themeColorMeta": "#FAFAFD",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1024,
-          "bottom": 768,
-          "width": 1024,
-          "height": 768
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1024,
-          "bottom": 76,
-          "width": 1024,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 740,
-          "right": 1024,
-          "bottom": 768,
-          "width": 1024,
-          "height": 28
-        },
-        "fab": {
-          "left": 960,
-          "top": 702,
-          "right": 1008,
-          "bottom": 750,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
-        },
-        "brand": {
-          "mark": {
-            "left": 23,
-            "top": 23,
-            "right": 40,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 52,
-            "top": 19,
-            "right": 137,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 768,
-            "top": 23,
-            "right": 826,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "false",
-          "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 1920,
+        "scrollHeight": 1080
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 1920,
+        "height": 1080
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 0,
+      "docsTitle": "MicroAgent 현황 & 구성",
+      "articleWidth": 1356
     },
     {
-      "viewport": "1024x768",
-      "kind": "desktop",
+      "view": "board",
+      "viewport": "1920x1080",
       "theme": "dark",
-      "shell": {
-        "inner": {
-          "width": 1024,
-          "height": 768
-        },
-        "doc": {
-          "scrollWidth": 1024,
-          "scrollHeight": 768
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "dark",
-        "localStorageTheme": "dark",
-        "themeColorMeta": "#0B1020",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 1024,
-          "bottom": 768,
-          "width": 1024,
-          "height": 768
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 1024,
-          "bottom": 76,
-          "width": 1024,
-          "height": 76
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 740,
-          "right": 1024,
-          "bottom": 768,
-          "width": 1024,
-          "height": 28
-        },
-        "fab": {
-          "left": 960,
-          "top": 702,
-          "right": 1008,
-          "bottom": 750,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
-        },
-        "brand": {
-          "mark": {
-            "left": 23,
-            "top": 23,
-            "right": 40,
-            "bottom": 52,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(167, 139, 250)",
-          "name": {
-            "left": 52,
-            "top": 19,
-            "right": 137,
-            "bottom": 56,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 768,
-            "top": 23,
-            "right": 826,
-            "bottom": 53,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "true",
-          "ariaLabel": "라이트 모드로 전환",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 1920,
+        "scrollHeight": 1080
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 1920,
+        "height": 1080
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 3,
+      "docsTitle": null,
+      "articleWidth": null
     },
     {
-      "viewport": "768x1024",
-      "kind": "tablet",
-      "theme": "light",
-      "shell": {
-        "inner": {
-          "width": 768,
-          "height": 1024
-        },
-        "doc": {
-          "scrollWidth": 768,
-          "scrollHeight": 1024
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "light",
-        "localStorageTheme": "light",
-        "themeColorMeta": "#FAFAFD",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 768,
-          "bottom": 1024,
-          "width": 768,
-          "height": 1024
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 768,
-          "bottom": 64,
-          "width": 768,
-          "height": 64
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 996,
-          "right": 768,
-          "bottom": 1024,
-          "width": 768,
-          "height": 28
-        },
-        "fab": {
-          "left": 704,
-          "top": 958,
-          "right": 752,
-          "bottom": 1006,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
-        },
-        "brand": {
-          "mark": {
-            "left": 17,
-            "top": 17,
-            "right": 34,
-            "bottom": 46,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 46,
-            "top": 13,
-            "right": 131,
-            "bottom": 50,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 645,
-            "top": 17,
-            "right": 703,
-            "bottom": 47,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "false",
-          "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-          "svg": 2
-        },
-        "userScrollY": 0
-      },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
-    },
-    {
-      "viewport": "768x1024",
-      "kind": "tablet",
+      "view": "docs",
+      "viewport": "1920x1080",
       "theme": "dark",
-      "shell": {
-        "inner": {
-          "width": 768,
-          "height": 1024
-        },
-        "doc": {
-          "scrollWidth": 768,
-          "scrollHeight": 1024
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "dark",
-        "localStorageTheme": "dark",
-        "themeColorMeta": "#0B1020",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 768,
-          "bottom": 1024,
-          "width": 768,
-          "height": 1024
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 768,
-          "bottom": 64,
-          "width": 768,
-          "height": 64
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 996,
-          "right": 768,
-          "bottom": 1024,
-          "width": 768,
-          "height": 28
-        },
-        "fab": {
-          "left": 704,
-          "top": 958,
-          "right": 752,
-          "bottom": 1006,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
-        },
-        "brand": {
-          "mark": {
-            "left": 17,
-            "top": 17,
-            "right": 34,
-            "bottom": 46,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(167, 139, 250)",
-          "name": {
-            "left": 46,
-            "top": 13,
-            "right": 131,
-            "bottom": 50,
-            "width": 85,
-            "height": 38
-          },
-          "nameFontSize": "25px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 645,
-            "top": 17,
-            "right": 703,
-            "bottom": 47,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "true",
-          "ariaLabel": "라이트 모드로 전환",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 1920,
+        "scrollHeight": 1080
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 1920,
+        "height": 1080
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 0,
+      "docsTitle": "MicroAgent 현황 & 구성",
+      "articleWidth": 1356
     },
     {
-      "viewport": "430x932",
-      "kind": "mobile",
-      "theme": "light",
-      "shell": {
-        "inner": {
-          "width": 430,
-          "height": 932
-        },
-        "doc": {
-          "scrollWidth": 430,
-          "scrollHeight": 932
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "light",
-        "localStorageTheme": "light",
-        "themeColorMeta": "#FAFAFD",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 430,
-          "bottom": 932,
-          "width": 430,
-          "height": 932
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 430,
-          "bottom": 64,
-          "width": 430,
-          "height": 64
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 904,
-          "right": 430,
-          "bottom": 932,
-          "width": 430,
-          "height": 28
-        },
-        "fab": {
-          "left": 366,
-          "top": 866,
-          "right": 414,
-          "bottom": 914,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
-        },
-        "brand": {
-          "mark": {
-            "left": 12,
-            "top": 17,
-            "right": 29,
-            "bottom": 46,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 39,
-            "top": 15,
-            "right": 112,
-            "bottom": 48,
-            "width": 73,
-            "height": 33
-          },
-          "nameFontSize": "22px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 312,
-            "top": 17,
-            "right": 370,
-            "bottom": 47,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "false",
-          "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-          "svg": 2
-        },
-        "userScrollY": 0
-      },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
-    },
-    {
-      "viewport": "430x932",
-      "kind": "mobile",
-      "theme": "dark",
-      "shell": {
-        "inner": {
-          "width": 430,
-          "height": 932
-        },
-        "doc": {
-          "scrollWidth": 430,
-          "scrollHeight": 932
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "dark",
-        "localStorageTheme": "dark",
-        "themeColorMeta": "#0B1020",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 430,
-          "bottom": 932,
-          "width": 430,
-          "height": 932
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 430,
-          "bottom": 64,
-          "width": 430,
-          "height": 64
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 904,
-          "right": 430,
-          "bottom": 932,
-          "width": 430,
-          "height": 28
-        },
-        "fab": {
-          "left": 366,
-          "top": 866,
-          "right": 414,
-          "bottom": 914,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
-        },
-        "brand": {
-          "mark": {
-            "left": 12,
-            "top": 17,
-            "right": 29,
-            "bottom": 46,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(167, 139, 250)",
-          "name": {
-            "left": 39,
-            "top": 15,
-            "right": 112,
-            "bottom": 48,
-            "width": 73,
-            "height": 33
-          },
-          "nameFontSize": "22px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 312,
-            "top": 17,
-            "right": 370,
-            "bottom": 47,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "true",
-          "ariaLabel": "라이트 모드로 전환",
-          "svg": 2
-        },
-        "userScrollY": 0
-      },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
-    },
-    {
+      "view": "board",
       "viewport": "390x844",
-      "kind": "mobile",
       "theme": "light",
-      "shell": {
-        "inner": {
-          "width": 390,
-          "height": 844
-        },
-        "doc": {
-          "scrollWidth": 390,
-          "scrollHeight": 844
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "light",
-        "localStorageTheme": "light",
-        "themeColorMeta": "#FAFAFD",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 390,
-          "bottom": 844,
-          "width": 390,
-          "height": 844
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 390,
-          "bottom": 64,
-          "width": 390,
-          "height": 64
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 816,
-          "right": 390,
-          "bottom": 844,
-          "width": 390,
-          "height": 28
-        },
-        "fab": {
-          "left": 326,
-          "top": 778,
-          "right": 374,
-          "bottom": 826,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
-        },
-        "brand": {
-          "mark": {
-            "left": 12,
-            "top": 17,
-            "right": 29,
-            "bottom": 46,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 39,
-            "top": 16,
-            "right": 110,
-            "bottom": 47,
-            "width": 71,
-            "height": 32
-          },
-          "nameFontSize": "21px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 272,
-            "top": 17,
-            "right": 330,
-            "bottom": 47,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "false",
-          "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 390,
+        "scrollHeight": 844
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 390,
+        "height": 844
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 3,
+      "docsTitle": null,
+      "articleWidth": null
     },
     {
+      "view": "docs",
       "viewport": "390x844",
-      "kind": "mobile",
-      "theme": "dark",
-      "shell": {
-        "inner": {
-          "width": 390,
-          "height": 844
-        },
-        "doc": {
-          "scrollWidth": 390,
-          "scrollHeight": 844
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "dark",
-        "localStorageTheme": "dark",
-        "themeColorMeta": "#0B1020",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 390,
-          "bottom": 844,
-          "width": 390,
-          "height": 844
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 390,
-          "bottom": 64,
-          "width": 390,
-          "height": 64
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 816,
-          "right": 390,
-          "bottom": 844,
-          "width": 390,
-          "height": 28
-        },
-        "fab": {
-          "left": 326,
-          "top": 778,
-          "right": 374,
-          "bottom": 826,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
-        },
-        "brand": {
-          "mark": {
-            "left": 12,
-            "top": 17,
-            "right": 29,
-            "bottom": 46,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(167, 139, 250)",
-          "name": {
-            "left": 39,
-            "top": 16,
-            "right": 110,
-            "bottom": 47,
-            "width": 71,
-            "height": 32
-          },
-          "nameFontSize": "21px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "block"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 272,
-            "top": 17,
-            "right": 330,
-            "bottom": 47,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "true",
-          "ariaLabel": "라이트 모드로 전환",
-          "svg": 2
-        },
-        "userScrollY": 0
-      },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
-    },
-    {
-      "viewport": "320x568",
-      "kind": "mobile",
       "theme": "light",
-      "shell": {
-        "inner": {
-          "width": 320,
-          "height": 568
-        },
-        "doc": {
-          "scrollWidth": 320,
-          "scrollHeight": 568
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "light",
-        "localStorageTheme": "light",
-        "themeColorMeta": "#FAFAFD",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 320,
-          "bottom": 568,
-          "width": 320,
-          "height": 568
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 320,
-          "bottom": 64,
-          "width": 320,
-          "height": 64
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 540,
-          "right": 320,
-          "bottom": 568,
-          "width": 320,
-          "height": 28
-        },
-        "fab": {
-          "left": 256,
-          "top": 502,
-          "right": 304,
-          "bottom": 550,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#fafafd",
-          "surface": "#ffffff",
-          "border": "#e8e4f2",
-          "text": "#1d192b",
-          "accent": "#8b6ce8",
-          "accentText": "#6b4cd6",
-          "bodyBackground": "rgb(250, 250, 253)"
-        },
-        "brand": {
-          "mark": {
-            "left": 12,
-            "top": 17,
-            "right": 29,
-            "bottom": 46,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(139, 108, 232)",
-          "name": {
-            "left": 39,
-            "top": 16,
-            "right": 110,
-            "bottom": 47,
-            "width": 71,
-            "height": 32
-          },
-          "nameFontSize": "21px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "none"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 202,
-            "top": 17,
-            "right": 260,
-            "bottom": 47,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "false",
-          "ariaLabel": "다크 모드로 전환 (네이비 & 라벤더)",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 390,
+        "scrollHeight": 844
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 390,
+        "height": 844
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 0,
+      "docsTitle": "MicroAgent 현황 & 구성",
+      "articleWidth": 358
     },
     {
-      "viewport": "320x568",
-      "kind": "mobile",
+      "view": "board",
+      "viewport": "390x844",
       "theme": "dark",
-      "shell": {
-        "inner": {
-          "width": 320,
-          "height": 568
-        },
-        "doc": {
-          "scrollWidth": 320,
-          "scrollHeight": 568
-        },
-        "bodyOverflow": "hidden",
-        "rootOverflowY": "hidden",
-        "theme": "dark",
-        "localStorageTheme": "dark",
-        "themeColorMeta": "#0B1020",
-        "shell": {
-          "left": 0,
-          "top": 0,
-          "right": 320,
-          "bottom": 568,
-          "width": 320,
-          "height": 568
-        },
-        "header": {
-          "left": 0,
-          "top": 0,
-          "right": 320,
-          "bottom": 64,
-          "width": 320,
-          "height": 64
-        },
-        "statusBar": {
-          "left": 0,
-          "top": 540,
-          "right": 320,
-          "bottom": 568,
-          "width": 320,
-          "height": 28
-        },
-        "fab": {
-          "left": 256,
-          "top": 502,
-          "right": 304,
-          "bottom": 550,
-          "width": 48,
-          "height": 48
-        },
-        "fabBarOverlap": 480,
-        "fabTextOverlap": [],
-        "nav": {
-          "visible": false,
-          "tabs": 6,
-          "menuButton": true
-        },
-        "workspaceText": 2899,
-        "clipped": [],
-        "clamped": [],
-        "tokens": {
-          "bg": "#0b1020",
-          "surface": "#12192e",
-          "border": "#253154",
-          "text": "#eef2ff",
-          "accent": "#a78bfa",
-          "accentText": "#c4b5fd",
-          "bodyBackground": "rgb(11, 16, 32)"
-        },
-        "brand": {
-          "mark": {
-            "left": 12,
-            "top": 17,
-            "right": 29,
-            "bottom": 46,
-            "width": 17,
-            "height": 29
-          },
-          "markBorder": "3px",
-          "markTransform": "matrix(1, -0.424475, 0, 1, 0, 0)",
-          "markColor": "rgb(167, 139, 250)",
-          "name": {
-            "left": 39,
-            "top": 16,
-            "right": 110,
-            "bottom": 47,
-            "width": 71,
-            "height": 32
-          },
-          "nameFontSize": "21px",
-          "nameWeight": "800",
-          "nameSpacing": "-1.5px",
-          "tagText": "Research Hub",
-          "tagDisplay": "none"
-        },
-        "themeSwitch": {
-          "rect": {
-            "left": 202,
-            "top": 17,
-            "right": 260,
-            "bottom": 47,
-            "width": 58,
-            "height": 30
-          },
-          "className": "hd2-theme-switch is-docked",
-          "role": "switch",
-          "ariaChecked": "true",
-          "ariaLabel": "라이트 모드로 전환",
-          "svg": 2
-        },
-        "userScrollY": 0
+      "doc": {
+        "scrollWidth": 390,
+        "scrollHeight": 844
       },
-      "coverage": {
-        "coveredText": [],
-        "coveredControls": [],
-        "scrollers": 2,
-        "unreachable": []
-      }
+      "inner": {
+        "width": 390,
+        "height": 844
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 3,
+      "docsTitle": null,
+      "articleWidth": null
+    },
+    {
+      "view": "docs",
+      "viewport": "390x844",
+      "theme": "dark",
+      "doc": {
+        "scrollWidth": 390,
+        "scrollHeight": 844
+      },
+      "inner": {
+        "width": 390,
+        "height": 844
+      },
+      "clipped": 0,
+      "shareCoverage": {
+        "covered": [],
+        "statusHits": [],
+        "scrollers": 1
+      },
+      "cards": 0,
+      "docsTitle": "MicroAgent 현황 & 구성",
+      "articleWidth": 358
     }
   ],
-  "routeResults": [
-    {
-      "route": "overview",
-      "theme": "light",
-      "viewport": "1440x900",
-      "heading": "Research Hub",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "overview",
-      "theme": "dark",
-      "viewport": "1440x900",
-      "heading": "Research Hub",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "overview",
-      "theme": "light",
-      "viewport": "390x844",
-      "heading": "Research Hub",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "overview",
-      "theme": "dark",
-      "viewport": "390x844",
-      "heading": "Research Hub",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "overview",
-      "theme": "light",
-      "viewport": "1366x768",
-      "heading": "Research Hub",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1366,
-        "scrollHeight": 768
-      },
-      "inner": {
-        "width": 1366,
-        "height": 768
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "overview",
-      "theme": "light",
-      "viewport": "320x568",
-      "heading": "Research Hub",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 320,
-        "scrollHeight": 568
-      },
-      "inner": {
-        "width": 320,
-        "height": 568
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research",
-      "theme": "light",
-      "viewport": "1440x900",
-      "heading": "HDAI — Intelligence Augmentation through Agent Orchestration",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research",
-      "theme": "dark",
-      "viewport": "1440x900",
-      "heading": "HDAI — Intelligence Augmentation through Agent Orchestration",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research",
-      "theme": "light",
-      "viewport": "390x844",
-      "heading": "HDAI — Intelligence Augmentation through Agent Orchestration",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research",
-      "theme": "dark",
-      "viewport": "390x844",
-      "heading": "HDAI — Intelligence Augmentation through Agent Orchestration",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research",
-      "theme": "light",
-      "viewport": "1366x768",
-      "heading": "HDAI — Intelligence Augmentation through Agent Orchestration",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1366,
-        "scrollHeight": 768
-      },
-      "inner": {
-        "width": 1366,
-        "height": 768
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research",
-      "theme": "light",
-      "viewport": "320x568",
-      "heading": "HDAI — Intelligence Augmentation through Agent Orchestration",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 320,
-        "scrollHeight": 568
-      },
-      "inner": {
-        "width": 320,
-        "height": 568
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks",
-      "theme": "light",
-      "viewport": "1440x900",
-      "heading": "HDAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks",
-      "theme": "dark",
-      "viewport": "1440x900",
-      "heading": "HDAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks",
-      "theme": "light",
-      "viewport": "390x844",
-      "heading": "HDAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks",
-      "theme": "dark",
-      "viewport": "390x844",
-      "heading": "HDAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks",
-      "theme": "light",
-      "viewport": "1366x768",
-      "heading": "HDAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1366,
-        "scrollHeight": 768
-      },
-      "inner": {
-        "width": 1366,
-        "height": 768
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks",
-      "theme": "light",
-      "viewport": "320x568",
-      "heading": "HDAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 320,
-        "scrollHeight": 568
-      },
-      "inner": {
-        "width": 320,
-        "height": 568
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "publications",
-      "theme": "light",
-      "viewport": "1440x900",
-      "heading": "CHAI B0.2 HF01 — Session Recovery & UI Refinement (세션 복원·컴포저·테마·도구 UX)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "publications",
-      "theme": "dark",
-      "viewport": "1440x900",
-      "heading": "CHAI B0.2 HF01 — Session Recovery & UI Refinement (세션 복원·컴포저·테마·도구 UX)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "publications",
-      "theme": "light",
-      "viewport": "390x844",
-      "heading": "CHAI B0.2 HF01 — Session Recovery & UI Refinement (세션 복원·컴포저·테마·도구 UX)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "publications",
-      "theme": "dark",
-      "viewport": "390x844",
-      "heading": "CHAI B0.2 HF01 — Session Recovery & UI Refinement (세션 복원·컴포저·테마·도구 UX)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "publications",
-      "theme": "light",
-      "viewport": "1366x768",
-      "heading": "CHAI B0.2 HF01 — Session Recovery & UI Refinement (세션 복원·컴포저·테마·도구 UX)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1366,
-        "scrollHeight": 768
-      },
-      "inner": {
-        "width": 1366,
-        "height": 768
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "publications",
-      "theme": "light",
-      "viewport": "320x568",
-      "heading": "CHAI B0.2 HF01 — Session Recovery & UI Refinement (세션 복원·컴포저·테마·도구 UX)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 320,
-        "scrollHeight": 568
-      },
-      "inner": {
-        "width": 320,
-        "height": 568
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence",
-      "theme": "light",
-      "viewport": "1440x900",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence",
-      "theme": "dark",
-      "viewport": "1440x900",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence",
-      "theme": "light",
-      "viewport": "390x844",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence",
-      "theme": "dark",
-      "viewport": "390x844",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence",
-      "theme": "light",
-      "viewport": "1366x768",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1366,
-        "scrollHeight": 768
-      },
-      "inner": {
-        "width": 1366,
-        "height": 768
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence",
-      "theme": "light",
-      "viewport": "320x568",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 320,
-        "scrollHeight": 568
-      },
-      "inner": {
-        "width": 320,
-        "height": 568
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research-chai",
-      "theme": "light",
-      "viewport": "1440x900",
-      "heading": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research-chai",
-      "theme": "dark",
-      "viewport": "1440x900",
-      "heading": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research-chai",
-      "theme": "light",
-      "viewport": "390x844",
-      "heading": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research-chai",
-      "theme": "dark",
-      "viewport": "390x844",
-      "heading": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research-chai",
-      "theme": "light",
-      "viewport": "1366x768",
-      "heading": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1366,
-        "scrollHeight": 768
-      },
-      "inner": {
-        "width": 1366,
-        "height": 768
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "research-chai",
-      "theme": "light",
-      "viewport": "320x568",
-      "heading": "CHAI (CH2AI) B0.1 — Agent Runtime Intelligence Qualification on a Native Deep Agents Stack",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 320,
-        "scrollHeight": 568
-      },
-      "inner": {
-        "width": 320,
-        "height": 568
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks-chai",
-      "theme": "light",
-      "viewport": "1440x900",
-      "heading": "CHAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks-chai",
-      "theme": "dark",
-      "viewport": "1440x900",
-      "heading": "CHAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks-chai",
-      "theme": "light",
-      "viewport": "390x844",
-      "heading": "CHAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks-chai",
-      "theme": "dark",
-      "viewport": "390x844",
-      "heading": "CHAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks-chai",
-      "theme": "light",
-      "viewport": "1366x768",
-      "heading": "CHAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1366,
-        "scrollHeight": 768
-      },
-      "inner": {
-        "width": 1366,
-        "height": 768
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "benchmarks-chai",
-      "theme": "light",
-      "viewport": "320x568",
-      "heading": "CHAI Core Suite",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 320,
-        "scrollHeight": 568
-      },
-      "inner": {
-        "width": 320,
-        "height": 568
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence-chai",
-      "theme": "light",
-      "viewport": "1440x900",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence-chai",
-      "theme": "dark",
-      "viewport": "1440x900",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence-chai",
-      "theme": "light",
-      "viewport": "390x844",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence-chai",
-      "theme": "dark",
-      "viewport": "390x844",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence-chai",
-      "theme": "light",
-      "viewport": "1366x768",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1366,
-        "scrollHeight": 768
-      },
-      "inner": {
-        "width": 1366,
-        "height": 768
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "evidence-chai",
-      "theme": "light",
-      "viewport": "320x568",
-      "heading": "CHAI Core Suite v0.5 — 10카테고리 gold 프롭 (공식 NVIDIA 단일 구성)",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 320,
-        "scrollHeight": 568
-      },
-      "inner": {
-        "width": 320,
-        "height": 568
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "roadmap",
-      "theme": "light",
-      "viewport": "1440x900",
-      "heading": "Roadmap",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "roadmap",
-      "theme": "dark",
-      "viewport": "1440x900",
-      "heading": "Roadmap",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1440,
-        "scrollHeight": 900
-      },
-      "inner": {
-        "width": 1440,
-        "height": 900
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "roadmap",
-      "theme": "light",
-      "viewport": "390x844",
-      "heading": "Roadmap",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "roadmap",
-      "theme": "dark",
-      "viewport": "390x844",
-      "heading": "Roadmap",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 390,
-        "scrollHeight": 844
-      },
-      "inner": {
-        "width": 390,
-        "height": 844
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "roadmap",
-      "theme": "light",
-      "viewport": "1366x768",
-      "heading": "Roadmap",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 1366,
-        "scrollHeight": 768
-      },
-      "inner": {
-        "width": 1366,
-        "height": 768
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    },
-    {
-      "route": "roadmap",
-      "theme": "light",
-      "viewport": "320x568",
-      "heading": "Roadmap",
-      "error": false,
-      "katex": 0,
-      "doc": {
-        "scrollWidth": 320,
-        "scrollHeight": 568
-      },
-      "inner": {
-        "width": 320,
-        "height": 568
-      },
-      "userScrollY": 0,
-      "clipped": [],
-      "clamped": []
-    }
-  ]
+  "routeResults": []
 }

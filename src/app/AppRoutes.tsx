@@ -1,44 +1,30 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Panel } from '../components/Panel';
-import { BenchmarksWorkspace } from '../workspaces/benchmarks/BenchmarksWorkspace';
-import { EvidenceWorkspace } from '../workspaces/evidence/EvidenceWorkspace';
-import { OverviewWorkspace } from '../workspaces/overview/OverviewWorkspace';
-import { PublicationsWorkspace } from '../workspaces/publications/PublicationsWorkspace';
-import { ResearchWorkspace } from '../workspaces/research/ResearchWorkspace';
-import { RoadmapWorkspace } from '../workspaces/roadmap/RoadmapWorkspace';
+import { ProgressBoard } from '../workspaces/board/ProgressBoard';
+import { DocsWorkspace } from '../workspaces/docs/DocsWorkspace';
 
 function NotFound() {
   return (
-    <div className="workspace">
-      <Panel title="Workspace not found" eyebrow="404">
-        <p className="muted-text">요청한 주소에 해당하는 Workspace가 없습니다.</p>
-        <a className="text-link" href="#/overview">
-          ← Overview로 이동
-        </a>
-      </Panel>
+    <div className="not-found">
+      <p className="eyebrow">404</p>
+      <h1>페이지를 찾을 수 없습니다</h1>
+      <p>요청한 주소에 해당하는 화면이 없습니다.</p>
+      <a className="button button-primary" href="#/">
+        진행현황판으로 이동
+      </a>
     </div>
   );
 }
 
 /**
- * Hash routes survive a static subpath host and a reload without server rewrites
- * (DEPLOY-01 / QA-18).
+ * Hash routes survive a static subpath host (GitHub Pages /Research-Hub/)
+ * and a reload without server rewrites.
  */
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/overview" replace />} />
-      <Route path="/overview" element={<OverviewWorkspace />} />
-      <Route path="/research" element={<ResearchWorkspace />} />
-      <Route path="/research/:researchId" element={<ResearchWorkspace />} />
-      <Route path="/benchmarks" element={<BenchmarksWorkspace />} />
-      <Route path="/benchmarks/:researchId" element={<BenchmarksWorkspace />} />
-      <Route path="/publications" element={<PublicationsWorkspace />} />
-      <Route path="/publications/:publicationId" element={<PublicationsWorkspace />} />
-      <Route path="/evidence" element={<EvidenceWorkspace />} />
-      <Route path="/evidence/:researchId" element={<EvidenceWorkspace />} />
-      <Route path="/roadmap" element={<RoadmapWorkspace />} />
-      <Route path="/roadmap/:researchId" element={<RoadmapWorkspace />} />
+      <Route path="/" element={<ProgressBoard />} />
+      <Route path="/docs" element={<Navigate to="/docs/overview" replace />} />
+      <Route path="/docs/:docId" element={<DocsWorkspace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

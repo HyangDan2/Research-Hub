@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 
-/** Official HD2Lab lockup: CSS Skew Mark + wordmark + suffix (BRAND-02, §4.2). */
-export function BrandLockup({ to = '/overview' }: { to?: string }) {
+/** Official HD2Lab lockup: CSS Skew Mark + wordmark + suffix (unchanged geometry). */
+export function BrandLockup({ to = '/' }: { to?: string }) {
   return (
-    <Link className="brand" to={to} aria-label="HD2Lab Research Hub — Overview">
+    <Link className="brand" to={to} aria-label="HD2Lab Research Hub — 진행현황판">
       <span className="mark" aria-hidden="true" />
       <span className="brand-name">HD2Lab</span>
       <em>Research Hub</em>

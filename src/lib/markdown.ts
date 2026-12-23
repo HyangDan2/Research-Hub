@@ -239,6 +239,11 @@ function configure(): void {
     breaks: true,
     extensions: [mathBlock, mathInline] as never[],
     renderer: {
+      /* Raw HTML in a Markdown file is shown as literal text, never as markup
+         (documents are curated by us and never need embedded HTML). */
+      html(token: { text?: string }) {
+        return escapeHtml(token.text ?? '');
+      },
       heading({ tokens, depth }) {
         const text = decodeHeadingText(this.parser.parseInline(tokens));
         let id = slugifyHeading(text);
@@ -290,9 +295,10 @@ function configure(): void {
         } else {
           inner = escapeHtml(text);
         }
-        return `<pre class="code-block" data-lang="${escapeHtml(language || 'text')}"><code class="hljs language-${escapeHtml(
-          language || 'text',
-        )}">${inner}</code></pre>\n`;
+        const label = escapeHtml(language || 'text');
+        /* Viewer parity (PKPilot0008): a header bar carries the language badge
+           and a one-click copy button; the pre itself only scrolls inside. */
+        return `<div class="md-code"><div class="md-code-head"><span class="md-code-lang">${label}</span><button type="button" class="md-copy" data-copy="true" aria-label="코드 복사">복사</button></div><pre class="code-block" data-lang="${label}"><code class="hljs language-${label}">${inner}</code></pre></div>\n`;
       },
       image({ href, title, text }) {
         const resolved = resolveRelativeAsset(context.docPath, href);
@@ -331,7 +337,7 @@ export function renderMarkdownDocument(
       /* KaTeX keeps the TeX source in <annotation>; without it the source text
          would leak into the rendered formula. */
       ADD_TAGS: ['annotation', 'semantics', 'input'],
-      ADD_ATTR: ['target', 'rel', 'aria-hidden', 'focusable', 'encoding', 'id', 'checked', 'disabled', 'loading', 'type'],
+      ADD_ATTR: ['target', 'rel', 'aria-hidden', 'aria-label', 'focusable', 'encoding', 'id', 'checked', 'disabled', 'loading', 'type', 'data-copy'],
       FORBID_TAGS: ['style', 'form', 'textarea', 'select', 'iframe', 'object', 'embed', 'link', 'meta'],
     });
     return { html: clean, headings: context.headings, frontmatter };

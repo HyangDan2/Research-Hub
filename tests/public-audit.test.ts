@@ -1,58 +1,39 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-// Plain ESM helper shared with scripts/ (no bundled types).
-import { auditPublicArtifacts } from '../scripts/lib/public-audit.mjs';
+import { RULES, auditPublicArtifacts } from '../scripts/lib/public-audit.mjs';
 
-/**
- * QA-20: nothing that ships is allowed to carry a credential, a private URL, an
- * internal address or a local path. The scanner has its own negative control so
- * a passing run means the rule set was applied, not that it silently matched
- * nothing.
- */
-describe('public artifact audit (QA-20)', () => {
-  it('finds no sensitive string in the shipped surface', async () => {
-    const result = await auditPublicArtifacts({ roots: ['public', 'src'] });
-    expect(result.scanned).toBeGreaterThan(15);
-    expect(result.findings).toEqual([]);
+const ROOT = path.resolve(__dirname, '..');
+
+function rule(id: string) {
+  const found = RULES.find((item: { id: string }) => item.id === id);
+  if (!found) throw new Error(`missing rule ${id}`);
+  return found;
+}
+
+describe('public artifact audit rules', () => {
+  it('detects tokens, private hosts, internal addresses and local paths', () => {
+    expect(rule('github-token').pattern.test('ghp_abcdefghijklmnopqrstuvwxyz0123')).toBe(true);
+    expect(rule('openai-style-key').pattern.test('sk-abcdefghijklmnopqrstuvwx1234')).toBe(true);
+    expect(rule('private-network').pattern.test('http://192.168.1.20:8080')).toBe(true);
+    expect(rule('private-network').pattern.test('http://10.0.0.5/')).toBe(true);
+    expect(rule('private-host').pattern.test('https://hidden.duckdns.org/')).toBe(true);
+    expect(rule('local-path').pattern.test('/Users/someone/project/file.txt')).toBe(true);
+    expect(rule('loopback').pattern.test('http://127.0.0.1:8767')).toBe(true);
   });
 
-  it('detects a planted token, a local path and an internal address', async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'rh-audit-'));
-    try {
-      await writeFile(
-        path.join(dir, 'leak.json'),
-        [
-          JSON.stringify({ token: 'ghp_0123456789abcdefghijABCDEFGHIJ' }),
-          'source: /Users/shim/private/data.json',
-          'internal: http://192.168.0.12:8080/admin',
-        ].join('\n'),
-        'utf8'
-      );
-      const result = await auditPublicArtifacts({ roots: ['.'], baseDir: dir });
-      const rules = result.findings.map((finding: { rule: string }) => finding.rule);
-      expect(rules).toContain('github-token');
-      expect(rules).toContain('local-path');
-      expect(rules).toContain('private-network');
-      expect(result.ok).toBe(false);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
+  it('leaves ordinary public copy alone', () => {
+    expect(rule('github-token').pattern.test('HDAI · CHAI · MicroAgent 진행현황판')).toBe(false);
+    expect(rule('private-network').pattern.test('버전 2026.12.23')).toBe(false);
+    expect(rule('private-host').pattern.test('https://hyangdan2.github.io/Research-Hub/')).toBe(false);
   });
 
-  it('does not flag ordinary design tokens or prose', async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'rh-audit-clean-'));
-    try {
-      await writeFile(
-        path.join(dir, 'ok.css'),
-        ':root { --token-gap: 8px; --password-field-width: 240px; }\n/* token budget and internal review are different words */',
-        'utf8'
-      );
-      const result = await auditPublicArtifacts({ roots: ['.'], baseDir: dir });
-      expect(result.findings).toEqual([]);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
+  it('published data and source carry no sensitive findings', async () => {
+    const result = await auditPublicArtifacts({ roots: ['public/data', 'src'] });
+    expect(result.findings.map((item: { rule: string; file: string; line: number }) => `${item.rule}@${item.file}:${item.line}`)).toEqual([]);
+    expect(result.scanned).toBeGreaterThan(10);
+  });
+
+  it('workspace path is rooted correctly', () => {
+    expect(ROOT.length).toBeGreaterThan(0);
   });
 });

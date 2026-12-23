@@ -1,32 +1,39 @@
 /**
- * The qualification matrix as data: viewports (§UI-05) and deep links
- * (DEPLOY-01 / QA-18). `scripts/qa-browser.mjs` and `tests/qa-spec.test.ts`
- * both read this file, so the run and the contract test cannot drift apart.
+ * Browser QA matrix — single source for scripts/qa-browser.mjs and tests.
+ *
+ * The progress board and the document viewer are verified at two desktop
+ * widths (1440 / 1920) and one phone width (390), in both light and dark
+ * themes, on the GitHub Pages subpath (/Research-Hub/).
  */
-
 export const VIEWPORTS = [
-  { width: 1920, height: 1080, kind: 'desktop' },
-  { width: 1440, height: 900, kind: 'desktop' },
-  { width: 1366, height: 768, kind: 'desktop' },
-  { width: 1280, height: 720, kind: 'desktop' },
-  { width: 1024, height: 768, kind: 'desktop' },
-  { width: 768, height: 1024, kind: 'tablet' },
-  { width: 430, height: 932, kind: 'mobile' },
-  { width: 390, height: 844, kind: 'mobile' },
-  { width: 320, height: 568, kind: 'mobile' },
+  { name: 'desktop-1440', width: 1440, height: 900, kind: 'desktop' },
+  { name: 'desktop-1920', width: 1920, height: 1080, kind: 'desktop' },
+  { name: 'mobile-390', width: 390, height: 844, kind: 'mobile' },
 ];
+
+export const THEMES = ['light', 'dark'];
 
 export const ROUTES = [
-  { key: 'overview', hash: '#/overview', heading: 'Research Hub' },
-  { key: 'research', hash: '#/research/R-001', heading: 'HDAI' },
-  { key: 'benchmarks', hash: '#/benchmarks/R-001', heading: 'HDAI Core Suite' },
-  { key: 'publications', hash: '#/publications', heading: 'HD2Lab' },
-  { key: 'evidence', hash: '#/evidence', heading: 'Evidence' },
-  { key: 'research-chai', hash: '#/research/R-004', heading: 'CHAI' },
-  { key: 'benchmarks-chai', hash: '#/benchmarks/R-004', heading: 'CHAI Core Suite' },
-  { key: 'evidence-chai', hash: '#/evidence/R-004', heading: 'Evidence' },
-  { key: 'roadmap', hash: '#/roadmap', heading: 'Roadmap' },
+  { key: 'board', hash: '#/' },
+  { key: 'docs-overview', hash: '#/docs/overview' },
+  { key: 'docs-hdai', hash: '#/docs/hdai' },
+  { key: 'docs-chai', hash: '#/docs/chai' },
+  { key: 'docs-microagent', hash: '#/docs/microagent' },
 ];
 
-/** Same-origin hosts the theme contract shares `localStorage['hd2-theme']` with. */
-export const THEME_KEY = 'hd2-theme';
+export const CHECK_IDS = [
+  'BOARD-01',
+  'BOARD-02',
+  'BOARD-03',
+  'DOCS-01',
+  'DOCS-02',
+  'DOCS-03',
+  'DOCS-04',
+  'THEME-01',
+  'BRAND-01',
+  'A11Y-01',
+  'DEEP-01',
+  'PUBLIC-01',
+  'RUNTIME-01',
+  'QA-SELF',
+];

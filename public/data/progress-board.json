@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "2.0.0",
+  "site": {
+    "name": "HD2Lab Research Hub",
+    "title": "HDAI · CHAI · MicroAgent 진행현황판",
+    "description": "HDAI · CHAI · MicroAgent 세 제품의 현재 단계, 최근 진척, 막힌 점과 다음 단계를 한 화면에 정리합니다.",
+    "updatedAt": "2026-12-23T10:44:00+09:00",
+    "timezone": "Asia/Seoul",
+    "revision": "R2.0.0"
+  },
+  "steps": ["설계", "구현", "통합", "검증", "배포"],
+  "projects": [
+    {
+      "id": "hdai",
+      "name": "HDAI",
+      "tagline": "독립형 데스크톱 에이전트",
+      "description": "에이전트 런타임(AGCore)·문서/도구 실행(AGTools)·로컬 모델 어댑터(DTA)를 로컬 워크스페이스 하나로 묶은 데스크톱 에이전트입니다.",
+      "status": "verify",
+      "statusLabel": "검증 대기",
+      "statusNote": "B0.1 최종 수렴 · 종결",
+      "stage": 3,
+      "stageLabel": "B0.1 최종 수렴 · 종결",
+      "blockers": [
+        "실제 모델로 문서 생성·수정 핵심 회귀 3건을 최종 후보에서 다시 확인해야 합니다.",
+        "Windows 물리 폐쇄망 UAT는 환경상 미실행이라 통과로 대신하지 않습니다.",
+        "안내 문구·서식 품질·자료에 없는 항목 추정은 B0.2 품질 과제로 분리했습니다."
+      ],
+      "updatedAt": "2026-12-23",
+      "updatedNote": "10:43 KST 최종 수렴 승인",
+      "docId": "hdai"
+    },
+    {
+      "id": "chai",
+      "name": "CHAI",
+      "tagline": "차세대 에이전트 런타임 · 인터페이스",
+      "description": "검증된 오픈소스 에이전트 런타임을 조합해 멀티턴 오케스트레이션과 재현 가능한 실행 검증을 갖추는 프로젝트입니다.",
+      "status": "hold",
+      "statusLabel": "보류",
+      "statusNote": "릴리스 후보 지정 보류 · 제품 NO-GO",
+      "stage": 3,
+      "stageLabel": "B0.3 문서 첨부 · 파서 검증",
+      "blockers": [
+        "Windows 네이티브 재검증이 미실행(NOT RUN)이라 교정 통과를 최종 통과로 올릴 수 없습니다.",
+        "멀티턴 오프바이원·압축 회상 이슈 2건이 아직 열려 있습니다.",
+        "릴리스 후보 9 지정은 보류, 다음 단계(B0.4)는 동결 상태입니다."
+      ],
+      "updatedAt": "2026-12-23",
+      "updatedNote": "08:51 KST Delta QA 판정",
+      "docId": "chai"
+    },
+    {
+      "id": "microagent",
+      "name": "MicroAgent",
+      "tagline": "독립 실행형 경량 에이전트 제품",
+      "description": "검증된 공통 엔진을 그대로 옮겨 만든 독립 배포 에이전트입니다. 프로필로 재구성하고 MCP 도구 서버를 번들로 내장합니다.",
+      "status": "verify",
+      "statusLabel": "검증 대기",
+      "statusNote": "B0.0 Draft · PO UAT 대기",
+      "stage": 3,
+      "stageLabel": "B0.0 릴리스 후보 UAT",
+      "blockers": [
+        "폐쇄망 PC 실기와 Windows 창 화면 확인이 아직 미검증입니다.",
+        "B0.0 Draft 공개(publish)는 PO 결정 사항입니다."
+      ],
+      "updatedAt": "2026-12-19",
+      "updatedNote": "B0.0 Draft 준비",
+      "docId": "microagent"
+    }
+  ],
+  "summary": [
+    {
+      "projectId": "hdai",
+      "stage": "검증 · B0.1 최종 수렴",
+      "recent": "최종 후보를 고정하고 확장 프롬프트를 채택하지 않은 채 짧은 프롬프트로 최종 수렴에 들어갔습니다. Windows x64 종결 후보 스모크 69건이 통과했습니다(스크립트 모델 기준).",
+      "blocked": "실제 모델 핵심 회귀 3건 재확인 · Windows 폐쇄망 UAT 미실행",
+      "next": "최종 증거 검수 → Gate 3 승인 → 사내 베타 실사용 → Windows 폐쇄망 UAT → B0.1 종결"
+    },
+    {
+      "projectId": "chai",
+      "stage": "검증 · B0.3 문서 첨부·파서",
+      "recent": "첨부 전용 격리와 4형식(PDF·PPTX·DOCX·XLSX) 파서 계약이 정적·시뮬레이션 범위에서 통과했습니다. Windows 결함 교정본도 Delta QA에서 코드 교정 통과 판정을 받았습니다.",
+      "blocked": "Windows 네이티브 재검증 미실행(릴리스 후보 9 보류) · 멀티턴 이슈 2건 미종결",
+      "next": "Windows 네이티브 재검증 → 릴리스 후보 9 지정 → 첨부 관리자·파서 완료 → PO UAT"
+    },
+    {
+      "projectId": "microagent",
+      "stage": "검증 · B0.0 릴리스 후보",
+      "recent": "라이브 Provider 시험 95건이 모두 통과했고(일반 92 + 라이브 3), Windows x64·Linux·macOS 패키지를 담은 B0.0 Draft가 준비됐습니다.",
+      "blocked": "폐쇄망 PC 실기·Windows 창 캡처 미검증 · Draft 공개 결정 대기",
+      "next": "PO UAT 확인 → B0.0 Draft 공개 결정 → 정식 릴리스"
+    }
+  ],
+  "milestones": [
+    {
+      "date": "2026-12-23",
+      "projectId": "hdai",
+      "title": "최종 수렴 방향 승인",
+      "detail": "확장 프롬프트는 채택하지 않고, 최신 교정을 유지한 채 짧은 프롬프트로 핵심 회귀만 다시 확인합니다."
+    },
+    {
+      "date": "2026-12-23",
+      "projectId": "chai",
+      "title": "교정본 Delta QA — 코드 결함 닫힘",
+      "detail": "정적·시뮬레이션 범위에서 교정 통과. Windows native 재검증이 남아 릴리스 후보 9는 보류입니다."
+    },
+    {
+      "date": "2026-12-22",
+      "projectId": "hdai",
+      "title": "B0.1 최종·종결 후보 마련",
+      "detail": "Windows x64 종결 후보에서 창·IPC·필수 도구·승인·종료 스모크 69건이 통과했습니다(스크립트 모델 기준)."
+    },
+    {
+      "date": "2026-12-22",
+      "projectId": "chai",
+      "title": "1차 QA 지적 교정 구현",
+      "detail": "Windows 리소스 제한 import와 작업 객체(Job Object) 할당 경합을 수정했습니다."
+    },
+    {
+      "date": "2026-12-19",
+      "projectId": "microagent",
+      "title": "B0.0 Draft 준비 완료",
+      "detail": "라이브 Provider 시험 95/95 PASS. Windows x64·Linux·macOS arm64/x64 패키지 33개 파일을 Draft로 묶었습니다."
+    },
+    {
+      "date": "2026-12-19",
+      "projectId": "microagent",
+      "title": "MCP 도구 서버 번들",
+      "detail": "앱만 실행하면 MCP 도구 서버가 함께 동작하도록 번들에 포함했습니다."
+    },
+    {
+      "date": "2026-12-15",
+      "projectId": "microagent",
+      "title": "실기기 1차 리뷰 결함 수정",
+      "detail": "MCP 오류 원인 3가지를 실제 Windows 번들에서 재현하고 고쳤습니다."
+    },
+    {
+      "date": "2026-12-10",
+      "projectId": "chai",
+      "title": "모노크롬 UI 전환 · 도구 상세 정리",
+      "detail": "헤더를 분리하고 도구 상세를 접는 방식으로 화면을 정리했습니다."
+    }
+  ],
+  "notes": [
+    "이 페이지는 공개 안전 요약만 담습니다. 내부 추적 번호·커밋·비공개 저장소 정보는 표시하지 않습니다.",
+    "미실행 항목은 통과로 올리지 않으며, 실측하지 않은 수치는 표시하지 않습니다."
+  ]
+}

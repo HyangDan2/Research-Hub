@@ -1,42 +1,91 @@
-/**
- * Type bridge between the runtime Zod contracts (`schemas/*.js`) and the app.
- * The schemas are the single source of truth; nothing here redefines a field.
- */
-import type { z } from 'zod';
-import {
-  BenchmarkDatasetSchema,
-  BenchmarkRunSchema,
-  EvidenceArtifactSchema,
-  EvidenceIndexSchema,
-  ExperimentRecordSchema,
-  ManifestSchema,
-  MetricDefinitionSchema,
-  PublicationIndexSchema,
-  PublicationSchema,
-  ResearchSchema,
-  RoadmapStageSchema,
-} from '../../schemas/index.js';
+/** TypeScript shapes of the data contracts in `schemas/index.js`. */
 
-export type Manifest = z.infer<typeof ManifestSchema>;
-export type ResearchDocument = z.infer<typeof ResearchSchema>;
-export type BenchmarkDataset = z.infer<typeof BenchmarkDatasetSchema>;
-export type BenchmarkRun = z.infer<typeof BenchmarkRunSchema>;
-export type BenchmarkGroup = BenchmarkDataset['groups'][number];
-export type PublicationIndex = z.infer<typeof PublicationIndexSchema>;
-export type Publication = z.infer<typeof PublicationSchema>;
-export type EvidenceIndex = z.infer<typeof EvidenceIndexSchema>;
-export type EvidenceArtifact = z.infer<typeof EvidenceArtifactSchema>;
-export type ExperimentRecord = z.infer<typeof ExperimentRecordSchema>;
-export type MetricDefinition = z.infer<typeof MetricDefinitionSchema>;
-export type RoadmapStage = z.infer<typeof RoadmapStageSchema>;
+export type ProjectStatus = 'active' | 'verify' | 'hold' | 'done';
 
-export type ResearchEntry = Manifest['researches'][number];
-export type PlannedResearch = Manifest['planned'][number];
+export interface BoardSite {
+  name: string;
+  title: string;
+  description: string;
+  updatedAt: string;
+  timezone: string;
+  revision: string;
+}
 
-export {
-  BenchmarkDatasetSchema,
-  EvidenceIndexSchema,
-  ManifestSchema,
-  PublicationIndexSchema,
-  ResearchSchema,
-};
+export interface BoardProject {
+  id: string;
+  name: string;
+  tagline: string;
+  description: string;
+  status: ProjectStatus;
+  statusLabel: string;
+  statusNote: string;
+  stage: number;
+  stageLabel: string;
+  blockers: string[];
+  updatedAt: string;
+  updatedNote: string;
+  docId: string;
+}
+
+export interface BoardSummaryRow {
+  projectId: string;
+  stage: string;
+  recent: string;
+  blocked: string;
+  next: string;
+}
+
+export interface BoardMilestone {
+  date: string;
+  projectId: string;
+  title: string;
+  detail: string;
+}
+
+export interface ProgressBoard {
+  schemaVersion: string;
+  site: BoardSite;
+  steps: string[];
+  projects: BoardProject[];
+  summary: BoardSummaryRow[];
+  milestones: BoardMilestone[];
+  notes: string[];
+}
+
+export interface DocGroup {
+  id: string;
+  label: string;
+}
+
+export interface DocMeta {
+  id: string;
+  groupId: string;
+  title: string;
+  summary: string;
+  file: string;
+  updatedAt: string;
+  tags: string[];
+}
+
+export interface DocsCatalog {
+  schemaVersion: string;
+  groups: DocGroup[];
+  docs: DocMeta[];
+}
+
+export interface BoardDataset {
+  baseUrl: string;
+  board: ProgressBoard;
+  catalog: DocsCatalog;
+}
+
+export type StepState = 'done' | 'active' | 'todo';
+
+/** Steps before the active index are done, the active one is current, later ones are todo. */
+export function stepStates(total: number, activeIndex: number): StepState[] {
+  return Array.from({ length: total }, (_, index) => {
+    if (index < activeIndex) return 'done';
+    if (index === activeIndex) return 'active';
+    return 'todo';
+  });
+}

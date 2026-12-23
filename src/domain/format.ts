@@ -1,91 +1,30 @@
-/**
- * Display helpers. Nothing here may turn "not measured" into a number —
- * `null` stays visible as N/A / Pending (BENCH-03).
- */
+/** Display formatting helpers — pure, so the unit tests can pin them. */
 
-export const NOT_MEASURED = 'N/A';
-export const PENDING = 'Pending';
-
-export function formatMeasurement(value: number | null | undefined, digits?: number): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return NOT_MEASURED;
-  if (typeof digits === 'number') return value.toFixed(digits);
-  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
+/** `2026-12-23T10:44:00+09:00` → `2026-12-23 10:44 KST`. */
+export function formatKst(iso: string): string {
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(iso);
+  if (match) return `${match[1]} ${match[2]} KST`;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const parts = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
+  return `${parts.replace(',', '')} KST`;
 }
 
-export function formatCount(value: number | null | undefined, unit?: string): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return NOT_MEASURED;
-  return unit ? `${value} ${unit}` : String(value);
+/** `2026-12-23` → `2026.12.23`. */
+export function formatDay(date: string): string {
+  return date.includes('-') ? date.replaceAll('-', '.') : date;
 }
 
-export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return NOT_MEASURED;
-  return iso.slice(0, 10);
-}
-
-export function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return NOT_MEASURED;
-  return iso.replace('T', ' ').replace('Z', ' UTC');
-}
-
-/** `pure-llm` → `Pure LLM` only when the dataset has no label. */
-export function humanizeId(id: string): string {
-  return id
-    .split('-')
-    .map((part) => (part.length <= 3 ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1)))
-    .join(' ');
-}
-
-export type StatusTone = 'neutral' | 'accent' | 'ok' | 'warn' | 'danger';
-
-export function benchmarkStatusTone(status: string): StatusTone {
-  switch (status) {
-    case 'complete':
-      return 'ok';
-    case 'partial':
-      return 'warn';
-    case 'error':
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}
-
-export function labelStatus(status: string): string {
-  switch (status) {
-    case 'pending':
-      return 'Pending';
-    case 'partial':
-      return 'Partial';
-    case 'complete':
-      return 'Complete';
-    case 'error':
-      return 'Data error';
-    case 'active':
-      return 'Active';
-    case 'planned':
-      return 'Not started';
-    case 'paused':
-      return 'Paused';
-    case 'completed':
-      return 'Completed';
-    case 'verified':
-      return 'Verified';
-    case 'failed':
-      return 'Failed';
-    case 'not-verified':
-      return 'Not verified';
-    case 'running':
-      return 'Running';
-    case 'aborted':
-      return 'Aborted';
-    /* More than one published track with different benchmark states (status bar). */
-    case 'mixed':
-      return 'Mixed';
-    case 'in-progress':
-      return 'In progress';
-    case 'not-started':
-      return 'Not started';
-    default:
-      return status;
-  }
+/** `2026-12-23` → `12.23` (for the compact milestone rail). */
+export function formatMonthDay(date: string): string {
+  const parts = date.split('-');
+  return parts.length === 3 ? `${parts[1]}.${parts[2]}` : date;
 }

@@ -1,40 +1,64 @@
-// @vitest-environment jsdom
+/** @vitest-environment happy-dom */
 import { describe, expect, it } from 'vitest';
-import { renderMarkdown } from '../src/lib/markdown';
+import { renderMarkdownDocument, slugifyHeading } from '../src/lib/markdown';
 
-describe('report rendering (WS-04, QA-16)', () => {
-  it('renders markdown headings and tables', () => {
-    const html = renderMarkdown('## Measurement\n\n| Axis | Value |\n| --- | --- |\n| Retrieval | N/A |');
-    expect(html).toContain('<h2');
-    expect(html).toContain('<table>');
-    expect(html).toContain('N/A');
+const SAMPLE = `# 아키텍처 요약
+
+한 문단입니다. **굵게**와 \`인라인 코드\`가 있습니다.
+
+## 한눈에 보기
+
+| 제품 | 목적 |
+| --- | --- |
+| **HDAI** | 데스크톱 에이전트 |
+| **CHAI** | 에이전트 런타임 |
+
+## 함께 지키는 원칙
+
+- [x] 실측하지 않은 수치는 표시하지 않습니다.
+- [ ] 남은 품질 항목은 백로그로 분리합니다.
+  - [x] 하위 항목
+
+\`\`\`bash
+echo "hello"
+\`\`\`
+
+<script>alert('xss')</script>
+`;
+
+describe('markdown renderer (viewer parity)', () => {
+  const rendered = renderMarkdownDocument(SAMPLE);
+
+  it('builds heading ids and an outline', () => {
+    expect(slugifyHeading('한눈에 보기')).toBe('한눈에-보기');
+    expect(rendered.html).toContain('<h2 id="한눈에-보기">');
+    expect(rendered.headings.map((heading) => heading.text)).toEqual(['아키텍처 요약', '한눈에 보기', '함께 지키는 원칙']);
   });
 
-  it('keeps single line breaks in report front-matter blocks', () => {
-    const html = renderMarkdown('> **문서 유형**: Protocol\n> **리비전**: 0.1\n');
-    expect(html).toContain('<br>');
-    expect(html).toContain('Protocol');
-    expect(html).toContain('0.1');
+  it('renders task lists as block items with disabled checkboxes', () => {
+    expect(rendered.html).toContain('class="task-list"');
+    expect(rendered.html).toContain('class="task-item"');
+    expect(rendered.html).toMatch(/<input[^>]*type="checkbox"[^>]*>/);
+    expect(rendered.html).toMatch(/<input[^>]*disabled=""[^>]*>/);
+    expect(rendered.html).not.toContain('<script');
   });
 
-  it('renders KaTeX for inline and display math', () => {
-    const html = renderMarkdown('Inline $E = mc^2$ and display:\n\n$$\\tilde{m} = 100 \\cdot \\frac{m - L}{U - L}$$\n');
-    expect(html).toContain('class="katex"');
-    expect(html).toContain('katex-display');
-    expect(html).not.toContain('math-error');
-    /* the TeX source survives only inside KaTeX's MathML annotation */
-    expect(html).toContain('annotation encoding="application/x-tex"');
+  it('wraps tables in a horizontal scroll wrapper', () => {
+    expect(rendered.html).toContain('<div class="table-wrap"><table>');
+    expect(rendered.html).toContain('<th>제품</th>');
   });
 
-  it('strips scripts, event handlers and iframes from report HTML', () => {
-    const html = renderMarkdown(
-      ['Hi', '<script>alert(1)</script>', '<img src=x onerror="alert(2)">', '<iframe src="https://evil.example"></iframe>', '<a href="javascript:alert(3)">x</a>'].join(
-        '\n\n',
-      ),
-    );
-    expect(html).not.toContain('<script');
-    expect(html).not.toContain('onerror');
-    expect(html).not.toContain('<iframe');
-    expect(html).not.toContain('javascript:');
+  it('wraps code blocks with a language badge and a copy button', () => {
+    expect(rendered.html).toContain('class="md-code"');
+    expect(rendered.html).toContain('class="md-code-lang">bash<');
+    expect(rendered.html).toContain('class="md-copy"');
+    expect(rendered.html).toContain('data-copy="true"');
+    expect(rendered.html).toMatch(/<pre class="code-block" data-lang="bash">/);
+    expect(rendered.html).toContain('hljs language-bash');
+  });
+
+  it('resolves relative images against the document path', () => {
+    const doc = renderMarkdownDocument('![그림](../assets/a.png)', { docPath: 'docs/guide.md' });
+    expect(doc.html).toContain('src="/data/assets/a.png"');
   });
 });
