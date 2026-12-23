@@ -1,0 +1,456 @@
+{
+ "pilot": {
+  "rep": "0",
+  "kind": "xlsx",
+  "first_rows_shown": 0.111,
+  "list_1000": 1.115,
+  "registration_cost": {
+   "seconds": 6.13,
+   "agcore": {
+    "cpu_s": 1.12,
+    "read_mb": 3.3,
+    "written_mb": 232.0,
+    "rss_start_mb": 142,
+    "rss_peak_mb": 146
+   },
+   "agtools": {
+    "cpu_s": 0.01,
+    "read_mb": 0.0,
+    "written_mb": 0.0,
+    "rss_start_mb": 42,
+    "rss_peak_mb": 34
+   }
+  },
+  "before_any_open": {
+   "files": 1000,
+   "index_status": {
+    "none": 1000
+   },
+   "hashed": 0,
+   "jobs": 0,
+   "chunks": 0
+  },
+  "observed_before_open_s": 6.1,
+  "first_open": {
+   "file": "synthetic_xlsx_0000.xlsx",
+   "text_visible": false,
+   "since_start": 8.077,
+   "click_to_content": 8.014
+  },
+  "after_one_open": {
+   "files": 1000,
+   "index_status": {
+    "none": 1000
+   },
+   "hashed": 1,
+   "jobs": 0,
+   "chunks": 0
+  },
+  "cold": {
+   "request": "synthetic_xlsx_0009 엑셀에서 item 번호가 50인 행의 text와 value를 확인해서 알려줘. 셀 위치도 알려줘.",
+   "run_id": "run-ff406938dca546b9",
+   "conversation": "ad3c7ea5-55fc-4b30-9c2a-dd8751c6789f",
+   "status": "completed",
+   "error": null,
+   "seconds": 16.85,
+   "first_text_ms": 2400,
+   "want": [
+    "359",
+    "53"
+   ],
+   "found": [
+    "359"
+   ],
+   "answer": "엑셀 파일에서 item 번호 50인 행을 찾았습니다. 다음은 확인 결과입니다.\n\n**item 번호 50인 행 데이터:**\n\n| 항목 | 값 | 셀 위치 |\n|------|-----|---------|\n| item | 50 | A52 |\n| text | Item 10 site 54 value 8892 status open | B52 |\n| value | 359 | C52 |\n\n**설명:**\n- 시트: `Data`\n- 헤더가 1행에 있으므로, item 0은 2행부터 시작합니다. 따라서 item 50은 엑셀 상의 **52행**에 위치합니다.\n- A열(item): `50`\n- B열(text): `Item 10 site 54 value 8892 status open`\n- C열(value): `359`",
+   "model_calls": 4,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_ms": [
+    2789,
+    3029,
+    1789,
+    8466
+   ],
+   "model_errors": [],
+   "tools": [
+    {
+     "name": "workspace.read_file",
+     "status": "completed",
+     "ms": 28,
+     "arguments": {
+      "file_id": "wf_46becf75cad9",
+      "mode": "outline"
+     }
+    },
+    {
+     "name": "workspace.read_file",
+     "status": "failed",
+     "ms": 9,
+     "arguments": {
+      "file_id": "wf_46becf75cad9",
+      "mode": "raw_text"
+     }
+    },
+    {
+     "name": "workspace.read_file",
+     "status": "completed",
+     "ms": 27,
+     "arguments": {
+      "file_id": "wf_46becf75cad9",
+      "mode": "auto"
+     }
+    }
+   ],
+   "cost": {
+    "seconds": 16.85,
+    "agcore": {
+     "cpu_s": 1.65,
+     "read_mb": 6.1,
+     "written_mb": 42.7,
+     "rss_start_mb": 147,
+     "rss_peak_mb": 151
+    },
+    "agtools": {
+     "cpu_s": 0.05,
+     "read_mb": 1.2,
+     "written_mb": 0.0,
+     "rss_start_mb": 34,
+     "rss_peak_mb": 60
+    }
+   },
+   "limited": false
+  },
+  "after_cold": {
+   "files": 1000,
+   "index_status": {
+    "none": 1000
+   },
+   "hashed": 2,
+   "jobs": 0,
+   "chunks": 0
+  },
+  "warm": {
+   "request": "같은 파일에서 item 번호가 51인 행도 알려줘.",
+   "run_id": "run-4d111d87124047c2",
+   "conversation": "ad3c7ea5-55fc-4b30-9c2a-dd8751c6789f",
+   "status": "completed",
+   "error": null,
+   "seconds": 16.17,
+   "first_text_ms": 10884,
+   "want": [
+    "366"
+   ],
+   "found": [
+    "366"
+   ],
+   "answer": "item 번호 51인 행의 데이터입니다.\n\n| 항목 | 값 | 셀 위치 |\n|------|-----|---------|\n| item | 51 | A53 |\n| text | Item 11 site 42 value 74948 status hold | B53 |\n| value | 366 | C53 |\n\n**설명:**\n- 시트: `Data`\n- 헤더가 1행에 있으므로, item 0은 2행부터 시작합니다. 따라서 item 51은 엑셀 상의 **53행**에 위치합니다.\n- A열(item): `51`\n- B열(text): `Item 11 site 42 value 74948 status hold`\n- C열(value): `366`",
+   "model_calls": 3,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_ms": [
+    5342,
+    1800,
+    8627
+   ],
+   "model_errors": [],
+   "tools": [
+    {
+     "name": "workspace.read_file",
+     "status": "failed",
+     "ms": 11,
+     "arguments": {
+      "file_id": "wf_46becf75cad9",
+      "mode": "raw_text",
+      "max_tokens": 6000
+     }
+    },
+    {
+     "name": "workspace.read_file",
+     "status": "completed",
+     "ms": 20,
+     "arguments": {
+      "file_id": "wf_46becf75cad9",
+      "mode": "auto",
+      "max_tokens": 6000
+     }
+    }
+   ],
+   "cost": {
+    "seconds": 16.17,
+    "agcore": {
+     "cpu_s": 1.26,
+     "read_mb": 0.3,
+     "written_mb": 35.9,
+     "rss_start_mb": 141,
+     "rss_peak_mb": 145
+    },
+    "agtools": {
+     "cpu_s": 0.02,
+     "read_mb": 0.0,
+     "written_mb": 0.0,
+     "rss_start_mb": 60,
+     "rss_peak_mb": 60
+    }
+   },
+   "limited": false
+  },
+  "warm_list_1000": 0.081,
+  "warm_open": {
+   "file": "synthetic_xlsx_0000.xlsx",
+   "text_visible": false,
+   "since_start": 8.064,
+   "click_to_content": 8.004
+  },
+  "at_end": {
+   "files": 1000,
+   "index_status": {
+    "none": 1000
+   },
+   "hashed": 2,
+   "jobs": 0,
+   "chunks": 0
+  }
+ },
+ "pilot3": {
+  "rep": "0",
+  "kind": "xlsx",
+  "first_rows_shown": 0.072,
+  "list_1000": 1.06,
+  "list_growth": [
+   [
+    0.07,
+    0
+   ],
+   [
+    0.07,
+    0
+   ],
+   [
+    0.08,
+    12
+   ],
+   [
+    0.09,
+    15
+   ],
+   [
+    0.41,
+    424
+   ],
+   [
+    0.73,
+    885
+   ],
+   [
+    1.06,
+    1000
+   ]
+  ],
+  "registration_cost": {
+   "seconds": 6.06,
+   "agcore": {
+    "cpu_s": 1.14,
+    "read_mb": 1.8,
+    "written_mb": 257.6,
+    "rss_start_mb": 150,
+    "rss_peak_mb": 150
+   },
+   "agtools": {
+    "cpu_s": 0.01,
+    "read_mb": 0.0,
+    "written_mb": 0.0,
+    "rss_start_mb": 42,
+    "rss_peak_mb": 42
+   }
+  },
+  "before_any_open": {
+   "files": 1000,
+   "index_status": {
+    "none": 1000
+   },
+   "hashed": 0,
+   "jobs": 0,
+   "chunks": 0
+  },
+  "observed_before_open_s": 6.1,
+  "first_open": {
+   "file": "synthetic_md_0000.md",
+   "text_visible": true,
+   "since_start": 0.086,
+   "click_to_content": 0.032
+  },
+  "after_one_open": {
+   "files": 1000,
+   "index_status": {
+    "none": 1000
+   },
+   "hashed": 1,
+   "jobs": 0,
+   "chunks": 0
+  },
+  "cold": {
+   "request": "synthetic_xlsx_0009 엑셀에서 item 번호가 50인 행의 text와 value를 확인해서 알려줘. 셀 위치도 알려줘.",
+   "run_id": "run-8ac64a6a2d944976",
+   "conversation": "cbe4a291-f740-4980-b8d2-1186f5523179",
+   "status": "completed",
+   "error": null,
+   "seconds": 14.19,
+   "first_text_ms": 1802,
+   "want": [
+    "359",
+    "53"
+   ],
+   "found": [
+    "359",
+    "53"
+   ],
+   "answer": "item 번호가 50인 행의 정보를 확인했습니다.\n\n**조회 결과 (시트: Data)**\n\n| 항목 | 내용 | 셀 위치 |\n|------|------|---------|\n| item (marker) | 50 | A53 |\n| text | Item 10 site 54 value 8892 status open | B53 |\n| value | 359 | C53 |\n\n참고: 엑셀 행 번호는 1부터 시작하며, row 1은 메타 행, row 2는 컬럼 헤더(`item`, `text`, `value`), row 3부터 데이터가 시작됩니다. 따라서 item 50은 엑셀 상의 **53번째 행**에 해당합니다.",
+   "model_calls": 3,
+   "tokens_in": 44033,
+   "tokens_out": 865,
+   "model_ms": [
+    2349,
+    2350,
+    8796
+   ],
+   "model_errors": [],
+   "tools": [
+    {
+     "name": "office.xlsx.analyze",
+     "status": "completed",
+     "ms": 26,
+     "arguments": {
+      "file_ref": "wf_12304e9f103c",
+      "operations": [
+       "summary"
+      ]
+     }
+    },
+    {
+     "name": "workspace.read_file",
+     "status": "completed",
+     "ms": 31,
+     "arguments": {
+      "file_id": "wf_12304e9f103c",
+      "mode": "direct_parse"
+     }
+    }
+   ],
+   "cost": {
+    "seconds": 14.19,
+    "agcore": {
+     "cpu_s": 1.72,
+     "read_mb": 5.5,
+     "written_mb": 53.4,
+     "rss_start_mb": 138,
+     "rss_peak_mb": 144
+    },
+    "agtools": {
+     "cpu_s": 0.04,
+     "read_mb": 0.0,
+     "written_mb": 0.0,
+     "rss_start_mb": 34,
+     "rss_peak_mb": 59
+    }
+   },
+   "limited": false
+  },
+  "after_cold": {
+   "files": 1000,
+   "index_status": {
+    "none": 1000
+   },
+   "hashed": 2,
+   "jobs": 0,
+   "chunks": 0
+  },
+  "warm": {
+   "request": "같은 파일에서 item 번호가 51인 행도 알려줘.",
+   "run_id": "run-a0bd25995d8f4bc9",
+   "conversation": "cbe4a291-f740-4980-b8d2-1186f5523179",
+   "status": "partial",
+   "error": null,
+   "seconds": 16.76,
+   "first_text_ms": 13602,
+   "want": [
+    "366"
+   ],
+   "found": [
+    "366"
+   ],
+   "answer": "item 번호가 51인 행의 정보입니다.\n\n**조회 결과 (시트: Data)**\n\n| 항목 | 내용 | 셀 위치 |\n|------|------|---------|\n| item (marker) | 51 | A53 |\n| text | Item 11 site 42 value 74948 status hold | B53 |\n| value | 366 | C53 |\n\n참고: 엑셀 행 번호는 1부터 시작하며, row 1은 메타 행, row 2는 컬럼 헤더(`item`, `text`, `value`), row 3부터 데이터가 시작됩니다. 따라서 item 51은 엑셀 상의 **53번째 행**에 해당합니다.",
+   "model_calls": 4,
+   "tokens_in": 58011,
+   "tokens_out": 684,
+   "model_ms": [
+    2528,
+    1513,
+    4165,
+    7974
+   ],
+   "model_errors": [],
+   "tools": [
+    {
+     "name": "workspace.read_file",
+     "status": "failed",
+     "ms": 24,
+     "arguments": {
+      "path": "synthetic_xlsx_0009.xlsx",
+      "mode": "direct_parse"
+     }
+    },
+    {
+     "name": "workspace.find_files",
+     "status": "completed",
+     "ms": 9,
+     "arguments": {
+      "query": "synthetic_xlsx_0009"
+     }
+    },
+    {
+     "name": "workspace.read_file",
+     "status": "completed",
+     "ms": 17,
+     "arguments": {
+      "path": "xlsx-00/synthetic_xlsx_0009.xlsx",
+      "mode": "direct_parse"
+     }
+    }
+   ],
+   "cost": {
+    "seconds": 16.76,
+    "agcore": {
+     "cpu_s": 1.75,
+     "read_mb": 0.3,
+     "written_mb": 60.1,
+     "rss_start_mb": 144,
+     "rss_peak_mb": 147
+    },
+    "agtools": {
+     "cpu_s": 0.03,
+     "read_mb": 0.0,
+     "written_mb": 0.0,
+     "rss_start_mb": 59,
+     "rss_peak_mb": 59
+    }
+   },
+   "limited": false
+  },
+  "warm_list_1000": 0.079,
+  "warm_open": {
+   "file": "synthetic_md_0000.md",
+   "text_visible": true,
+   "since_start": 0.103,
+   "click_to_content": 0.032
+  },
+  "at_end": {
+   "files": 1000,
+   "index_status": {
+    "none": 1000
+   },
+   "hashed": 2,
+   "jobs": 0,
+   "chunks": 0
+  }
+ }
+}
