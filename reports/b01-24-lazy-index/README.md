@@ -14,3 +14,4 @@
 - `pilots.json`: 드라이버를 맞추며 돌린 시험 실행. 집계에 넣지 않음
 - `rollback_s06.json`, `rollback_reindex.txt`: 상태 복사본을 S06 앱으로 연 결과
 - `tests/`: 실패한 시험 이름. `uat_b.py`, `rollback.py`, `writes.py`: 사용한 스크립트
+- `exact.json`, `exact.py`: 여섯 pin이 모두 일치하는 앱의 시작·등록·재시작과 전체 색인 준비 비용(키·모델 없음)
