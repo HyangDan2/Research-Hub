@@ -64,7 +64,7 @@ describe('app render', () => {
     expect(host.querySelectorAll('.project-card')).toHaveLength(3);
     expect([...host.querySelectorAll('.project-card h2')].map((node) => node.textContent)).toEqual(['HDAI', 'CHAI', 'MicroAgent']);
     expect(host.querySelectorAll('.summary-table tbody tr')).toHaveLength(3);
-    expect(host.querySelectorAll('.milestone')).toHaveLength(8);
+    expect(host.querySelectorAll('.milestone')).toHaveLength(9);
     expect(host.querySelectorAll('.nav-tab')).toHaveLength(2);
     expect(host.querySelectorAll('.step[data-step-state="active"]')).toHaveLength(3);
     expect(host.querySelector('h1')?.textContent).toContain('진행현황판');
