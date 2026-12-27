@@ -40,6 +40,6 @@ HD2Lab Agentic AI
 | 문서 | 내용 |
 | --- | --- |
 | [상태 표기와 갱신 기준](/Research-Hub/#/docs/status-guide) | 배지·단계 타임라인·갱신 시각의 의미 |
-| [HDAI 현황 & 로드맵](/Research-Hub/#/docs/hdai) | B0.1 최종 수렴 단계와 B0.2 백로그 |
+| [HDAI 현황 & 로드맵](/Research-Hub/#/docs/hdai) | B0.1 종결과 B0.2~B0.4 로드맵 |
 | [CHAI 현황 & 검증 기준](/Research-Hub/#/docs/chai) | B0.3 첨부·파서 검증 판정 |
 | [MicroAgent 현황 & 구성](/Research-Hub/#/docs/microagent) | B0.0 릴리스 후보 구성과 UAT 항목 |
